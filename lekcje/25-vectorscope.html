@@ -57,6 +57,114 @@
     <p>Każda operacja kolorystyczna ma swój ruch na tej tarczy. Saturacja odsuwa kropki od środka albo je przyciąga. Zmiana odcienia obraca chmurę. Balans bieli przesuwa całą chmurę w bok, razem z szarościami. Teal &amp; orange ściąga kropki do dwóch przeciwległych kierunków. Spróbuj każdego w widgecie.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Tarcza z telewizora: jak piksel zamienia się w kropkę</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Vectorscope nie powstał dla fotografów, tylko dla telewizji. Kiedy w latach 50. do czarno-białego sygnału dokładano kolor, trzeba było zrobić to tak, żeby stare odbiorniki dalej pokazywały obraz. Pomysł był sprytny: sygnał jasności zostawiono taki jak wcześniej, a kolor dopisano obok jako dodatkową, cichą falę. Jej przesunięcie niosło odcień, a jej siła niosła nasycenie.</p>
+        <p>Kłopot w tym, że taki kolor łatwo się rozjeżdżał. Wystarczyło, że fala przesunęła się o kilka stopni, a w domach twarze prezenterów robiły się zielone albo fioletowe. Zwykły oscyloskop rysował sygnał w czasie i nic się z niego nie dało wyczytać o odcieniu. Vectorscope rysował ten sam sygnał jako punkt na tarczy: kąt to przesunięcie fali, czyli odcień, a odległość od środka to jej siła, czyli nasycenie. Technik puszczał wzorcowe paski barw i sprawdzał, czy trafiają w kwadraciki narysowane na ekranie.</p>
+        <p>Analogowa telewizja odeszła, ale podział „jasność osobno, kolor osobno” został na dobre. JPEG z Twojego S23+, wideo z a6300 i prawie każdy obraz w sieci zapisują piksele w podobnym układzie: jedna liczba jasności i dwie liczby koloru. Dlatego tarcza dalej jest najprostszą odpowiedzią na pytanie „jaki to kolor i ile go jest”, bez mieszania w to jasności. Bez niej zostaje oko, a ono po kilku minutach gradingu przestaje widzieć zafarb.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy słupki R, G i B zamieniają się w jeden słupek jasności">
+          <rect x="24" y="34" width="20" height="80" fill="#d9534f"/><rect x="50" y="54" width="20" height="60" fill="#46a35a"/><rect x="76" y="84" width="20" height="30" fill="#3f7fd9"/>
+          <path d="M112 74H142" stroke="currentColor" stroke-width="1.5"/><path d="M142 70l7 4-7 4z" fill="currentColor"/>
+          <rect x="162" y="56" width="26" height="58" style="fill:var(--muted)"/><path d="M150 114H204M18 114H102" style="stroke:var(--line)"/>
+          <g font-size="11" fill="currentColor"><text x="22" y="22">piksel</text><text x="30" y="128">R</text><text x="56" y="128">G</text><text x="82" y="128">B</text><text x="154" y="128">jasność</text></g>
+        </svg></figure>
+          <b>Piksel to trzy liczby</b><p>Aparat zapisuje każdy punkt jako ilość czerwonego, zielonego i niebieskiego. Z tej trójki najpierw wylicza się jedną liczbę: jasność. To ta sama wartość, którą rysuje waveform z lekcji 24. Vectorscope za chwilę ją odrzuci.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Szary piksel ma obie reszty równe zeru, pomarańczowy ma dodatnią resztę czerwoną i ujemną niebieską">
+          <g style="fill:var(--muted)"><rect x="18" y="60" width="14" height="40"/><rect x="36" y="60" width="14" height="40"/><rect x="54" y="60" width="14" height="40"/></g>
+          <rect x="100" y="40" width="14" height="60" fill="#d9534f"/><rect x="118" y="62" width="14" height="38" fill="#46a35a"/><rect x="136" y="88" width="14" height="12" fill="#3f7fd9"/>
+          <path d="M174 70H234" stroke="currentColor"/><rect x="182" y="40" width="16" height="30" fill="#d9534f"/><rect x="208" y="70" width="16" height="26" fill="#3f7fd9"/>
+          <g font-size="10" fill="currentColor"><text x="14" y="118">szary: 0 i 0</text><text x="98" y="118">pomarańcz</text><text x="176" y="32">reszta R</text><text x="196" y="110">reszta B</text></g>
+        </svg></figure>
+          <b>Szarość nie ma reszty</b><p>Od czerwonego i od niebieskiego odejmuje się jasność. Zostają dwie „reszty”: o ile piksel jest czerwieńszy i o ile bardziej niebieski niż szarość tej samej jasności. Szary piksel ma obie reszty równe zeru, czy jest prawie czarny, czy prawie biały.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Dwie reszty jako osie: niebieska w poziomie, czerwona w pionie. Pomarańcz leży w lewej górnej ćwiartce, turkus naprzeciw">
+          <path d="M40 70H200M120 10V130" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M84 34L156 106" style="stroke:var(--muted)" stroke-dasharray="2 3"/>
+          <path d="M84 34V70M84 34H120" style="stroke:var(--muted)" stroke-dasharray="3 3"/>
+          <circle cx="120" cy="70" r="4" style="fill:var(--muted)"/><circle cx="84" cy="34" r="6" fill="#e8913a"/><circle cx="156" cy="106" r="6" fill="#2aa198"/>
+          <g font-size="10" fill="currentColor"><text x="166" y="64">+niebieski</text><text x="124" y="20">+czerwony</text><text x="126" y="84">szarość</text><text x="30" y="28">pomarańcz</text><text x="164" y="122">turkus</text></g>
+        </svg></figure>
+          <b>Dwie reszty to dwie osie</b><p>Resztę niebieską rysuje się w poziomie, czerwoną w pionie. Każdy piksel staje się punktem, a szarość ląduje w samym środku krzyża. Kolory dopełniające, jak pomarańcz i turkus, trafiają zawsze po przeciwnych stronach.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Punkt na tarczy czytany jako kąt (odcień) i długość wskazówki (nasycenie)">
+          <circle cx="120" cy="72" r="56" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M120 72L96 35" style="stroke:var(--accent)" stroke-width="2.5"/>
+          <path d="M138 72A18 18 0 0 0 110.2 56.9" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <path d="M120 72H176" style="stroke:var(--line)" stroke-dasharray="3 3"/>
+          <circle cx="96" cy="35" r="5" fill="#e8913a"/><circle cx="120" cy="72" r="2.5" fill="currentColor"/>
+          <g font-size="10" fill="currentColor"><text x="142" y="62">kąt = odcień</text><text x="4" y="22">długość = nasycenie</text></g>
+        </svg></figure>
+          <b>Punkt czytasz jak wskazówkę</b><p>Zamiast dwóch współrzędnych patrzysz na kierunek i długość „wskazówki” od środka. Kierunek to odcień, długość to nasycenie. Technik w telewizji czytał to samo z przesunięcia i siły fali, więc tarcza mierzy dokładnie to, co wtedy.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Chmura kropek: gęsta kulka w środku i jęzor wzdłuż linii skóry">
+          <circle cx="120" cy="72" r="56" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M120 72L89.5 25" style="stroke:var(--accent)" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <g fill="currentColor" opacity=".75"><circle cx="118" cy="74" r="2.2"/><circle cx="122" cy="70" r="2.2"/><circle cx="124" cy="75" r="2.2"/><circle cx="116" cy="69" r="2.2"/><circle cx="120" cy="77" r="2.2"/><circle cx="126" cy="71" r="2.2"/><circle cx="114" cy="73" r="2.2"/><circle cx="112" cy="62" r="2.2"/><circle cx="108" cy="57" r="2.2"/><circle cx="110" cy="53" r="2.2"/><circle cx="104" cy="50" r="2.2"/><circle cx="106" cy="45" r="2.2"/><circle cx="101" cy="43" r="2.2"/><circle cx="115" cy="60" r="2.2"/><circle cx="103" cy="54" r="2.2"/><circle cx="140" cy="88" r="2.2"/><circle cx="146" cy="95" r="2.2"/><circle cx="137" cy="94" r="2.2"/></g>
+          <g font-size="10" fill="currentColor"><text x="132" y="66">szarości</text><text x="16" y="40">linia skóry</text><text x="152" y="112">tło w cieniu</text></g>
+        </svg></figure>
+          <b>Wszystkie piksele naraz</b><p>Każdy piksel stawia swoją kropkę, a tam, gdzie wpada ich dużo, ślad jest jaśniejszy. Kształt chmury opowiada o zdjęciu: kulka w środku to stonowany kadr, jęzor w stronę godziny 11 to skóra, drewno albo złote światło, a cała chmura zsunięta ze środka to zafarb.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Ciemny brąz i jasny beż o tym samym odcieniu trafiają na tę samą linię, w różnej odległości od środka">
+          <rect x="12" y="24" width="32" height="32" fill="#6b3f26"/><rect x="12" y="82" width="32" height="32" fill="#e9bd9b"/>
+          <circle cx="170" cy="70" r="50" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M170 70L142.7 28" style="stroke:var(--accent)" stroke-dasharray="4 3"/>
+          <path d="M48 40C90 40 120 46 150 46" fill="none" style="stroke:var(--muted)"/><path d="M48 98C100 98 130 62 157 58" fill="none" style="stroke:var(--muted)"/>
+          <circle cx="154.7" cy="46.5" r="5" fill="#6b3f26" stroke="currentColor"/><circle cx="161.3" cy="56.6" r="5" fill="#e9bd9b" stroke="currentColor"/>
+          <g font-size="10" fill="currentColor"><text x="52" y="132">ta sama linia, inna odległość</text></g>
+        </svg></figure>
+          <b>Jasność znika po drodze</b><p>Ciemny brąz i jasny beż o tym samym odcieniu lądują na tej samej linii. Dlatego skóra ludzi o bardzo różnej karnacji układa się wzdłuż jednej kreski, a tarcza nie odróżni cienia od światła. Do jasności masz waveform, do koloru vectorscope.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Najpierw szarość do środka, potem reszta.</b> Dopóki szarości są zsunięte, każda decyzja o nasyceniu i odcieniu dotyczy zafarbu, a nie zdjęcia. W Camera Raw zaczynasz od pipety White Balance, dopiero potem HSL.</li>
+          <li><b>Plik w S-Log2 z a6300 daje małą, bladą kulkę przy środku.</b> To normalne: log celowo ściska kolor (lekcja 21). Chmurę oceniaj dopiero po konwersji, np. po wybraniu wejścia Sony S-Log w Color.io.</li>
+          <li><b>Przy portretach włącz zoom ×2 albo ×4</b>, zanim uznasz, że twarz jest „bez koloru”. Skóra prawie zawsze siedzi blisko środka.</li>
+          <li><b>Złota godzina, żarówka i neony przesuwają chmurę celowo.</b> Tarcza mówi tylko, że przesunięcie jest. Czy je zostawić, decydujesz Ty (lekcja 27).</li>
+          <li><b>Po presecie albo Color Match w Color.io</b> sprawdź dwie rzeczy: czy szare miejsca dalej są w środku i czy skóra nie odjechała z linii. To dwie najczęstsze ofiary looku.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Kropka daleko od środka to jasny kolor.</span><span class="real">Odległość to nasycenie. Ciemny granat może leżeć dalej od środka niż jasny pastelowy róż, bo jasności na tarczy w ogóle nie ma.</span></li>
+          <li><span class="myth">Skóra musi leżeć idealnie na linii.</span><span class="real">Linia to środek pasa, a nie szyna. Kilka stopni w każdą stronę to norma, a ciepłe światło zachodu przesuwa skórę w naturalny sposób. Alarmem jest duży obrót albo skóra odsunięta daleko od środka.</span></li>
+          <li><span class="myth">Szarość jest w środku, więc kolory są dobre.</span><span class="real">Środek mówi tylko o balansie bieli. Preset może obrócić zieleń czy skórę, a szarość zostanie na miejscu, bo obrót punktu leżącego w samym środku nic nie zmienia.</span></li>
+          <li><span class="myth">Mała chmura przy środku to zepsute zdjęcie.</span><span class="real">Mgła, pastelowy minimalizm, materiał w logu i wiele looków filmowych celowo trzymają kolor nisko. Tarcza mierzy, a nie ocenia.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Vectorscope</td><td>—</td><td>—</td><td>(sprawdź)</td><td>Vectorscope</td></tr>
+        <tr><td>Odcień (kąt na tarczy)</td><td>Snapseed: —; LR: Mix, suwak odcienia; VSCO: HSL</td><td>HSL/Color → Hue</td><td>Refraction</td><td>Hue</td></tr>
+        <tr><td>Nasycenie (odległość od środka)</td><td>Snapseed: Nasycenie; LR: Nasycenie; VSCO: Saturation</td><td>Saturation, Vibrance</td><td>Saturation Curve</td><td>Saturation, chroma</td></tr>
+        <tr><td>Przesunięcie całej chmury</td><td>Snapseed: Balans bieli; LR: Temperatura, Tint; VSCO: White Balance</td><td>White Balance: Temp, Tint</td><td>Balance</td><td>White balance, color cast</td></tr>
+        <tr><td>Linia skóry</td><td>—</td><td>—</td><td>(sprawdź)</td><td>Skin tone line, I-line</td></tr>
+        <tr><td>Wzorcowe pola barw</td><td>—</td><td>—</td><td>—</td><td>Color bar targets (75%)</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd linia skóry pod tym kątem</h3><p>W amerykańskim systemie telewizji kolorowej NTSC kolor nadawano na dwóch osiach, nazwanych I i Q. Oś I poprowadzono w kierunku pomarańcz–turkus, bo w tym kierunku oko rozróżnia drobniejsze szczegóły barwne, więc dostała szersze pasmo. Wypadła przy tym bardzo blisko odcienia ludzkiej skóry. Na vectorscopach rysowano ją jako kreskę i koloryści zaczęli jej używać jako linii skóry. Stąd liczba około 123°: to kąt osi I w tamtej konwencji. W innych programach wyjdzie o kilka stopni inaczej.</p></div>
+        <div class="part"><h3>Dlaczego kwadraciki są przy 75%</h3><p>Wzorcowe paski nadaje się zwykle z kolorami o sile 75%, a nie pełnymi. Paski stuprocentowe dawały w sygnale analogowym wychylenia na granicy tego, co nadajnik przenosił, więc w codziennej kontroli używano łagodniejszej wersji. Dlatego pole R w widgecie nie leży na brzegu tarczy. Dla zdjęć to po prostu podziałka: skóra zwykle zostaje daleko przed polem R.</p></div>
+        <div class="part"><h3>Ta sama tarcza w innych lekcjach</h3><p>Lab z <a href="17-rgb-hsl-lab.html">lekcji 17</a> też ma dwie osie koloru i jasność osobno, tylko inaczej policzone. Ruch szarości poza środek to temat <a href="11-kelvin-tint.html">lekcji 11</a>, a dwie wyspy po teal &amp; orange zobaczysz w <a href="29-separacja-gestosc.html">lekcji 29</a>. Jak pilnować linii skóry przy mocnym looku, pokazuje <a href="30-skora.html">lekcja 30</a>, a jasność, którą tu wyrzucamy, mierzy <a href="24-histogram-waveform.html">lekcja 24</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: obraz i vectorscope obok siebie</h2>
     <div class="split">

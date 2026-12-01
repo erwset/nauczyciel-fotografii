@@ -68,6 +68,114 @@
     <p>W Lightroom mobile robisz to w panelu Kolor, w mikserze barw (Mix), gdzie każda barwa ma własny suwak odcienia. W VSCO służy do tego narzędzie HSL. Snapseed nie ma suwaków odcienia dla poszczególnych barw, więc tej separacji po odcieniu w nim nie zrobisz.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Magnes na odcienie i barwnik, który zabiera światło</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Separacja i gęstość rozwiązują dwa różne kłopoty. Pierwszy jest kinowy. Na prawdziwej ulicy kolory są przypadkowe: zielona ściana, czerwony samochód, żółta reklama. Wszystko woła o uwagę i człowiek ginie w tłumie barw. Scenografowie od zawsze ograniczali paletę, malując ściany i dobierając kostiumy, ale to działało tylko na planie. Około 2000 roku filmy zaczęto w całości skanować i kolorować cyfrowo. Od tej chwili paletę dało się porządkować w postprodukcji, ujęcie po ujęciu.</p>
+        <p>Najprostsza recepta to zebrać wszystkie barwy w dwie rodziny: ciepłą przy skórze i zimną naprzeciw niej. Działała w każdej scenie, z każdym aktorem, więc szybko stała się domyślnym ustawieniem kina akcji. Tak narodził się wszechobecny teal &amp; orange, a za nim presety, które kopiują go do zdjęć.</p>
+        <p>Drugi kłopot przyszedł dopiero z cyfrą. Film i odbitka nie umiały zrobić koloru jednocześnie bardzo nasyconego i bardzo jasnego. Cyfrowy suwak Saturation tego ograniczenia nie ma, więc pozwala na czerwień czystą jak dioda (szczegóły w drugim boksie „Intuicja” niżej). Gęstość przywraca obrazowi tę dawną dyscyplinę. Oba ruchy robią więc to samo: narzucają cyfrowemu zdjęciu porządek, który film i scenografia miały z natury.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Tarcza odcieni z dwoma przeciwległymi biegunami, pomarańczowym i turkusowym, oraz linią skóry obok bieguna pomarańczowego">
+          <circle cx="120" cy="72" r="56" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M77 36L163 108" style="stroke:var(--muted)" stroke-dasharray="5 4" stroke-width="1.5"/>
+          <path d="M120 72L89.5 25" style="stroke:var(--accent)" stroke-width="1.5"/>
+          <circle cx="77" cy="36" r="7" fill="#e8913a"/><circle cx="163" cy="108" r="7" fill="#2aa198"/>
+          <g font-size="10" fill="currentColor"><text x="14" y="30">biegun ciepły</text><text x="90" y="16">linia skóry</text><text x="172" y="112">biegun zimny</text></g>
+        </svg></figure>
+          <b>Wybierasz parę biegunów</b><p>Najpierw ustala się dwa przeciwne odcienie. Przy teal &amp; orange ciepły biegun leży kilkanaście stopni od linii skóry, a zimny dokładnie naprzeciw. Wszystko, co dzieje się dalej, zależy od tego, jak daleko piksel jest od bliższego bieguna.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Odcinek od bieguna zimnego do ciepłego: odcienie blisko biegunów przesuwają się mocno, w połowie drogi wcale">
+          <path d="M20 70H220" style="stroke:var(--line)" stroke-width="2"/>
+          <circle cx="20" cy="70" r="8" fill="#2aa198"/><circle cx="220" cy="70" r="8" fill="#e8913a"/>
+          <g style="fill:var(--accent)"><circle cx="60" cy="70" r="4"/><circle cx="90" cy="70" r="4"/><circle cx="120" cy="70" r="4"/><circle cx="150" cy="70" r="4"/><circle cx="180" cy="70" r="4"/></g>
+          <g stroke="currentColor" stroke-width="1.5" fill="none"><path d="M56 56H32M38 52l-6 4 6 4"/><path d="M86 56H74M80 52l-6 4 6 4"/><path d="M154 56H166M160 52l6 4-6 4"/><path d="M184 56H208M202 52l6 4-6 4"/></g>
+          <g font-size="10" fill="currentColor"><text x="84" y="96">w połowie: stoi</text><text x="10" y="118">turkus</text><text x="190" y="118">pomarańcz</text></g>
+        </svg></figure>
+          <b>Magnes ciągnie najmocniej z bliska</b><p>Odcienie leżące niedaleko bieguna przesuwają się do niego prawie całe, a te w połowie drogi stoją w miejscu. Dzięki temu na granicy nie ma skoku: zieleń nie przeskakuje nagle z turkusu na pomarańcz, tylko łagodnie rozdziela się na dwie strony.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Kropka obraca się po okręgu bez zmiany odległości od środka, szarość w środku się nie rusza">
+          <circle cx="120" cy="72" r="56" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <circle cx="120" cy="72" r="40" fill="none" style="stroke:var(--line)" stroke-dasharray="2 3"/>
+          <path d="M152 48A40 40 0 0 0 108 34" fill="none" style="stroke:var(--accent)" stroke-width="2"/><path d="M112 29l-8 5 8 4z" style="fill:var(--accent)"/>
+          <circle cx="152" cy="48" r="5" fill="none" style="stroke:var(--muted)" stroke-width="2"/><circle cx="104" cy="35" r="5" style="fill:var(--accent)"/>
+          <circle cx="120" cy="72" r="4" style="fill:var(--muted)"/>
+          <g font-size="10" fill="currentColor"><text x="128" y="86">szarość stoi</text><text x="160" y="40">ta sama odległość</text></g>
+        </svg></figure>
+          <b>Nasycenie i jasność zostają</b><p>Kropka obraca się po okręgu, nie zbliża się do środka ani nie oddala. Szarości nie ma czym obrócić, więc zostają szare. Dlatego czysta separacja nie robi zafarbu, tylko porządkuje kolory, które już są.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Wokół linii skóry zacieniony klin, w którym przesunięcie jest osłabione">
+          <circle cx="120" cy="72" r="56" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M120 72L107.4 17.4A56 56 0 0 0 75.3 38.3Z" style="fill:var(--ok)" opacity=".28"/>
+          <path d="M120 72L89.5 25" style="stroke:var(--accent)" stroke-width="1.5"/>
+          <circle cx="77" cy="36" r="6" fill="#e8913a"/>
+          <g font-size="10" fill="currentColor"><text x="140" y="26">parasol nad skórą:</text><text x="140" y="40">tu magnes słabnie</text></g>
+        </svg></figure>
+          <b>Skóra dostaje parasol</b><p>Piksele blisko linii skóry dostają mniejszą dawkę przesunięcia. To zwykła maska po odcieniu: im bliżej linii, tym więcej oryginału w miksie. Bez parasola biegun, który leży kilkanaście stopni obok, przeciągnąłby twarz w żółć.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Szarość się nie zmienia, umiarkowana czerwień lekko ciemnieje, mocna czerwień ciemnieje najbardziej">
+          <rect x="30" y="22" width="44" height="36" fill="#9a9a9a"/><rect x="98" y="22" width="44" height="36" fill="#c77a6f"/><rect x="166" y="22" width="44" height="36" fill="#e0413a"/>
+          <rect x="30" y="76" width="44" height="36" fill="#9a9a9a"/><rect x="98" y="76" width="44" height="36" fill="#b0675d"/><rect x="166" y="76" width="44" height="36" fill="#a82b25"/>
+          <g font-size="10" fill="currentColor"><text x="4" y="44">przed</text><text x="4" y="98">po</text><text x="30" y="128">szarość</text><text x="98" y="128">trochę</text><text x="164" y="128">najbardziej</text></g>
+        </svg></figure>
+          <b>Gęstość: kolor dostaje swój ciężar</b><p>Osobny ruch. Program sprawdza, jak bardzo piksel jest nasycony, i przyciemnia go proporcjonalnie, jakby dolewał barwnika. Szarość nie dostaje nic, umiarkowany kolor trochę, czerwona kurtka najwięcej.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Na tarczy chmura zbita w dwie wyspy przy biegunach">
+          <circle cx="120" cy="72" r="56" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M77 36L163 108" style="stroke:var(--muted)" stroke-dasharray="5 4"/>
+          <g fill="#e8913a" opacity=".85"><circle cx="96" cy="52" r="3"/><circle cx="92" cy="47" r="3"/><circle cx="100" cy="56" r="3"/><circle cx="88" cy="44" r="3"/><circle cx="95" cy="44" r="3"/><circle cx="104" cy="58" r="3"/><circle cx="86" cy="50" r="3"/></g>
+          <g fill="#2aa198" opacity=".85"><circle cx="146" cy="94" r="3"/><circle cx="152" cy="99" r="3"/><circle cx="140" cy="88" r="3"/><circle cx="150" cy="92" r="3"/><circle cx="144" cy="100" r="3"/></g>
+          <g font-size="10" fill="currentColor"><text x="10" y="30">wyspa ciepła</text><text x="160" y="126">wyspa zimna</text></g>
+        </svg></figure>
+          <b>Wynik: dwie wyspy i ciężkie kolory</b><p>Na vectorscopie chmura zbija się w dwie wyspy, a na waveformie najbardziej nasycone partie zjeżdżają w dół. Look wygląda spójnie i „drogo”, bo kolory należą do dwóch rodzin i żaden nie świeci mocniej, niż pozwoliłby film.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Separację rób na skorygowanym obrazie.</b> Zafarb przesuwa całą chmurę, więc magnesy łapią nie te odcienie, co trzeba (lekcja 27).</li>
+          <li><b>Zieleń jest pierwszą ofiarą.</b> Trawa i liście leżą mniej więcej w połowie drogi między biegunami teal &amp; orange, więc idą albo w żółć, albo w turkus. Zdecyduj sam: w Camera Raw suwakami Hue dla Greens i Yellows w HSL, w Color.io w Refraction.</li>
+          <li><b>Umiar wystarcza.</b> Pełna separacja zamienia zdjęcie w plakat. Sprawdzaj na kadrze z zielenią i niebem, bo tam najszybciej widać przesadę.</li>
+          <li><b>Gęstość pomaga plikom z S23+.</b> Telefon daje jasne, soczyste kolory w szerokiej gamie Display P3. Przyciemnione nasycone barwy łatwiej mieszczą się potem w sRGB i nie wyglądają jak z reklamy (lekcja 18).</li>
+          <li><b>W Color.io gęstość ma dwa panele.</b> Density Curve ustawia ją osobno dla każdego odcienia, a Chroma Curve zależnie od nasycenia. Zacznij od Chroma Curve, bo działa na wszystkie barwy naraz, tak jak widget.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Teal &amp; orange to po prostu niebieskie cienie i pomarańczowe światła.</span><span class="real">To dwa różne ruchy. Separacja sortuje po odcieniu, więc niebieska kurtka w pełnym słońcu też idzie w turkus. Split toning sortuje po jasności. Presety zwykle mieszają oba.</span></li>
+          <li><span class="myth">Gęstość to po prostu mniejsza jasność.</span><span class="real">Gęstość przyciemnia wybiórczo: tylko kolory nasycone i tym mocniej, im są bardziej nasycone. Szarości i blada skóra prawie się nie ruszają. Suwak Exposure ruszyłby wszystko.</span></li>
+          <li><span class="myth">Separacja podnosi nasycenie.</span><span class="real">Czysta separacja tylko obraca odcienie. Wrażenie mocniejszego koloru bierze się z większej różnicy między sąsiednimi barwami (lekcja 28). Wiele presetów dokłada jednak nasycenie osobno.</span></li>
+          <li><span class="myth">Działa tylko teal &amp; orange.</span><span class="real">Każda para przeciwległa działa tak samo. Teal &amp; orange wygrywa w portrecie, bo jego ciepły biegun leży przy skórze. W krajobrazie bez ludzi ten argument znika.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Przesunięcie odcienia jednej barwy</td><td>Snapseed: —; LR: Mix, suwak odcienia; VSCO: HSL</td><td>HSL/Color → Hue</td><td>Refraction</td><td>Hue shift, hue vs hue</td></tr>
+        <tr><td>Przesunięcie całej palety</td><td>—</td><td>Calibration: Red, Green, Blue Primary</td><td>(sprawdź)</td><td>Primaries, calibration</td></tr>
+        <tr><td>Jasność według odcienia</td><td>LR: Mix, suwak luminancji; VSCO: HSL (sprawdź)</td><td>HSL/Color → Luminance</td><td>Radiance Curve, Density Curve</td><td>Hue vs luminance</td></tr>
+        <tr><td>Gęstość według nasycenia</td><td>—</td><td>—</td><td>Chroma Curve</td><td>Subtractive saturation, density</td></tr>
+        <tr><td>Separacja po jasności</td><td>LR: Color Grading; VSCO: Split Tone</td><td>Color Grading</td><td>Scattering</td><td>Split toning</td></tr>
+        <tr><td>Ochrona skóry</td><td>—</td><td>Range Mask: Color (ACR); Color Range (PS)</td><td>—</td><td>Skin protection, qualifier</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Cyfrowy pośrednik</h3><p>Za przełomowy uważa się film „Bracie, gdzie jesteś?” braci Coen z 2000 roku, zdjęcia Roger Deakins. Cały negatyw zeskanowano, a kolor ustawiono cyfrowo: zielone Missisipi zamieniono w wypłowiałą, złotą sepię. Ten sposób pracy nazwano <i>digital intermediate</i>, cyfrowy pośrednik między negatywem a kopią. Kilka lat później stał się standardem, a z nim przyszła łatwość, z jaką da się każdemu filmowi nadać tę samą parę barw.</p></div>
+        <div class="part"><h3>Dlaczego barwnik ciemni</h3><p>Kolorowy film ma trzy warstwy barwników: żółty, purpurowy i niebieskozielony (cyjan). Każdy zjada jedną trzecią widma. Żeby kolor był czystszy, trzeba więcej barwnika w jednych warstwach, a ten zjada też część światła, które miało przejść. Dwie warstwy barwnika przepuszczają mniej więcej „połowę połowy”. Dlatego na odbitce nasycenie i ciemnienie idą zawsze w parze, a ekran, który świeci zamiast filtrować, tej zależności nie zna.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Tarczę i linię skóry wprowadza <a href="25-vectorscope.html">lekcja 25</a>, kontrast koloru jako całość <a href="28-kontrast.html">lekcja 28</a>. Jak chronić twarz przed mocną separacją, pokazuje <a href="30-skora.html">lekcja 30</a>. Gęstość jako część „DNA” emulsji wraca w <a href="31-emulacja-filmu.html">emulacji filmu</a>, a to, że jasne nasycone kolory pierwsze wypadają z gamy, w <a href="18-gamut.html">lekcji 18</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: separacja na wektorskopie</h2>
     <div class="split">

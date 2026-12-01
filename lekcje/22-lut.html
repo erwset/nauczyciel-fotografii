@@ -49,6 +49,136 @@
     <p>Filtr w VSCO działa dla Ciebie podobnie: jeden ruch i cały obraz zmienia kolory, a suwaków, które go zbudowały, nie widać.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Look zamrożony w tabelę odpowiedzi</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Look z Color.io powstaje z kilkunastu paneli: Balance, krzywych, Refraction, Density. Photoshop żadnego z nich nie zna. Resolve, Premiere i aparat też nie. Gdyby trzeba było przenosić przepis, każdy program musiałby umieć wszystkie suwaki wszystkich innych programów. To niemożliwe.</p>
+        <p>Wyjście jest sprytne: nie przenosić przepisu, tylko <b>skutek</b>. Zapytać look o odpowiedź dla tysięcy kolorów i zapisać same odpowiedzi. Program, który nie ma pojęcia, czym jest Refraction, umie przecież zajrzeć do tabeli. Tak działa LUT, czyli tabela przekodowania (Look-Up Table).</p>
+        <p>Tabele są starsze niż cyfrowy grading. Karty graficzne i monitory od dawna korzystają z prostych tabel 1D, żeby poprawić krzywą ekranu, bo zajrzenie do tabeli jest szybsze niż liczenie wzoru dla każdego piksela. Kiedy kino zaczęło skanować film, obrabiać go cyfrowo i naświetlać z powrotem na taśmę, koloryści musieli widzieć na monitorze, jak obraz wyjdzie na kopii filmowej. Zachowanie taśmy zmierzono i zapisano jako tabelę 3D. Z tego świata LUT-y trafiły do aparatów, Photoshopa i Color.io.</p>
+        <p>Cena jest jedna: tabela to przepis zamrożony. Zostaje Ci tylko siła i maska, a wszystko inne trzeba zrobić przed eksportem.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Kolor wchodzi do czarnej skrzynki looka i wychodzi jako inny kolor">
+          <rect x="14" y="48" width="44" height="44" rx="8" fill="#7d93a6"/>
+          <line x1="58" y1="70" x2="82" y2="70" stroke="currentColor"/><polygon points="87,70 81,66 81,74" fill="currentColor"/>
+          <rect x="88" y="40" width="64" height="60" rx="8" fill="currentColor"/>
+          <text x="120" y="74" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--card)">look</text>
+          <line x1="152" y1="70" x2="176" y2="70" stroke="currentColor"/><polygon points="181,70 175,66 175,74" fill="currentColor"/>
+          <rect x="182" y="48" width="44" height="44" rx="8" fill="#3f8c8e"/>
+          <text x="36" y="110" text-anchor="middle" font-size="10" fill="currentColor">wejście</text>
+          <text x="204" y="110" text-anchor="middle" font-size="10" fill="currentColor">wyjście</text>
+          <text x="120" y="126" text-anchor="middle" font-size="10" style="fill:var(--muted)">jeden piksel, bez sąsiadów</text>
+        </svg></figure>
+          <b>Look to „kolor wchodzi, kolor wychodzi”</b><p>Z punktu widzenia LUT-a cały Twój look to maszynka, do której wrzucasz jeden kolor i dostajesz inny. Nie wie, gdzie piksel leży ani co jest obok. Tylko taką część looka da się zapisać w tabeli.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Kostka kolorów z siatką punktów na ścianach; w jednym rogu czerń, w przeciwnym biel">
+          <rect x="40" y="45" width="80" height="80" style="fill:none;stroke:var(--line)"/>
+          <polygon points="40,45 90,15 170,15 120,45" style="fill:none;stroke:var(--line)"/>
+          <polygon points="120,45 170,15 170,95 120,125" style="fill:none;stroke:var(--line)"/>
+          <g style="fill:var(--how)">
+            <circle cx="40" cy="45" r="3"/><circle cx="80" cy="45" r="3"/><circle cx="120" cy="45" r="3"/>
+            <circle cx="40" cy="85" r="3"/><circle cx="80" cy="85" r="3"/><circle cx="120" cy="85" r="3"/>
+            <circle cx="40" cy="125" r="3"/><circle cx="80" cy="125" r="3"/><circle cx="120" cy="125" r="3"/>
+            <circle cx="65" cy="30" r="3"/><circle cx="105" cy="30" r="3"/><circle cx="145" cy="30" r="3"/>
+            <circle cx="90" cy="15" r="3"/><circle cx="130" cy="15" r="3"/><circle cx="170" cy="15" r="3"/>
+            <circle cx="145" cy="70" r="3"/><circle cx="145" cy="110" r="3"/><circle cx="170" cy="55" r="3"/><circle cx="170" cy="95" r="3"/>
+          </g>
+          <text x="8" y="136" font-size="10" fill="currentColor">czerń</text>
+          <text x="176" y="14" font-size="10" fill="currentColor">biel</text>
+          <text x="182" y="112" font-size="10" style="fill:var(--muted)">siatka</text>
+          <text x="182" y="125" font-size="10" style="fill:var(--muted)">33 × 33 × 33</text>
+        </svg></figure>
+          <b>Pytanie zadane w punktach siatki</b><p>Przy eksporcie Color.io przepuszcza przez look nie Twoje zdjęcie, tylko równą siatkę kolorów rozpiętą w kostce RGB, od czerni do bieli. Dla każdego punktu zapisuje, co z niego wyszło.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Fragment pliku .cube: nagłówek z rozmiarem siatki i kolejne wiersze z trzema liczbami">
+          <rect x="44" y="8" width="152" height="124" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+          <g font-size="10" font-family="ui-monospace,Consolas,monospace" fill="currentColor">
+            <text x="54" y="28" style="fill:var(--how)">LUT_3D_SIZE 33</text>
+            <text x="54" y="48">0.031 0.027 0.035</text>
+            <text x="54" y="62">0.058 0.030 0.034</text>
+            <text x="54" y="76">0.089 0.033 0.032</text>
+            <text x="54" y="90">…</text>
+            <text x="54" y="104">0.982 0.975 0.951</text>
+          </g>
+          <text x="120" y="124" text-anchor="middle" font-size="10" style="fill:var(--muted)">same odpowiedzi, bez pytań</text>
+        </svg></figure>
+          <b>Plik to lista odpowiedzi</b><p>Plik .cube to zwykły tekst: nagłówek z rozmiarem siatki, a potem po trzy liczby na wiersz, czyli wynik dla kolejnych punktów. Pytań nie zapisuje, bo kolejność punktów jest umówiona. Pierwszy wiersz to odpowiedź dla czerni: tu lekko uniesiona, czyli matowa czerń.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Komórka siatki z czterema rogami i punktem w środku, który bierze wynik od najbliższych rogów">
+          <rect x="60" y="22" width="120" height="96" style="fill:none;stroke:var(--line);stroke-dasharray:4 3"/>
+          <line x1="104" y1="54" x2="60" y2="22" style="stroke:var(--how);stroke-width:3"/>
+          <line x1="104" y1="54" x2="180" y2="22" style="stroke:var(--how);stroke-width:1.6"/>
+          <line x1="104" y1="54" x2="60" y2="118" style="stroke:var(--how);stroke-width:1.6"/>
+          <line x1="104" y1="54" x2="180" y2="118" style="stroke:var(--how);stroke-width:0.8"/>
+          <rect x="52" y="14" width="16" height="16" rx="3" fill="#5f7f8c"/>
+          <rect x="172" y="14" width="16" height="16" rx="3" fill="#4f9a96"/>
+          <rect x="52" y="110" width="16" height="16" rx="3" fill="#a07a5a"/>
+          <rect x="172" y="110" width="16" height="16" rx="3" fill="#8c8c6a"/>
+          <circle cx="104" cy="54" r="6" fill="#6a8a8c" stroke="currentColor"/>
+          <text x="120" y="136" text-anchor="middle" font-size="10" fill="currentColor">w 3D rogów jest 8, tu widać 4</text>
+        </svg></figure>
+          <b>Kolory pomiędzy są zgadywane</b><p>Twój piksel prawie nigdy nie trafia w punkt siatki. Program bierze odpowiedzi z rogów komórki, w której leży, i miesza je. Dopóki look zmienia się między punktami łagodnie, zgadywanie jest niewidoczne. Gdy look ostro skręca odcienie w wąskim zakresie, gęstsza siatka staje się potrzebna.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Ten sam LUT dostaje zdjęcie naświetlone normalnie i za jasno; wyniki są różne">
+          <rect x="8" y="22" width="40" height="30" rx="5" fill="#8a7a6c"/><text x="28" y="66" text-anchor="middle" font-size="10" fill="currentColor">normalnie</text>
+          <rect x="8" y="84" width="40" height="30" rx="5" fill="#c9b8a6"/><text x="28" y="128" text-anchor="middle" font-size="10" fill="currentColor">+1 EV</text>
+          <line x1="48" y1="37" x2="96" y2="62" stroke="currentColor"/><line x1="48" y1="99" x2="96" y2="78" stroke="currentColor"/>
+          <rect x="98" y="50" width="44" height="40" rx="6" fill="currentColor"/><text x="120" y="74" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--card)">LUT</text>
+          <line x1="142" y1="62" x2="188" y2="37" stroke="currentColor"/><line x1="142" y1="78" x2="188" y2="99" stroke="currentColor"/>
+          <rect x="190" y="22" width="40" height="30" rx="5" fill="#b0704a"/><text x="210" y="66" text-anchor="middle" font-size="10" style="fill:var(--ok)">jak w Color.io</text>
+          <rect x="190" y="84" width="40" height="30" rx="5" fill="#f0d2a8"/><text x="210" y="128" text-anchor="middle" font-size="10" style="fill:var(--bad)">inny look</text>
+        </svg></figure>
+          <b>Tabela czyta liczby, nie sens</b><p>LUT nie wie, że to „to samo zdjęcie, tylko jaśniej”. Dostaje inne liczby, więc trafia w inne miejsca tabeli i daje inną odpowiedź. Look zaprojektowany na jedną ekspozycję i jeden balans bieli zachowuje się po swojemu na innym materiale. Dlatego obraz przed LUT-em trzeba sprowadzić do podobnego punktu startu.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Kolejność warstw w Photoshopie to kolejność w łańcuchu.</b> Warstwy korekcyjne pod Color Lookup zmieniają to, co wchodzi do tabeli. Warstwy nad nim poprawiają już gotowy look. Ekspozycję i balans wyrównuj pod spodem, a wykończenie rób na górze.</li>
+          <li><b>Wyrównaj start.</b> Ten sam LUT na kilku zdjęciach wygląda spójnie tylko wtedy, gdy w Camera Raw doprowadzisz je do podobnej ekspozycji i bieli. To zadanie kroków 1–4 Twojego workflow B.</li>
+          <li><b>Przestrzeń wejścia zgadza się z dokumentem.</b> Jeśli w Photoshopie pracujesz w Adobe RGB, w Color.io też ustaw Adobe RGB, zanim wyeksportujesz .cube.</li>
+          <li><b>Pracuj w 16 bitach.</b> Tabela potrafi mocno rozciągnąć wąski zakres tonów, a w 8 bitach rozciągnięty gradient pęka na schodki.</li>
+          <li><b>Obejrzyj LUT na szarości</b>, zanim go użyjesz. Pasek od czerni do bieli od razu pokaże, czy tabela zabarwia cienie, unosi czerń albo ucina światła. Widget niżej robi to małym wykresem rampy.</li>
+          <li><b>Look na telefon</b>: VSCO i Lightroom mobile nie wczytają Twojego .cube w prosty sposób (sprawdź w swojej wersji). Wspólnym językiem PC i telefonu jest raczej gotowy plik JPG niż LUT.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">LUT wie, co jest skórą, a co niebem.</span><span class="real">Wie tylko, jaki kolor dostał. Beżowa ściana i twarz o tym samym kolorze dostaną identyczną odpowiedź. Rozróżnia je dopiero Twoja maska.</span></li>
+          <li><span class="myth">LUT z internetu da mi dokładnie ten wygląd.</span><span class="real">Tylko na materiale w tej samej przestrzeni, z podobną ekspozycją i bielą, na jakim go zrobiono. Na czym innym dostaniesz inną odpowiedź z tej samej tabeli.</span></li>
+          <li><span class="myth">Im większa siatka, tym zawsze lepiej.</span><span class="real">Przy łagodnych lookach różnica między 33 a 65 jest niewidoczna, a plik rośnie kilkukrotnie. Gęstsza siatka pomaga dopiero przy ostrych skrętach odcieni.</span></li>
+          <li><span class="myth">LUT niszczy zdjęcie na stałe.</span><span class="real">Warstwa Color Lookup jest nieniszcząca: wyłączysz ją, zmienisz Opacity albo maskę. Zamrożony jest tylko przepis w środku tabeli.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Tabela 3D</td><td>—</td><td>warstwa Color Lookup → 3DLUT File; w Camera Raw profil</td><td>eksport 3D LUT (Cube, Photoshop, Camera RAW XMP…)</td><td>3D LUT, .cube</td></tr>
+        <tr><td>Tabela 1D, czyli krzywe</td><td>Snapseed: Krzywe; LR mobile: Krzywa</td><td>Curves</td><td>Exposure Curve, Contrast Curve</td><td>1D LUT, curves</td></tr>
+        <tr><td>Gotowy look</td><td>VSCO: filtr; LR mobile: preset; Snapseed: Looks (sprawdź)</td><td>Presets, Profiles</td><td>Presets</td><td>look, preset</td></tr>
+        <tr><td>Siła looka</td><td>VSCO: siła filtra; LR mobile: (sprawdź)</td><td>Opacity warstwy; Amount przy profilu kreatywnym</td><td>(sprawdź)</td><td>opacity, amount, strength</td></tr>
+        <tr><td>Gęstość siatki</td><td>—</td><td>—</td><td>rozmiar LUT-a przy eksporcie (sprawdź)</td><td>LUT size, grid points</td></tr>
+        <tr><td>Zgadywanie pomiędzy</td><td>—</td><td>—</td><td>—</td><td>trilinear / tetrahedral interpolation</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Dlaczego LUT nie lubi światła liniowego</h3><p>Punkty siatki leżą w równych odstępach liczb, a nie światła. W danych liniowych prawie całe zdjęcie mieści się w kilku najniższych komórkach, bo średnie tony to małe liczby. Zgadywanie w cieniach robi się wtedy grube. Dlatego LUT-y robi się dla danych z krzywą (gamma albo log), a profesjonalne programy dokładają przed tabelą 3D prostą krzywą 1D, tzw. shaper, która rozkłada tony równiej.</p></div>
+        <div class="part"><h3>Siatka 65 w liczbach</h3><p>Siatka 65 to 65 × 65 × 65, czyli ponad 270 tysięcy wierszy. Plik .cube ma wtedy kilka megabajtów tekstu, a Photoshop wczytuje go dłużej. Do zdjęć zwykle wystarcza 33. Mniejsze siatki, np. 17, spotyka się tam, gdzie liczy się pamięć albo szybkość, choćby w części sprzętu wideo.</p></div>
+        <div class="part"><h3>Skąd format .cube</h3><p>Format .cube wywodzi się z oprogramowania firmy IRIDAS, którą później przejęło Adobe, i stał się najpopularniejszym językiem wymiany LUT-ów. Inne formaty, np. .3dl, robią to samo, różnią się zapisem. Photoshop w Color Lookup czyta kilka z nich.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>LUT, który rozpakowuje log: <a href="21-log.html">lekcja 21</a>. Tabela 1D w karcie graficznej, która koryguje ekran po kalibracji: <a href="23-monitor-d65.html">lekcja 23</a>. Krzywe jako LUT 1D: <a href="26-krzywe.html">lekcja 26</a>. Co z looka filmowego mieści się w tabeli, a co nie: <a href="31-emulacja-filmu.html">lekcja 31</a> i <a href="32-preset.html">lekcja 32</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: kostka kolorów</h2>
     <div class="split">

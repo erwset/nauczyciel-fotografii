@@ -54,6 +54,132 @@
     <p><b>Waveform</b> rozkłada ten pomiar w poprzek kadru. Oś pozioma to miejsce w kadrze (od lewej do prawej krawędzi zdjęcia), oś pionowa to jasność. Każda kolumna zdjęcia ma swój mały histogram postawiony pionowo. To jak spektrogram, w którym zamiast czasu masz pozycję w kadrze. Im więcej pikseli trafia w to samo miejsce, tym jaśniej świeci ślad.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Jak zdjęcie zamienia się w wykres</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Oko jest świetne do oceniania obrazu i fatalne do mierzenia go. Ta sama szarość wygląda jaśniej na czarnym tle niż na białym, wzrok przyzwyczaja się do jasności ekranu, a sam ekran może kłamać (<a href="23-monitor-d65.html">lekcja 23</a>). Kiedy pytasz „czy niebo jest przepalone?”, potrzebujesz odpowiedzi, która nie zależy od pokoju, monitora ani zmęczenia.</p>
+        <p>Histogram to najprostsza taka odpowiedź: zwykła statystyka, ile pikseli ma którą jasność. Na ekrany aparatów trafił, bo maleńki podgląd na tylnym wyświetlaczu, oglądany w słońcu, nic nie mówi o przepaleniach. Waveform ma ciekawszą historię. Narodził się w telewizji analogowej, gdzie obraz był napięciem elektrycznym przesyłanym linia po linii. Zbyt jasny sygnał nie mieścił się w normach nadajnika, więc realizatorzy patrzyli na oscyloskop zsynchronizowany z liniami obrazu. Widzieli na nim napięcie każdego punktu w poprzek ekranu, w umownej skali od 0 do 100 (jednostki IRE). Tak powstał monitor przebiegu, po angielsku waveform monitor.</p>
+        <p>Telewizja dawno jest cyfrowa, ale wykres został, bo okazał się genialnie czytelny: zachowuje położenie w kadrze, którego histogram nie ma. Dlatego koloryści w Resolve patrzą głównie na waveform, a fotografowie, przyzwyczajeni do histogramu w aparacie, często w ogóle go nie znają.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy kanały jednego piksela, 220, 90 i 40, zamieniają się w jedną jasność około 114">
+          <line x1="14" y1="118" x2="104" y2="118" style="stroke:var(--line)"/>
+          <rect x="20" y="32" width="22" height="86" rx="2" fill="#d23b2f"/>
+          <rect x="48" y="83" width="22" height="35" rx="2" fill="#2f9a45"/>
+          <rect x="76" y="102" width="22" height="16" rx="2" fill="#2f63c8"/>
+          <text x="31" y="26" text-anchor="middle" font-size="10" fill="currentColor">220</text>
+          <text x="59" y="77" text-anchor="middle" font-size="10" fill="currentColor">90</text>
+          <text x="87" y="96" text-anchor="middle" font-size="10" fill="currentColor">40</text>
+          <line x1="110" y1="80" x2="148" y2="80" stroke="currentColor"/><polygon points="153,80 147,76 147,84" fill="currentColor"/>
+          <text x="130" y="70" text-anchor="middle" font-size="10" style="fill:var(--muted)">luma</text>
+          <line x1="160" y1="118" x2="220" y2="118" style="stroke:var(--line)"/>
+          <rect x="176" y="74" width="28" height="44" rx="2" fill="#727272"/>
+          <text x="190" y="68" text-anchor="middle" font-size="10" fill="currentColor">≈ 114</text>
+          <text x="120" y="134" text-anchor="middle" font-size="10" style="fill:var(--muted)">albo każdy kanał osobno</text>
+        </svg></figure>
+          <b>Z piksela jedna liczba albo trzy</b><p>Wykres potrzebuje wartości do narysowania. Albo bierzesz jasność (lumę) zmieszaną z trzech kanałów, albo rysujesz każdy kanał osobno. Ten wybór to przełącznik Luma / RGB w widgecie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Osiem pikseli o różnych jasnościach trafia do trzech szuflad histogramu">
+          <rect x="16" y="14" width="22" height="22" fill="#262626"/><rect x="42" y="14" width="22" height="22" fill="#262626"/><rect x="68" y="14" width="22" height="22" fill="#7a7a7a"/><rect x="94" y="14" width="22" height="22" fill="#7a7a7a"/>
+          <rect x="120" y="14" width="22" height="22" fill="#7a7a7a"/><rect x="146" y="14" width="22" height="22" fill="#7a7a7a"/><rect x="172" y="14" width="22" height="22" fill="#ececec"/><rect x="198" y="14" width="22" height="22" fill="#ececec"/>
+          <g style="stroke:var(--line)"><rect x="16" y="14" width="204" height="22" fill="none"/></g>
+          <line x1="40" y1="40" x2="56" y2="70" style="stroke:var(--muted)"/><line x1="118" y1="40" x2="120" y2="70" style="stroke:var(--muted)"/><line x1="196" y1="40" x2="184" y2="70" style="stroke:var(--muted)"/>
+          <line x1="20" y1="122" x2="220" y2="122" style="stroke:var(--line)"/>
+          <rect x="42" y="98" width="28" height="24" style="fill:var(--how)"/>
+          <rect x="106" y="74" width="28" height="48" style="fill:var(--how)"/>
+          <rect x="170" y="98" width="28" height="24" style="fill:var(--how)"/>
+          <text x="20" y="136" font-size="10" fill="currentColor">0</text>
+          <text x="220" y="136" text-anchor="end" font-size="10" fill="currentColor">255</text>
+        </svg></figure>
+          <b>Histogram: liczenie w szufladach</b><p>Każdy piksel wpada do szuflady swojej jasności. Po przejściu całego zdjęcia rysujesz wysokość każdej szuflady. Położenie piksela w kadrze przepada w chwili, gdy go wrzucasz.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Zdjęcie z jasnym niebem, ciemną ziemią i słońcem po prawej oraz jego waveform: niebo wysoko, ziemia nisko, słońce u góry po prawej">
+          <rect x="10" y="30" width="96" height="40" fill="#b9cde0"/>
+          <rect x="10" y="70" width="96" height="36" fill="#4a4436"/>
+          <circle cx="88" cy="42" r="7" fill="#ffffff"/>
+          <rect x="10" y="30" width="96" height="76" style="fill:none;stroke:var(--line)"/>
+          <rect x="132" y="30" width="96" height="76" fill="#141414"/>
+          <line x1="132" y1="48" x2="228" y2="48" stroke="#7fe08a" stroke-width="5" opacity=".8"/>
+          <line x1="132" y1="88" x2="228" y2="88" stroke="#7fe08a" stroke-width="5" opacity=".8"/>
+          <line x1="206" y1="32" x2="218" y2="32" stroke="#7fe08a" stroke-width="3"/>
+          <line x1="88" y1="24" x2="212" y2="24" style="stroke:var(--muted);stroke-dasharray:3 3"/>
+          <text x="58" y="122" text-anchor="middle" font-size="10" fill="currentColor">kadr</text>
+          <text x="180" y="122" text-anchor="middle" font-size="10" fill="currentColor">waveform</text>
+          <text x="180" y="136" text-anchor="middle" font-size="10" style="fill:var(--muted)">w górę = jaśniej</text>
+        </svg></figure>
+          <b>Waveform: kolumna po kolumnie</b><p>Waveform bierze każdą kolumnę zdjęcia osobno i stawia jej piksele w tej samej kolumnie wykresu, na wysokości ich jasności. Niebo ląduje wysoko na całej szerokości, ziemia nisko, a słońce jako kreska u samej góry, dokładnie nad miejscem, w którym jest w kadrze.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Ślad waveformu: gęsta jasna linia tam, gdzie wiele pikseli ma tę samą jasność, i blade kropki tam, gdzie jest ich niewiele">
+          <rect x="20" y="16" width="200" height="96" fill="#141414"/>
+          <line x1="20" y1="70" x2="220" y2="70" stroke="#7fe08a" stroke-width="5"/>
+          <g fill="#7fe08a" opacity=".35"><circle cx="40" cy="34" r="2"/><circle cx="72" cy="40" r="2"/><circle cx="104" cy="30" r="2"/><circle cx="140" cy="44" r="2"/><circle cx="176" cy="36" r="2"/><circle cx="204" cy="42" r="2"/><circle cx="58" cy="96" r="2"/><circle cx="150" cy="100" r="2"/></g>
+          <text x="120" y="126" text-anchor="middle" font-size="10" fill="currentColor">jasny ślad = wiele pikseli o tej jasności</text>
+          <text x="120" y="138" text-anchor="middle" font-size="10" style="fill:var(--muted)">wysokość = jak jasne</text>
+        </svg></figure>
+          <b>Jasność śladu to liczba pikseli</b><p>Waveform to w gruncie rzeczy tysiąc małych histogramów położonych na boku. Wysokość mówi, jak jasny jest piksel. Jasność śladu mówi, ile pikseli w tej kolumnie ma tę wartość. Gładka ściana daje cienką, mocną linię, liście i trawa rozmyte, blade pole.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="RGB Parade: trzy wykresy obok siebie, czerwony ma płaski odcinek przyklejony do górnej krawędzi">
+          <rect x="8" y="16" width="70" height="90" fill="#141414"/><rect x="85" y="16" width="70" height="90" fill="#141414"/><rect x="162" y="16" width="70" height="90" fill="#141414"/>
+          <polyline points="8,80 24,62 36,18 56,18 66,58 78,70" style="fill:none;stroke:#ff6a5a;stroke-width:2.5"/>
+          <polyline points="85,88 101,74 113,52 133,50 143,72 155,80" style="fill:none;stroke:#6fe07a;stroke-width:2.5"/>
+          <polyline points="162,94 178,84 190,70 210,68 220,84 232,90" style="fill:none;stroke:#6fa0ff;stroke-width:2.5"/>
+          <text x="43" y="120" text-anchor="middle" font-size="10" fill="currentColor">R</text>
+          <text x="120" y="120" text-anchor="middle" font-size="10" fill="currentColor">G</text>
+          <text x="197" y="120" text-anchor="middle" font-size="10" fill="currentColor">B</text>
+          <text x="46" y="12" text-anchor="middle" font-size="10" style="fill:var(--bad)">przycięty</text>
+        </svg></figure>
+          <b>Parade: trzy kanały obok siebie</b><p>RGB Parade rysuje trzy waveformy, każdy dla jednego kanału. Widać od razu, który kanał dotknął sufitu albo podłogi i w którym miejscu kadru. Przesunięte względem siebie ślady w miejscu, które powinno być szare, to zafarb. Na szarej karcie albo białej ścianie trzy ślady powinny leżeć na tej samej wysokości.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>W Camera Raw</b> przytrzymaj Alt, przeciągając suwak Whites albo Blacks. Obraz zamieni się w mapę przycięć: widzisz tylko piksele, które dotknęły krawędzi. To waveform w wersji „na zdjęciu”.</li>
+          <li><b>W Photoshopie</b> otwórz Window → Histogram i panel Info (F8). Narzędziem Color Sampler postaw kilka punktów na skórze, niebie i cieniach. Ich liczby są obiektywne, niezależnie od tego, co pokazuje ekran.</li>
+          <li><b>W a6300</b> histogram mówi, ile jest przepalone, a zebra pokazuje, gdzie. Zebra działa więc jak waveform na żywo, tylko prostszy.</li>
+          <li><b>Porównując z referencją</b>, patrz na trzy rzeczy: jak nisko leżą cienie, jak wysoko sięgają światła i gdzie jest skóra albo główny motyw. Te trzy wysokości przeniesione na Twoje zdjęcie dadzą więcej niż kopiowanie suwaków.</li>
+          <li><b>Na telefonie</b> histogram w Lightroom mobile wystarczy do szybkiej kontroli przed publikacją: czy cienie nie spadły w zero, a skóra nie dotyka sufitu. Jeśli coś wygląda podejrzanie, sprawdź to na PC.</li>
+          <li><b>Pełny waveform</b> masz w tej lekcji i za darmo w DaVinci Resolve. Photoshop i Camera Raw go nie mają, a w Color.io sprawdź w swojej wersji.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Dobry histogram to górka pośrodku.</span><span class="real">Nie ma idealnego kształtu. Nocne miasto ma górkę po lewej, śnieg po prawej, i oba mogą być świetnie naświetlone. Histogram opisuje zdjęcie, a nie ocenia go.</span></li>
+          <li><span class="myth">Dotknięcie prawej krawędzi to zawsze błąd.</span><span class="real">Słońce, lampy i odbłyski mogą być białe bez szkody. Liczy się, co się przycięło, a to pokaże waveform albo zebra.</span></li>
+          <li><span class="myth">Jasny ślad na waveformie to jasne miejsce w kadrze.</span><span class="real">O jasności mówi wysokość. Jasność śladu mówi tylko, ile pikseli ma tę wartość.</span></li>
+          <li><span class="myth">Grzebień w histogramie znaczy, że zdjęcie jest zepsute.</span><span class="real">Puste szuflady po rozciągnięciu tonów w 8 bitach są normalne. Kłopot zaczyna się dopiero wtedy, gdy widać schodki na gładkim niebie albo skórze.</span></li>
+          <li><span class="myth">Waveform jest tylko dla filmowców.</span><span class="real">To histogram, który pamięta położenie. Przy horyzoncie, gradiencie nieba czy porównaniu z referencją pomaga fotografowi tak samo.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Histogram</td><td>LR mobile: histogram (sprawdź, gdzie go włączyć); Snapseed, VSCO: (sprawdź)</td><td>histogram w Camera Raw; Window → Histogram</td><td>(sprawdź)</td><td>histogram</td></tr>
+        <tr><td>Waveform</td><td>—</td><td>—</td><td>(sprawdź)</td><td>waveform, luma waveform</td></tr>
+        <tr><td>Trzy kanały obok siebie</td><td>—</td><td>—</td><td>(sprawdź)</td><td>RGB parade</td></tr>
+        <tr><td>Pokazanie przycięć</td><td>LR mobile: (sprawdź)</td><td>ostrzeżenia o przycięciu (U, O); Alt + suwak Whites / Blacks</td><td>(sprawdź)</td><td>clipping warning</td></tr>
+        <tr><td>Zebra w aparacie (a6300: Zebra)</td><td>—</td><td>—</td><td>—</td><td>zebra</td></tr>
+        <tr><td>Odczyt liczb w punkcie</td><td>—</td><td>panel Info i Color Sampler Tool; w Camera Raw wartości RGB pod histogramem</td><td>(sprawdź)</td><td>color sampler, readout</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd skala 0–100</h3><p>Jednostka IRE pochodzi od Institute of Radio Engineers, stowarzyszenia inżynierów, które ją ustaliło. 0 to czerń, 100 to biel w sygnale wideo. Wiele programów do gradingu do dziś opisuje waveform w procentach albo w IRE, choć pod spodem są zwykłe kody cyfrowe. 50% na waveformie to połowa skali kodów, a nie połowa światła (<a href="13-gamma.html">lekcja 13</a>).</p></div>
+        <div class="part"><h3>Dlaczego ten sam kadr ma różne histogramy</h3><p>Histogram Camera Raw jest liczony w przestrzeni z Workflow Options, histogram a6300 z podglądu JPEG, a ten w lekcji z pliku, który wczytasz. Inna przestrzeń, krzywa czy balans bieli przesuwa szuflady. Porównuj więc histogramy z tego samego miejsca łańcucha.</p></div>
+        <div class="part"><h3>Co dalej: vectorscope</h3><p>Histogram i waveform mierzą jasność. Odcień i nasycenie mierzy trzeci przyrząd z tej samej telewizyjnej rodziny, vectorscope. Pokazuje kolory na kole, a skóra ludzi każdej karnacji układa się na nim wzdłuż jednej linii (<a href="25-vectorscope.html">lekcja 25</a>).</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Suwak ekspozycji przesuwa cały ślad: <a href="04-ekspozycja.html">lekcja 4</a>. Puste szuflady po rozciągnięciu tonów: <a href="14-bity-banding.html">lekcja 14</a>. Kontrast jako krzywa widoczna na waveformie: <a href="26-krzywe.html">lekcja 26</a>. Referencja i jej wykresy: <a href="33-referencja.html">lekcja 33</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: obraz, histogram, waveform</h2>
     <div class="split">

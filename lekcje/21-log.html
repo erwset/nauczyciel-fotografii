@@ -50,6 +50,143 @@
     <p>Kasetę z Dolby odtworzoną bez dekodera słychać od razu: brzmi płasko i zbyt jasno. <b>Log bez LUT-a wygląda tak samo</b>: szaro, bez kontrastu. LUT konwersji to dekoder Dolby. Jest też druga strona: jeśli taśma była słaba, po rozprężeniu słychać jej szum. Log zapisany w 8 bitach po „rozprężeniu” pokazuje schodki, czyli banding.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Jak upchnąć kilkanaście stopni światła w szary plik</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Słoneczna ulica ma od cienia pod samochodem do białej chmury kilkanaście stopni światła. Ekran i zwykły plik do oglądania pokazują ich dużo mniej. JPG czy film w Rec.709 od razu decydują, co jest bielą, wszystko powyżej ucinają do jednego kodu, a resztę układają z kontrastem przyjemnym dla oka. Dla zdjęcia z telefonu to idealne. Dla kogoś, kto chce później sam zdecydować o wyglądzie, to strata, bo światła ponad bielą przepadają jeszcze w aparacie.</p>
+        <p>Film negatywowy nie miał tego kłopotu. Jego gęstość rośnie mniej więcej z logarytmem ekspozycji, więc negatyw z natury zapisuje bardzo szeroki zakres, a wygląd powstaje dopiero przy kopiowaniu na papier lub pozytyw. Kiedy na początku lat 90. kino zaczęło skanować negatywy do efektów komputerowych, Kodak zapisywał skany w 10-bitowym formacie log, który zachowywał ten charakter negatywu. Tak powstały pierwsze pliki log.</p>
+        <p>Cyfrowe kamery filmowe skopiowały ten pomysł. RAW wideo to ogromne pliki, więc kamera wywołuje obraz od razu, ale zapisuje go płasko, z krzywą log, i zostawia wygląd na później. Sony nazwało swoje krzywe S-Log. Z kamer kinowych trafiły one do aparatów takich jak Twoja a6300. Płacisz za to szarym, bladym podglądem i mniejszą liczbą kodów na każdy stopień.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Pięć słupków światła, każdy dwa razy wyższy od poprzedniego">
+          <line x1="14" y1="112" x2="226" y2="112" style="stroke:var(--line)"/>
+          <rect x="24" y="106" width="28" height="6" style="fill:var(--how)"/>
+          <rect x="64" y="100" width="28" height="12" style="fill:var(--how)"/>
+          <rect x="104" y="88" width="28" height="24" style="fill:var(--how)"/>
+          <rect x="144" y="64" width="28" height="48" style="fill:var(--how)"/>
+          <rect x="184" y="16" width="28" height="96" style="fill:var(--how)"/>
+          <text x="38" y="126" text-anchor="middle" font-size="10" fill="currentColor">−2</text>
+          <text x="78" y="126" text-anchor="middle" font-size="10" fill="currentColor">−1</text>
+          <text x="118" y="126" text-anchor="middle" font-size="10" fill="currentColor">0</text>
+          <text x="158" y="126" text-anchor="middle" font-size="10" fill="currentColor">+1</text>
+          <text x="198" y="126" text-anchor="middle" font-size="10" fill="currentColor">+2</text>
+          <text x="24" y="30" font-size="10" fill="currentColor">każdy stopień =</text>
+          <text x="24" y="43" font-size="10" fill="currentColor">2× więcej światła</text>
+        </svg></figure>
+          <b>Światło sceny rośnie skokami „razy dwa”</b><p>Matryca liczy fotony liniowo: stopień jaśniej to dwa razy więcej światła. Oko i ucho działają inaczej, słyszą i widzą każde podwojenie jako podobny krok. To rozjazd, który trzeba jakoś pogodzić w pliku.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krzywa obrazu do oglądania rośnie do bieli i dalej jest płaska: wszystko nad bielą ma jeden kod">
+          <line x1="24" y1="118" x2="226" y2="118" style="stroke:var(--line)"/><line x1="24" y1="118" x2="24" y2="12" style="stroke:var(--line)"/>
+          <polyline points="24,116 60,108 90,92 115,70 135,48 150,30 158,22" style="fill:none;stroke:var(--cmp3);stroke-width:2.5"/>
+          <line x1="158" y1="22" x2="224" y2="22" style="stroke:var(--bad);stroke-width:2.5"/>
+          <line x1="158" y1="22" x2="158" y2="118" style="stroke:var(--muted);stroke-dasharray:3 3"/>
+          <text x="158" y="132" text-anchor="middle" font-size="10" fill="currentColor">biel</text>
+          <text x="190" y="40" text-anchor="middle" font-size="10" style="fill:var(--bad)">nad bielą:</text>
+          <text x="190" y="52" text-anchor="middle" font-size="10" style="fill:var(--bad)">jeden kod</text>
+          <text x="30" y="20" font-size="10" fill="currentColor">kod</text>
+          <text x="90" y="132" text-anchor="middle" font-size="10" fill="currentColor">stopnie sceny →</text>
+        </svg></figure>
+          <b>Obraz do oglądania ucina nad bielą</b><p>JPG i Rec.709 mają kontrast ustawiony pod oko i kończą się na bieli. Wszystko jaśniejsze dostaje ten sam, najwyższy kod. Te dane znikają na zawsze, zanim plik opuści aparat.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Schody o równych stopniach: krzywa log daje każdemu stopniowi podobną liczbę kodów, także ponad bielą">
+          <line x1="24" y1="122" x2="226" y2="122" style="stroke:var(--line)"/><line x1="24" y1="122" x2="24" y2="10" style="stroke:var(--line)"/>
+          <polyline points="24,118 46,118 46,106 68,106 68,94 90,94 90,82 112,82 112,70 134,70 134,58 156,58 156,46 178,46 178,34 200,34 200,22 222,22" style="fill:none;stroke:var(--cmp2);stroke-width:2.5"/>
+          <circle cx="101" cy="82" r="4" fill="currentColor"/><text x="101" y="74" text-anchor="middle" font-size="10" fill="currentColor">szarość</text>
+          <circle cx="145" cy="58" r="4" fill="currentColor"/><text x="145" y="50" text-anchor="middle" font-size="10" fill="currentColor">biel</text>
+          <text x="200" y="14" text-anchor="middle" font-size="10" style="fill:var(--cmp2)">nad bielą</text>
+          <text x="125" y="136" text-anchor="middle" font-size="10" fill="currentColor">każdy stopień = podobna porcja kodów</text>
+        </svg></figure>
+          <b>Krzywa log: równa porcja kodów na stopień</b><p>Log zamienia każde podwojenie światła na taki sam przyrost kodu. Szarość ląduje nisko, biała kartka w okolicy środka skali, a nad nią zostaje miejsce na kilka stopni świateł, których JPG by nie zapisał.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Ta sama scena od czerni do białej kartki: w log zajmuje wąski zakres szarości, w obrazie do oglądania pełny zakres">
+          <defs>
+            <linearGradient id="h21a" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#161616"/><stop offset="1" stop-color="#969696"/></linearGradient>
+            <linearGradient id="h21b" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000000"/><stop offset="1" stop-color="#f3f3f3"/></linearGradient>
+          </defs>
+          <text x="20" y="24" font-size="10" fill="currentColor">log, bez rozpakowania</text>
+          <rect x="20" y="30" width="200" height="26" rx="4" fill="url(#h21a)" style="stroke:var(--line)"/>
+          <text x="20" y="80" font-size="10" fill="currentColor">obraz do oglądania</text>
+          <rect x="20" y="86" width="200" height="26" rx="4" fill="url(#h21b)" style="stroke:var(--line)"/>
+          <text x="20" y="128" font-size="10" style="fill:var(--muted)">od czerni do białej kartki</text>
+        </svg></figure>
+          <b>Dlatego log wygląda szaro</b><p>Cała zwykła scena, od czerni do białej kartki, zajmuje w pliku log mniej więcej dolne trzy piąte skali, bo górę zarezerwowano na światła. Czerń jest uniesiona, biel przygaszona. To nie wada naświetlenia, tylko sposób pakowania.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Plik log przechodzi przez transformację wyświetlania i staje się obrazem z kontrastem i łagodnym ramieniem w światłach">
+          <rect x="8" y="50" width="54" height="40" rx="5" fill="#7a7a7a" style="stroke:var(--line)"/>
+          <text x="35" y="104" text-anchor="middle" font-size="10" fill="currentColor">log</text>
+          <line x1="62" y1="70" x2="80" y2="70" stroke="currentColor"/><polygon points="85,70 79,66 79,74" fill="currentColor"/>
+          <rect x="86" y="34" width="72" height="72" rx="6" style="fill:var(--card);stroke:var(--how);stroke-width:2"/>
+          <polyline points="94,98 110,92 122,76 132,58 142,48 150,44" style="fill:none;stroke:var(--how);stroke-width:2"/>
+          <text x="122" y="28" text-anchor="middle" font-size="10" style="fill:var(--how)">LUT konwersji</text>
+          <line x1="158" y1="70" x2="172" y2="70" stroke="currentColor"/><polygon points="177,70 171,66 171,74" fill="currentColor"/>
+          <defs><linearGradient id="h21c" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="#151515"/><stop offset=".5" stop-color="#8a7a6a"/><stop offset="1" stop-color="#f4efe8"/></linearGradient></defs>
+          <rect x="178" y="50" width="54" height="40" rx="5" fill="url(#h21c)" style="stroke:var(--line)"/>
+          <text x="205" y="104" text-anchor="middle" font-size="10" fill="currentColor">ekran</text>
+          <text x="122" y="122" text-anchor="middle" font-size="10" style="fill:var(--muted)">krzywa + kolory (S-Gamut → Rec.709)</text>
+        </svg></figure>
+          <b>Transformacja wyświetlania rozpakowuje</b><p>LUT konwersji robi trzy rzeczy naraz: rozciąga środek do normalnego kontrastu, łagodnie zagina światła ponad bielą (zamiast je ucinać) i tłumaczy szeroki gamut Sony na przestrzeń ekranu. Dopiero teraz obraz jest gotowy do oglądania.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Kolejność w Color.io: plik log, wejście, grading, wyjście, ekran">
+          <rect x="4" y="54" width="42" height="32" rx="5" style="fill:var(--card);stroke:var(--line)"/><text x="25" y="74" text-anchor="middle" font-size="10" fill="currentColor">log</text>
+          <rect x="54" y="54" width="44" height="32" rx="5" style="fill:var(--card);stroke:var(--line)"/><text x="76" y="74" text-anchor="middle" font-size="10" fill="currentColor">wejście</text>
+          <rect x="106" y="46" width="52" height="48" rx="6" style="fill:var(--card);stroke:var(--how);stroke-width:2.5"/><text x="132" y="74" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--how)">grading</text>
+          <rect x="166" y="54" width="44" height="32" rx="5" style="fill:var(--card);stroke:var(--line)"/><text x="188" y="74" text-anchor="middle" font-size="10" fill="currentColor">wyjście</text>
+          <polygon points="52,70 46,66 46,74" fill="currentColor"/><polygon points="104,70 98,66 98,74" fill="currentColor"/><polygon points="164,70 158,66 158,74" fill="currentColor"/><polygon points="236,70 210,62 210,78" style="fill:var(--muted)"/>
+          <text x="76" y="104" text-anchor="middle" font-size="10" style="fill:var(--muted)">S-Log2</text>
+          <text x="188" y="104" text-anchor="middle" font-size="10" style="fill:var(--muted)">sRGB</text>
+          <text x="120" y="30" text-anchor="middle" font-size="10" fill="currentColor">technika – Twój styl – technika</text>
+        </svg></figure>
+          <b>Styl wchodzi pomiędzy</b><p>W Color.io wejście rozpakowuje log do przestrzeni roboczej programu, wyjście tłumaczy wynik na ekran. Twój look siedzi pomiędzy. Dlatego panele działają tak samo na S-Log2 i na JPG z telefonu: każdy plik najpierw trafia do wspólnej przestrzeni.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>ARW przy włączonym S-Log2</b> nie jest logiem. Camera Raw pokaże go normalnie. Zmienia się tylko to, co widzisz w aparacie: płaski podgląd i ściśnięty histogram. Oceniaj ekspozycję zebrą albo wyłącz profil do zdjęć (<a href="24-histogram-waveform.html">lekcja 24</a>).</li>
+          <li><b>Twój „flat” z Camera Raw to nie log</b>, tylko zwykły obraz z małym kontrastem w Adobe RGB. W Color.io wybierasz dla niego przestrzeń pliku, a nie Sony S-Log. Inaczej Color.io rozpakuje coś, co nie było spakowane.</li>
+          <li><b>Film z a6300 w S-Log2</b> to 8 bitów. Rozpakowuj go w 16-bitowym dokumencie i nie dokładaj mocnego kontrastu, zanim nie zrobi tego LUT.</li>
+          <li><b>S23+</b>: JPG z telefonu jest gotowy do oglądania, a DNG jest liniowy. Żaden z nich nie jest logiem, więc w Color.io nie wybierasz dla nich krzywej kamery.</li>
+          <li><b>Diagnoza po wyglądzie</b>: obraz przesadnie kontrastowy i przesycony zwykle znaczy, że rozpakowano coś, co logiem nie było, albo zrobiono to dwa razy. Obraz szary i bez kontrastu znaczy, że rozpakowania zabrakło.</li>
+          <li><b>Kolejność zawsze ta sama</b>: najpierw techniczne rozpakowanie, potem styl, na końcu tłumaczenie na ekran.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Log daje matrycy więcej dynamiki.</span><span class="real">Matryca łapie tyle, ile łapie. Log pozwala tylko zapisać w pliku więcej z tego, co złapała, zamiast uciąć to przy bieli.</span></li>
+          <li><span class="myth">Log to prawie RAW.</span><span class="real">RAW to surowe, liniowe odczyty sprzed demozaikowania i balansu bieli. Log to już wywołany obraz, tylko z inną krzywą. Balans bieli i odszumianie są w nim wpieczone.</span></li>
+          <li><span class="myth">LUT S-Log2 → Rec.709 to gotowy look.</span><span class="real">To techniczne rozpakowanie, jak dekoder Dolby. Styl dokładasz po nim albo zamiast niego używasz LUT-a kreatywnego zrobionego dla S-Log2.</span></li>
+          <li><span class="myth">Im bardziej płaski plik, tym lepszy do gradingu.</span><span class="real">Płaskość to koszt, nie zaleta. W 8 bitach każdy stopień dostaje mniej kodów i po rozpakowaniu widać schodki. Płaski ma sens tylko wtedy, gdy ratuje światła, których inaczej by nie było.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Krzywa log</td><td>—</td><td>— (tylko przez LUT w warstwie Color Lookup)</td><td>input color space: Sony S-Log i inne krzywe kamer</td><td>log curve, log encoding</td></tr>
+        <tr><td>Log w a6300</td><td>—</td><td>—</td><td>—</td><td>Picture Profile (PP7 = S-Log2)</td></tr>
+        <tr><td>Szeroki gamut kamery</td><td>—</td><td>—</td><td>(sprawdź, jak nazywa S-Gamut)</td><td>S-Gamut, camera gamut</td></tr>
+        <tr><td>Rozpakowanie na ekran</td><td>—</td><td>Color Lookup z LUT-em log → Rec.709</td><td>output color space</td><td>display transform, technical LUT</td></tr>
+        <tr><td>Obraz „sceny”, jeszcze nie do oglądania</td><td>—</td><td>—</td><td>—</td><td>scene-referred</td></tr>
+        <tr><td>Obraz gotowy do oglądania</td><td>każde zdjęcie z galerii</td><td>JPG, TIFF po Camera Raw</td><td>wynik eksportu</td><td>display-referred</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Krzywa H&amp;D: log od XIX wieku</h3><p>W 1890 r. Ferdinand Hurter i Vero Charles Driffield opisali, jak gęstość negatywu zależy od ekspozycji. Na wykresie z logarytmem ekspozycji na osi poziomej środek krzywej jest prawie prostą linią. Krzywe log w kamerach naśladują właśnie ten prosty odcinek, a „ramię” i „stopę” zostawiają na później, dla transformacji wyświetlania.</p></div>
+        <div class="part"><h3>Biel to nie koniec świateł</h3><p>Biała kartka odbija ok. 90% światła i to jest „biel” w umowie wideo. Odbłysk słońca na szybie, lampa w kadrze czy jasne niebo mogą być kilka stopni jaśniejsze. Log rezerwuje na nie miejsce, a transformacja wyświetlania decyduje, jak łagodnie je zgiąć. To dlatego ramię w światłach wygląda „filmowo”, a ucięcie przy 255 cyfrowo.</p></div>
+        <div class="part"><h3>Logi w Color.io</h3><p>Na liście przestrzeni Color.io obok krzywych kamer są Cineon i ACEScct. To też krzywe logarytmiczne, ale służą jako wygodne przestrzenie do gradingu: krok suwaka znaczy w nich tyle samo w cieniach i w światłach, jak ruch o stopień. Nie musisz z nich korzystać, ale teraz wiesz, czym są.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Naświetlanie pod log: <a href="09-pomiar-ettr-slog.html">lekcja 9</a>. RAW jako drugi „nie do oglądania” format: <a href="12-raw.html">lekcja 12</a>. Krzywa gamma jako łagodny kuzyn logu: <a href="13-gamma.html">lekcja 13</a>. Jak zbudowany jest LUT, który rozpakowuje log: <a href="22-lut.html">lekcja 22</a>. Ramię w światłach w emulacji filmu: <a href="31-emulacja-filmu.html">lekcja 31</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Zobacz: log, log z LUT-em i zwykłe Rec.709 obok siebie</h2>
     <div class="split">

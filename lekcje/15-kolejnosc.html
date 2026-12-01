@@ -52,6 +52,133 @@
     <p><b>Kolor i grading</b> to kompresor i mastering. Kompresor wstawiony przed korektorem reaguje na wszystko, co dostał, także na syk. Mocny kontrast i nasycenie przed odszumianiem robią to samo: podbijają szum, zanim ktokolwiek go usunął.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Dlaczego każdy krok musi wiedzieć, co dostał od poprzedniego</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Przez większość historii fotografii nikt nie musiał myśleć o kolejności. Film miał ziarno, a nie szum, a ostrość brała się z obiektywu i papieru. Jedna z niewielu sztuczek ciemniowych na ostrość nazywała się <i>unsharp mask</i>: do negatywu przykładano jego lekko rozmytą kopię i krawędzie nabierały kontrastu. Stąd dziwna nazwa filtra w Photoshopie: „maska nieostra”.</p>
+        <p>Aparat cyfrowy zrobił z tego taśmę produkcyjną. Procesor w a6300 i w S23+ robi wszystko sam, w stałej kolejności ustalonej przez inżynierów: odejmuje poziom czerni, balansuje biel, składa kolory z mozaiki Bayera, odszumia, nakłada kolor i krzywą, wyostrza i dopiero wtedy kompresuje do JPEG-a. Ty dostajesz gotowy wynik i nie widzisz, w jakiej kolejności powstał.</p>
+        <p>Kiedy zaczynasz od RAW-u, tę taśmę przejmujesz Ty. Masz do dyspozycji trzy programy i każdy ma inne zasady. Jeśli ustawisz kroki źle, dostajesz znane objawy: „chrupiący” szum, który wygląda jak piasek, jasne obwódki wokół ziaren, plastikową skórę po zbyt mocnym odszumianiu albo ziarno z looku, które ktoś potem wyostrzył na żyletki.</p>
+        <p>Nie ma tu jednej magicznej kolejności dla wszystkich narzędzi. Jest zasada: każdy krok powinien dostać materiał, na który był projektowany. Odszumianie potrzebuje szumu w jego naturalnej postaci. Ostrzenie potrzebuje czystych krawędzi. Grading potrzebuje czystego obrazu, a ziarno i ostrzenie wyjściowe potrzebują gotowego obrazu w docelowym rozmiarze.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Przekrój przez krawędź: gładki schodek i ten sam schodek z szumem">
+          <path d="M20 100H110L130 40H222" fill="none" style="stroke:var(--muted)" stroke-dasharray="4 3"/>
+          <path d="M20 100L26 96L32 104L38 98L44 103L50 95L56 101L62 98L68 106L74 97L80 102L86 95L92 103L98 99L104 104L110 97L118 70L126 44L132 37L138 45L144 36L150 43L156 38L162 46L168 35L174 42L180 39L186 47L192 36L198 41L204 37L210 45L216 38L222 42" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <text x="20" y="126" font-size="10" fill="currentColor">kreski: scena · kolor: zapis matrycy</text>
+        </svg></figure>
+          <b>Matryca: obraz i szum razem</b><p>Na wysokim ISO każdy piksel ma przypadkowe wahanie. Leży ono w tym samym zakresie drobnych szczegółów co faktura materiału albo rzęsy. W RAW-ie szum jest jeszcze „surowy”: drobny, przypadkowy i niczym nie wzmocniony.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Szare pole z kolorowymi plamkami szumu koloru i drobnym ziarnem jasności">
+          <rect x="20" y="20" width="200" height="90" rx="6" fill="currentColor" fill-opacity=".12"/>
+          <circle cx="50" cy="45" r="9" fill="#e5484d" fill-opacity=".45"/><circle cx="95" cy="80" r="11" fill="#30a46c" fill-opacity=".45"/><circle cx="140" cy="40" r="8" fill="#3e7bfa" fill-opacity=".45"/><circle cx="185" cy="78" r="10" fill="#e5484d" fill-opacity=".4"/><circle cx="70" cy="95" r="7" fill="#3e7bfa" fill-opacity=".45"/><circle cx="170" cy="45" r="7" fill="#30a46c" fill-opacity=".45"/>
+          <g fill="currentColor" fill-opacity=".55"><circle cx="35" cy="30" r="1.5"/><circle cx="62" cy="62" r="1.5"/><circle cx="83" cy="35" r="1.5"/><circle cx="110" cy="58" r="1.5"/><circle cx="125" cy="95" r="1.5"/><circle cx="152" cy="68" r="1.5"/><circle cx="200" cy="30" r="1.5"/><circle cx="205" cy="100" r="1.5"/><circle cx="45" cy="78" r="1.5"/><circle cx="130" cy="25" r="1.5"/></g>
+          <text x="120" y="128" font-size="10" fill="currentColor" text-anchor="middle">duże plamy koloru, drobne ziarno jasności</text>
+        </svg></figure>
+          <b>Szum ma dwie twarze</b><p>Po złożeniu kolorów z mozaiki Bayera szum rozpada się na dwie części. Szum koloru tworzy większe, kolorowe plamy. Szum jasności to drobne ziarno. Oko słabo widzi drobne szczegóły koloru, a bardzo dobrze drobne szczegóły jasności. Dlatego te dwie części traktuje się osobno.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Dwa paski: szum koloru usunięty prawie w całości, szum jasności tylko częściowo">
+          <text x="20" y="30" font-size="11" fill="currentColor">szum koloru</text>
+          <rect x="20" y="38" width="200" height="16" rx="4" fill="none" stroke="currentColor"/>
+          <rect x="20" y="38" width="185" height="16" rx="4" style="fill:var(--how)"/>
+          <text x="20" y="82" font-size="11" fill="currentColor">szum jasności</text>
+          <rect x="20" y="90" width="200" height="16" rx="4" fill="none" stroke="currentColor"/>
+          <rect x="20" y="90" width="95" height="16" rx="4" style="fill:var(--how)"/>
+          <text x="220" y="126" font-size="10" fill="currentColor" text-anchor="end">ile usuwasz</text>
+        </svg></figure>
+          <b>Odszumianie: najpierw kolor, potem jasność</b><p>Szum koloru można usunąć prawie w całości, bo prawie nic nie kosztuje. Szum jasności usuwa się ostrożnie: każde wygładzenie zabiera też trochę faktury. Lepiej zostawić drobne, równe ziarno, niż zrobić z twarzy wosk.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krawędź po wyostrzeniu: przed skokiem ciemny dołek, za nim jasny garb">
+          <path d="M20 100H105L125 40H222" fill="none" style="stroke:var(--muted)" stroke-dasharray="4 3"/>
+          <path d="M20 100H90Q100 100 104 114L114 70L124 24Q130 36 145 40H222" fill="none" style="stroke:var(--how)" stroke-width="2.5"/>
+          <text x="128" y="18" font-size="10" fill="currentColor">jaśniej przy krawędzi</text>
+          <text x="20" y="128" font-size="10" fill="currentColor">ciemniej przy krawędzi</text>
+        </svg></figure>
+          <b>Ostrzenie: kontrast przy krawędziach</b><p>Ostrzenie nie dodaje szczegółów. Przy każdej krawędzi przyciemnia ciemną stronę i rozjaśnia jasną, więc przejście wydaje się bardziej strome. Robi to z każdą krawędzią, także z krawędzią ziarenka szumu. Dlatego dostaje obraz już odszumiony.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krzywa S rozciąga cienie i środek, a z nimi resztki szumu">
+          <path d="M30 120H225M30 120V12" fill="none" style="stroke:var(--muted)"/>
+          <path d="M30 120L220 20" fill="none" style="stroke:var(--line)" stroke-dasharray="4 3"/>
+          <path d="M30 120C90 118 100 30 220 20" fill="none" style="stroke:var(--how)" stroke-width="2.5"/>
+          <path d="M70 120V96M78 120V96" fill="none" style="stroke:var(--warn)"/>
+          <path d="M30 108H70M30 90H78" fill="none" style="stroke:var(--warn)" stroke-dasharray="2 2"/>
+          <text x="90" y="112" font-size="10" fill="currentColor">wąskie wahanie →</text>
+          <text x="90" y="124" font-size="10" fill="currentColor">szerokie wahanie</text>
+        </svg></figure>
+          <b>Kolor i kontrast rozciągają resztki</b><p>Kontrast, podniesione cienie i nasycenie mnożą różnice między sąsiednimi pikselami. Jeśli szum został, zostanie wzmocniony razem z obrazem. Na czystym materiale te same suwaki zmieniają tylko wygląd.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Duży kadr zmniejszony do rozmiaru na Instagram, potem ostrzenie wyjściowe i ziarno">
+          <rect x="15" y="25" width="100" height="75" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text x="65" y="66" font-size="10" fill="currentColor" text-anchor="middle">6000 px</text>
+          <path d="M122 62H140" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M135 57L141 62L135 67" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="150" y="40" width="60" height="45" rx="4" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <g fill="currentColor" fill-opacity=".5"><circle cx="160" cy="50" r="1.2"/><circle cx="175" cy="60" r="1.2"/><circle cx="190" cy="48" r="1.2"/><circle cx="200" cy="72" r="1.2"/><circle cx="168" cy="76" r="1.2"/><circle cx="185" cy="80" r="1.2"/><circle cx="197" cy="58" r="1.2"/></g>
+          <text x="180" y="100" font-size="10" fill="currentColor" text-anchor="middle">1080 px</text>
+          <text x="120" y="124" font-size="10" fill="currentColor" text-anchor="middle">zmniejsz → wyostrz lekko → ziarno</text>
+        </svg></figure>
+          <b>Na końcu: rozmiar, ostrzenie wyjściowe, ziarno</b><p>Zmniejszenie zdjęcia uśrednia piksele i lekko je zmiękcza. Dlatego drugie, delikatne ostrzenie robi się pod docelowy rozmiar. Ziarno z looku dodajesz po nim, bo inaczej ostrzenie zrobi z niego ostry piasek.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>a6300 na ISO 3200–6400</b>: w Camera Raw zacznij od suwaka Color, dopiero potem ostrożnie Luminance. Oceniaj w 100%, na fragmencie z cieniem i z drobną fakturą.</li>
+          <li><b>JPG z S23+</b> jest już odszumiony i wyostrzony przez telefon, często mocno. Nie odszumiaj go drugi raz i nie dokładaj dużego ostrzenia, bo wyjdą obwódki.</li>
+          <li><b>Minolty na pełnym otworze</b> mają miękki, świecący rysunek. To cecha szkła, a nie brak ostrzenia. Próba „wyostrzenia” jej do zera podbija tylko szum i obwódki.</li>
+          <li>Suwaki <b>Clarity</b> i <b>Texture</b> w Camera Raw (Struktura w Snapseedzie, Przejrzystość w LR mobile) to też rodzaj ostrzenia, tylko w szerszym zakresie. Traktuj je jak ostrzenie: na odszumionym obrazie i z umiarem.</li>
+          <li>W Snapseedzie możesz otworzyć stos zmian i poprawić wcześniejszy krok. Tak samo myśl o filtrach inteligentnych w PS: zmieniasz ustawienia, a nie ich miejsce w kolejce.</li>
+          <li>Na Instagram: najpierw zmniejsz do docelowej szerokości, potem lekko wyostrz i dopiero wtedy zapisz.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Ostrzenie odzyska szczegóły z poruszonego albo nietrafionego zdjęcia.</span><span class="real">Ostrzenie tylko podbija kontrast krawędzi, które już są. Detalu, którego nie zarejestrowano, nie dorobi.</span></li>
+          <li><span class="myth">Odszumianie na maksimum daje najczystsze zdjęcie.</span><span class="real">Daje gładkie, ale woskowe. Drobny, równy szum jasności wygląda naturalnie, a jego całkowite usunięcie zabiera fakturę skóry i materiałów.</span></li>
+          <li><span class="myth">Szum koloru i szum jasności usuwa się tak samo.</span><span class="real">Szum koloru można zdjąć mocno i prawie nic nie stracić. Szum jasności kosztuje detal, więc tu zawsze szukasz kompromisu.</span></li>
+          <li><span class="myth">Ziarno z presetu to to samo co szum z matrycy.</span><span class="real">Ziarno jest równe, ma wybraną wielkość i zwykle nie ma koloru. Szum z matrycy jest kolorowy, nierówny i najmocniejszy w cieniach.</span></li>
+          <li><span class="myth">Im wcześniej wyostrzysz, tym lepiej.</span><span class="real">Na początku tylko lekko. Mocne ostrzenie ma sens pod konkretny rozmiar, bo zmniejszenie i tak zmienia wygląd krawędzi.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names">
+        <thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead>
+        <tbody>
+          <tr><td>Odszumianie jasności</td><td>Snapseed: —; LR mobile: Detail › Noise Reduction; VSCO (sprawdź)</td><td>ACR: Detail › Noise Reduction; PS: Filter › Noise › Reduce Noise</td><td>— (sprawdź)</td><td>luminance noise reduction</td></tr>
+          <tr><td>Odszumianie koloru</td><td>LR mobile: Color Noise Reduction</td><td>ACR: Detail › Color</td><td>— (sprawdź)</td><td>color (chroma) noise reduction</td></tr>
+          <tr><td>Wyostrzanie</td><td>Snapseed: Details › Sharpening; LR mobile: Detail › Sharpening; VSCO: Sharpen</td><td>ACR: Detail › Sharpening; PS: Smart Sharpen, Unsharp Mask</td><td>Texture › Acutance (sprawdź)</td><td>sharpening</td></tr>
+          <tr><td>Ochrona gładkich miejsc przed ostrzeniem</td><td>LR mobile: Masking</td><td>ACR: Masking (z Alt)</td><td>—</td><td>sharpening mask</td></tr>
+          <tr><td>Kontrast średnich szczegółów</td><td>Snapseed: Structure; LR mobile: Clarity, Texture</td><td>ACR: Clarity, Texture</td><td>— (sprawdź)</td><td>clarity, local contrast</td></tr>
+          <tr><td>Kolejność kroków</td><td>Snapseed: stos zmian; LR mobile: stała</td><td>ACR: stała; PS: warstwy od dołu do góry</td><td>stała kolejność paneli</td><td>processing order, pipeline</td></tr>
+          <tr><td>Ziarno</td><td>LR mobile: Grain; VSCO: Grain</td><td>ACR: Effects › Grain</td><td>Texture</td><td>grain</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Maska nieostra z ciemni</h3>
+          <p>W ciemni kopiowano negatyw na film, przez lekko rozmyty kontakt. Powstawał blady, nieostry pozytyw. Złożony z oryginałem osłabiał duże plamy tonów, a krawędzie zostawiał, więc odbitka wyglądała na ostrzejszą. Cyfrowy filtr robi to samo: odejmuje rozmytą kopię i zostaje sama „krawędź”. Suwak Radius to w gruncie rzeczy to, jak mocno była rozmyta tamta kopia.</p>
+        </div>
+        <div class="part"><h3>Dlaczego kolor można rozmyć bezkarnie</h3>
+          <p>Oko rozróżnia dużo drobniejsze szczegóły jasności niż koloru. Korzystają z tego JPEG i wideo: kolor zapisują w mniejszej rozdzielczości niż jasność, a my tego nie widzimy. Odszumianie koloru wykorzystuje tę samą lukę. Rozdzielenie jasności i koloru na osobne kanały to pomysł z <a href="17-rgb-hsl-lab.html">lekcji 17</a> (Lab).</p>
+        </div>
+        <div class="part"><h3>Taśma w telefonie</h3>
+          <p>Telefon nie odszumia jednej klatki, tylko składa kilka zdjęć zrobionych jedno po drugim. Uśrednienie klatek usuwa szum, zanim ktokolwiek ruszy suwak, i dlatego zdjęcia z S23+ są czyste mimo małej matrycy (<a href="10-telefon-obliczeniowa.html">lekcja 10</a>). Ceną bywa wygładzona faktura w cieniach.</p>
+        </div>
+        <div class="part"><h3>Powiązania</h3>
+          <p>Skąd szum i czemu rośnie w cieniach: <a href="05-iso-szum.html">lekcja 5</a>. Mozaika, z której biorą się kolorowe plamy: <a href="02-bayer.html">lekcja 2</a>. Ziarno jako część looku: <a href="31-emulacja-filmu.html">lekcja 31</a>. Rozmiar i ostrzenie na sieć: <a href="34-eksport.html">lekcja 34</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Zobacz: ta sama zaszumiona scena, trzy kolejności obok siebie</h2>
     <div class="split">

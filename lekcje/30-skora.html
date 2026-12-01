@@ -64,6 +64,114 @@
     <p>W Lightroom mobile skórę pilnujesz w panelu Kolor, w mikserze barw (Mix), suwakami kanału pomarańczowego. W VSCO robi się to narzędziem HSL. W Snapseedzie nie ma suwaków dla pojedynczych barw, ale w stosie edycji możesz pędzlem zamalować, gdzie dany krok ma działać, i zdjąć go z twarzy.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Skąd skóra bierze kolor i jak look ją z niego spycha</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Kolory pamięciowe opisali badacze percepcji w połowie XX wieku. Prosili ludzi, żeby z próbnika wybrali z pamięci kolor nieba, trawy czy skóry, i porównywali to z kolorem zmierzonym. Wyszło, że pamiętamy je inaczej, zwykle czyściej i mocniej. Branża fotograficzna znała to wcześniej z praktyki: odbitka z idealnie wiernym niebem sprzedawała się gorzej niż ta z niebem odrobinę ładniejszym.</p>
+        <p>Skóra była najważniejsza, bo to ona sprzedawała zdjęcia. Laboratoria ustawiały maszyny do odbitek według wzorcowych zdjęć kobiecej twarzy; w Kodaku nazywano je „Shirley cards”. Przez dziesięciolecia wzorem była jasna karnacja, więc ciemniejsza skóra wychodziła na odbitkach źle: za ciemno, bez rysunku. Poprawa przyszła dopiero, gdy na kartach pojawiły się twarze o różnych karnacjach. To dobra lekcja: kolor skóry w zdjęciu nie jest „sam z siebie”, zależy od tego, do czego ktoś stroił proces.</p>
+        <p>Dziś problem wraca w innej postaci. Look w Color.io, preset w VSCO albo Color Match przesuwa kolory całego kadru jednym ruchem. Dla nieba i trawy margines jest szeroki, dla skóry wąski. Ruch, który pięknie zabarwił tło, potrafi zepchnąć twarz w zieleń. Żeby to kontrolować, trzeba wiedzieć, skąd skóra bierze kolor i jak ją od looku odgrodzić.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Przekrój skóry: część światła odbija się od powierzchni, reszta wnika, rozprasza się i wychodzi obok">
+          <rect x="10" y="50" width="220" height="24" fill="#e9bd9b" opacity=".7"/><rect x="10" y="74" width="220" height="50" fill="#d98f80" opacity=".55"/>
+          <path d="M40 10L80 50" stroke="currentColor" stroke-width="2"/><path d="M80 50L112 18" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+          <path d="M80 50L96 78L118 70L134 92L150 64L162 50L196 14" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+          <g font-size="10" fill="currentColor"><text x="10" y="40">światło</text><text x="114" y="16">odblask</text><text x="168" y="40">wychodzi obok,</text><text x="168" y="52">już zabarwione</text><text x="14" y="66">naskórek: melanina</text><text x="14" y="118">skóra właściwa: krew</text></g>
+        </svg></figure>
+          <b>Światło wchodzi pod skórę</b><p>Skóra nie jest farbą na powierzchni. Część światła odbija się od wierzchu, ale większość wnika na ułamek milimetra, rozprasza się i wychodzi obok. Po drodze dwa barwniki zabierają swoje: melanina, brązowa, i hemoglobina we krwi, czerwona.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy karnacje, jasna, średnia i ciemna, trafiają na tę samą linię na tarczy w różnych odległościach">
+          <rect x="12" y="14" width="30" height="30" fill="#f1c7a8"/><rect x="12" y="54" width="30" height="30" fill="#c48a62"/><rect x="12" y="94" width="30" height="30" fill="#6b4430"/>
+          <circle cx="170" cy="72" r="52" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M170 72L141.7 28.4" style="stroke:var(--accent)" stroke-dasharray="4 3"/>
+          <g style="stroke:var(--muted)" fill="none"><path d="M46 29C100 29 140 64 163 61"/><path d="M46 69C100 69 130 52 157 52"/><path d="M46 109C110 109 130 46 152 44"/></g>
+          <circle cx="164" cy="62" r="4.5" fill="#f1c7a8" stroke="currentColor"/><circle cx="158" cy="53" r="4.5" fill="#c48a62" stroke="currentColor"/><circle cx="152" cy="44" r="4.5" fill="#6b4430" stroke="currentColor"/>
+          <g font-size="10" fill="currentColor"><text x="150" y="134">jedna linia</text></g>
+        </svg></figure>
+          <b>Melanina głównie przyciemnia</b><p>Melanina pochłania światło w całym widmie, najmocniej krótkie, niebieskie fale. Więcej melaniny oznacza przede wszystkim mniej światła, a odcień zmienia się tylko trochę. Stąd linia: karnacje różnią się jasnością i nasyceniem, a kąt na tarczy zostaje podobny.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Pasek widma od niebieskiego do czerwonego; krew pochłania niebieskie i zielone, czerwone wraca">
+          <defs><linearGradient id="how30spec" x1="0" x2="1"><stop offset="0" stop-color="#4a3bd0"/><stop offset=".25" stop-color="#2f8ee0"/><stop offset=".45" stop-color="#3fbf5a"/><stop offset=".62" stop-color="#e0d040"/><stop offset=".8" stop-color="#f08a30"/><stop offset="1" stop-color="#d63a30"/></linearGradient></defs>
+          <rect x="20" y="40" width="200" height="26" fill="url(#how30spec)"/>
+          <path d="M28 34V72M60 34V72M100 34V72M124 34V72" style="stroke:var(--bad)" stroke-width="3" opacity=".9"/>
+          <path d="M190 74V100" stroke="currentColor" stroke-width="1.5"/><path d="M186 100l4 8 4-8z" fill="currentColor"/>
+          <g font-size="10" fill="currentColor"><text x="20" y="28">krew zjada niebieskie i zielone</text><text x="150" y="122">czerwone wraca</text><text x="20" y="86">krótkie fale</text></g>
+        </svg></figure>
+          <b>Krew dodaje czerwieni</b><p>Hemoglobina pochłania głównie niebieskie i zielone światło, a czerwone przepuszcza. To ona daje rumieniec, różowe usta i czerwony nos na mrozie. Gdy look przesuwa skórę w stronę zieleni, odbieramy to jak brak krwi, czyli chorobę.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Twarz w ciepłym świetle wychodzi za pomarańczowa, po korekcji balansu wraca na swoje miejsce">
+          <circle cx="40" cy="62" r="26" fill="#e8a86a"/><circle cx="190" cy="62" r="26" fill="#d9a98c"/>
+          <path d="M76 62H150" stroke="currentColor" stroke-width="1.5"/><path d="M150 58l7 4-7 4z" fill="currentColor"/>
+          <g font-size="10" fill="currentColor"><text x="10" y="108">żarówka: za ciepło</text><text x="86" y="52">korekcja</text><text x="160" y="108">punkt startu</text></g>
+        </svg></figure>
+          <b>Balans bieli ustawia punkt startu</b><p>Matryca widzi skórę razem z kolorem światła. Żarówka przesuwa ją w żółć i pomarańcz, cień pod niebem w błękit. Po korekcji (lekcja 27) skóra wraca w okolice linii. Bez korekcji look zaczyna od złego miejsca.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Look obraca odcienie i spycha punkt skóry z linii w stronę żółci">
+          <circle cx="120" cy="72" r="56" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M120 72L89.5 25" style="stroke:var(--accent)" stroke-width="1.5"/>
+          <circle cx="98.2" cy="38.5" r="5" fill="#d9a98c" stroke="currentColor"/>
+          <path d="M98.2 38.5A40 40 0 0 0 87 50" fill="none" style="stroke:var(--bad)" stroke-width="2"/>
+          <circle cx="84" cy="54" r="5" fill="#c9b36a" stroke="currentColor"/>
+          <g font-size="10" fill="currentColor"><text x="14" y="22">linia skóry</text><text x="10" y="76">po looku:</text><text x="10" y="88">w stronę żółci</text></g>
+        </svg></figure>
+          <b>Look obraca i rozciąga kolory</b><p>Separacja, zielony film czy ciepły preset przesuwają odcienie całego kadru. Skóra nie ma taryfy ulgowej: jeśli biegun looku leży kilkanaście stopni obok, twarz idzie za nim, a turkus dolany do cieni trafia w ciemną karnację.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Klin wokół linii skóry: piksele w klinie dostają z powrotem oryginał, piksele poza nim dostają look">
+          <circle cx="120" cy="72" r="56" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M120 72L102.7 18.7A56 56 0 0 0 78.4 34.5Z" style="fill:var(--ok)" opacity=".3"/>
+          <path d="M120 72L89.5 25" style="stroke:var(--accent)" stroke-width="1.5"/>
+          <circle cx="100" cy="42" r="4.5" style="fill:var(--ok)"/><circle cx="150" cy="100" r="4.5" style="fill:var(--warn)"/><circle cx="160" cy="54" r="4.5" style="fill:var(--warn)"/>
+          <g font-size="10" fill="currentColor"><text x="10" y="20">w klinie: oryginał</text><text x="168" y="104">poza: look</text></g>
+        </svg></figure>
+          <b>Ochrona to maska po odcieniu</b><p>Program sprawdza każdy piksel: czy jego kąt leży blisko linii i czy ma trochę koloru. Jeśli tak, dostaje z powrotem więcej oryginału. Tę samą maskę robi w Camera Raw Range Mask: Color, a w Photoshopie Color Range.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Kąt zostaw, nasycenie i jasność dostrajaj.</b> Look może skórę przyciemnić, rozjaśnić albo lekko zgasić. Przesunięcie kąta zostaw na koniec i tylko o kilka stopni. W Camera Raw sięgasz więc najpierw po Orange Saturation i Luminance, a dopiero potem po Hue.</li>
+          <li><b>Sprawdź każdą twarz osobno.</b> Gdy w kadrze są dwie osoby o różnych karnacjach, ten sam look działa na nie różnie, co widać w widgecie na sześciu karnacjach.</li>
+          <li><b>Oglądaj skórę na 100%.</b> Średni kąt może być dobry, a twarz i tak plamista: zielonkawe cienie i pomarańczowe światła uśredniają się do „poprawnej” wartości.</li>
+          <li><b>Nie każde odchylenie to wina looku.</b> Podkład, róż, odbicie od trawy pod brodą czy neon za plecami naprawdę zmieniają kolor skóry. Zdecyduj, co zostawić jako klimat.</li>
+          <li><b>JPG z telefonu często ma już własną obróbkę twarzy.</b> Telefony lubią wygładzać i ocieplać skórę. Jeśli twarz z S23+ wygląda „plastikowo” jeszcze przed lookiem, sprawdź ustawienia aparatu albo pracuj na DNG.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Ciemna skóra potrzebuje cieplejszego balansu.</span><span class="real">Balans ustawia się na szarości, nie na skórze. Ciemna karnacja leży na tej samej linii co jasna, a dodatkowe ciepło robi z niej pomarańcz.</span></li>
+          <li><span class="myth">Ładna skóra to bardziej nasycona skóra.</span><span class="real">Skóra leży blisko środka tarczy. Kilka punktów nasycenia więcej daje opaleniznę z puszki szybciej niż w jakimkolwiek innym kolorze.</span></li>
+          <li><span class="myth">Skoro skóra jest na linii, to jest dobrze.</span><span class="real">Kąt to jedno. Skóra może leżeć na linii i być za jasna, za ciemna, przesycona albo plamista. Linia mówi tylko o odcieniu.</span></li>
+          <li><span class="myth">Mocny look zawsze psuje twarze.</span><span class="real">Look może bardzo dużo, dopóki skóra trzyma kąt. Mocny teal &amp; orange z ochroną skóry wygląda naturalniej niż delikatny zielony film bez niej.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Kanał barwy skóry</td><td>Snapseed: —; LR: Mix, kanał pomarańczowy; VSCO: HSL</td><td>HSL/Color → Orange</td><td>Refraction, punkt pomarańczowy</td><td>Orange channel, skin tones</td></tr>
+        <tr><td>Maska po kolorze</td><td>Snapseed: tylko pędzel w stosie edycji; LR: (sprawdź)</td><td>Range Mask: Color (ACR 13.2); Select → Color Range → Skin Tones (PS)</td><td>—</td><td>Color range, qualifier</td></tr>
+        <tr><td>Wykrywanie twarzy w masce</td><td>—</td><td>Color Range: Detect Faces</td><td>—</td><td>Face detection</td></tr>
+        <tr><td>Jasność według odcienia</td><td>LR: Mix, suwak luminancji; VSCO: HSL (sprawdź)</td><td>HSL/Color → Luminance</td><td>Radiance Curve</td><td>Hue vs luminance</td></tr>
+        <tr><td>Linia skóry</td><td>—</td><td>—</td><td>(sprawdź)</td><td>Skin tone line</td></tr>
+        <tr><td>Kolory pamięciowe</td><td>—</td><td>—</td><td>—</td><td>Memory colors</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Dlaczego skóra wygląda miękko</h3><p>Światło, które wnika pod skórę i wychodzi obok, rozmywa drobne cienie. To dlatego skóra ma charakterystyczną miękkość i lekką poświatę na krawędziach w kontrze, a woskowa figura czy plastik jej nie mają. W grafice 3D to zjawisko ma nazwę <i>subsurface scattering</i> i bez niego twarze wyglądają jak z gumy. W fotografii działa to w drugą stronę: mocne wyostrzanie, Clarity czy Struktura usuwają tę miękkość i postarzają twarz. Dlatego przy portrecie ostrzenie robi się z maską (<a href="15-kolejnosc.html">lekcja 15</a>).</p></div>
+        <div class="part"><h3>Pamięć a preferencja</h3><p>Kolor zapamiętany i kolor, który się podoba, to nie to samo, choć często leżą blisko siebie. Producenci aparatów i telefonów stroją swoje JPG-i pod to drugie: niebo trochę błękitniejsze, trawa soczystsza, skóra odrobinę cieplejsza i gładsza. To dlatego zdjęcie z telefonu „od razu ładne” wygląda inaczej niż neutralny RAW. Kiedy budujesz look od zera, decydujesz sam, jak daleko od wierności chcesz pójść.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Tarczę i kąt linii skóry wyjaśnia <a href="25-vectorscope.html">lekcja 25</a>, separację, która najczęściej skórę rusza, <a href="29-separacja-gestosc.html">lekcja 29</a>. „Ciepły look” jako przesunięty balans bieli to <a href="11-kelvin-tint.html">lekcja 11</a>. Najwięcej pułapek czeka w <a href="32-preset.html">presetach</a> i przy <a href="33-referencja.html">kradzieży koloru z referencji</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: trzy looki i sześć karnacji</h2>
     <div class="split">

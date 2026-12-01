@@ -54,6 +54,127 @@
     <p>Monitor do zdjęć ma swoje „płaskie pasmo”: biel <b>D65</b> (światło dzienne, ok. 6500 K), krzywą gamma około 2,2 i jasność <b>80–120 cd/m²</b>. Ta umowa sprawia, że plik sRGB wygląda tak samo u Ciebie i u odbiorcy. Kalibracja to strojenie ekranu do tej umowy, tak jak kalibracja odsłuchu miernikiem.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Od liczby w pliku do światła w oku</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Plik nie ma koloru. Ma liczby, a kolor powstaje dopiero wtedy, gdy panel zamieni je na światło, a Twoje oko to światło oceni. Po drodze są co najmniej trzy miejsca, w których można się pomylić: program, który tłumaczy plik na sygnał, sam ekran z jego barwnikami i jasnością oraz oko, które dopasowuje się do otoczenia.</p>
+        <p>W czasach monitorów kineskopowych każdy egzemplarz świecił trochę inaczej, a i tak było dość przewidywalnie, bo technika była podobna. Dziś obok siebie stoją monitor biurowy, panel o szerokim gamucie i telefon z ekranem OLED. Producenci lubią ekrany, które w sklepie wyglądają efektownie: chłodna biel, mocne kolory, dużo jasności. To dobre do oglądania filmów, złe do decyzji o kolorze.</p>
+        <p>Rozwiązanie składa się z dwóch części. Pierwsza to <b>umowa</b>: wszyscy, którzy robią obrazy, celują w tę samą biel, krzywą i rozsądną jasność. Druga to <b>pomiar</b>, bo oko nie nadaje się do sprawdzania bieli. Przyzwyczaja się do każdego światła w ciągu kilku minut. Ta lekcja rozkłada drogę od liczby do wrażenia na kroki, żeby było jasne, który suwak w widgecie udaje który błąd.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Liczby z pliku przechodzą przez profil monitora i zmieniają się w sygnał dopasowany do ekranu">
+          <rect x="8" y="46" width="70" height="48" rx="6" style="fill:var(--card);stroke:var(--line)"/>
+          <text x="43" y="64" text-anchor="middle" font-size="10" style="fill:var(--muted)">plik sRGB</text>
+          <text x="43" y="80" text-anchor="middle" font-size="10" fill="currentColor">128, 128, 128</text>
+          <line x1="78" y1="70" x2="96" y2="70" stroke="currentColor"/><polygon points="101,70 95,66 95,74" fill="currentColor"/>
+          <rect x="102" y="52" width="40" height="36" rx="6" style="fill:var(--card);stroke:var(--how);stroke-width:2"/>
+          <text x="122" y="74" text-anchor="middle" font-size="10" style="fill:var(--how)">profil</text>
+          <line x1="142" y1="70" x2="156" y2="70" stroke="currentColor"/><polygon points="161,70 155,66 155,74" fill="currentColor"/>
+          <rect x="162" y="46" width="70" height="48" rx="6" style="fill:var(--card);stroke:var(--line)"/>
+          <text x="197" y="64" text-anchor="middle" font-size="10" style="fill:var(--muted)">do panelu</text>
+          <text x="197" y="80" text-anchor="middle" font-size="10" fill="currentColor">131, 127, 124</text>
+          <text x="120" y="116" text-anchor="middle" font-size="10" style="fill:var(--muted)">liczby dopasowane do tego ekranu</text>
+        </svg></figure>
+          <b>Program tłumaczy plik na język ekranu</b><p>Photoshop, Color.io i przeglądarka biorą liczby z pliku i z pomocą profilu monitora liczą, jaki sygnał wysłać, żeby ten konkretny ekran pokazał właściwy kolor. Bez profilu monitora program zakłada, że ekran jest idealnym sRGB.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy krzywe dla kanałów czerwonego, zielonego i niebieskiego, lekko różne, zapisane w karcie graficznej">
+          <line x1="30" y1="120" x2="150" y2="120" style="stroke:var(--line)"/><line x1="30" y1="120" x2="30" y2="10" style="stroke:var(--line)"/>
+          <polyline points="30,120 60,94 90,66 120,38 150,12" style="fill:none;stroke:#d23b2f;stroke-width:2"/>
+          <polyline points="30,120 60,91 90,62 120,35 150,10" style="fill:none;stroke:#2f9a45;stroke-width:2"/>
+          <polyline points="30,120 60,98 90,72 120,44 150,18" style="fill:none;stroke:#2f63c8;stroke-width:2"/>
+          <rect x="164" y="40" width="66" height="44" rx="6" style="fill:var(--card);stroke:var(--line)"/>
+          <text x="197" y="58" text-anchor="middle" font-size="10" fill="currentColor">karta</text>
+          <text x="197" y="72" text-anchor="middle" font-size="10" fill="currentColor">graficzna</text>
+          <text x="90" y="135" text-anchor="middle" font-size="10" style="fill:var(--muted)">poprawka z kalibracji</text>
+        </svg></figure>
+          <b>Karta graficzna dostraja kanały</b><p>Po kalibracji profil zawiera też trzy krzywe, po jednej na kanał. Windows ładuje je do karty graficznej, która koryguje każdy sygnał wychodzący na ekran: tu ściszy trochę niebieski, tam podniesie czerwony w cieniach. Dzięki temu szarość jest szara od czerni do bieli.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Podświetlenie i trzy subpiksele czerwony, zielony i niebieski; biel ekranu to wszystkie trzy na maksimum">
+          <rect x="30" y="104" width="180" height="12" rx="3" style="fill:var(--warn)"/>
+          <text x="120" y="132" text-anchor="middle" font-size="10" fill="currentColor">podświetlenie albo diody OLED</text>
+          <rect x="54" y="34" width="30" height="58" rx="3" fill="#e0392b"/>
+          <rect x="105" y="34" width="30" height="58" rx="3" fill="#2fb24a"/>
+          <rect x="156" y="34" width="30" height="58" rx="3" fill="#2f5fd8"/>
+          <text x="120" y="22" text-anchor="middle" font-size="10" fill="currentColor">biel = wszystkie trzy na maksimum</text>
+        </svg></figure>
+          <b>Panel świeci własnymi barwnikami</b><p>Każdy piksel to trzy maleńkie źródła światła. Ich czystość wyznacza gamut ekranu, a proporcja przy pełnej mocy wyznacza jego biel. Jeśli niebieskie subpiksele są w danym egzemplarzu mocniejsze, cała biel wychodzi chłodna, a z nią każdy kolor na zdjęciu.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Lampa w pokoju oświetla ekran; odbite światło sprawia, że czerń na ekranie wygląda szarawo">
+          <rect x="90" y="30" width="120" height="76" rx="4" style="fill:var(--card);stroke:currentColor;stroke-width:2"/>
+          <rect x="104" y="44" width="40" height="48" fill="#111"/>
+          <rect x="152" y="44" width="44" height="48" fill="#3a3a3a"/>
+          <text x="124" y="122" text-anchor="middle" font-size="10" fill="currentColor">czerń</text>
+          <text x="174" y="122" text-anchor="middle" font-size="10" fill="currentColor">w jasnym pokoju</text>
+          <circle cx="32" cy="34" r="12" style="fill:var(--warn)"/>
+          <line x1="44" y1="42" x2="96" y2="64" style="stroke:var(--warn);stroke-width:1.5"/>
+          <line x1="44" y1="30" x2="96" y2="40" style="stroke:var(--warn);stroke-width:1.5"/>
+          <line x1="40" y1="48" x2="96" y2="90" style="stroke:var(--warn);stroke-width:1.5"/>
+          <text x="32" y="66" text-anchor="middle" font-size="10" fill="currentColor">lampa</text>
+        </svg></figure>
+          <b>Pokój dokłada swoje światło</b><p>Ekran odbija światło z pokoju, więc w jasnym pomieszczeniu czerń robi się szara, a cienie znikają w poświacie. Jasność ekranu ma sens tylko w odniesieniu do pokoju: 100 cd/m² w półmroku i 100 cd/m² obok okna w słońcu to dwa różne wrażenia.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Chłodna i ciepła biel po kilku minutach patrzenia obie wydają się po prostu białe">
+          <rect x="20" y="22" width="56" height="42" rx="6" fill="#dfe9ff" style="stroke:var(--line)"/>
+          <rect x="20" y="82" width="56" height="42" rx="6" fill="#fff0d6" style="stroke:var(--line)"/>
+          <text x="48" y="16" text-anchor="middle" font-size="10" fill="currentColor">9000 K</text>
+          <text x="48" y="138" text-anchor="middle" font-size="10" fill="currentColor">5000 K</text>
+          <line x1="80" y1="43" x2="140" y2="64" stroke="currentColor"/><line x1="80" y1="103" x2="140" y2="78" stroke="currentColor"/>
+          <polygon points="146,71 138,63 136,77" fill="currentColor"/>
+          <ellipse cx="190" cy="71" rx="36" ry="20" style="fill:var(--card);stroke:currentColor;stroke-width:1.5"/>
+          <circle cx="190" cy="71" r="10" style="fill:var(--how)"/>
+          <text x="190" y="110" text-anchor="middle" font-size="10" fill="currentColor">„to jest biel”</text>
+        </svg></figure>
+          <b>Oko przestawia się na każdą biel</b><p>Wzrok traktuje najjaśniejszą neutralną plamę w polu widzenia jako biel i do niej dostraja resztę. Po kilku minutach przed chłodnym monitorem jego biel wydaje się biała, a zdjęcia o dobrej bieli wyglądają za ciepło. Wtedy „poprawiasz” je w złą stronę. To dlatego biel ustawia się pomiarem.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Bez kolorymetru</b>: tryb sRGB w menu monitora, jasność zmniejszona tak, żeby biała strona na ekranie przypominała kartkę papieru leżącą obok w świetle pokoju. To nie kalibracja, ale usuwa najgrubsze błędy.</li>
+          <li><b>Stałe warunki</b>: obrabiaj przy podobnym świetle, bez kolorowej ściany za monitorem i bez słońca padającego na ekran. Zmieniające się światło zmienia Twoją ocenę, choć plik stoi w miejscu.</li>
+          <li><b>Profil z płyty producenta</b> opisuje typowy egzemplarz, a nie Twój. Jest lepszy niż nic, gorszy niż pomiar. Jeśli po instalacji sterownika monitora kolory nagle się zmieniły, sprawdź w <code>colorcpl</code>, jaki profil jest teraz przypisany do ekranu.</li>
+          <li><b>Kontrola krzyżowa</b>: po gradingu obejrzyj zdjęcie na S23+ w trybie Naturalnym. Jeśli raz po raz wygląda tam chłodniej albo cieplej niż na PC, winny jest raczej monitor niż Twoje oko do koloru.</li>
+          <li><b>Odpoczynek dla oka</b>: po długim gradingu oko przyzwyczaja się do looka. Zrób przerwę albo spójrz na coś neutralnego i wróć. To tani sposób, żeby nie przesadzić z ociepleniem czy nasyceniem.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">6500 K w menu monitora to D65.</span><span class="real">To fabryczne przybliżenie. Rzeczywista biel bywa przesunięta o kilkaset kelwinów albo w stronę zieleni czy różu. Sprawdza to dopiero pomiar.</span></li>
+          <li><span class="myth">Po kalibracji każdy program pokazuje dobre kolory.</span><span class="real">Krzywe z karty graficznej działają wszędzie, ale tłumaczenie gamutu robią tylko programy z zarządzaniem kolorem. Prosta przeglądarka zdjęć na monitorze o szerokim gamucie wciąż pokaże przesycone kolory.</span></li>
+          <li><span class="myth">Na oko poznam, że monitor jest za zimny.</span><span class="real">Po kilku minutach oko uzna jego biel za białą. Różnicę pokaże porównanie z kartką w świetle dziennym albo kolorymetr.</span></li>
+          <li><span class="myth">Trzeba robić pod telefon, bo tam ludzie oglądają Instagram.</span><span class="real">Każdy telefon jest ustawiony inaczej, więc nie da się trafić we wszystkie. Trafiasz w normę, a telefony rozrzucają się wokół niej, a nie wokół Twojego błędu.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Biel ekranu</td><td>— (S23+: ustawienia ekranu, sprawdź „Balans bieli”)</td><td>—</td><td>—</td><td>white point, D65</td></tr>
+        <tr><td>Tryb kolorów ekranu</td><td>— (S23+: Tryb ekranu: Naturalny / Żywy)</td><td>—</td><td>—</td><td>screen mode: Natural / Vivid</td></tr>
+        <tr><td>Ciepły filtr wieczorny</td><td>— (S23+: Komfort dla oczu; Windows: Nocne światło)</td><td>—</td><td>—</td><td>Eye comfort shield, Night light</td></tr>
+        <tr><td>Profil monitora</td><td>—</td><td>bierze go z Windows (Zarządzanie kolorami, <code>colorcpl</code>)</td><td>korzysta z profilu systemowego</td><td>display profile</td></tr>
+        <tr><td>Podgląd, jak wypadnie plik</td><td>—</td><td>View → Proof Setup, Proof Colors (Ctrl+Y)</td><td>—</td><td>soft proofing</td></tr>
+        <tr><td>Strojenie i opis ekranu</td><td>—</td><td>—</td><td>—</td><td>calibration, profiling</td></tr>
+        <tr><td>Jasność ekranu</td><td>— (S23+: Jasność adaptacyjna)</td><td>—</td><td>—</td><td>luminance, cd/m² (nit)</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd gamma 2,2</h3><p>Kineskop sam z siebie świecił nieliniowo: dwa razy mocniejszy sygnał dawał dużo więcej niż dwa razy więcej światła, mniej więcej według potęgi 2,2–2,5. Przypadkiem było to podobne do tego, jak oko odbiera jasność, więc zapis „z krzywą” okazał się też oszczędny. Ekrany LCD i OLED nie mają tej cechy z natury, ale udają ją elektronicznie, żeby stare i nowe pliki wyglądały tak samo.</p></div>
+        <div class="part"><h3>D65 to nie równo 6500 K</h3><p>D65 to wzorcowe światło dzienne opisane przez CIE: przeciętne niebo z rozproszonym słońcem. Jego temperatura barwowa to ok. 6504 K. Te 4 K wzięły się z poprawienia stałej fizycznej we wzorze Plancka, już po ustaleniu wzorca. D65 leży też odrobinę obok linii „czystych” temperatur, w stronę zieleni.</p></div>
+        <div class="part"><h3>Kalibracja i profilowanie to dwie różne rzeczy</h3><p>Kalibracja ustawia ekran do celu: menu monitora i krzywe w karcie graficznej (krok 2). Profilowanie mierzy, co wyszło, i zapisuje to w pliku ICC (krok 1). Program do kolorymetru robi oba kroki po kolei, dlatego po sesji masz jednocześnie lepszy ekran i jego dokładny opis.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Kelwiny i tint światła w scenie: <a href="11-kelvin-tint.html">lekcja 11</a>. Krzywa, której ekran oczekuje od pliku: <a href="13-gamma.html">lekcja 13</a>. Tłumaczenie pliku na ekran: <a href="19-konwersja-przypisanie.html">lekcja 19</a> i <a href="20-zarzadzanie-kolorem.html">lekcja 20</a>. Krzywe w karcie graficznej to po prostu LUT 1D: <a href="22-lut.html">lekcja 22</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: to samo zdjęcie na trzech ekranach</h2>
     <div class="split">

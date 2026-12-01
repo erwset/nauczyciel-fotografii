@@ -39,6 +39,127 @@
     <p>W muzyce jest tak samo. Płyta CD ma 16 bitów i do słuchania wystarcza. Studio nagrywa w 24 bitach, bo przy miksie podgłaśnia się ciche ślady i w 16 bitach wyszedłby szum i chropowatość. TIFF 16-bit to Twój plik studyjny, JPEG to płyta CD: gotowy produkt, nie materiał do dalszej obróbki.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Skąd się biorą pasy: trzy zaokrąglenia i jedno rozciąganie</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Komputer nie umie zapisać „odrobinę jaśniej”. Każdą jasność musi zamienić na liczbę całkowitą z ograniczonej listy, a długość tej listy to właśnie głębia bitowa. Wszystko, co wypada pomiędzy pozycjami listy, zostaje zaokrąglone do najbliższej.</p>
+        <p>Długość listy to od początku kompromis. W latach 80. i 90. pamięć była droga, a jeden bajt na kanał, czyli 8 bitów, okazał się rozsądnym wyborem. 256 poziomów zapisanych z krzywą gamma (lekcja 13) leży tuż poniżej granicy, przy której oko zaczyna rozróżniać sąsiednie odcienie na gładkim przejściu. Do oglądania wystarcza, więc ten kompromis przetrwał w JPEG-u, w PNG, w większości monitorów i w filmie z a6300.</p>
+        <p>Kłopot zaczyna się wtedy, gdy plik nie jest już tylko oglądany. Edycja nie tworzy nowych pozycji na liście, tylko przesuwa istniejące. Jeśli zapas był „na styk”, każde mocniejsze pociągnięcie odsłania szwy. Pewnie to znasz z telefonu: JPEG, w Snapseedzie mocno podbity kontrast i niebo nagle ma kontury jak mapa poziomicowa.</p>
+        <p>Dlatego aparaty zapisują RAW w 12 albo 14 bitach, a programy pracują w 16. Ma to swoją cenę. Zdjęcie z a6300 ma ok. 24 milionów pikseli, więc nieskompresowany TIFF 16-bit to ok. 144 MB, a ten sam obraz w 8 bitach to połowa. Cała sztuka polega na tym, żeby mieć dużo poziomów tam, gdzie się edytuje, a mało tam, gdzie się już tylko ogląda.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Gładka rampa światła i schodki, na które zamienia ją przetwornik">
+          <path d="M25 120H228M25 120V12" fill="none" style="stroke:var(--muted)"/>
+          <path d="M25 120L220 18" fill="none" style="stroke:var(--muted)" stroke-dasharray="4 3"/>
+          <path d="M25 120H49V107H73V94H98V82H122V69H147V56H171V44H196V31H220V18" fill="none" style="stroke:var(--how)" stroke-width="2.5"/>
+          <text x="128" y="134" font-size="11" fill="currentColor" text-anchor="middle">napięcie z piksela →</text>
+          <text x="30" y="22" font-size="11" fill="currentColor">liczba</text>
+        </svg></figure>
+          <b>Pierwsze zaokrąglenie: w aparacie</b><p>Piksel daje napięcie, które może mieć dowolną wartość. Przetwornik zamienia je na jedną z 4 096 liczb (12 bitów w Twoim ARW). Schodki są tu bardzo drobne i jeszcze liniowe, więc ten krok prawie nic nie kosztuje.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Drobne schodki zamieniane na grube przy zapisie do 8 bitów">
+          <path d="M15 115H20V109H26V103H32V97H38V91H44V85H50V79H56V73H62V67H68V61H74V55H80V49H86V43H92V37H98V31H104V25" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <path d="M108 70H132" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M127 65L133 70L127 75" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M140 115H162V85H184V55H206V25H228" fill="none" style="stroke:var(--warn)" stroke-width="2.5"/>
+          <text x="60" y="132" font-size="10" fill="currentColor" text-anchor="middle">16 bitów</text>
+          <text x="184" y="132" font-size="10" fill="currentColor" text-anchor="middle">zapis w 8 bitach</text>
+        </svg></figure>
+          <b>Drugie zaokrąglenie: zapis pliku</b><p>Camera Raw liczy z dużą precyzją, ale plik, który oddaje, ma tyle poziomów, ile mu każesz. Zapis do 8 bitów zlewa w jeden poziom wszystko, co leżało blisko siebie. Tej informacji nic już nie przywróci.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Histogram przed edycją jest ciągły, po rozciągnięciu ma luki jak grzebień">
+          <g style="fill:var(--muted)">
+            <rect x="20" y="95" width="5" height="20"/><rect x="25" y="80" width="5" height="35"/><rect x="30" y="66" width="5" height="49"/><rect x="35" y="56" width="5" height="59"/><rect x="40" y="52" width="5" height="63"/><rect x="45" y="56" width="5" height="59"/><rect x="50" y="66" width="5" height="49"/><rect x="55" y="80" width="5" height="35"/><rect x="60" y="95" width="5" height="20"/>
+          </g>
+          <path d="M82 80H104" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M99 75L105 80L99 85" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <g style="fill:var(--how)">
+            <rect x="116" y="95" width="5" height="20"/><rect x="130" y="80" width="5" height="35"/><rect x="144" y="66" width="5" height="49"/><rect x="158" y="56" width="5" height="59"/><rect x="172" y="52" width="5" height="63"/><rect x="186" y="56" width="5" height="59"/><rect x="200" y="66" width="5" height="49"/><rect x="214" y="80" width="5" height="35"/><rect x="228" y="95" width="5" height="20"/>
+          </g>
+          <path d="M15 115H236" fill="none" style="stroke:var(--line)"/>
+          <text x="42" y="132" font-size="10" fill="currentColor" text-anchor="middle">niebo przed</text>
+          <text x="175" y="132" font-size="10" fill="currentColor" text-anchor="middle">po kontraście „razy 3”</text>
+        </svg></figure>
+          <b>Rozciąganie przy edycji</b><p>Kontrast, krzywa albo podbite nasycenie biorą wąski pas tonów i rozkładają go na szerszy. Liczba różnych tonów się nie zmienia, rosną tylko odstępy między nimi. W histogramie widać to jako grzebień: słupki z pustymi lukami.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Dwa paski nieba: gładki z pliku 16-bitowego i w pasy z pliku 8-bitowego">
+          <defs><linearGradient id="h14g" x1="0" x2="1"><stop offset="0" style="stop-color:currentColor" stop-opacity=".05"/><stop offset="1" style="stop-color:currentColor" stop-opacity=".75"/></linearGradient></defs>
+          <rect x="20" y="22" width="200" height="34" fill="url(#h14g)"/>
+          <g fill="currentColor">
+            <rect x="20" y="78" width="34" height="34" fill-opacity=".05"/><rect x="54" y="78" width="33" height="34" fill-opacity=".19"/><rect x="87" y="78" width="33" height="34" fill-opacity=".33"/><rect x="120" y="78" width="33" height="34" fill-opacity=".47"/><rect x="153" y="78" width="33" height="34" fill-opacity=".61"/><rect x="186" y="78" width="34" height="34" fill-opacity=".75"/>
+          </g>
+          <text x="120" y="16" font-size="10" fill="currentColor" text-anchor="middle">edycja na 16 bitach, ekran 8 bitów</text>
+          <text x="120" y="128" font-size="10" fill="currentColor" text-anchor="middle">edycja na 8 bitach, ten sam ekran</text>
+        </svg></figure>
+          <b>Trzecie zaokrąglenie: ekran</b><p>Monitor i tak pokazuje 8 bitów. Jeśli edycja szła na 16 bitach, każdy kod ekranu ma swoich sąsiadów i przejście jest gładkie. Jeśli szła na 8, sąsiednie kody ekranu są puste, a całe połacie nieba dostają jeden kolor.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Schodki jasności i to, jak widzi je oko: z jaśniejszym i ciemniejszym paskiem przy każdej krawędzi">
+          <path d="M20 110H70V80H120V50H170V20H220" fill="none" style="stroke:var(--muted)" stroke-width="2"/>
+          <path d="M20 110H62L70 116L74 74L80 80H112L120 86L124 44L130 50H162L170 56L174 14L180 20H220" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <text x="20" y="132" font-size="10" fill="currentColor">szary: plik</text>
+          <text x="110" y="132" font-size="10" fill="currentColor">kolor: to, co widzisz</text>
+        </svg></figure>
+          <b>Oko dorysowuje krawędzie</b><p>Siatkówka wzmacnia granice między płaskimi polami. Przy każdym schodku widzisz cienki jaśniejszy i ciemniejszy pasek, którego w pliku nie ma (pasma Macha). Dlatego pasy rzucają się w oczy bardziej, niż wynikałoby z liczb.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>ARW z a6300</b> (12 bitów) to dobry materiał do mocnej edycji. Słabym ogniwem jest dopiero to, co zapiszesz po drodze.</li>
+          <li><b>JPG z S23+</b> ma 8 bitów i jest już po krzywej oraz obróbce telefonu. Do lekkich poprawek wystarczy. Jeśli wiesz, że będziesz mocno gradować niebo, zrób zdjęcie w DNG.</li>
+          <li><b>Film z a6300</b> ma 8 bitów, a S-Log2 rozkłada te 256 kodów na wiele stopni. Naświetlaj go porządnie i nie wyciągaj mocno nieba w gradingu.</li>
+          <li>W Photoshopie spójrz na kartę dokumentu: dopisek <i>RGB/16</i> albo <i>RGB/8</i> mówi, na czym pracujesz.</li>
+          <li>Do 8 bitów schodź raz, na samym końcu. Po tej zmianie nie ruszaj już krzywych ani kontrastu. Twoje 8-bitowe PNG są w porządku właśnie jako ostatni krok.</li>
+          <li>Jeśli w gotowym pliku widać pasy, przed zejściem do 8 bitów dodaj odrobinę szumu albo ziarna (Filter › Noise › Add Noise w PS albo Texture w Color.io).</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">PNG jest bezstratny, więc nadaje się do dalszej obróbki.</span><span class="real">Bezstratnie zapisuje to, co już zaokrąglono. 8-bitowy PNG ma tylko 256 poziomów na kanał, tak jak JPEG. Do obróbki potrzebujesz PNG albo TIFF 16-bit.</span></li>
+          <li><span class="myth">Zamiana 8 → 16 bitów w Photoshopie usunie pasy.</span><span class="real">Utraconych poziomów nie odtworzy. Warto ją zrobić przed mocną edycją tylko po to, żeby kolejne kroki nie dokładały nowych zaokrągleń.</span></li>
+          <li><span class="myth">Pasy to wina kompresji JPEG.</span><span class="real">Kompresja dokłada swoje bloki, ale pasy na gładkim niebie wychodzą też w bezstratnym 8-bitowym PNG. Przyczyną jest za mało poziomów po rozciągnięciu.</span></li>
+          <li><span class="myth">Więcej bitów to więcej kolorów, czyli szerszy zakres barw.</span><span class="real">Bity mówią, jak drobno podzielony jest zakres. Jak daleko sięga, mówi przestrzeń barw (<a href="18-gamut.html">lekcja 18</a>).</span></li>
+          <li><span class="myth">14-bitowy RAW ma o dwa stopnie więcej dynamiki niż 12-bitowy.</span><span class="real">Dynamikę ustala matryca: jej szum i pojemność pikseli. Bity tylko dzielą ten zakres na drobniejsze kroki. Z tej samej matrycy różnica bywa niewielka.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names">
+        <thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead>
+        <tbody>
+          <tr><td>Głębia bitowa</td><td>— (LR mobile: opcje eksportu, sprawdź)</td><td>ACR: opcje przepływu pracy, 8 albo 16 bitów; PS: Image › Mode › 8/16/32 Bits/Channel</td><td>Export: PNG 8/16-bit, TIFF</td><td>bit depth</td></tr>
+          <tr><td>Pasy na gradiencie</td><td>—</td><td>—</td><td>—</td><td>banding</td></tr>
+          <tr><td>Celowa posteryzacja</td><td>(sprawdź)</td><td>Image › Adjustments › Posterize</td><td>—</td><td>posterize</td></tr>
+          <tr><td>Ziarno, szum dodany celowo</td><td>LR mobile: Effects › Grain; VSCO: Grain; Snapseed (sprawdź)</td><td>ACR: Effects › Grain; PS: Filter › Noise › Add Noise</td><td>Texture (Grain Amount, Grain Chroma)</td><td>grain, add noise</td></tr>
+          <tr><td>Dithering</td><td>—</td><td>Color Settings: Use Dither (sprawdź)</td><td>—</td><td>dithering</td></tr>
+          <tr><td>Grzebień w histogramie</td><td>—</td><td>panel Histogram</td><td>—</td><td>comb histogram, gaps</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Pasma Macha</h3>
+          <p>Ernst Mach opisał je w XIX wieku. Komórki siatkówki hamują sąsiadów: im jaśniej obok, tym słabiej odpowiada dana komórka. Przy granicy jasnego i ciemnego pola jasna strona wydaje się jeszcze jaśniejsza, a ciemna jeszcze ciemniejsza. Wzrok w ten sposób sam „wyostrza” krawędzie. Pomaga to widzieć kształty, ale pasy na niebie robi bardziej widocznymi.</p>
+        </div>
+        <div class="part"><h3>32 bity: liczby z przecinkiem</h3>
+          <p>8 i 16 bitów to liczby całkowite z twardym sufitem: wszystko jaśniejsze od bieli zostaje ucięte. Tryb 32 bity w Photoshopie zapisuje liczby zmiennoprzecinkowe. Mają drobne kroki w każdym zakresie jasności i mogą przechowywać wartości jaśniejsze od bieli. Dlatego używa się ich do łączenia ekspozycji w HDR (<a href="41-hdr-bracketing.html">lekcja 41</a>), a nie do zwykłej edycji.</p>
+        </div>
+        <div class="part"><h3>Film 8 a 10 bitów</h3>
+          <p>a6300 nagrywa film w 8 bitach. Nowsze aparaty mają tryby 10-bitowe, które dają cztery razy więcej poziomów i właśnie dlatego są polecane do nagrywania w logu. Przy 8-bitowym S-Log2 bezpieczniej trzymać grading łagodnym albo kręcić z profilem bliższym gotowemu obrazowi.</p>
+        </div>
+        <div class="part"><h3>Powiązania</h3>
+          <p>Gdzie trafiają poziomy, ustala krzywa z <a href="13-gamma.html">lekcji 13</a>. Grzebień w histogramie rozpoznasz w <a href="24-histogram-waveform.html">lekcji 24</a>. LUT na 8-bitowym dokumencie dziedziczy jego schodki (<a href="22-lut.html">lekcja 22</a>), a ziarno jako część looku omawia <a href="31-emulacja-filmu.html">lekcja 31</a>. Zejście do 8 bitów przy eksporcie na sieć to <a href="34-eksport.html">lekcja 34</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: najpierw zapis, potem edycja</h2>
     <div class="split">

@@ -68,6 +68,157 @@
     <p>Profil ICC to informacja „dla jakiego instrumentu są te nuty”. Display P3 to instrument o szerszej skali niż sRGB (<a href="18-gamut.html">lekcja 18</a>).</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Profil to słownik, a nie farba</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Na początku lat 90. w typowym studiu stały skaner, monitor i drukarka. Każde z tych urządzeń mówiło „czerwony 200”, ale każde miało na myśli inną czerwień. Skaner widział świat przez własne filtry, monitor świecił własnymi luminoforami, drukarka mieszała własne tusze. Plik niósł tylko liczby, więc kto chciał zgodnych kolorów, stroił każdą parę urządzeń osobno i na oko.</p>
+        <p>Ratunkiem okazał się profil: krótki opis, który mówi, jaki prawdziwy kolor, zmierzony we wspólnej skali niezależnej od sprzętu, kryje się pod każdą trójką liczb danego urządzenia albo przestrzeni. W 1993 r. kilka firm, m.in. Apple, Adobe, Kodak i Microsoft, założyło konsorcjum ICC i ujednoliciło format takich opisów. Od tej pory plik może wozić ze sobą własny słownik.</p>
+        <p>Kiedy plik ma słownik, pojawiają się dwie zupełnie różne operacje. Możesz <b>podmienić słownik</b> i zostawić liczby: to przypisanie. Możesz też <b>przetłumaczyć liczby</b> na inny słownik tak, żeby znaczenie zostało: to konwersja. Bez profili tej różnicy by nie było. Każdy program czytałby liczby po swojemu, dziś prawie zawsze jak sRGB. Tak właśnie wygląda zdjęcie z S23+, które po drodze zgubiło profil: liczby P3 przeczytane słownikiem sRGB.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy słupki R, G, B o wartościach 200, 60 i 40 oraz pole z pytajnikiem zamiast koloru">
+          <line x1="18" y1="118" x2="132" y2="118" style="stroke:var(--line)"/>
+          <rect x="28" y="40" width="24" height="78" rx="2" fill="#d23b2f"/>
+          <rect x="62" y="94" width="24" height="24" rx="2" fill="#2f9a45"/>
+          <rect x="96" y="102" width="24" height="16" rx="2" fill="#2f63c8"/>
+          <text x="40" y="34" text-anchor="middle" font-size="11" fill="currentColor">200</text>
+          <text x="74" y="88" text-anchor="middle" font-size="11" fill="currentColor">60</text>
+          <text x="108" y="96" text-anchor="middle" font-size="11" fill="currentColor">40</text>
+          <text x="40" y="132" text-anchor="middle" font-size="11" fill="currentColor">R</text>
+          <text x="74" y="132" text-anchor="middle" font-size="11" fill="currentColor">G</text>
+          <text x="108" y="132" text-anchor="middle" font-size="11" fill="currentColor">B</text>
+          <rect x="158" y="38" width="64" height="64" rx="10" style="fill:var(--card);stroke:var(--muted);stroke-dasharray:4 3"/>
+          <text x="190" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">?</text>
+          <text x="190" y="120" text-anchor="middle" font-size="10" style="fill:var(--muted)">jaki to kolor?</text>
+        </svg></figure>
+          <b>Same liczby</b><p>Piksel to trzy liczby, np. 200, 60, 40. Mówią tylko „dużo pierwszego, mało pozostałych”. Jak bardzo czerwony jest ten kolor, z samych liczb się nie dowiesz.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Liczby przechodzą przez profil i stają się kolorem we wspólnej skali XYZ lub Lab">
+          <rect x="8" y="48" width="62" height="40" rx="6" style="fill:var(--card);stroke:var(--line)"/>
+          <text x="39" y="66" text-anchor="middle" font-size="10" fill="currentColor">liczby</text>
+          <text x="39" y="79" text-anchor="middle" font-size="10" fill="currentColor">200, 60, 40</text>
+          <rect x="88" y="40" width="64" height="56" rx="6" style="fill:var(--card);stroke:var(--how);stroke-width:2"/>
+          <text x="120" y="63" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--how)">profil</text>
+          <text x="120" y="78" text-anchor="middle" font-size="10" fill="currentColor">krzywa + mikser</text>
+          <rect x="170" y="48" width="62" height="40" rx="6" style="fill:var(--card);stroke:var(--line)"/>
+          <text x="201" y="66" text-anchor="middle" font-size="10" fill="currentColor">kolor</text>
+          <text x="201" y="79" text-anchor="middle" font-size="10" fill="currentColor">XYZ / Lab</text>
+          <line x1="70" y1="68" x2="84" y2="68" stroke="currentColor"/><polygon points="88,68 82,64 82,72" fill="currentColor"/>
+          <line x1="152" y1="68" x2="166" y2="68" stroke="currentColor"/><polygon points="170,68 164,64 164,72" fill="currentColor"/>
+          <text x="201" y="112" text-anchor="middle" font-size="10" style="fill:var(--muted)">wspólny język (PCS)</text>
+          <text x="39" y="112" text-anchor="middle" font-size="10" style="fill:var(--muted)">język pliku</text>
+        </svg></figure>
+          <b>Słownik tłumaczy na wspólny język</b><p>Profil to przepis: zdejmij krzywą zapisu, wymieszaj kanały w proporcjach tej przestrzeni, a dostaniesz kolor w skali niezależnej od sprzętu (XYZ albo Lab). Wszystkie profile tłumaczą na ten sam wspólny język, więc mogą się ze sobą „dogadać”.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Te same liczby czytane słownikiem P3 dają mocną czerwień, a słownikiem sRGB bledszą">
+          <rect x="8" y="50" width="66" height="36" rx="6" style="fill:var(--card);stroke:var(--line)"/>
+          <text x="41" y="72" text-anchor="middle" font-size="10" fill="currentColor">200, 60, 40</text>
+          <line x1="74" y1="62" x2="112" y2="36" stroke="currentColor"/><polygon points="116,33 108,34 112,40" fill="currentColor"/>
+          <line x1="74" y1="74" x2="112" y2="100" stroke="currentColor"/><polygon points="116,103 112,96 108,102" fill="currentColor"/>
+          <text x="96" y="38" text-anchor="end" font-size="10" style="fill:var(--how)">P3</text>
+          <text x="96" y="108" text-anchor="end" font-size="10" style="fill:var(--how)">sRGB</text>
+          <rect x="122" y="14" width="40" height="34" rx="6" fill="#d92a17"/>
+          <rect x="122" y="86" width="40" height="34" rx="6" fill="#c83c28"/>
+          <text x="170" y="35" font-size="10" fill="currentColor">mocniejsza</text>
+          <text x="170" y="107" font-size="10" fill="currentColor">bledsza</text>
+          <text x="120" y="70" text-anchor="middle" font-size="10" style="fill:var(--muted)">liczby bez zmian</text>
+        </svg></figure>
+          <b>Przypisanie: inny słownik, te same liczby</b><p>Assign Profile zmienia tylko etykietę. Liczby 200, 60, 40 w słowniku P3 znaczą mocniejszą czerwień niż te same liczby w słowniku sRGB. Piksel się nie ruszył, zmieniło się to, co ma znaczyć, więc ekran pokaże inny kolor.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Konwersja: liczby P3 przez wspólny język do nowych liczb sRGB, kolor ten sam">
+          <rect x="6" y="40" width="62" height="40" rx="6" style="fill:var(--card);stroke:var(--line)"/>
+          <text x="37" y="57" text-anchor="middle" font-size="10" style="fill:var(--how)">P3</text>
+          <text x="37" y="71" text-anchor="middle" font-size="10" fill="currentColor">200, 60, 40</text>
+          <circle cx="120" cy="60" r="20" style="fill:var(--card);stroke:var(--line)"/>
+          <text x="120" y="64" text-anchor="middle" font-size="10" fill="currentColor">PCS</text>
+          <rect x="172" y="40" width="62" height="40" rx="6" style="fill:var(--card);stroke:var(--line)"/>
+          <text x="203" y="57" text-anchor="middle" font-size="10" style="fill:var(--how)">sRGB</text>
+          <text x="203" y="71" text-anchor="middle" font-size="10" fill="currentColor">217, 42, 23</text>
+          <line x1="68" y1="60" x2="94" y2="60" stroke="currentColor"/><polygon points="99,60 93,56 93,64" fill="currentColor"/>
+          <line x1="140" y1="60" x2="166" y2="60" stroke="currentColor"/><polygon points="171,60 165,56 165,64" fill="currentColor"/>
+          <rect x="22" y="92" width="30" height="24" rx="5" fill="#d92a17"/>
+          <rect x="188" y="92" width="30" height="24" rx="5" fill="#d92a17"/>
+          <text x="120" y="110" text-anchor="middle" font-size="10" fill="currentColor">ten sam kolor,</text>
+          <text x="120" y="123" text-anchor="middle" font-size="10" fill="currentColor">inne liczby</text>
+        </svg></figure>
+          <b>Konwersja: tłumaczenie przez wspólny język</b><p>Convert to Profile czyta kolor słownikiem źródła, a potem szuka w słowniku celu liczb, które dadzą ten sam kolor. Czerwień 200, 60, 40 z P3 w sRGB to mniej więcej 217, 42, 23. Liczby inne, kolor ten sam.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Duży trójkąt P3 i mniejszy trójkąt sRGB. Kolor spoza sRGB zostaje przesunięty na jego krawędź">
+          <polygon points="28,126 112,10 218,98" style="fill:none;stroke:var(--cmp1);stroke-width:2"/>
+          <polygon points="46,118 112,40 196,92" style="fill:var(--card);stroke:var(--cmp2);stroke-width:2"/>
+          <circle cx="112" cy="22" r="5" fill="#2fb84a" stroke="currentColor"/>
+          <line x1="112" y1="28" x2="112" y2="36" stroke="currentColor" stroke-width="1.5"/><polygon points="112,41 108,34 116,34" fill="currentColor"/>
+          <text x="196" y="118" font-size="11" style="fill:var(--cmp1)">P3</text>
+          <text x="112" y="88" text-anchor="middle" font-size="11" style="fill:var(--cmp2)">sRGB</text>
+          <text x="124" y="22" font-size="10" fill="currentColor">kolor spoza sRGB</text>
+        </svg></figure>
+          <b>Słowo, którego cel nie zna</b><p>Czasem w słowniku celu nie ma słowa na dany kolor: soczysta zieleń z P3 nie istnieje w sRGB. Konwersja musi wybrać zastępstwo, a o tym, jakie, decyduje intent. Tylko te piksele zmieniają wygląd. Reszta trafia co do joty.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Dokument z profilem przechodzi przez konwersję do profilu monitora i dopiero wtedy trafia na ekran">
+          <rect x="10" y="38" width="56" height="64" rx="4" style="fill:var(--card);stroke:var(--line)"/>
+          <text x="38" y="66" text-anchor="middle" font-size="10" fill="currentColor">dokument</text>
+          <text x="38" y="80" text-anchor="middle" font-size="10" style="fill:var(--how)">P3</text>
+          <line x1="66" y1="70" x2="92" y2="70" stroke="currentColor"/><polygon points="97,70 91,66 91,74" fill="currentColor"/>
+          <rect x="98" y="50" width="54" height="40" rx="6" style="fill:var(--card);stroke:var(--how);stroke-width:2"/>
+          <text x="125" y="67" text-anchor="middle" font-size="10" fill="currentColor">profil</text>
+          <text x="125" y="80" text-anchor="middle" font-size="10" fill="currentColor">monitora</text>
+          <line x1="152" y1="70" x2="166" y2="70" stroke="currentColor"/><polygon points="171,70 165,66 165,74" fill="currentColor"/>
+          <rect x="172" y="40" width="58" height="44" rx="4" style="fill:var(--card);stroke:currentColor;stroke-width:2"/>
+          <line x1="201" y1="84" x2="201" y2="96" stroke="currentColor" stroke-width="2"/><line x1="188" y1="98" x2="214" y2="98" stroke="currentColor" stroke-width="2"/>
+          <text x="125" y="124" text-anchor="middle" font-size="10" style="fill:var(--muted)">przy każdym wyświetleniu, po cichu</text>
+        </svg></figure>
+          <b>Ostatnia konwersja: do ekranu</b><p>Photoshop i przeglądarka przy każdym wyświetleniu po cichu konwertują kolor dokumentu do profilu monitora. Dlatego plik P3 wygląda poprawnie także na zwykłym monitorze (w granicach tego, co monitor umie), a zgubiony profil psuje obraz na każdym ekranie.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>JPG z S23+</b> ma słownik w środku. Otwieraj go z profilem, pracuj, a do sRGB tłumacz raz, przy eksporcie na sieć.</li>
+          <li><b>Assign Profile</b> to narzędzie naprawcze, nie suwak wyglądu. Używasz go wtedy, gdy plik nie ma słownika albo ma zły, a Ty wiesz, skąd pochodzi. Przypisujesz prawdę, a nie wersję, która „ładniej wygląda”.</li>
+          <li><b>Nie tłumacz tam i z powrotem w 8 bitach.</b> Każda konwersja zaokrągla liczby do całości. Jedna jest niewidoczna, kilka w kółko potrafi zostawić schodki na niebie (<a href="14-bity-banding.html">lekcja 14</a>). Pracuj w 16 bitach, a do 8 schodź przy ostatnim zapisie.</li>
+          <li><b>Eksport PNG 8 bit</b>: zaznacz Embed Color Profile. PNG bez profilu każdy program przeczyta słownikiem sRGB, więc dokument w Adobe RGB zapisany bez konwersji wyjdzie blady.</li>
+          <li><b>Przestrzeń robocza</b> w Color Settings dotyczy nowych dokumentów i plików bez profilu. Plik z profilem przy Preserve Embedded Profiles zachowuje swój słownik, więc nie musisz się bać, że Photoshop go po cichu przetłumaczy.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Konwersja do sRGB spłaszcza całe zdjęcie.</span><span class="real">Zmienia wygląd tylko pikseli spoza sRGB. Reszta ma inne liczby, ale wygląda identycznie.</span></li>
+          <li><span class="myth">Assign i Convert to dwie nazwy tego samego.</span><span class="real">To przeciwieństwa: pierwsze zostawia liczby i zmienia kolor, drugie zmienia liczby i zostawia kolor.</span></li>
+          <li><span class="myth">Te same liczby RGB to ten sam kolor.</span><span class="real">Tylko przy tym samym profilu. Pipeta na tym samym kolorze w dokumencie P3 i w sRGB pokaże różne liczby.</span></li>
+          <li><span class="myth">Szersza przestrzeń zawsze daje lepsze zdjęcie.</span><span class="real">Daje miejsce na mocne kolory, ale te same 256 poziomów rozkłada na większy obszar, więc w 8 bitach kroki między kolorami są grubsze. Szeroka przestrzeń i 16 bitów idą w parze.</span></li>
+          <li><span class="myth">Plik bez profilu jest „neutralny”.</span><span class="real">Program musi wtedy zgadywać i prawie zawsze zgaduje sRGB. Brak etykiety to też decyzja, tylko podjęta przez kogoś innego.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Słownik pliku</td><td>— (aplikacje czytają go same)</td><td>profil ICC; Document Profile na pasku stanu</td><td>przestrzeń wejściowa i wyjściowa</td><td>color profile, ICC profile</td></tr>
+        <tr><td>Przypisanie</td><td>—</td><td>Edit → Assign Profile</td><td>wybór input color space</td><td>assign profile</td></tr>
+        <tr><td>Konwersja</td><td>LR mobile: przestrzeń przy eksporcie (sprawdź); Snapseed, VSCO: —</td><td>Edit → Convert to Profile; Export As → Convert to sRGB</td><td>Export → Color Management</td><td>convert to profile</td></tr>
+        <tr><td>Profil w pliku</td><td>—</td><td>Embed Color Profile (Export As)</td><td>(sprawdź)</td><td>embedded profile, tagged file</td></tr>
+        <tr><td>Plik bez profilu</td><td>—</td><td>okno Missing Profile</td><td>—</td><td>untagged file</td></tr>
+        <tr><td>Sposób na kolory spoza celu</td><td>—</td><td>Intent: Perceptual, Relative Colorimetric…</td><td>(sprawdź)</td><td>rendering intent</td></tr>
+        <tr><td>Wspólny język</td><td>—</td><td>— (działa w tle, silnik Adobe ACE)</td><td>—</td><td>PCS, Profile Connection Space</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Co siedzi w pliku .icc</h3><p>Profil sRGB czy Display P3 jest malutki. Ma nagłówek, współrzędne bieli, trzy „kolory podstawowe” zapisane w XYZ (to one tworzą mikser z boksu matmy) i trzy krzywe tonalne, po jednej na kanał. Profile drukarek i część profili monitorów zamiast miksera mają tablice 3D, osobne dla różnych intentów. Dlatego Perceptual działa tylko tam, gdzie ktoś te tablice zbudował, a przy P3 → sRGB z widgetu obie metody wypadają w praktyce tak samo.</p></div>
+        <div class="part"><h3>Cztery intenty, nie dwa</h3><p>Photoshop oferuje jeszcze Saturation i Absolute Colorimetric. Saturation dba o jaskrawość kosztem wierności, przydaje się w wykresach. Absolute Colorimetric nie dopasowuje bieli: przy próbnym wydruku symuluje kolor papieru. Do zdjęć zostają Relative Colorimetric z Black Point Compensation i ewentualnie Perceptual.</p></div>
+        <div class="part"><h3>Sprawdź to sam w 2 minuty</h3><p>Otwórz JPG z S23+, włącz panel Info (F8) i najedź na mocny kolor. Zapisz liczby. Zrób Edit → Convert to Profile → sRGB: liczby się zmienią, obraz prawie nie. Cofnij i zrób Edit → Assign Profile → sRGB: liczby zostaną, obraz zblednie. To jest cała lekcja w jednym eksperymencie.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Trójkąty z kroku 5 to diagram z <a href="18-gamut.html">lekcji 18</a>. Krzywa, którą profil zdejmuje, to <a href="13-gamma.html">gamma z lekcji 13</a>. Cały łańcuch konwersji w Twoim zestawie rozpisuje <a href="20-zarzadzanie-kolorem.html">lekcja 20</a>, a ostatnią, do ekranu, <a href="23-monitor-d65.html">lekcja 23</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: ten sam plik P3 na cztery sposoby</h2>
     <div class="split">

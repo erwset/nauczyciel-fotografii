@@ -74,6 +74,131 @@
     <p><b>Lab</b> i <b>LCh</b> są zbudowane na pomiarach wzroku. L to jasność, jaką widzisz. W LCh odcień to kąt na kole, jak tonacja na kole kwintowym, a chroma to odległość od szarości. Obrót koła zmienia tonację, ale głośność zostaje.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Co się dzieje, gdy ruszasz suwak „zielone”</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>RGB nie zostało wymyślone dla ludzi, tylko dla sprzętu. Ekran kineskopowy miał trzy luminofory, matryca ma trzy rodzaje filtrów, więc najprostszy zapis koloru to trzy liczby: ile prądu dać każdemu świecącemu punkcikowi. Dla maszyny to idealne. Dla Ciebie nie: żeby skóra była „mniej pomarańczowa, ale nie ciemniejsza”, musiałbyś jednocześnie ruszać trzema suwakami w proporcjach, których nikt nie zgadnie.</p>
+        <p>W latach 70. twórcy pierwszych programów do malowania na komputerze chcieli dać artystom coś bliższego językowi malarza. W 1978 roku powstały HSV i HSL: te same trzy liczby RGB przestawione na odcień, nasycenie i jasność. Musiały liczyć się błyskawicznie na ówczesnych komputerach, więc nikt nie wbudował w nie modelu oka. To prosta geometria na kostce RGB.</p>
+        <p>Równolegle swoją potrzebę mieli naukowcy i przemysł: farbiarze, drukarze, producenci farb. Chcieli liczby, w której „różnica o 5” znaczy to samo w każdym miejscu palety, żeby dało się zapisać w umowie, jak bardzo partia materiału może się różnić od wzorca. Tak w 1976 roku powstał CIELAB, czyli Lab, a z niego LCh: ten sam Lab opisany kątem i odległością.</p>
+        <p>Dziś programy używają wszystkich trzech. Ekran dostaje RGB, suwaki często pracują w czymś podobnym do HSL, a lepsze narzędzia liczą w Lab albo w nowszych modelach. Z zewnątrz suwak wygląda tak samo, ale w środku może liczyć zupełnie inaczej.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Piksel jako trzy słupki R, G i B">
+          <path d="M40 115H200" fill="none" style="stroke:var(--muted)"/>
+          <rect x="60" y="60" width="30" height="55" fill="#e5484d"/><rect x="105" y="28" width="30" height="87" fill="#30a46c"/><rect x="150" y="80" width="30" height="35" fill="#3e7bfa"/>
+          <text x="75" y="54" font-size="11" fill="currentColor" text-anchor="middle">R 96</text><text x="120" y="22" font-size="11" fill="currentColor" text-anchor="middle">G 152</text><text x="165" y="74" font-size="11" fill="currentColor" text-anchor="middle">B 61</text>
+          <text x="120" y="132" font-size="10" fill="currentColor" text-anchor="middle">liść: trzy liczby, zero „ludzkich” informacji</text>
+        </svg></figure>
+          <b>Piksel przychodzi jako RGB</b><p>Program dostaje trzy liczby, zapisane krzywą gamma i w konkretnej przestrzeni barw. Nigdzie nie jest napisane, że to „zieleń”, ani jak jasna wydaje się oku. To trzeba policzyć.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="RGB przeliczane na dwie drogi: szybkie HSL albo Lab dopasowane do oka">
+          <rect x="15" y="52" width="50" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text x="40" y="73" font-size="11" fill="currentColor" text-anchor="middle">RGB</text>
+          <path d="M65 62L110 35M65 76L110 103" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="112" y="18" width="110" height="34" rx="6" fill="none" style="stroke:var(--muted)" stroke-width="1.5"/>
+          <text x="167" y="33" font-size="11" fill="currentColor" text-anchor="middle">HSL</text><text x="167" y="46" font-size="10" fill="currentColor" text-anchor="middle">szybko, z max i min</text>
+          <rect x="112" y="86" width="110" height="34" rx="6" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <text x="167" y="101" font-size="11" fill="currentColor" text-anchor="middle">Lab / LCh</text><text x="167" y="114" font-size="10" fill="currentColor" text-anchor="middle">wolniej, wagi oka</text>
+        </svg></figure>
+          <b>Przeliczenie na pytania ludzkie</b><p>Żeby wiedzieć, czy piksel jest „zielony”, program musi znać jego odcień. Szybka droga to HSL: patrzy, który kanał jest najmocniejszy, a który najsłabszy. Dokładniejsza to Lab: zdejmuje gammę, waży kanały tak jak oko i dopiero wtedy liczy jasność, odcień i chromę.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Koło odcieni z zaznaczonym miękkim wycinkiem zieleni">
+          <circle cx="70" cy="70" r="50" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M70 70L70 20A50 50 0 0 0 57.1 21.7Z" fill="#30a46c" fill-opacity=".25"/>
+          <path d="M70 70L57.1 21.7A50 50 0 0 0 34.6 34.6Z" fill="#30a46c" fill-opacity=".7"/>
+          <path d="M70 70L34.6 34.6A50 50 0 0 0 26.7 45Z" fill="#30a46c" fill-opacity=".25"/>
+          <circle cx="120" cy="70" r="5" fill="#e5484d"/><circle cx="95" cy="26.7" r="5" fill="#e0c020"/><circle cx="45" cy="26.7" r="5" fill="#30a46c"/><circle cx="20" cy="70" r="5" fill="#20b0c0"/><circle cx="45" cy="113.3" r="5" fill="#3e7bfa"/><circle cx="95" cy="113.3" r="5" fill="#c040c0"/>
+          <circle cx="70" cy="70" r="3" fill="currentColor"/>
+          <text x="135" y="40" font-size="10" fill="currentColor">ciemny klin: pełna zmiana</text>
+          <text x="135" y="62" font-size="10" fill="currentColor">jasne brzegi: częściowo</text>
+          <text x="135" y="84" font-size="10" fill="currentColor">środek (szarość):</text>
+          <text x="135" y="96" font-size="10" fill="currentColor">prawie nic</text>
+        </svg></figure>
+          <b>Miękka maska po odcieniu</b><p>Suwak „zielone” nie ma ostrej granicy. Piksele dokładnie zielone dostają pełną zmianę, sąsiednie odcienie (żółtozielone, turkusowe) częściową, a prawie szare niewielką albo żadną. To maska zrobiona z koloru, a nie z kształtu: nie wie, gdzie jest liść, a gdzie zielona kurtka.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Obrót punktu po okręgu: zmienia się kąt, odległość od środka zostaje">
+          <circle cx="80" cy="70" r="45" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M80 70L57.5 31M80 70L35.7 62.2" fill="none" style="stroke:var(--muted)" stroke-dasharray="3 3"/>
+          <path d="M51 35A45 45 0 0 0 37 55" fill="none" style="stroke:var(--how)" stroke-width="2"/><path d="M33 50L37 57L43 52" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <circle cx="57.5" cy="31" r="6" fill="#30a46c"/><circle cx="35.7" cy="62.2" r="6" fill="#20a8a0"/>
+          <circle cx="80" cy="70" r="3" fill="currentColor"/>
+          <text x="140" y="50" font-size="10" fill="currentColor">kąt h: inny odcień</text>
+          <text x="140" y="68" font-size="10" fill="currentColor">promień C: ten sam</text>
+          <text x="140" y="86" font-size="10" fill="currentColor">jasność L*: ta sama</text>
+        </svg></figure>
+          <b>Zmiana jednej współrzędnej</b><p>Suwak Hue obraca piksel po kole odcieni, Saturation przesuwa go od szarości albo do niej, Luminance zmienia jasność. W LCh obrót zostawia jasność taką, jaką widzi oko. W HSL ta sama zmiana potrafi przy okazji rozjaśnić albo przyciemnić kolor.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Kolor po edycji wychodzi poza trójkąt przestrzeni i zostaje zepchnięty na krawędź">
+          <path d="M150 20L215 115H85Z" fill="currentColor" fill-opacity=".06" style="stroke:var(--how)" stroke-width="2"/>
+          <circle cx="60" cy="40" r="6" style="fill:var(--bad)"/>
+          <path d="M66 44L108 72" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M101 72L109 73L105 66" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="112" cy="75.6" r="5" style="fill:var(--ok)"/>
+          <text x="20" y="28" font-size="10" fill="currentColor">wynik edycji</text>
+          <text x="150" y="132" font-size="10" fill="currentColor" text-anchor="middle">przestrzeń pliku (np. sRGB)</text>
+        </svg></figure>
+          <b>Powrót do RGB</b><p>Na koniec program przelicza wszystko z powrotem na trzy liczby dla pliku i ekranu. Jeśli edycja wypchnęła kolor poza to, co da się zapisać w danej przestrzeni, kolor zostaje przycięty do krawędzi. Dlatego mocne podbicie nasycenia w końcu przestaje cokolwiek zmieniać, a za to spłaszcza szczegóły.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li>W Color Mixer w Camera Raw użyj narzędzia do edycji wskazanego miejsca (Targeted Adjustment Tool): klikasz w kadr i przeciągasz, a program sam wybiera suwaki odcieni, które tam pasują. Działa jak „palec na zdjęciu” w LR mobile.</li>
+          <li>Przyciemniając niebo suwakiem Luminance dla niebieskiego, patrz na krawędzie drzew i budynków. Maska z odcienia łapie piksele, a nie obiekty, więc na granicach potrafią wyjść obwódki i szum.</li>
+          <li>Suwak pomarańczowy rusza jednocześnie skórę, piasek, cegłę i drewno. Jeśli chcesz zmienić tylko skórę, potrzebujesz maski z kształtu (pędzel, zaznaczenie), a nie samego miksera.</li>
+          <li>Kontrast bez zmiany nasycenia: w Photoshopie ustaw warstwę Curves w trybie mieszania <b>Luminosity</b>. Krzywa zmieni wtedy tylko jasność.</li>
+          <li>Tryb Lab w PS rób w 16 bitach i nie przełączaj się tam i z powrotem bez potrzeby. W trybie Lab część poleceń jest niedostępna.</li>
+          <li>W Color.io Radiance Curve to prawie dokładnie „suwak Luminance dla każdego odcienia”, a Density zmienia jasność i nasycenie razem, jak na filmie.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Mikser HSL zmienia tylko ten kolor, który wybrałeś.</span><span class="real">Zakresy odcieni są miękkie i zachodzą na siebie. Pomarańczowy suwak zawsze ruszy też trochę czerwieni i żółci.</span></li>
+          <li><span class="myth">Liczby RGB jednoznacznie opisują kolor.</span><span class="real">Tylko razem z przestrzenią barw. R 255, G 0, B 0 w sRGB i w Display P3 to dwie różne czerwienie (<a href="18-gamut.html">lekcja 18</a>).</span></li>
+          <li><span class="myth">Lab jest idealnie równy dla oka.</span><span class="real">Jest dużo lepszy niż HSL, ale nie idealny. Najbardziej myli się w błękitach: przy zmniejszaniu chromy niebieski potrafi uciec w fiolet. Nowsze modele, np. Oklab, to poprawiają.</span></li>
+          <li><span class="myth">Konwersja do Lab i z powrotem nic nie kosztuje.</span><span class="real">Każda konwersja to zaokrąglenie. W 16 bitach jest niewidoczne, w 8 bitach przy kilku przejściach może zostawić ślad w gładkich przejściach.</span></li>
+          <li><span class="myth">Nasycenie i chroma to to samo.</span><span class="real">Chroma to odległość od szarości. Nasycenie to ta odległość w stosunku do jasności. Ciemny kolor może mieć duże nasycenie i małą chromę.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names">
+        <thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead>
+        <tbody>
+          <tr><td>Odcień jednej grupy kolorów</td><td>LR mobile: Mix › Hue; VSCO: HSL; Snapseed: —</td><td>ACR: Color Mixer › Hue; PS: Hue/Saturation</td><td>Refraction, krzywe po odcieniu</td><td>hue</td></tr>
+          <tr><td>Nasycenie</td><td>Snapseed: Saturation; LR mobile: Saturation, Vibrance; VSCO: Saturation</td><td>ACR: Saturation, Vibrance, Color Mixer › Saturation</td><td>Saturation Curve, Chroma Curve</td><td>saturation, chroma, vibrance</td></tr>
+          <tr><td>Jasność koloru</td><td>LR mobile: Mix › Luminance; VSCO: HSL (sprawdź)</td><td>ACR: Color Mixer › Luminance; PS: tryb Luminosity</td><td>Radiance Curve</td><td>luminance, lightness</td></tr>
+          <tr><td>Edycja przez wskazanie w kadrze</td><td>LR mobile (sprawdź)</td><td>ACR: Targeted Adjustment Tool</td><td>—</td><td>targeted adjustment</td></tr>
+          <tr><td>Kanały jasności i koloru</td><td>—</td><td>PS: Image › Mode › Lab Color, panel Channels</td><td>—</td><td>CIELAB, L*a*b*</td></tr>
+          <tr><td>Próbnik z kilkoma modelami</td><td>—</td><td>PS: Color Picker (HSB, Lab, RGB, CMYK)</td><td>—</td><td>color picker</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Dlaczego HSL jest tak prosty</h3>
+          <p>HSL i HSV traktują kostkę RGB jak bryłę postawioną na rogu czarnym, z białym rogiem u góry. Odcień to kąt dookoła przekątnej szarości, a jasność to wysokość. Wszystko da się policzyć kilkoma porównaniami i jednym dzieleniem, co w 1978 roku miało znaczenie. Ceną jest to, że sześć „czystych” barw na obwodzie ma zupełnie różną jasność dla oka.</p>
+        </div>
+        <div class="part"><h3>Elipsy MacAdama i ΔE</h3>
+          <p>W latach 40. David MacAdam zmierzył, jak daleko trzeba odsunąć kolor, żeby ludzie zauważyli różnicę. Na diagramie xy wyszły elipsy bardzo różnej wielkości: w zieleniach ogromne, w błękitach maleńkie. Lab miał je wyrównać. Odległość w Lab nazywa się ΔE i do dziś służy do mówienia, czy dwa kolory „się zgadzają”. Różnica rzędu jednej–dwóch jednostek jest na granicy widzialności.</p>
+        </div>
+        <div class="part"><h3>Nowsze modele</h3>
+          <p>Lab ma swoje błędy, więc powstały następcy: CIECAM02 i CAM16 uwzględniają też jasność otoczenia i adaptację, a prosty Oklab z 2020 roku poprawia błękity i jest dziś wbudowany w przeglądarki (CSS zna kolory oklch). Gdy jakiś program reklamuje „percepcyjne” suwaki, zwykle liczy w jednym z nich.</p>
+        </div>
+        <div class="part"><h3>Powiązania</h3>
+          <p>Kanały a i b naśladują pary przeciwieństw z <a href="16-jak-widzimy-kolor.html">lekcji 16</a>. Płaszczyzna a–b w wersji wideo to vectorscope z <a href="25-vectorscope.html">lekcji 25</a>. Rozsuwanie odcieni po kącie to separacja kolorów z <a href="29-separacja-gestosc.html">lekcji 29</a>, a granice przestrzeni barw rysuje <a href="18-gamut.html">lekcja 18</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: jeden kolor, cztery modele</h2>
     <div class="split">

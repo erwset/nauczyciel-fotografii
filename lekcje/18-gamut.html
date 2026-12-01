@@ -59,6 +59,137 @@
     <p>Na łuku podkowy leżą czyste barwy tęczy (liczby to długość fali w nanometrach). Prosta u dołu to purpury, których w tęczy nie ma. W środku jest biel. Suwak nasycenia w Snapseedzie albo Vibrance w Lightroom mobile przesuwa kolor od bieli w stronę krawędzi.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Dlaczego każde urządzenie ma swój trójkąt i co się dzieje na jego brzegu</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Pod koniec lat 20. XX wieku dwaj Brytyjczycy, William Wright i John Guild, zrobili prosty eksperyment. Sadzali ludzi przed dwudzielnym polem: z jednej strony czysta barwa tęczy, z drugiej mieszanka trzech lamp, czerwonej, zielonej i niebieskiej. Badany kręcił gałkami trzech lamp, aż obie połówki wyglądały tak samo.</p>
+        <p>Większość barw dało się tak ułożyć. Ale nie wszystkie. Przy niektórych, zwłaszcza w turkusach i zieleniach, mieszanka zawsze wychodziła bledsza od wzorca. Jedynym wyjściem było dodanie trochę jednej z lamp do <i>wzorca</i>, czyli w liczbach: użycie jej z minusem. To był dowód, że żadne trzy prawdziwe światła nie odtworzą wszystkich barw, które widzi oko.</p>
+        <p>W 1931 roku komisja CIE zebrała te pomiary w jeden standard. Żeby pozbyć się minusów, wymyślono trzy „wyobrażone” składowe X, Y, Z, a potem płaski diagram xy, który odrzuca jasność i zostawia sam odcień z nasyceniem. Na nim wszystkie barwy widzialne układają się w podkowę, a mieszanki trzech świateł zawsze tworzą trójkąt.</p>
+        <p>Przez dziesięciolecia dla zdjęć liczył się prawie tylko jeden trójkąt: sRGB, bo tyle umiały monitory. Kiedy od połowy poprzedniej dekady telefony dostały szersze ekrany i zaczęły zapisywać zdjęcia w Display P3, trójkątów zrobiło się kilka. Ten sam plik może teraz wyglądać inaczej w telefonie, w Photoshopie i na Instagramie, a gamut przestał być wiedzą tylko dla drukarzy.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Podkowa barw widma; mieszanka dwóch barw leży na odcinku między nimi">
+          <path d="M49.8 127.4L43.8 124.1L39.8 120.5L33.3 110.7L24.1 89.6L16.6 58L17.8 30.5L29.9 19.6L45.9 23.2L60.9 29.9L75.3 38L89.6 46.8L103.8 55.9L117.5 64.7L140.4 79.6L153.3 87.9L161.9 93.5Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M33.3 110.7L117.5 64.7" fill="none" style="stroke:var(--how)" stroke-width="2" stroke-dasharray="5 3"/>
+          <circle cx="33.3" cy="110.7" r="5" fill="#2d7bff"/><circle cx="117.5" cy="64.7" r="5" fill="#f0b020"/>
+          <circle cx="75.4" cy="87.7" r="4" style="fill:var(--how)"/>
+          <text x="168" y="40" font-size="10" fill="currentColor">łuk: barwy</text><text x="168" y="52" font-size="10" fill="currentColor">tęczy</text>
+          <text x="168" y="80" font-size="10" fill="currentColor">kreski:</text><text x="168" y="92" font-size="10" fill="currentColor">mieszanki</text><text x="168" y="104" font-size="10" fill="currentColor">tych dwóch</text>
+        </svg></figure>
+          <b>Mieszanki leżą na prostych</b><p>Na diagramie xy mieszanka dwóch świateł zawsze leży na odcinku, który je łączy, bliżej tego, którego jest więcej. Krawędź podkowy tworzą najczystsze barwy, jakie istnieją: pojedyncze długości fal. Nic nie leży poza nią.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trójkąt sRGB wpisany w podkowę barw widzialnych">
+          <path d="M49.8 127.4L43.8 124.1L39.8 120.5L33.3 110.7L24.1 89.6L16.6 58L17.8 30.5L29.9 19.6L45.9 23.2L60.9 29.9L75.3 38L89.6 46.8L103.8 55.9L117.5 64.7L140.4 79.6L153.3 87.9L161.9 93.5Z" fill="none" style="stroke:var(--muted)" stroke-width="1.5"/>
+          <path d="M143 85.1L75 50L45 120.2Z" fill="currentColor" fill-opacity=".08" style="stroke:var(--how)" stroke-width="2"/>
+          <circle cx="143" cy="85.1" r="4" fill="#e5484d"/><circle cx="75" cy="50" r="4" fill="#30a46c"/><circle cx="45" cy="120.2" r="4" fill="#3e7bfa"/>
+          <circle cx="77.5" cy="85.2" r="3" fill="currentColor"/><text x="82" y="96" font-size="10" fill="currentColor">biel</text>
+          <text x="168" y="60" font-size="10" fill="currentColor">trzy lampy</text><text x="168" y="72" font-size="10" fill="currentColor">= trójkąt</text>
+        </svg></figure>
+          <b>Trzy światła dają trójkąt</b><p>Ekran ma trzy subpiksele, czyli trzy punkty na diagramie. Wszystko, co z nich namiesza, leży w trójkącie, którego są wierzchołkami. Podkowa jest wypukła i zaokrąglona, więc żaden trójkąt z prawdziwych świateł nie pokryje jej całej.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trójkąty sRGB i Display P3: czerwony wierzchołek każdego leży w innym miejscu">
+          <path d="M151 86.4L68 38.3L45 120.2Z" fill="none" style="stroke:var(--cmp2)" stroke-width="2" stroke-dasharray="5 3"/>
+          <path d="M143 85.1L75 50L45 120.2Z" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <circle cx="143" cy="85.1" r="4" style="fill:var(--how)"/><circle cx="151" cy="86.4" r="4" style="fill:var(--cmp2)"/>
+          <text x="160" y="72" font-size="10" fill="currentColor">R 255 w sRGB</text>
+          <text x="160" y="104" font-size="10" fill="currentColor">R 255 w P3</text>
+          <path d="M158 70L146 82M158 100L154 90" fill="none" stroke="currentColor"/>
+        </svg></figure>
+          <b>Te same liczby, inne miejsce</b><p>R 255, G 0, B 0 znaczy „pełny czerwony subpiksel”. Ale czerwony subpiksel sRGB i czerwony P3 to dwa różne światła. Liczby w pliku bez nazwy przestrzeni są jak nuty bez klucza: nie wiadomo, jaki dźwięk zagrać.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Gamut jako bryła: najjaśniejsze kolory są blisko bieli, jasny żółty jest możliwy, jasny niebieski nie">
+          <path d="M120 12L190 42L170 92L120 128L55 98L70 40Z" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M120 12V128" fill="none" style="stroke:var(--muted)" stroke-dasharray="3 3"/>
+          <circle cx="120" cy="12" r="4" fill="currentColor"/><circle cx="120" cy="128" r="4" fill="currentColor"/>
+          <circle cx="190" cy="42" r="5" fill="#e0c020"/><circle cx="55" cy="98" r="5" fill="#3e7bfa"/>
+          <text x="128" y="18" font-size="10" fill="currentColor">biel</text><text x="128" y="132" font-size="10" fill="currentColor">czerń</text>
+          <text x="186" y="32" font-size="10" fill="currentColor" text-anchor="end">żółty: wysoko</text>
+          <text x="20" y="116" font-size="10" fill="currentColor">niebieski: nisko</text>
+        </svg></figure>
+          <b>Trójkąt to tylko cień bryły</b><p>Diagram xy pomija jasność. Prawdziwy gamut to bryła: u dołu czerń, u góry biel. Najczystszy żółty ekranu jest jasny, najczystszy niebieski ciemny. Dlatego jasny, nasycony niebieski nie istnieje w żadnej z Twoich przestrzeni, choć jego punkt na diagramie leży w trójkącie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Konwersja: kolor wewnątrz sRGB zostaje, kolor spoza trójkąta zostaje zepchnięty na krawędź">
+          <path d="M151 86.4L68 38.3L45 120.2Z" fill="none" style="stroke:var(--cmp2)" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <path d="M143 85.1L75 50L45 120.2Z" fill="currentColor" fill-opacity=".08" style="stroke:var(--how)" stroke-width="2"/>
+          <circle cx="68" cy="42" r="5" style="fill:var(--bad)"/>
+          <path d="M70 45L74 50" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="76" cy="52" r="4" style="fill:var(--ok)"/>
+          <circle cx="90" cy="85" r="4" style="fill:var(--ok)"/>
+          <text x="160" y="40" font-size="10" fill="currentColor">spoza sRGB:</text><text x="160" y="52" font-size="10" fill="currentColor">na krawędź</text>
+          <text x="160" y="88" font-size="10" fill="currentColor">w środku:</text><text x="160" y="100" font-size="10" fill="currentColor">bez zmian</text>
+        </svg></figure>
+          <b>Konwersja: przelicz albo przytnij</b><p>Przy zmianie przestrzeni program przelicza liczby tak, żeby ten sam kolor wyglądał tak samo. Kolor z wnętrza obu trójkątów dostaje nowe liczby, ale wygląda identycznie. Kolor spoza nowego trójkąta dostałby liczby ujemne albo większe od maksimum, więc zostaje przycięty do najbliższej krawędzi.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Plik w szerokiej przestrzeni i węższy trójkąt monitora, który ostatecznie decyduje, co widać">
+          <rect x="35" y="10" width="170" height="105" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M110 115V128M85 128H135" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M175 85L95 25L60 100Z" fill="none" style="stroke:var(--cmp2)" stroke-width="2" stroke-dasharray="5 3"/>
+          <path d="M160 82L100 40L68 96Z" fill="currentColor" fill-opacity=".08" style="stroke:var(--how)" stroke-width="2"/>
+          <text x="178" y="30" font-size="10" fill="currentColor" text-anchor="end">plik</text>
+          <text x="118" y="80" font-size="10" fill="currentColor" text-anchor="middle">monitor</text>
+        </svg></figure>
+          <b>Na końcu i tak decyduje ekran</b><p>Plik może mieć szeroki trójkąt, ale widzisz tylko to, co umie Twój monitor. Zarządzanie kolorem w programie przelicza plik na przestrzeń ekranu, a to, co wystaje, przycina. Na monitorze bliskim sRGB różnic między P3 a Adobe RGB po prostu nie zobaczysz.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>JPG z S23+</b> jest w Display P3. Program, który nie zarządza kolorem, potraktuje go jak sRGB i pokaże bledszy, niż powinien. Photoshop i Color.io czytają profil, więc tam zobaczysz go dobrze.</li>
+          <li><b>a6300</b>: ustawienie sRGB albo Adobe RGB w menu dotyczy tylko JPEG-ów i podglądu. RAW nie ma jeszcze przestrzeni, dostaje ją dopiero w Camera Raw.</li>
+          <li>Szeroka przestrzeń ma sens w środku pracy (16 bitów, TIFF do Color.io). Na końcu, dla sieci, jest jeden cel: sRGB. Zamieniaj świadomie przy eksporcie (Export As z „Convert to sRGB” w PS albo Color Management w eksporcie Color.io).</li>
+          <li>Sprawdź w specyfikacji swojego monitora, ile pokrywa sRGB i DCI-P3. Jeśli tylko ok. 100% sRGB, kolory spoza sRGB oceniasz na ślepo, więc nie podkręcaj nasycenia „aż wygląda dobrze”.</li>
+          <li>Druk ma inny kształt gamutu niż ekran: część turkusów wychodzi poza sRGB, a jasne, czyste niebieskie i czerwienie ekranu są poza zasięgiem farb. Przy wydruku pytaj drukarnię o profil.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Im szerszy gamut, tym lepiej, więc wszystko trzymam w ProPhoto.</span><span class="real">Szeroki trójkąt potrzebuje 16 bitów, a i tak nie zobaczysz go na zwykłym monitorze. Do sieci i tak trzeba zejść do sRGB.</span></li>
+          <li><span class="myth">Trójkąt na diagramie to wszystkie kolory danej przestrzeni.</span><span class="real">To tylko cień bryły. Diagram nie pokazuje, że najczystsze kolory są osiągalne tylko przy określonej jasności.</span></li>
+          <li><span class="myth">Konwersja do sRGB psuje wszystkie kolory.</span><span class="real">Kolory z wnętrza trójkąta sRGB wyglądają po konwersji identycznie. Zmieniają się tylko te, które wystawały.</span></li>
+          <li><span class="myth">Plik w Adobe RGB pokaże mi kolory Adobe RGB.</span><span class="real">Pokaże tyle, ile umie ekran. Zakres pliku i zakres monitora to dwie różne rzeczy.</span></li>
+          <li><span class="myth">sRGB to przestrzeń dla amatorów.</span><span class="real">To standard sieci i większości ekranów, na których ludzie obejrzą Twoje zdjęcie. Dobry eksport do sRGB to część profesjonalnej pracy.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names">
+        <thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead>
+        <tbody>
+          <tr><td>Przestrzeń barw pliku</td><td>— (LR mobile: opcje eksportu, sprawdź)</td><td>ACR: opcje przepływu pracy › Color Space; PS: Edit › Convert to Profile, Assign Profile</td><td>input / output color space</td><td>color space, ICC profile</td></tr>
+          <tr><td>Kolory spoza przestrzeni</td><td>—</td><td>PS: View › Gamut Warning</td><td>— (sprawdź)</td><td>out of gamut, gamut warning</td></tr>
+          <tr><td>Podgląd docelowego ekranu lub druku</td><td>—</td><td>PS: View › Proof Setup, Proof Colors</td><td>—</td><td>soft proofing</td></tr>
+          <tr><td>Sposób dopasowania przy konwersji</td><td>—</td><td>PS: Convert to Profile › Intent (Perceptual, Relative Colorimetric…)</td><td>—</td><td>rendering intent</td></tr>
+          <tr><td>Zamiana na sRGB przy zapisie</td><td>(sprawdź)</td><td>PS: Export As › Convert to sRGB</td><td>Export › Color Management</td><td>convert to sRGB</td></tr>
+          <tr><td>Przesuwanie koloru w stronę krawędzi</td><td>Saturation; LR mobile i ACR także Vibrance</td><td>ACR: Saturation, Vibrance; PS: Hue/Saturation</td><td>Saturation Curve, Chroma Curve</td><td>saturation, chroma</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Dlaczego XYZ ma „wyobrażone” barwy</h3>
+          <p>Minusy z doświadczeń Wrighta i Guilda były niewygodne do liczenia ręcznie, a w 1931 roku liczyło się ręcznie. CIE wybrała więc trzy składowe leżące poza podkową, tak żeby każda realna barwa była ich mieszanką z samymi plusami. Dodatkowo Y ustawiono tak, by był dokładnie jasnością. Ten sam pomysł powtarza ProPhoto RGB: dwa wierzchołki poza podkową, żeby trójkąt objął prawie wszystko.</p>
+        </div>
+        <div class="part"><h3>Jakie kolory w ogóle istnieją na świecie</h3>
+          <p>Michael Pointer zmierzył w 1980 roku kolory tysięcy prawdziwych przedmiotów: farb, tkanin, kwiatów. Wyszło, że realne powierzchnie zajmują dużo mniej niż całą podkowę, ale wyraźnie więcej niż sRGB, zwłaszcza w turkusach, zieleniach i głębokich czerwieniach. Rec.2020 ma wierzchołki na samej krawędzi podkowy i obejmuje prawie cały ten zakres.</p>
+        </div>
+        <div class="part"><h3>Diagram nie jest równy dla oka</h3>
+          <p>Na xy zielony obszar jest ogromny, a oko rozróżnia tam stosunkowo mało odcieni. W 1976 roku CIE dodała diagram u′v′, który ten błąd zmniejsza. Gdy porównujesz pola trójkątów w procentach, sprawdź, na którym diagramie je liczono: wyniki się różnią.</p>
+        </div>
+        <div class="part"><h3>Powiązania</h3>
+          <p>Co dokładnie robi „Convert” a co „Assign”: <a href="19-konwersja-przypisanie.html">lekcja 19</a>. Jak ułożyć całą ścieżkę kolorów w Twoim zestawie: <a href="20-zarzadzanie-kolorem.html">lekcja 20</a>. Monitor i D65: <a href="23-monitor-d65.html">lekcja 23</a>. Eksport na sieć: <a href="34-eksport.html">lekcja 34</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: trójkąty przestrzeni barw</h2>
     <div class="split">

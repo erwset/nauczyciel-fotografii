@@ -47,6 +47,111 @@
     <p>Krzywa zaczyna się w czerni i kończy w bieli. Jeśli końce stoją w miejscu, a gdzieś zrobisz ją stromą, gdzie indziej musi zrobić się płaska. <b>Kontrast się pożycza</b>: S-krzywa daje go półtonom, zabierając cieniom i światłom.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Od krzywej kliszy do tablicy w Photoshopie</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Krzywą wymyślili chemicy, a nie graficy. Pod koniec XIX wieku dwóch badaczy, Hurter i Driffield, chciało zrozumieć, dlaczego klisze tak różnie reagują na światło. Naświetlali kolejne pola coraz mocniej i mierzyli, jak bardzo każde poczerniało. Wykres „ile światła weszło” do „ile czerni wyszło” miał zawsze podobny kształt: płaski początek, w którym klisza ledwo coś łapie, stromy środek i znowu płaski koniec, gdzie klisza się nasyca. Fotografowie do dziś mówią na to krzywa charakterystyczna, a jej kształt to właśnie łagodna S-ka.</p>
+        <p>Każda emulsja i każdy papier miały własną krzywą, czyli własny charakter. Twardy papier do odbitek był bardziej stromy, miękki łagodniejszy. Fotograf w ciemni wybierał kontrast tak, jak dziś wybierasz preset: inny papier, inna krzywa.</p>
+        <p>Cyfrowy obraz nie ma chemii, więc nikt za Ciebie tej krzywej nie wybiera. Programy graficzne oddały ją wprost w ręce użytkownika jako wykres, na którym stawiasz punkt i ciągniesz. Bez krzywej zostałyby same suwaki: Jasność, Kontrast, Cienie. W środku też są krzywymi, tylko o z góry ustalonym kształcie, który możesz najwyżej wzmocnić albo osłabić. Krzywa daje dostęp do całego kształtu naraz: możesz zgasić tylko głęboką czerń, podnieść tylko twarze w półtonach albo zrobić coś, czego żaden suwak nie przewiduje.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Wykres krzywej z przekątną i trzema postawionymi punktami">
+          <rect x="60" y="10" width="120" height="120" fill="none" style="stroke:var(--line)"/>
+          <path d="M60 130L180 10" style="stroke:var(--muted)" stroke-dasharray="4 3"/>
+          <g style="fill:var(--accent)"><circle cx="90" cy="112" r="5"/><circle cx="120" cy="70" r="5"/><circle cx="150" cy="22" r="5"/></g>
+          <g font-size="10" fill="currentColor"><text x="96" y="139">wejście →</text><text x="4" y="66">wyjście</text><text x="18" y="78">↑</text></g>
+        </svg></figure>
+          <b>Stawiasz kilka punktów</b><p>Klikasz w wykres i przeciągasz. Każdy punkt mówi tylko jedno: „ten ton na wejściu ma wyjść taki”. O tym, co się dzieje między punktami, program nic od Ciebie nie wie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Gładka S-krzywa przez punkty i obok falująca krzywa z za dużą liczbą punktów">
+          <rect x="60" y="10" width="120" height="120" fill="none" style="stroke:var(--line)"/>
+          <path d="M60 130C100 130 100 70 120 70C140 70 140 10 180 10" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/>
+          <path d="M60 130C70 96 78 128 92 104C106 80 112 100 126 64C140 28 150 40 164 26C172 18 176 12 180 10" fill="none" style="stroke:var(--bad)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <g font-size="10" fill="currentColor"><text x="184" y="24">gładko</text><text x="4" y="118">za dużo</text><text x="4" y="130">punktów</text></g>
+        </svg></figure>
+          <b>Program dorysowuje linię</b><p>Między punktami trzeba wymyślić gładkie przejście. Dobra interpolacja nie robi garbów, których nie stawiałeś. Gdy jednak upchniesz dużo punktów na różnych wysokościach, linia musi zakręcać i powstaje fala, która łamie przejścia tonalne.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krzywa zamieniona w tablicę: każdemu tonowi wejściowemu odpowiada jeden ton wyjściowy">
+          <rect x="10" y="30" width="80" height="80" fill="none" style="stroke:var(--line)"/>
+          <path d="M10 110C37 110 37 70 50 70C63 70 63 30 90 30" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+          <path d="M98 70H122" stroke="currentColor" stroke-width="1.5"/><path d="M122 66l7 4-7 4z" fill="currentColor"/>
+          <rect x="136" y="16" width="96" height="108" rx="4" fill="none" style="stroke:var(--line)"/>
+          <g font-size="11" fill="currentColor" font-family="ui-monospace,monospace"><text x="146" y="36">0 → 0</text><text x="146" y="56">64 → 45</text><text x="146" y="76">128 → 128</text><text x="146" y="96">192 → 212</text><text x="146" y="116">255 → 255</text></g>
+        </svg></figure>
+          <b>Krzywa staje się ściągą</b><p>Gotowy kształt program zapisuje jako listę: dla każdego tonu wejściowego jedna odpowiedź. Dzięki temu krzywa działa natychmiast nawet na 24 megapikselach z a6300. Nikt niczego nie przelicza, tylko odczytuje.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Wszystkie piksele o tym samym tonie dostają tę samą odpowiedź z tablicy, niezależnie od miejsca w kadrze">
+          <g style="stroke:var(--line)"><rect x="14" y="24" width="24" height="24" fill="#5a5a5a"/><rect x="38" y="24" width="24" height="24" fill="#a0a0a0"/><rect x="62" y="24" width="24" height="24" fill="#5a5a5a"/><rect x="14" y="48" width="24" height="24" fill="#a0a0a0"/><rect x="38" y="48" width="24" height="24" fill="#5a5a5a"/><rect x="62" y="48" width="24" height="24" fill="#a0a0a0"/></g>
+          <path d="M94 48H120" stroke="currentColor" stroke-width="1.5"/><path d="M120 44l7 4-7 4z" fill="currentColor"/>
+          <g style="stroke:var(--line)"><rect x="140" y="24" width="24" height="24" fill="#3c3c3c"/><rect x="164" y="24" width="24" height="24" fill="#b8b8b8"/><rect x="188" y="24" width="24" height="24" fill="#3c3c3c"/><rect x="140" y="48" width="24" height="24" fill="#b8b8b8"/><rect x="164" y="48" width="24" height="24" fill="#3c3c3c"/><rect x="188" y="48" width="24" height="24" fill="#b8b8b8"/></g>
+          <g font-size="10" fill="currentColor"><text x="14" y="96">ten sam ton wejściowy</text><text x="14" y="110">= ta sama odpowiedź,</text><text x="14" y="124">gdziekolwiek leży piksel</text></g>
+        </svg></figure>
+          <b>Każdy piksel zagląda do ściągi</b><p>Piksel ma ton 64? Program sprawdza wiersz 64 i podstawia odpowiedź. Wszystkie piksele o tym samym tonie dostają ten sam wynik, gdziekolwiek leżą. Krzywa nie wie, co jest niebem, a co twarzą.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Równo rozłożone słupki histogramu po krzywej rozsuwają się w środku i zbijają na końcach">
+          <g style="stroke:var(--muted)" stroke-width="3"><path d="M30 50V30M50 50V30M70 50V30M90 50V30M110 50V30M130 50V30M150 50V30M170 50V30M190 50V30M210 50V30"/></g>
+          <g style="stroke:var(--accent)" stroke-width="3"><path d="M30 120V100M38 120V100M48 120V100M70 120V100M100 120V100M140 120V100M170 120V100M192 120V100M202 120V100M210 120V100"/></g>
+          <path d="M20 54H220M20 124H220" style="stroke:var(--line)"/>
+          <g font-size="10" fill="currentColor"><text x="20" y="22">przed krzywą</text><text x="20" y="92">po S-krzywej: środek rozsunięty, końce ściśnięte</text></g>
+        </svg></figure>
+          <b>Nachylenie zmienia odstępy</b><p>Dwa sąsiednie tony wchodzą blisko siebie. Na stromym odcinku wychodzą rozsunięte, na płaskim sklejone. Na histogramie widać to od razu: pod stromym odcinkiem słupki rozjeżdżają się, czasem z dziurami, a pod płaskim zbijają w gęsty grzebień.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Po lewej jedna krzywa dla wszystkich kanałów, po prawej krzywa tylko kanału niebieskiego podniesiona w cieniach">
+          <rect x="14" y="20" width="90" height="90" fill="none" style="stroke:var(--line)"/><rect x="136" y="20" width="90" height="90" fill="none" style="stroke:var(--line)"/>
+          <path d="M14 110C44 110 44 65 59 65C74 65 74 20 104 20" fill="none" style="stroke:var(--muted)" stroke-width="2.5"/>
+          <path d="M136 110L226 20" style="stroke:var(--line)" stroke-dasharray="3 3"/>
+          <path d="M136 90C160 70 190 40 226 20" fill="none" stroke="#3f7fd9" stroke-width="2.5"/>
+          <g font-size="10" fill="currentColor"><text x="22" y="128">RGB: szarość zostaje</text><text x="136" y="128">tylko B: zimne cienie</text></g>
+        </svg></figure>
+          <b>Wszystkie kanały albo jeden</b><p>Krzywa w trybie RGB przepuszcza trzy kanały przez tę samą ściągę, więc szarość zostaje szara. Krzywa na samym kanale B ma własną ściągę: zmienia ilość niebieskiego zależnie od jasności. Tak powstają zimne cienie albo ciepłe światła.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Mocną krzywą rób w 16 bitach.</b> Stromy odcinek rozsuwa sąsiednie tony, więc w 8 bitach na niebie wyjdą pasy. Twój workflow z 16-bitowym TIFF-em to załatwia, a do 8-bitowego PNG zapisuj dopiero na końcu (lekcja 14).</li>
+          <li><b>W Photoshopie krzywa jako warstwa Curves</b>, a nie przez menu Image → Adjustments. Warstwę wyłączysz, osłabisz suwakiem Opacity, zamaskujesz i przestawisz w tryb Luminosity (lekcja 28).</li>
+          <li><b>W Camera Raw Tone Curve ma dwa tryby</b>: krzywą z suwakami (Parametric) i krzywą punktową (Point) z osobnymi kanałami. Suwaki są bezpieczniejsze na start, bo nie da się nimi zrobić fali.</li>
+          <li><b>Zanim dotkniesz krzywej, sprawdź histogram.</b> Stromy odcinek ustawiaj tam, gdzie leży temat, np. twarze w półtonach, a płaski tam, gdzie możesz stracić szczegół.</li>
+          <li><b>W Color.io są dwie krzywe tonalne</b>: Exposure Curve i Contrast Curve. Pozostałe krzywe tego programu (Density, Chroma, Radiance, Saturation) działają tak samo, tylko na osiach mają inne wielkości.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Levels i Curves to dwa różne narzędzia.</span><span class="real">Levels to krzywa z trzema uchwytami: czerń, biel i środek. Wszystko, co zrobisz w Levels, da się narysować w Curves, ale nie odwrotnie.</span></li>
+          <li><span class="myth">Więcej punktów to większa precyzja.</span><span class="real">Każdy dodatkowy punkt to dodatkowy zakręt. Dwa, trzy punkty dają gładką krzywą, a dziesięć zwykle robi falę.</span></li>
+          <li><span class="myth">Krzywa RGB zmienia tylko jasność.</span><span class="real">Rozsuwa też różnice między kanałami w każdym pikselu, więc S-krzywa przy okazji podbija nasycenie. Sam ton zmienisz trybem Luminosity.</span></li>
+          <li><span class="myth">Krzywa na kanale B rusza tylko niebieskie rzeczy.</span><span class="real">Zmienia ilość niebieskiego we wszystkich pikselach o danej jasności, także w szarościach i skórze. Do jednej barwy służy HSL.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Krzywa tonalna</td><td>Snapseed: Krzywe; LR: Krzywa (sprawdź); VSCO: (sprawdź)</td><td>Tone Curve (ACR); Curves, Ctrl+M (PS)</td><td>Exposure Curve, Contrast Curve</td><td>Tone curve</td></tr>
+        <tr><td>Krzywa jednego kanału</td><td>Snapseed: Krzywe, kanały (sprawdź); LR: kanały w krzywej (sprawdź)</td><td>Tone Curve: Red, Green, Blue; Curves: kanał R, G, B</td><td>(sprawdź)</td><td>Per-channel curve</td></tr>
+        <tr><td>Krzywa z suwakami</td><td>(sprawdź)</td><td>Tone Curve → Parametric (Highlights, Lights, Darks, Shadows)</td><td>—</td><td>Parametric curve</td></tr>
+        <tr><td>Czerń, biel, środek</td><td>LR: Czernie, Biele (sprawdź)</td><td>Levels, Ctrl+L (PS); Blacks, Whites (ACR)</td><td>Shadows &amp; Highlights</td><td>Levels, black/white point</td></tr>
+        <tr><td>Matowa czerń</td><td>VSCO: Fade; LR i Snapseed: punkt czerni w krzywej w górę</td><td>Lewy dolny punkt krzywej w górę</td><td>(sprawdź)</td><td>Faded / lifted blacks</td></tr>
+        <tr><td>Krzywa zapisana jako tablica</td><td>—</td><td>—</td><td>—</td><td>1D LUT</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Stopa, prosta i ramię</h3><p>Krzywa charakterystyczna kliszy ma trzy części z własnymi nazwami. Dolny, płaski kawałek to stopa (ang. toe): tu leżą cienie, które ledwo się zarejestrowały. Środek to prosta, a jej nachylenie fotochemicy nazywali gammą kliszy. Stąd słowo „gamma” w fotografii, choć dziś znaczy coś pokrewnego, ale innego (<a href="13-gamma.html">lekcja 13</a>). Górny, znowu płaski kawałek to ramię (ang. shoulder): tu klisza powoli się nasyca. Ludzie od emulacji filmu wciąż mówią o „miękkiej stopie” i „długim ramieniu”, kiedy opisują charakter looku.</p></div>
+        <div class="part"><h3>Dlaczego środek wykresu to nie 50% światła</h3><p>Krzywa w Photoshopie i Camera Raw działa na wartościach już zakodowanych gammą. Środek siatki odpowiada więc tonowi, który <i>wygląda</i> na pół drogi między czernią a bielą, a nie połowie ilości światła. Szara karta, która odbija mniej niż jedną piątą światła, ląduje w sRGB niedaleko środka skali. Dlatego punkt postawiony w połowie wykresu łapie twarze i trawę, a nie jasne niebo.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Krzywa jako ściąga to jednowymiarowy LUT z <a href="22-lut.html">lekcji 22</a>. Pasy przy stromym odcinku to temat <a href="14-bity-banding.html">lekcji 14</a>, a różne krzywe na kanałach wracają w <a href="31-emulacja-filmu.html">emulacji filmu</a>. To, że krzywa RGB podbija kolor, rozkłada na części <a href="28-kontrast.html">lekcja 28</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: edytor krzywej</h2>
     <div class="split curve">

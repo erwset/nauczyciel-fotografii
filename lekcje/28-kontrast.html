@@ -55,6 +55,106 @@
     <p>Te dwie rzeczy łatwo pomylić, bo zwykły suwak Kontrast w RGB przy okazji podnosi też nasycenie. Dlatego w widgecie liczymy je osobno, w przestrzeni Lab: jasność L osobno, kolor (a, b) osobno.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Dwa tory w oku, dwa kontrasty w zdjęciu</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Malarze rozróżniali rodzaje kontrastu na długo przed fotografią. Najbardziej znany podział zrobił Johannes Itten, nauczyciel z Bauhausu. Wymienił siedem kontrastów barwnych, m.in. jasne–ciemne, ciepłe–zimne, barwy dopełniające i kontrast nasycenia. Jasne–ciemne było u niego tylko jednym z siedmiu. W programach graficznych z tej listy zostało jedno słowo: suwak „Kontrast”, który pracuje na jasności.</p>
+        <p>To zawężenie ma źródło w historii. Przez większość pierwszego stulecia fotografia była czarno-biała, a kontrast znaczył jedno: twardość papieru, siłę wywoływacza, długość wywoływania. Kolor doszedł później, a jego narzędzia, balans bieli i nasycenie, dostały osobne suwaki i osobne nazwy. Tak powstał odruch: płasko? Ciągnę Kontrast.</p>
+        <p>Kłopot w tym, że płaskość ma dwie przyczyny. Zdjęciu może brakować rozpiętości jasności, a może brakować różnicy barw. Jeśli pomylisz diagnozę, lekarstwo szkodzi: dokładasz twardych cieni twarzy, której potrzebny był tylko chłodniejszy cień tła. A że w zapisie RGB te dwie rzeczy są splątane, zwykły suwak zawsze zmienia trochę jednej i trochę drugiej. Żeby nimi świadomie sterować, trzeba je najpierw rozplątać.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Oko rozdziela sygnał na tor jasności i dwa tory koloru: czerwony przeciw zielonemu, niebieski przeciw żółtemu">
+          <path d="M14 70C34 40 74 40 94 70C74 100 34 100 14 70Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="54" cy="70" r="12" style="fill:var(--muted)"/>
+          <path d="M100 70L130 30M100 70H130M100 70L130 110" style="stroke:var(--line)" stroke-width="1.5"/>
+          <path d="M134 30H226" stroke="currentColor" stroke-width="4"/>
+          <path d="M134 70H180" stroke="#d9534f" stroke-width="2"/><path d="M180 70H226" stroke="#46a35a" stroke-width="2"/>
+          <path d="M134 110H180" stroke="#3f7fd9" stroke-width="2"/><path d="M180 110H226" stroke="#d4b02a" stroke-width="2"/>
+          <g font-size="10" fill="currentColor"><text x="134" y="22">jasność: ostra</text><text x="134" y="62">czerwony ↔ zielony</text><text x="134" y="102">niebieski ↔ żółty</text></g>
+        </svg></figure>
+          <b>Oko ma osobny tor na jasność</b><p>Za czopkami siatkówka przelicza sygnał na tor jasności i dwa tory przeciwstawne: czerwony kontra zielony, niebieski kontra żółty. Jasność ma najostrzejszy rysunek, kolor jest rozmyty. Dlatego JPEG może zapisać kolor w mniejszej rozdzielczości niż jasność, i nikt tego nie widzi.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Wąski histogram przy niskim kontraście tonalnym i szeroki przy wysokim">
+          <path d="M10 100H110M130 100H230" style="stroke:var(--line)"/>
+          <path d="M30 100C45 100 48 40 60 40C72 40 75 100 90 100Z" style="fill:var(--muted)"/>
+          <path d="M132 100C134 60 142 56 150 70C160 88 170 88 180 88C190 88 200 88 210 70C218 56 226 60 228 100Z" style="fill:var(--accent)" opacity=".85"/>
+          <g font-size="10" fill="currentColor"><text x="16" y="120">niski: tony blisko siebie</text><text x="134" y="120">wysoki: od czerni do bieli</text></g>
+        </svg></figure>
+          <b>Kontrast tonalny to rozrzut jasności</b><p>Jak daleko od siebie leżą najciemniejsze i najjaśniejsze miejsca i jak gęsto rozłożone są tony pomiędzy. Na histogramie widać go od razu jako szerokość góry. Krzywa zmienia ten rozrzut w całym kadrze. Clarity w Camera Raw czy Struktura w Snapseedzie robią to lokalnie, przy krawędziach.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy pary pól: różnica odcienia, różnica temperatury i różnica nasycenia">
+          <rect x="14" y="30" width="32" height="50" fill="#d9823a"/><rect x="46" y="30" width="32" height="50" fill="#2a9d9a"/>
+          <rect x="88" y="30" width="32" height="50" fill="#e9c48f"/><rect x="120" y="30" width="32" height="50" fill="#9fb6cf"/>
+          <rect x="162" y="30" width="32" height="50" fill="#c9412f"/><rect x="194" y="30" width="32" height="50" fill="#9a8f8a"/>
+          <g font-size="10" fill="currentColor"><text x="22" y="98">odcień</text><text x="84" y="98">temperatura</text><text x="166" y="98">nasycenie</text><text x="14" y="124">trzy odmiany kontrastu koloru</text></g>
+        </svg></figure>
+          <b>Kontrast koloru ma trzy odmiany</b><p>Różnica odcienia (pomarańcz obok turkusu), różnica temperatury (ciepłe światło, zimny cień) i różnica nasycenia (jeden mocny kolor wśród stonowanych). Każdą z nich da się mieć przy prawie identycznej jasności obu pól.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Po S-krzywej w RGB różnica między kanałami piksela rośnie, więc rośnie nasycenie">
+          <rect x="24" y="44" width="16" height="56" fill="#d9534f"/><rect x="44" y="54" width="16" height="46" fill="#46a35a"/><rect x="64" y="64" width="16" height="36" fill="#3f7fd9"/>
+          <path d="M94 72H126" stroke="currentColor" stroke-width="1.5"/><path d="M126 68l7 4-7 4z" fill="currentColor"/>
+          <rect x="150" y="32" width="16" height="68" fill="#d9534f"/><rect x="170" y="54" width="16" height="46" fill="#46a35a"/><rect x="190" y="76" width="16" height="24" fill="#3f7fd9"/>
+          <path d="M18 100H86M144 100H212" style="stroke:var(--line)"/>
+          <g font-size="10" fill="currentColor"><text x="22" y="118">przed</text><text x="146" y="118">po S-krzywej RGB</text><text x="96" y="62">S</text><text x="18" y="134">kanały się rozjeżdżają = więcej koloru</text></g>
+        </svg></figure>
+          <b>W RGB oba kontrasty są splątane</b><p>Krzywa RGB działa na każdy kanał osobno. W półtonach rozsuwa nie tylko jasne od ciemnego, ale też czerwony kanał od niebieskiego w tym samym pikselu. Kolor oddala się od szarości, więc S-krzywa daje nasycenie gratis, a płaska krzywa je zabiera.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Obraz rozdzielony na warstwę jasności i warstwę koloru, każda z własnym narzędziem">
+          <rect x="12" y="44" width="50" height="50" fill="#b98d6a"/>
+          <path d="M66 69L104 36M66 69L104 104" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="112" y="12" width="44" height="44" fill="#8c8c8c"/><rect x="112" y="84" width="44" height="44" fill="#c99a70" opacity=".75"/>
+          <g font-size="10" fill="currentColor"><text x="164" y="30">jasność</text><text x="164" y="44">→ krzywa</text><text x="164" y="102">kolor</text><text x="164" y="116">→ HSL, koła</text></g>
+        </svg></figure>
+          <b>Rozplątanie: jasność osobno, kolor osobno</b><p>Lab, tryb mieszania Luminosity albo Color w Photoshopie robią to samo: liczą jasność i kolor oddzielnie i pozwalają zmienić tylko jedno z nich. To jak osobna gałka głośności i osobny korektor barwy zamiast jednego pokrętła „mocniej”.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Najpierw diagnoza.</b> Zobacz zdjęcie w czerni i bieli (w Camera Raw przycisk Black &amp; White w panelu Basic). Jeśli w cz-b dalej ma siłę, płaskość siedziała w kolorze. Jeśli w cz-b jest szare i miałkie, brakuje kontrastu tonalnego.</li>
+          <li><b>RAW z a6300, a tym bardziej S-Log2, startuje nisko w obu osiach.</b> Nie ratuj go jednym suwakiem Kontrast. Kształt tonów daj krzywą, a kolor osobno w Color.io.</li>
+          <li><b>Zdjęcie z S23+ zwykle jest już wysoko w obu.</b> Lokalny kontrast i soczysty kolor dodał telefon. Look filmowy na takim pliku zaczyna się częściej od zabrania niż od dodania.</li>
+          <li><b>W portrecie trzymaj kontrast tonalny niżej, a kolorowy wyżej.</b> Twarde cienie pokazują każdą nierówność skóry. Ciepły temat na chłodnym tle oddziela się bez tego kosztu.</li>
+          <li><b>Najpierw ton, potem kolor.</b> Krzywa zmieniona na końcu przesuwa nasycenie, które już ustawiłeś.</li>
+          <li><b>Stara Minolta pod światło obniża oba kontrasty naraz.</b> Odblask rozlewa trochę światła po całym kadrze: czerń szarzeje, a kolory bledną. Osłona przeciwsłoneczna pomaga bardziej niż późniejszy suwak.</li>
+          <li><b>Czytaj presety po dwóch osiach.</b> Gdy jakiś look Ci się podoba, sprawdź w widgecie, czy kupił Cię kontrastem tonalnym, czy kolorowym. To podpowie, od którego panelu w Color.io zacząć jego odtwarzanie.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Więcej kontrastu to bardziej profesjonalne zdjęcie.</span><span class="real">Wiele looków kinowych ma niski kontrast tonalny. Liczy się to, czy kontrast prowadzi wzrok do tematu, a nie jego ilość.</span></li>
+          <li><span class="myth">Nasycenie to kontrast koloru.</span><span class="real">Jeśli wszystkie kolory są podobne, podbicie nasycenia nie zwiększa różnicy między nimi. Beżowe zdjęcie po +50 Saturation jest po prostu pomarańczowe. Kontrast koloru robi różnica, nie ilość.</span></li>
+          <li><span class="myth">Clarity to taki mocniejszy Kontrast.</span><span class="real">Kontrast zmienia rozrzut tonów w całym kadrze. Clarity podbija różnice przy krawędziach średniej wielkości: jasne niebo zostaje jasne, za to pojawia się „chrupkość”.</span></li>
+          <li><span class="myth">W czerni i bieli kolor nie ma znaczenia.</span><span class="real">Kolor zamienia się w jasność dopiero przez mieszanie kanałów (lekcja 46). Czerwień i zieleń o tej samej jasności dadzą tę samą szarość i znikną jedna na tle drugiej.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Kontrast tonalny</td><td>Snapseed: Kontrast; LR: Kontrast; VSCO: Contrast</td><td>Contrast, Tone Curve, Curves</td><td>Contrast Curve, Exposure Curve</td><td>Tonal contrast</td></tr>
+        <tr><td>Kontrast lokalny</td><td>Snapseed: Struktura; LR: (sprawdź); VSCO: Clarity</td><td>Clarity, Texture</td><td>—</td><td>Local contrast, clarity</td></tr>
+        <tr><td>Nasycenie</td><td>Snapseed: Nasycenie; LR: Nasycenie; VSCO: Saturation</td><td>Saturation, Vibrance</td><td>Saturation Curve, Chroma Curve</td><td>Saturation</td></tr>
+        <tr><td>Ciepło–zimno</td><td>LR: Color Grading; VSCO: Split Tone</td><td>Color Grading</td><td>Scattering</td><td>Warm/cool contrast, split toning</td></tr>
+        <tr><td>Tylko jasność</td><td>—</td><td>Tryb mieszania Luminosity; kanał L w trybie Lab</td><td>—</td><td>Luminosity blend</td></tr>
+        <tr><td>Tylko kolor</td><td>—</td><td>Tryb mieszania Color</td><td>—</td><td>Color blend</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Siedem kontrastów Ittena</h3><p>Pełna lista z jego wykładu: kontrast barwy samej w sobie (czyste kolory obok siebie), jasne–ciemne, ciepłe–zimne, dopełniający, symultaniczny (szarość na czerwonym tle wydaje się zielonkawa), jakościowy (czyste obok przygaszonych) i ilościowy (proporcja plam). Widget tej lekcji mierzy w gruncie rzeczy jasne–ciemne na jednej osi, a trzy kolejne, ciepłe–zimne, dopełniający i jakościowy, razem na drugiej.</p></div>
+        <div class="part"><h3>Kiedy jasności są równe</h3><p>Gdy dwa kolory mają tę samą jasność, tor jasności w oku nie widzi między nimi granicy, a tor koloru widzi ją rozmytą. Taka krawędź zdaje się drgać. Badaczka widzenia Margaret Livingstone opisywała tak słońce na obrazie Moneta „Impresja, wschód słońca”: na wersji czarno-białej słońce prawie znika. W zdjęciu to broń obosieczna. Pomarańcz na turkusie o tej samej jasności przyciąga wzrok, ale traci kształt, więc temat zwykle potrzebuje jeszcze odrobiny różnicy jasności.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Tory przeciwstawne w oku opisuje <a href="16-jak-widzimy-kolor.html">lekcja 16</a>, a Lab, który z nich wyrósł, <a href="17-rgb-hsl-lab.html">lekcja 17</a>. Nachylenie krzywej to <a href="26-krzywe.html">lekcja 26</a>, najmocniejszy kontrast koloru to <a href="29-separacja-gestosc.html">separacja z lekcji 29</a>, a kolor zamieniony w jasność przez filtr to <a href="46-cz-b-filtry.html">lekcja 46</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: cztery kombinacje obok siebie</h2>
     <div class="split">

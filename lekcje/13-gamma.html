@@ -53,6 +53,146 @@
     <p>Plik ma ograniczoną liczbę kodów (JPEG: 256 na kanał). Opłaca się więc rozdać je <b>równo na stopnie</b>, a nie równo na fotony. To robi gamma: zapisuje ciemne tony gęsto, jasne rzadziej. Monitor przy wyświetlaniu odwraca tę krzywą, więc gamma niczego nie rozjaśnia. Ona tylko pakuje.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Dwie krzywe, które się znoszą: od fotonu do kodu i z powrotem</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Gammy nikt nie wymyślił dla oka. Wymyślili ją inżynierowie telewizji, bo musieli sobie poradzić z kineskopem. W starym telewizorze strumień elektronów uderzał w luminofor, a jasność plamki nie rosła równo z napięciem. Podwojenie sygnału dawało mniej więcej pięć razy więcej światła, więc cienie wychodziły za ciemne, a jasne partie się rozjeżdżały.</p>
+        <p>Przerabianie milionów odbiorników nie wchodziło w grę. Dlatego odwrotną krzywą nakładano raz, w kamerze u nadawcy. Telewizor swoim fizycznym „błędem” sam ją potem zdejmował i obraz wracał do właściwych proporcji.</p>
+        <p>Przy okazji wyszedł szczęśliwy przypadek. Ta odwrotna krzywa jest bardzo podobna do tego, jak oko ocenia jasność. Kodowanie, które miało tylko naprawić kineskop, rozdało poziomy sygnału tak, że zakłócenia z przesyłu najmniej było widać w cieniach, czyli tam, gdzie wzrok jest najczulszy.</p>
+        <p>W latach 90. komputery zaczęły wymieniać zdjęcia. HP i Microsoft zaproponowały wtedy sRGB: wspólny język dopasowany do typowego monitora kineskopowego, z krzywą bliską gammie 2,2. Kineskopów już nie ma. Ekran LCD czy OLED sam z siebie takiej krzywej nie ma, ale ją udaje, bo cały świat ma pliki zakodowane w ten sposób.</p>
+        <p>A co by było bez krzywej? Żeby cienie w zapisie liniowym miały tak drobne schodki jak w 8-bitowym sRGB, trzeba by około 12 bitów na kanał. Każdy JPEG byłby o połowę większy, a zysk widziałyby tylko jasne partie, które i tak miały kodów za dużo.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Prosta linia: liczba z matrycy rośnie równo ze światłem">
+          <path d="M30 120H225M30 120V12" fill="none" style="stroke:var(--muted)"/>
+          <path d="M30 120L220 20" fill="none" style="stroke:var(--how)" stroke-width="2.5"/>
+          <path d="M228 20V70" fill="none" style="stroke:var(--warn)" stroke-width="2"/>
+          <text x="226" y="84" font-size="10" fill="currentColor" text-anchor="end">połowa liczb</text>
+          <text x="226" y="96" font-size="10" fill="currentColor" text-anchor="end">= 1 stopień</text>
+          <text x="128" y="134" font-size="11" fill="currentColor" text-anchor="middle">światło →</text>
+          <text x="34" y="20" font-size="11" fill="currentColor">liczba</text>
+        </svg></figure>
+          <b>Matryca liczy fotony równo</b><p>Każdy piksel zbiera elektrony, a przetwornik zamienia je na liczbę. Dwa razy więcej światła to dwa razy większa liczba. Przez to połowa wszystkich wartości przypada na najjaśniejszy stopień, a cienie dostają resztki.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krzywa kodująca: wypukła w górę, 18 procent światła trafia blisko połowy skali">
+          <path d="M30 120H225M30 120V12" fill="none" style="stroke:var(--muted)"/>
+          <path d="M30 120L220 20" fill="none" style="stroke:var(--line)" stroke-dasharray="4 3"/>
+          <path d="M30 120L31.9 110L39.5 95.2L49 85.1L64.2 73.9L87 61.6L125 46.5L172.5 31.9L220 20" fill="none" style="stroke:var(--how)" stroke-width="2.5"/>
+          <path d="M64.2 120V73.9H30" fill="none" style="stroke:var(--accent)" stroke-dasharray="3 3"/>
+          <circle cx="64.2" cy="73.9" r="4" style="fill:var(--accent)"/>
+          <text x="72" y="80" font-size="11" fill="currentColor">18% światła → kod 118</text>
+          <text x="128" y="134" font-size="11" fill="currentColor" text-anchor="middle">światło →</text>
+          <text x="34" y="20" font-size="11" fill="currentColor">kod</text>
+        </svg></figure>
+          <b>Krzywa przed zapisem</b><p>Zanim liczby trafią do pliku, program przepuszcza każdą przez krzywą. Ciemne wartości mocno podnosi, jasne prawie zostawia. Szara karta odbijająca 18% światła ląduje w okolicy połowy skali, a nie przy jej dole.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Słupki: ile kodów dostaje każdy z ośmiu stopni bez krzywej i z krzywą sRGB">
+          <path d="M30 115H230" fill="none" style="stroke:var(--muted)"/>
+          <g style="fill:var(--muted)">
+            <rect x="34" y="25" width="9" height="90"/><rect x="58" y="70" width="9" height="45"/><rect x="82" y="92.5" width="9" height="22.5"/><rect x="106" y="103.8" width="9" height="11.2"/><rect x="130" y="109.4" width="9" height="5.6"/><rect x="154" y="112.2" width="9" height="2.8"/><rect x="178" y="113.6" width="9" height="1.4"/><rect x="202" y="114.3" width="9" height="0.7"/>
+          </g>
+          <g style="fill:var(--how)">
+            <rect x="44" y="67.2" width="9" height="47.8"/><rect x="68" y="79.1" width="9" height="35.9"/><rect x="92" y="88.3" width="9" height="26.7"/><rect x="116" y="95.3" width="9" height="19.7"/><rect x="140" y="100.2" width="9" height="14.8"/><rect x="164" y="103" width="9" height="12"/><rect x="188" y="106.6" width="9" height="8.4"/><rect x="212" y="108.7" width="9" height="6.3"/>
+          </g>
+          <rect x="120" y="12" width="9" height="9" style="fill:var(--muted)"/><text x="133" y="20" font-size="10" fill="currentColor">bez krzywej</text>
+          <rect x="120" y="26" width="9" height="9" style="fill:var(--how)"/><text x="133" y="34" font-size="10" fill="currentColor">z krzywą sRGB</text>
+          <text x="128" y="131" font-size="10" fill="currentColor" text-anchor="middle">stopnie od bieli w dół: 1 … 8</text>
+        </svg></figure>
+          <b>Zaokrąglenie do kodów</b><p>W 8 bitach jest 256 kodów. Bez krzywej najjaśniejszy stopień zjada 128, a ósmy w dół dostaje jeden. Z krzywą sRGB podział jest dużo równiejszy: od 68 na górze do 9 na dole. Każdy stopień ma czym opisać swoje przejścia.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Plik z etykietą profilu, która mówi, jaka krzywa siedzi w liczbach">
+          <path d="M40 15H110L130 35V125H40Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M110 15V35H130" fill="none" stroke="currentColor"/>
+          <text x="50" y="55" font-size="11" fill="currentColor">118  46  201</text>
+          <text x="50" y="72" font-size="11" fill="currentColor">97  160  33</text>
+          <text x="50" y="89" font-size="11" fill="currentColor">…</text>
+          <rect x="140" y="50" width="88" height="44" rx="6" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <text x="184" y="68" font-size="11" fill="currentColor" text-anchor="middle">profil: sRGB</text>
+          <text x="184" y="84" font-size="10" fill="currentColor" text-anchor="middle">„krzywa ok. 2,2”</text>
+          <path d="M130 72H140" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+        </svg></figure>
+          <b>Plik niesie etykietę</b><p>Same liczby nie mówią, jaką krzywą je zakodowano. Mówi to profil zapisany w pliku albo wybór, który robisz ręcznie, np. <i>input color space</i> w Color.io. sRGB i Display P3 mają tę samą krzywą, Adobe RGB ma gammę ok. 2,2, ProPhoto RGB 1,8, a S-Log2 zupełnie inną, logarytmiczną.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krzywa monitora: wygięta w dół, kod 118 daje znów 18 procent światła">
+          <path d="M30 120H225M30 120V12" fill="none" style="stroke:var(--muted)"/>
+          <path d="M30 120L49 119L77.1 115L96.3 110L117.6 102L141 90L169.7 70L197.4 45L220 20" fill="none" style="stroke:var(--how)" stroke-width="2.5"/>
+          <path d="M117.6 120V102H30" fill="none" style="stroke:var(--accent)" stroke-dasharray="3 3"/>
+          <circle cx="117.6" cy="102" r="4" style="fill:var(--accent)"/>
+          <text x="40" y="60" font-size="11" fill="currentColor">kod 118 → 18% światła</text>
+          <text x="128" y="134" font-size="11" fill="currentColor" text-anchor="middle">kod →</text>
+          <text x="34" y="20" font-size="11" fill="currentColor">światło</text>
+        </svg></figure>
+          <b>Monitor zdejmuje krzywą</b><p>Ekran robi ruch odwrotny: zamienia kod na światło krzywą wygiętą w drugą stronę. Kod 118 daje znowu ok. 18% jasności bieli. Obie krzywe razem dają linię prostą, więc na ekranie widać tyle światła, ile było w scenie (po Twoich zmianach).</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Oko i osiem pól, które wyglądają jak równe kroki jasności">
+          <g fill="currentColor">
+            <rect x="20" y="70" width="24" height="36" fill-opacity=".04"/><rect x="47" y="70" width="24" height="36" fill-opacity=".12"/><rect x="74" y="70" width="24" height="36" fill-opacity=".24"/><rect x="101" y="70" width="24" height="36" fill-opacity=".36"/><rect x="128" y="70" width="24" height="36" fill-opacity=".5"/><rect x="155" y="70" width="24" height="36" fill-opacity=".64"/><rect x="182" y="70" width="24" height="36" fill-opacity=".8"/><rect x="209" y="70" width="24" height="36" fill-opacity=".95"/>
+          </g>
+          <path d="M95 35Q120 12 145 35Q120 58 95 35Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="120" cy="35" r="8" style="fill:var(--how)"/>
+          <text x="126" y="125" font-size="11" fill="currentColor" text-anchor="middle">każde pole: dwa razy więcej światła</text>
+        </svg></figure>
+          <b>Oko ściska z powrotem</b><p>Na końcu wzrok sam ocenia jasność w proporcjach. Ponieważ plik rozdał kody mniej więcej po równo na stopnie, a oko widzi stopnie jako równe kroki, każdy kod jest dla Ciebie podobnie „wart”. Żaden nie jest marnowany na różnice, których i tak byś nie zauważył.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Camera Raw</b> nigdy nie pokazuje RAW-u z a6300 „gołego”. Zanim zobaczysz podgląd, profil (np. Adobe Color) dokłada krzywą tonalną. Dlatego plik „bez edycji” wygląda już kontrastowo i to jest punkt wyjścia, a nie surowe dane.</li>
+          <li>Przestrzeń wybrana w opcjach przepływu pracy Camera Raw albo przy zapisie TIFF z Photoshopa ustala też krzywą w pliku. W Color.io wybierz na wejściu tę samą przestrzeń: TIFF w Adobe RGB to Adobe RGB, JPG z S23+ to Display P3, film S-Log2 z a6300 to log Sony.</li>
+          <li>Prosty test: neutralny obraz, zanim ruszysz grading, ma w Color.io wyglądać tak samo jak w Photoshopie. Jeśli jest ciemniejszy, bledszy albo ma inny kontrast, wejście jest źle ustawione.</li>
+          <li>Krzywe i poziomy w PS działają na kodach, a nie na świetle. Środek krzywej to ok. 18% światła, czyli typowa szara karta, a nie „połowa jasności”.</li>
+          <li>Twoje 8-bitowe PNG wystarczają do oglądania właśnie dzięki krzywej sRGB. Do mocnej edycji już nie (lekcja 14).</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Ekran LCD albo OLED nie potrzebuje gammy, to relikt kineskopów.</span><span class="real">Gammy potrzebuje plik, a nie ekran. Bez krzywej 8 bitów dałoby pasy w cieniach. Ekran ją tylko odtwarza, żeby pasować do plików.</span></li>
+          <li><span class="myth">sRGB to po prostu gamma 2,2.</span><span class="real">Prawie. W najciemniejszych tonach sRGB ma krótki prosty odcinek. Jeśli jeden program liczy 2,2, a drugi dokładne sRGB, różnica wyjdzie w głębokich cieniach.</span></li>
+          <li><span class="myth">Środkowe pole w Levels (1,00) zmienia gammę pliku.</span><span class="real">To zwykła edycja tonów. Plik dalej ma krzywą swojego profilu, a Ty dokładasz drugą, własną.</span></li>
+          <li><span class="myth">Histogram w a6300 pokazuje dane RAW.</span><span class="real">Aparat liczy go z podglądu JPEG, który ma już krzywą i kontrast stylu obrazu. RAW ma zwykle trochę więcej zapasu w światłach.</span></li>
+          <li><span class="myth">S-Log2 daje więcej dynamiki.</span><span class="real">Matryca łapie tyle samo. Log tylko mieści więcej stopni w 8-bitowym filmie, kosztem mniejszej liczby kodów na każdy stopień.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names">
+        <thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead>
+        <tbody>
+          <tr><td>Krzywa zapisana w pliku</td><td>— (aplikacje jej nie pokazują)</td><td>część profilu: sRGB, Adobe RGB, ProPhoto RGB (Edit › Convert to Profile)</td><td>wybór na wejściu i wyjściu (input / output color space)</td><td>gamma, transfer function, TRC</td></tr>
+          <tr><td>Krzywa logarytmiczna z aparatu</td><td>—</td><td>— (w PS przez LUT w Color Lookup)</td><td>Sony S-Log i inne logi na liście wejściowej</td><td>log profile, S-Log2</td></tr>
+          <tr><td>Środkowy suwak poziomów</td><td>—</td><td>Levels, środkowe pole wejścia</td><td>—</td><td>levels gamma, midtones</td></tr>
+          <tr><td>Twoja własna krzywa tonów</td><td>Krzywe / Krzywa (sprawdź polskie nazwy); VSCO (sprawdź)</td><td>Tone Curve (ACR), Curves (PS)</td><td>Exposure Curve, Contrast Curve</td><td>tone curve</td></tr>
+          <tr><td>Dane bez krzywej</td><td>—</td><td>32 Bits/Channel w PS (sprawdź)</td><td>EXR na liście wejściowej (sprawdź)</td><td>linear, scene-linear</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Mac, Windows i liczba 1,8</h3>
+          <p>Przez lata Maki zakładały gammę ekranu 1,8, a Windows 2,2. To samo zdjęcie wyglądało na Macu jaśniej. Apple przeszło na 2,2 w systemie Mac OS X 10.6 (2009). Stąd ProPhoto RGB ma dziś „dziwną” gammę 1,8: pochodzi z tamtej epoki. W wideo z kolei telewizory zakładają gammę ok. 2,4, bo ogląda się je w ciemniejszym pokoju.</p>
+        </div>
+        <div class="part"><h3>Gdzie krzywa przeszkadza: mieszanie</h3>
+          <p>Uśrednianie kodów to nie to samo, co uśrednianie światła. Wymieszaj pół na pół czarny i biały piksel: w świetle to połowa bieli, czyli kod ok. 188, a średnia kodów daje 128, sporo ciemniej. Dlatego rozmycie, zmniejszanie i krycie warstw w trybie 8 i 16 bitów lekko przyciemniają cienkie jasne linie. Photoshop ma w Color Settings, w ustawieniach zaawansowanych, opcję „Blend RGB Colors Using Gamma 1.00”, która miesza kolory jak światło. Tryb 32 bity/kanał liczy liniowo od początku.</p>
+        </div>
+        <div class="part"><h3>Film też ma krzywą</h3>
+          <p>Negatyw nie reaguje liniowo: jego gęstość rośnie mniej więcej z logarytmem naświetlenia. Opisali to Hurter i Driffield w 1890 roku i od nich wzięła się „krzywa charakterystyczna” filmu, z łagodnym palcem w cieniach i ramieniem w światłach. Kodak, skanując film do kina cyfrowego, zapisywał jego gęstość logarytmicznie (format Cineon, jest na liście wejściowej Color.io). Z tego pomysłu wyrosły profile log w aparatach, więcej w <a href="21-log.html">lekcji 21</a>.</p>
+        </div>
+        <div class="part"><h3>Powiązania</h3>
+          <p>Ile poziomów mieści się między kodami, opisuje <a href="14-bity-banding.html">lekcja 14</a>. L* z Lab to krzywa podobna do gammy, tylko dopasowana do pomiarów wzroku (<a href="17-rgb-hsl-lab.html">lekcja 17</a>). Dlaczego histogram ma szarą kartę blisko środka, wyjaśnia <a href="24-histogram-waveform.html">lekcja 24</a>, a własne krzywe rysujesz w <a href="26-krzywe.html">lekcji 26</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Zobacz: równo dla liczb, równo dla oka</h2>
     <p class="striphead">Kroki równe w liczbach (liniowo, co 10% światła)</p>

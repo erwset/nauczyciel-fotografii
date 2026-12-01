@@ -81,6 +81,140 @@
     <p>Są dwa sposoby, żeby się pomylić. Jeśli <b>zgubisz informację o stroju</b>, muzyk zagra nuty „jak są” na swoim instrumencie i wyjdzie fałsz (brak profilu). Jeśli ktoś już przepisał nuty na Twój instrument, a Ty <b>przepiszesz je drugi raz</b>, też wyjdzie fałsz (podwójna konwersja). Dobra praca polega na tym, żeby transponować dokładnie raz, w dobrym miejscu, i zawsze dopisywać strój.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Wspólny język i tłumaczenie dokładnie raz</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Wyobraź sobie biuro tłumaczeń, w którym każdy język trzeba tłumaczyć bezpośrednio na każdy inny. Przy pięciu językach potrzebujesz dwudziestu par tłumaczy, przy dziesięciu prawie stu. Tak wyglądał kolor przed systemami zarządzania kolorem: każdą parę urządzeń, skaner i monitor, monitor i drukarkę, trzeba było zgrywać osobno.</p>
+        <p>Pomysł, który to rozwiązał, jest prosty: <b>jeden wspólny język pośrodku</b>. Każde urządzenie i każda przestrzeń ma tylko jeden słownik, do wspólnego języka i z powrotem. Nowy aparat czy nowy monitor nie wymaga zgrywania z resztą świata, wystarczy, że przyniesie swój profil. Resztę liczy program, który w Photoshopie nazywa się silnikiem (Engine).</p>
+        <p>Tylko że ten system działa pod jednym warunkiem: w każdym miejscu łańcucha ktoś musi wiedzieć, w jakim języku są liczby. Telefon pilnuje tego za Ciebie, bo zdjęcie nie opuszcza jednej aplikacji. Na PC Twój plik przechodzi przez Camera Raw, Photoshopa, Color.io, znowu Photoshopa i eksport. To pięć przekazań. Przy każdym etykieta może się zgubić albo ktoś może przetłumaczyć już przetłumaczony tekst. Dobry łańcuch ma jedną zasadę: <b>liczby zawsze podróżują z etykietą, a tłumaczy się tylko tam, gdzie zmienia się język</b>.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Cztery urządzenia połączone promieniście ze wspólnym językiem pośrodku">
+          <line x1="120" y1="70" x2="46" y2="26" style="stroke:var(--line);stroke-width:2"/>
+          <line x1="120" y1="70" x2="194" y2="26" style="stroke:var(--line);stroke-width:2"/>
+          <line x1="120" y1="70" x2="46" y2="114" style="stroke:var(--line);stroke-width:2"/>
+          <line x1="120" y1="70" x2="194" y2="114" style="stroke:var(--line);stroke-width:2"/>
+          <circle cx="120" cy="70" r="22" style="fill:var(--card);stroke:var(--how);stroke-width:2"/>
+          <text x="120" y="67" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--how)">wspólny</text>
+          <text x="120" y="79" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--how)">język</text>
+          <rect x="10" y="14" width="72" height="24" rx="5" style="fill:var(--card);stroke:var(--line)"/><text x="46" y="30" text-anchor="middle" font-size="10" fill="currentColor">telefon</text>
+          <rect x="158" y="14" width="72" height="24" rx="5" style="fill:var(--card);stroke:var(--line)"/><text x="194" y="30" text-anchor="middle" font-size="10" fill="currentColor">monitor</text>
+          <rect x="10" y="102" width="72" height="24" rx="5" style="fill:var(--card);stroke:var(--line)"/><text x="46" y="118" text-anchor="middle" font-size="10" fill="currentColor">aparat</text>
+          <rect x="158" y="102" width="72" height="24" rx="5" style="fill:var(--card);stroke:var(--line)"/><text x="194" y="118" text-anchor="middle" font-size="10" fill="currentColor">plik sRGB</text>
+        </svg></figure>
+          <b>Każdy opisuje tylko siebie</b><p>Telefon, aparat, monitor i przestrzeń sRGB mają po jednym profilu: tłumaczenie do wspólnego języka i z powrotem. Żeby przejść z P3 na Twój monitor, program łączy dwa słowniki w locie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Dwie drogi wejścia: JPG z telefonu ma już etykietę P3, a ARW dostaje przestrzeń dopiero w Camera Raw">
+          <rect x="8" y="18" width="70" height="28" rx="5" style="fill:var(--card);stroke:var(--line)"/><text x="43" y="36" text-anchor="middle" font-size="10" fill="currentColor">JPG z S23+</text>
+          <line x1="78" y1="32" x2="160" y2="32" stroke="currentColor"/><polygon points="165,32 159,28 159,36" fill="currentColor"/>
+          <rect x="166" y="20" width="62" height="24" rx="12" style="fill:var(--card);stroke:var(--cmp1);stroke-width:2"/><text x="197" y="36" text-anchor="middle" font-size="10" fill="currentColor">P3</text>
+          <rect x="8" y="88" width="50" height="28" rx="5" style="fill:var(--card);stroke:var(--line)"/><text x="33" y="106" text-anchor="middle" font-size="10" fill="currentColor">ARW</text>
+          <line x1="58" y1="102" x2="74" y2="102" stroke="currentColor"/><polygon points="79,102 73,98 73,106" fill="currentColor"/>
+          <rect x="80" y="84" width="76" height="36" rx="5" style="fill:var(--card);stroke:var(--how);stroke-width:2"/><text x="118" y="99" text-anchor="middle" font-size="10" fill="currentColor">Camera Raw</text><text x="118" y="112" text-anchor="middle" font-size="10" style="fill:var(--muted)">profil aparatu</text>
+          <line x1="156" y1="102" x2="160" y2="102" stroke="currentColor"/><polygon points="165,102 159,98 159,106" fill="currentColor"/>
+          <rect x="166" y="90" width="62" height="24" rx="12" style="fill:var(--card);stroke:var(--cmp2);stroke-width:2"/><text x="197" y="106" text-anchor="middle" font-size="10" fill="currentColor">Adobe RGB</text>
+          <text x="120" y="66" text-anchor="middle" font-size="10" style="fill:var(--muted)">etykieta od początku / etykieta z wywołania</text>
+        </svg></figure>
+          <b>Wejście: pierwszy słownik</b><p>JPG z telefonu przychodzi z gotową etykietą P3, bo telefon sam wywołał zdjęcie. ARW nie ma jeszcze kolorów. Słownik wejściowy daje mu profil aparatu w Camera Raw (np. Adobe Color), a przestrzeń wyjściową wybierasz w Workflow Options.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Photoshop i Color.io wymieniają plik TIFF 16 bit z etykietą Adobe RGB w obie strony">
+          <rect x="8" y="50" width="62" height="40" rx="6" style="fill:var(--card);stroke:var(--line)"/><text x="39" y="74" text-anchor="middle" font-size="10" fill="currentColor">Photoshop</text>
+          <rect x="170" y="50" width="62" height="40" rx="6" style="fill:var(--card);stroke:var(--line)"/><text x="201" y="74" text-anchor="middle" font-size="10" fill="currentColor">Color.io</text>
+          <rect x="88" y="52" width="64" height="36" rx="3" style="fill:var(--card);stroke:var(--how);stroke-width:2"/>
+          <polyline points="88,52 120,72 152,52" style="fill:none;stroke:var(--how);stroke-width:1.5"/>
+          <text x="120" y="30" text-anchor="middle" font-size="10" fill="currentColor">TIFF 16 bit</text>
+          <text x="120" y="43" text-anchor="middle" font-size="10" style="fill:var(--how)">+ etykieta Adobe RGB</text>
+          <line x1="72" y1="104" x2="164" y2="104" stroke="currentColor"/><polygon points="169,104 163,100 163,108" fill="currentColor"/>
+          <line x1="168" y1="120" x2="76" y2="120" stroke="currentColor"/><polygon points="71,120 77,116 77,124" fill="currentColor"/>
+          <text x="120" y="135" text-anchor="middle" font-size="10" style="fill:var(--muted)">ten sam język w obie strony</text>
+        </svg></figure>
+          <b>Wymiana: liczby i etykieta w jednej kopercie</b><p>Między programami plik jedzie w jednej przestrzeni, z profilem w środku i w 16 bitach. Color.io dostaje na wejściu dokładnie tę przestrzeń, w której jest TIFF, i w niej oddaje wynik. Tu niczego się nie tłumaczy.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Szeroka przestrzeń zostaje przetłumaczona do sRGB jeden raz, na końcu łańcucha">
+          <polygon points="14,124 62,16 120,104" style="fill:var(--card);stroke:var(--cmp2);stroke-width:2"/>
+          <text x="62" y="86" text-anchor="middle" font-size="10" fill="currentColor">Adobe RGB</text>
+          <line x1="124" y1="70" x2="152" y2="70" stroke="currentColor" stroke-width="2"/><polygon points="158,70 151,65 151,75" fill="currentColor"/>
+          <text x="140" y="58" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--how)">1×</text>
+          <polygon points="166,114 196,46 230,106" style="fill:var(--card);stroke:var(--cmp3);stroke-width:2"/>
+          <text x="197" y="96" text-anchor="middle" font-size="10" fill="currentColor">sRGB</text>
+          <text x="197" y="132" text-anchor="middle" font-size="10" style="fill:var(--muted)">+ osadzony profil</text>
+        </svg></figure>
+          <b>Wyjście: jedno tłumaczenie, na końcu</b><p>Do sRGB tłumaczysz raz, przy eksporcie na sieć, i dołączasz profil. Wcześniej nie ma po co: sRGB obcięłoby mocne kolory, zanim zdążysz zdecydować, co z nimi zrobić w gradingu.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Program z zarządzaniem kolorem tłumaczy do profilu monitora, program bez zarządzania wysyła liczby wprost">
+          <rect x="8" y="52" width="52" height="36" rx="4" style="fill:var(--card);stroke:var(--line)"/><text x="34" y="74" text-anchor="middle" font-size="10" fill="currentColor">plik</text>
+          <line x1="60" y1="62" x2="90" y2="36" stroke="currentColor"/><polygon points="94,33 86,34 90,40" fill="currentColor"/>
+          <rect x="96" y="18" width="70" height="30" rx="5" style="fill:var(--card);stroke:var(--ok);stroke-width:2"/><text x="131" y="31" text-anchor="middle" font-size="10" fill="currentColor">profil</text><text x="131" y="43" text-anchor="middle" font-size="10" fill="currentColor">monitora</text>
+          <line x1="166" y1="33" x2="186" y2="56" stroke="currentColor"/><polygon points="189,60 181,57 187,51" fill="currentColor"/>
+          <line x1="60" y1="78" x2="184" y2="86" style="stroke:var(--bad);stroke-dasharray:4 3"/><polygon points="190,86 183,82 183,90" style="fill:var(--bad)"/>
+          <rect x="190" y="52" width="44" height="40" rx="4" style="fill:var(--card);stroke:currentColor;stroke-width:2"/>
+          <text x="131" y="114" text-anchor="middle" font-size="10" style="fill:var(--ok)">Photoshop, Chrome, Edge</text>
+          <text x="131" y="128" text-anchor="middle" font-size="10" style="fill:var(--bad)">program bez zarządzania: liczby wprost</text>
+        </svg></figure>
+          <b>Ekran: tłumaczenie na żywo</b><p>Program z zarządzaniem kolorem przy każdym wyświetleniu tłumaczy plik do profilu Twojego monitora. Program bez zarządzania wysyła liczby wprost na ekran. Na monitorze o szerokim gamucie wszystko wygląda wtedy zbyt soczyście.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy próbki koloru: poprawna, bledsza przy zgubionej etykiecie i przesycona przy podwójnym tłumaczeniu">
+          <rect x="14" y="20" width="56" height="56" rx="8" fill="#c8553a"/>
+          <rect x="92" y="20" width="56" height="56" rx="8" fill="#b4705f"/>
+          <rect x="170" y="20" width="56" height="56" rx="8" fill="#e23a12"/>
+          <text x="42" y="94" text-anchor="middle" font-size="10" style="fill:var(--ok)">dobrze</text>
+          <text x="120" y="94" text-anchor="middle" font-size="10" fill="currentColor">bledziej</text>
+          <text x="198" y="94" text-anchor="middle" font-size="10" fill="currentColor">mocniej</text>
+          <text x="120" y="110" text-anchor="middle" font-size="10" style="fill:var(--muted)">zgubiona</text>
+          <text x="120" y="122" text-anchor="middle" font-size="10" style="fill:var(--muted)">etykieta</text>
+          <text x="198" y="110" text-anchor="middle" font-size="10" style="fill:var(--muted)">tłumaczone</text>
+          <text x="198" y="122" text-anchor="middle" font-size="10" style="fill:var(--muted)">dwa razy</text>
+        </svg></figure>
+          <b>Diagnoza po objawie</b><p>Bledziej niż w Color.io: gdzieś zgubiła się etykieta i szeroka przestrzeń została przeczytana jak sRGB. Mocniej: liczby już przetłumaczone do sRGB ktoś przeczytał jako szerszą przestrzeń i przetłumaczył drugi raz. Dobrze u Ciebie, źle u innych: szukaj w ekranie (<a href="23-monitor-d65.html">lekcja 23</a>).</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Wybierz jedną przestrzeń wymiany</b> i trzymaj ją wszędzie: w Workflow Options Camera Raw, w dokumencie Photoshopa, na wejściu i wyjściu Color.io. U Ciebie najprościej Adobe RGB, bo Photoshop ma ten profil bez instalowania czegokolwiek.</li>
+          <li><b>Tłumacz do sRGB w jednym miejscu.</b> Albo Export As w Photoshopie, albo eksport z Color.io, jeśli to ostatni krok. Nigdy w obu po kolei.</li>
+          <li><b>Okno Profile Mismatch to sygnał, nie przeszkoda.</b> Kiedy Photoshop pyta przy pliku z Color.io, znaczy to, że etykieta nie dojechała albo jest inna, niż się spodziewasz. Zatrzymaj się i sprawdź, w czym Color.io eksportował.</li>
+          <li><b>Workflow B (LUT)</b>: LUT nie ma etykiety. Przestrzeń wejściowa w Color.io musi być tą, w której jest dokument w Photoshopie, bo inaczej LUT czyta liczby złym słownikiem (<a href="22-lut.html">lekcja 22</a>).</li>
+          <li><b>Oceniaj wynik w programie z zarządzaniem kolorem</b>: w Photoshopie, Chrome albo Edge. Prosta przeglądarka obrazów może pokazać liczby wprost i wprowadzić Cię w błąd.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Zarządzanie kolorem to sprawa drukarzy.</span><span class="real">Każde wyświetlenie zdjęcia na ekranie to tłumaczenie z profilu pliku do profilu monitora. Dotyczy Cię przy każdym kliknięciu.</span></li>
+          <li><span class="myth">Profil monitora i przestrzeń robocza to to samo.</span><span class="real">Profil monitora opisuje, co naprawdę umie Twój ekran. Przestrzeń roboczą wybierasz do obróbki. Adobe RGB ustawione jako profil monitora zafałszuje każdy obraz.</span></li>
+          <li><span class="myth">Każda konwersja niszczy kolor.</span><span class="real">Jedna konwersja w 16 bitach w obrębie gamutu jest praktycznie bezstratna. Szkodzą konwersje podwójne i takie, przy których zgubiono etykietę.</span></li>
+          <li><span class="myth">U mnie wygląda dobrze, więc wszędzie wygląda dobrze.</span><span class="real">Tylko gdy plik ma etykietę, a Twój ekran jest ustawiony blisko normy. Inaczej widzisz własny błąd ekranu i nim go „poprawiasz”.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Przestrzeń, w której obrabiasz</td><td>— (aplikacja decyduje sama)</td><td>Color Settings → Working Spaces → RGB; w Camera Raw Workflow Options → Color Space</td><td>(sprawdź)</td><td>working space</td></tr>
+        <tr><td>Co robić z profilem przy otwieraniu</td><td>—</td><td>Color Management Policies: Preserve Embedded Profiles</td><td>— (przestrzeń wejściową wybierasz ręcznie; sprawdź, czy czyta profil z pliku)</td><td>color management policies</td></tr>
+        <tr><td>Pierwszy słownik dla RAW</td><td>LR mobile: Profil (np. Adobe Color)</td><td>Profile: Adobe Color, Adobe Standard…</td><td>(sprawdź)</td><td>camera profile, input profile</td></tr>
+        <tr><td>Profil ekranu</td><td>— (telefon: tryb ekranu)</td><td>profil monitora z Windows (Zarządzanie kolorami, <code>colorcpl</code>)</td><td>korzysta z profilu systemowego</td><td>display profile, monitor profile</td></tr>
+        <tr><td>Tłumaczenie na wyjściu</td><td>—</td><td>Export As → Convert to sRGB</td><td>Export → Color Management</td><td>output conversion</td></tr>
+        <tr><td>Program, który tłumaczy</td><td>—</td><td>Engine: Adobe (ACE)</td><td>—</td><td>CMM, color management module</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd się wzięło sRGB</h3><p>W 1996 r. HP i Microsoft zaproponowały sRGB jako domyślny język dla świata, który kolorem nie zarządza: Windowsa i rodzącego się internetu. Opisano po prostu typowy monitor kineskopowy w typowym biurze: biel D65, krzywą bliską gammie 2,2 i jasność 80 cd/m². Standardem IEC sRGB stało się w 1999 r. Zasada „brak etykiety = sRGB” do dziś sprawia, że sieć jakoś działa.</p></div>
+        <div class="part"><h3>Przestrzeń robocza to późny wynalazek</h3><p>We wczesnych wersjach Photoshopa przestrzenią pracy był po prostu Twój monitor. Oddzielenie przestrzeni roboczej od ekranu weszło mniej więcej pod koniec lat 90. i na początku budziło sporo protestów, bo te same pliki nagle wyglądały inaczej. Dziś trudno sobie wyobrazić inną pracę.</p></div>
+        <div class="part"><h3>Dlaczego telefon „nie ma problemu”</h3><p>Telefony z ekranami P3 pojawiły się w połowie lat 2010. Od tego czasu system telefonu i jego galeria same tłumaczą P3 i sRGB na ekran. Snapseed, VSCO i Lightroom mobile korzystają z tego mechanizmu, więc nie widzisz żadnych ustawień. Na PC tę pracę wykonujesz świadomie.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Jak wygląda jedno tłumaczenie od środka: <a href="19-konwersja-przypisanie.html">lekcja 19</a>. Dlaczego wymiana idzie w 16 bitach: <a href="14-bity-banding.html">lekcja 14</a>. Co dzieje się na samym końcu, w ekranie: <a href="23-monitor-d65.html">lekcja 23</a>. Rozmiar i jakość pliku na Instagram: <a href="34-eksport.html">lekcja 34</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: Twój łańcuch i trzy scenariusze</h2>
     <div class="chain" id="chain" role="group" aria-label="Łańcuch zarządzania kolorem. Kliknij ogniwo, żeby zobaczyć ustawienia."></div>
