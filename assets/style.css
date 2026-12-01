@@ -119,6 +119,23 @@ canvas.fit{max-width:100%;height:auto;margin-inline:auto}
 /* szeroki układ trzech kolumn porównania tylko na dużym ekranie */
 .cmp{gap:12px}
 
+/* ===== Szeroki ekran (PC, laptop, tablet poziomo): strona na całą szerokość =====
+   main staje się siatką kolumn ~520–700 px. Bloki tekstu (.box, .quiz) układają się obok siebie
+   (np. "Po co" + "Intuicja", potem "Matma" + "Mapa" + "Quiz"), a widgety, nagłówki, nawigacja
+   i elementy z klasą .wide zajmują cały rząd. Kolejność w HTML zostaje bez zmian. */
+@media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
+  main{max-width:2560px;padding:18px clamp(24px,2.6vw,56px) 64px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px 20px;align-items:start}
+  main > *{grid-column:1/-1}
+  main > :not(.widget):not(.wide):not(nav){max-width:none;margin:0}
+  main > .box:not(.wide), main > .quiz:not(.wide){grid-column:auto;margin:0;height:100%}
+  main > h1{margin:0}
+  main > .lead{margin:0;max-width:110ch}
+  main > .widget, main > .wide{margin:0}
+  .split{grid-template-columns:minmax(0,1fr) clamp(320px,24%,460px);gap:24px}
+  .split > .panel{max-height:calc(100vh - 24px)}
+  .box.wide{height:auto}
+}
+
 /* ===== Mniejsze ekrany: telefon i tablet pionowo (wersja "do wyświetlania") ===== */
 @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
   main{padding:12px 16px 56px}
