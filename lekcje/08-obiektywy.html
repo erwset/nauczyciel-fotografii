@@ -48,6 +48,150 @@
     <p><b>Dyfrakcja</b>: światło przechodzące przez mały otwór samo się rozlewa, jak niski dźwięk, który obchodzi róg budynku. Im mniejszy otwór (większa liczba f), tym większa plamka. W pewnym momencie jest większa od piksela i całe zdjęcie mięknie, nawet w idealnej ostrości.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Trzy zjawiska, trzy różne przyczyny: miejsce, otwór i fala</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Obiektyw jest kompromisem, który zaczął się od dziury w ścianie. Camera obscura, czyli ciemny pokój z małym otworem, rzuca na przeciwległą ścianę obraz, w którym wszystko jest ostre jednocześnie, bez żadnej soczewki. Ma dwie wady. Obraz jest bardzo ciemny, a gdy zmniejszasz otwór, żeby był ostrzejszy, od pewnego momentu zaczyna się rozmywać sam z siebie.</p>
+        <p>Soczewka rozwiązała problem ciemności: zbiera światło z dużej powierzchni i skupia je w punkt. Płaci się za to tym, że ostra jest już tylko jedna odległość, a reszta rozlewa się w krążki. Z tego jednego wynalazku wyrastają trzy tematy tej lekcji. Od tego, <b>gdzie</b> stoi otwór, zależy perspektywa. Od tego, <b>jak duży</b> jest otwór i jaki ma kształt, zależy bokeh. Od tego, <b>jak mały</b> jest otwór, zależy dyfrakcja, czyli powrót wady camera obscura.</p>
+        <p>Kłopot w tym, że w codziennym języku wszystkie trzy przypisuje się „obiektywowi”. Mówi się, że tele spłaszcza, szeroki kąt zniekształca, a drogie szkło ma ładne rozmycie. Każde z tych zdań jest w połowie prawdziwe i w połowie myli przyczynę. Telefon jeszcze to zaciera: przełączanie 0,6×, 1× i 3× wygląda jak zoom, a tryb Portret dorabia rozmycie bez żadnego otworu. Kiedy rozdzielisz te trzy przyczyny, decyzje przy portrecie czy krajobrazie układają się w prostą kolejność: najpierw miejsce, potem kadr, na końcu otwór.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Z jednego punktu widzenia bliska postać i daleki dom zajmują różne kąty">
+          <circle cx="18" cy="80" r="5" style="fill:var(--accent)"/>
+          <rect x="70" y="56" width="12" height="48" style="fill:var(--cmp1)" fill-opacity=".7"/>
+          <rect x="180" y="40" width="40" height="64" style="fill:var(--cmp2)" fill-opacity=".5"/>
+          <path d="M18 80 L76 56 M18 80 L76 104" fill="none" style="stroke:var(--cmp1)"/>
+          <path d="M18 80 L200 40 M18 80 L200 104" fill="none" style="stroke:var(--cmp2)" stroke-dasharray="4 3"/>
+          <line x1="10" y1="104" x2="232" y2="104" style="stroke:var(--muted)"/>
+          <text x="18" y="122" font-size="10" fill="currentColor" text-anchor="middle">aparat</text>
+          <text x="76" y="122" font-size="10" fill="currentColor" text-anchor="middle">postać, 2 m</text>
+          <text x="200" y="122" font-size="10" fill="currentColor" text-anchor="middle">dom, daleko</text>
+          <text x="120" y="20" font-size="10" fill="currentColor" text-anchor="middle">wielkość w kadrze = kąt z miejsca aparatu</text>
+        </svg></figure>
+          <b>Jeden punkt widzenia</b><p>Cały obraz powstaje z promieni, które przechodzą przez jedno miejsce w obiektywie, w okolicy przysłony. Wielkość rzeczy na zdjęciu to kąt, jaki zajmuje z tego miejsca. Proporcje między bliską postacią a dalekim domem są ustalone, zanim w ogóle wybierzesz ogniskową.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Kadr 23 mm i wycięty z niego mniejszy kadr 69 mm z tego samego miejsca">
+          <rect x="20" y="14" width="200" height="104" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="20" y1="80" x2="220" y2="80" style="stroke:var(--muted)"/>
+          <rect x="112" y="50" width="10" height="30" style="fill:var(--cmp1)" fill-opacity=".7"/>
+          <path d="M150 80 L165 58 L180 80 Z" style="fill:var(--cmp3)" fill-opacity=".5"/>
+          <rect x="87" y="47" width="66" height="35" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="26" y="28" font-size="10" fill="currentColor">23 mm</text>
+          <text x="120" y="98" font-size="10" fill="currentColor" text-anchor="middle" style="fill:var(--accent)">69 mm z tego samego miejsca</text>
+          <text x="120" y="134" font-size="10" fill="currentColor" text-anchor="middle">te same proporcje, mniejszy wycinek</text>
+        </svg></figure>
+          <b>Ogniskowa wycina fragment</b><p>Dłuższa ogniskowa rzuca większy obraz, a matryca ma stały rozmiar, więc mieści się na niej węższy wycinek. Z tego samego miejsca 69 mm pokazuje środek tego, co widzi 23 mm, z identycznymi proporcjami. Ogniskowa decyduje o kadrze, a nie o perspektywie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Sześciokątny otwór przysłony i sześciokątne krążki w tle">
+          <path d="M78 70 L64 94.2 L36 94.2 L22 70 L36 45.8 L64 45.8 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+          <text x="50" y="118" font-size="10" fill="currentColor" text-anchor="middle">otwór, 6 listków</text>
+          <path d="M96 70 L124 70" style="stroke:var(--accent)" stroke-width="2"/>
+          <path d="M124 70 L117 66 L117 74 Z" style="fill:var(--accent)"/>
+          <path d="M174 54 L167 66.1 L153 66.1 L146 54 L153 41.9 L167 41.9 Z" style="fill:var(--warn)" fill-opacity=".55"/>
+          <path d="M215 92 L210 100.7 L200 100.7 L195 92 L200 83.3 L210 83.3 Z" style="fill:var(--warn)" fill-opacity=".55"/>
+          <path d="M196 40 L193 45.2 L187 45.2 L184 40 L187 34.8 L193 34.8 Z" style="fill:var(--warn)" fill-opacity=".55"/>
+          <text x="180" y="118" font-size="10" fill="currentColor" text-anchor="middle">lampki w tle</text>
+        </svg></figure>
+          <b>Otwór rysuje swój kształt</b><p>Punkt poza ostrością daje na matrycy przekrój stożka światła, a podstawą tego stożka jest otwór przysłony. Dlatego krążki w tle mają kształt otworu: okrągły przy pełnym otwarciu, sześciokątny przy domkniętej Minolcie z sześcioma listkami. Wielkość krążka zależy od średnicy otworu w milimetrach i od tego, jak daleko za ostrością leży tło.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Okrągły krążek w środku kadru i przycięty krążek w kształcie kociego oka przy brzegu">
+          <rect x="10" y="16" width="220" height="100" fill="none" stroke="currentColor"/>
+          <circle cx="70" cy="66" r="22" style="fill:var(--warn)" fill-opacity=".55"/>
+          <circle cx="184" cy="66" r="22" fill="none" style="stroke:var(--muted)" stroke-dasharray="3 3"/>
+          <path d="M184 45 A22 22 0 0 1 184 87 A22 22 0 0 1 184 45 Z" style="fill:var(--warn)" fill-opacity=".55"/>
+          <text x="70" y="104" font-size="10" fill="currentColor" text-anchor="middle">środek kadru</text>
+          <text x="184" y="104" font-size="10" fill="currentColor" text-anchor="middle">brzeg: kocie oko</text>
+          <text x="120" y="134" font-size="10" fill="currentColor" text-anchor="middle">oprawa obiektywu przycina ukośny stożek</text>
+        </svg></figure>
+          <b>Oprawa przycina krążki na brzegach</b><p>Przy brzegu kadru światło idzie do matrycy ukosem i część stożka zasłania tubus albo tylna soczewka. Z okręgu zostaje „kocie oko”. Ta sama przyczyna daje winietę, czyli ciemniejsze rogi przy pełnym otwarciu. Po domknięciu o jeden, dwa stopnie oba efekty słabną.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Płaska fala przechodzi przez wąską szczelinę i rozchodzi się za nią łukami">
+          <line x1="90" y1="14" x2="90" y2="62" stroke="currentColor" stroke-width="4"/>
+          <line x1="90" y1="78" x2="90" y2="126" stroke="currentColor" stroke-width="4"/>
+          <path d="M30 30 L30 110 M46 30 L46 110 M62 30 L62 110 M78 30 L78 110" fill="none" style="stroke:var(--how)"/>
+          <path d="M90 55 A15 15 0 0 1 90 85 M90 40 A30 30 0 0 1 90 100 M90 25 A45 45 0 0 1 90 115 M90 12 A58 58 0 0 1 90 128" fill="none" style="stroke:var(--how)"/>
+          <text x="54" y="134" font-size="10" fill="currentColor" text-anchor="middle">fala światła</text>
+          <text x="190" y="40" font-size="10" fill="currentColor" text-anchor="middle">za małym otworem</text>
+          <text x="190" y="54" font-size="10" fill="currentColor" text-anchor="middle">fala się rozlewa</text>
+        </svg></figure>
+          <b>Mały otwór ugina światło</b><p>Światło jest falą. Przechodząc przez otwór, fala trochę rozlewa się za jego krawędziami, jak fala na wodzie za szczeliną w falochronie. Przy dużym otworze tego nie widać. Mały otwór robi z każdego punktu plamkę z pierścieniami, tym większą, im większa liczba f. Jakość szkła nie ma tu nic do rzeczy.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Wady szkła maleją przy domykaniu, dyfrakcja rośnie, suma ma minimum w środku">
+          <line x1="30" y1="114" x2="226" y2="114" style="stroke:var(--muted)"/>
+          <line x1="30" y1="114" x2="30" y2="14" style="stroke:var(--muted)"/>
+          <path d="M30 30 Q90 100 226 106" fill="none" style="stroke:var(--cmp1)" stroke-width="1.5"/>
+          <path d="M30 110 Q160 104 226 40" fill="none" style="stroke:var(--cmp2)" stroke-width="1.5"/>
+          <path d="M30 25 C80 95 150 95 226 25" fill="none" style="stroke:var(--accent)" stroke-width="2.5"/>
+          <circle cx="118" cy="77" r="4" style="fill:var(--accent)"/>
+          <text x="40" y="22" font-size="10" fill="currentColor">wady szkła</text>
+          <text x="226" y="54" font-size="10" fill="currentColor" text-anchor="end">dyfrakcja</text>
+          <text x="118" y="68" font-size="10" fill="currentColor" text-anchor="middle">suma</text>
+          <text x="34" y="128" font-size="10" fill="currentColor">f/1.7</text>
+          <text x="118" y="128" font-size="10" fill="currentColor" text-anchor="middle">f/5.6–f/8</text>
+          <text x="226" y="128" font-size="10" fill="currentColor" text-anchor="end">f/22</text>
+        </svg></figure>
+          <b>Trzy rozmycia się dodają</b><p>Na ostrość w punkcie składają się wady szkła (maleją przy domykaniu), dyfrakcja (rośnie przy domykaniu) i rozmiar piksela. Gdzieś pomiędzy jest przysłona, przy której suma jest najmniejsza. Dla a6300 i starych Minolt wypada zwykle w okolicy f/5.6–f/8. Trzeci widget pokazuje tę krzywą na żywo.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Portret z S23+:</b> najpierw ustaw odległość, potem przycisk. Odejście na 2–3 m zmienia perspektywę twarzy, a 3× tylko dopasowuje kadr do nowej odległości.</li>
+          <li><b>Portret z a6300:</b> Minolta 50 mm kadruje jak 75 mm na pełnej klatce, więc na Twojej matrycy to klasyczne szkło portretowe. 135 mm (kadr jak ok. 200 mm) przyda się do twarzy z daleka i do „przyciągania” tła.</li>
+          <li><b>Ładne krążki:</b> lampki w tle fotografuj przy pełnym otwarciu albo domknij najwyżej o stopień. Na brzegach kadru krążki zrobią się kocim okiem, więc ważne światła trzymaj bliżej środka.</li>
+          <li><b>Ostrzenie domkniętą Minoltą:</b> na zwykłym adapterze obiektyw cały czas pracuje na ustawionej przysłonie. Przy f/8 trudniej trafić ostrość, bo peaking świeci prawie wszędzie. Ostrz na pełnym otwarciu, potem przekręć pierścień przysłony.</li>
+          <li><b>Krajobraz:</b> f/5.6–f/8 na co dzień, f/11 gdy naprawdę potrzebujesz głębi. f/16 i więcej tylko świadomie.</li>
+          <li><b>Camera Raw:</b> profili korekcji do starych manualnych Minolt zwykle nie ma, więc winietę i aberrację poprawisz ręcznie w panelu Optics. Dyfrakcję wyostrzanie tylko częściowo zamaskuje.</li>
+          <li><b>Color.io:</b> Diffusion i Halation naśladują poświatę starych szkieł i filmu, ale nie rozmywają tła według odległości. Bokehu tam nie dorobisz.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Tele spłaszcza perspektywę.</span><span class="real">Spłaszcza ją odległość. Wycinek ze zdjęcia 23 mm wygląda dokładnie tak jak zdjęcie z 69 mm zrobione z tego samego miejsca. Tele tylko pozwala wypełnić kadr z daleka.</span></li>
+          <li><span class="myth">Szeroki kąt zniekształca twarze.</span><span class="real">Twarz psuje bliskość, bo nos jest dużo bliżej aparatu niż uszy. Szeroki kąt ma jeszcze jedną cechę: przy brzegach kadru rozciąga rzeczy na boki, więc postać w rogu zdjęcia z 0,6× wygląda na szerszą. To zależy od miejsca w kadrze, a nie od odległości.</span></li>
+          <li><span class="myth">Bokeh to ilość rozmycia.</span><span class="real">Słowo pochodzi z japońskiego i opisuje charakter rozmycia: kształt krążków, ich brzegi i to, czy tło jest spokojne, czy „nerwowe”. Ilość to po prostu wielkość krążków.</span></li>
+          <li><span class="myth">Dyfrakcja to wada taniego obiektywu.</span><span class="real">Przy f/16 każdy obiektyw ma tę samą plamkę dyfrakcyjną, bo zależy ona tylko od liczby f i długości fali. Drogie szkło wygrywa przy f/2.8, a nie przy f/22.</span></li>
+          <li><span class="myth">f/1.7 to f/1.7, więc rozmycie jest takie jak na pełnej klatce.</span><span class="real">Liczba f mówi o jasności, a rozmycie zależy od średnicy otworu. Przy tym samym kadrze a6300 potrzebuje krótszej ogniskowej, więc otwór przy f/1.7 jest mniejszy. W porównaniu z pełną klatką to rozmycie mniej więcej jak przy f/2.5.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Ogniskowa i kąt widzenia</td><td>— (w aparacie S23+: 0,6× / 1× / 3×)</td><td>— (tylko w metadanych EXIF)</td><td>—</td><td>focal length, field of view (FOV)</td></tr>
+        <tr><td>Wycinek, czyli „zoom” cyfrowy</td><td>Snapseed: Kadrowanie; LR mobile: (sprawdź)</td><td>Camera Raw: Crop Tool (klawisz C)</td><td>(sprawdź)</td><td>crop</td></tr>
+        <tr><td>Winieta</td><td>Snapseed: Winieta; LR mobile: (sprawdź)</td><td>Camera Raw: korekta w Optics, efekt w Effects (sprawdź nazwy)</td><td>FX → Spotlight (podobny efekt, to nie to samo)</td><td>vignetting</td></tr>
+        <tr><td>Korekcja wad obiektywu</td><td>—</td><td>Camera Raw: Optics → Remove Chromatic Aberration, Use Profile Corrections (sprawdź)</td><td>—</td><td>lens corrections</td></tr>
+        <tr><td>Rozmycie tła dorabiane programem</td><td>Snapseed: Rozmycie soczewkowe</td><td>PS: Filter → Neural Filters → Depth Blur</td><td>—</td><td>lens blur, depth blur</td></tr>
+        <tr><td>Poświata świateł jak ze starego szkła</td><td>(sprawdź)</td><td>—</td><td>FX → Diffusion, Halation</td><td>diffusion, glow, halation</td></tr>
+        <tr><td>Plamka dyfrakcyjna</td><td>—</td><td>—</td><td>—</td><td>Airy disk, diffraction</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd słowo „bokeh”</h3>
+          <p>Po japońsku <i>boke</i> znaczy mniej więcej rozmycie, zamglenie. Do angielskich tekstów o fotografii słowo weszło pod koniec lat 90., już z dopisanym „h”, które miało podpowiadać wymowę. Japońscy fotografowie od dawna oceniali nie ilość rozmycia, tylko jego styl: czy krążki mają twarde obwódki, czy łagodnie gasną, czy tło wygląda jak akwarela, czy jak sieczka. Ten sens słowo zachowało.</p>
+        </div>
+        <div class="part"><h3>Dlaczego telefon nie domyka przysłony</h3>
+          <p>Piksel S23+ ma ok. 1 µm. Plamka dyfrakcyjna przy f/1.8 ma już ok. 2,4 µm, czyli więcej niż dwa piksele. Gdyby telefon domknął przysłonę do f/8 jak a6300, plamka urosłaby do ok. 11 µm, czyli jedenastu pikseli, i 50 megapikseli straciłoby sens. Dlatego obiektywy telefonów mają stałą, jasną przysłonę. Dużą głębię i tak mają dzięki krótkiej ogniskowej.</p>
+        </div>
+        <div class="part"><h3>Parzyste i nieparzyste listki</h3>
+          <p>Liczba listków zostawia jeszcze jeden ślad: gwiazdki od słońca. Przy parzystej liczbie listków promieni jest tyle, ile listków, bo przeciwległe się nakładają. Przy nieparzystej jest ich dwa razy więcej. Minolta z sześcioma listkami da sześć promieni, obiektyw z pięcioma da dziesięć. Więcej w <a href="43-gwiazdki-slonca.html">lekcji 43</a>.</p>
+        </div>
+        <div class="part"><h3>Powiązania</h3>
+          <p>Mały krążek rozmycia to temat <a href="07-glebia-ostrosci.html">lekcji 7</a>, a crop 1,5× <a href="03-matryca-crop.html">lekcji 3</a>. Skrajną dyfrakcję zobaczysz w <a href="44-pinhole.html">pinhole</a>, gdzie camera obscura wraca jako technika. <a href="42-brenizer.html">Metoda Brenizera</a> łączy bokeh tele z kadrem szerokiego kąta, a <a href="10-telefon-obliczeniowa.html">lekcja 10</a> pokazuje, jak telefon udaje to, czego nie ma w optyce.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget" id="w1">
     <h2>1. Perspektywa: ta sama postać, trzy obiektywy S23+</h2>
     <div class="split">

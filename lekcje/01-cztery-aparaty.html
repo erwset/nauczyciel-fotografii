@@ -52,6 +52,146 @@
     <p>Pomyśl o nagraniu. Analog to nagranie na taśmę: brzmienie zależy od taśmy, a kopię robisz w studiu (wywołanie, skan). Lustrzanka i bezlusterkowiec nagrywają „na sucho” do pliku RAW, a miks robisz sam. Telefon nagrywa kilkanaście podejść, sam wybiera najlepsze kawałki, skleja je i od razu oddaje zmiksowany utwór. Lustro w lustrzance przypomina odsłuch z konsolety: słyszysz (widzisz) sygnał prosto z obiektywu, ale na czas nagrania odsłuch się wyłącza.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Jedna skrzynka, cztery zadania i kto je wykonuje</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Camera obscura znano na długo przed fotografią: ciemny pokój z otworem w ścianie, a na ścianie naprzeciwko odwrócony obraz ulicy. Malarze odrysowywali z niej pejzaże. Brakowało jednego: obraz znikał razem ze światłem. Pierwsze pytanie fotografii brzmiało więc „jak go zatrzymać?”, a odpowiedziała na nie chemia. W latach 20. XIX wieku Niépce, a w 1839 roku Daguerre pokazali płytki, na których światło zostawiało trwały ślad. Naświetlanie trwało minuty, więc migawką była zwykła zatyczka na obiektyw.</p>
+        <p>Kiedy materiały stały się czulsze, przyszły kolejne kłopoty i każdy dołożył do skrzynki jedną część. Ułamka sekundy nie odmierzysz ręką, więc powstała mechaniczna migawka. Fotograf patrzył przez osobne okienko i kadr nie zgadzał się z tym, co widzi obiektyw, więc powstała lustrzanka: lustro pokazuje obraz prosto z obiektywu, ale na czas zdjęcia musi odskoczyć. Film był drogi i wymagał laboratorium, więc zastąpiła go matryca i plik. Lustro stało się zbędne, kiedy matryca i maleńki ekran nauczyły się pokazywać obraz na żywo. Tak powstał bezlusterkowiec. Telefon dostał matrycę wielkości paznokcia, więc braki światła nadrabia obliczeniami.</p>
+        <p>Każda z tych maszyn robi te same cztery rzeczy: tworzy obraz, odmierza czas, zapisuje światło i pokazuje Ci kadr. Różnią się tym, kto wykonuje każde z tych zadań i w którym momencie. Właśnie to pokazuje widget poniżej.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Promienie od czubka i od podstawy drzewa krzyżują się w obiektywie, więc obraz na matrycy jest odwrócony">
+          <polygon points="30,30 16,72 44,72" style="fill:var(--ok)"/>
+          <rect x="27" y="72" width="6" height="18" style="fill:var(--muted)"/>
+          <line x1="30" y1="30" x2="205" y2="108" style="stroke:var(--warn)" stroke-width="1.5"/>
+          <line x1="30" y1="90" x2="205" y2="51" style="stroke:var(--warn)" stroke-width="1.5"/>
+          <ellipse cx="120" cy="70" rx="6" ry="32" style="fill:var(--soft);stroke:var(--muted)"/>
+          <rect x="205" y="28" width="5" height="88" fill="currentColor"/>
+          <polygon points="224,108 216,70 232,70" style="fill:var(--ok)"/>
+          <rect x="221" y="52" width="6" height="18" style="fill:var(--muted)"/>
+          <text x="30" y="108" font-size="11" fill="currentColor" text-anchor="middle">scena</text>
+          <text x="120" y="122" font-size="11" fill="currentColor" text-anchor="middle">obiektyw</text>
+          <text x="208" y="128" font-size="11" fill="currentColor" text-anchor="middle">matryca</text>
+        </svg></figure>
+          <b>Obiektyw rysuje obraz</b><p>Promień od czubka drzewa przechodzi przez obiektyw i ląduje na dole matrycy, a promień od pnia na górze. Obraz wychodzi odwrócony i pomniejszony, tak samo w camera obscura, w Minolcie i w telefonie. Prostuje go dopiero wizjer albo procesor. Przysłona w obiektywie to regulowany otwór, który decyduje, ile światła przejdzie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Po lewej lustro kieruje obraz do pryzmatu i oka. Po prawej matryca wysyła obraz przez procesor na mały ekran w wizjerze">
+          <line x1="120" y1="10" x2="120" y2="130" style="stroke:var(--line)" stroke-dasharray="3 3"/>
+          <rect x="10" y="80" width="30" height="8" style="fill:var(--warn);opacity:.5"/>
+          <line x1="45" y1="105" x2="80" y2="70" style="stroke:var(--accent)" stroke-width="3"/>
+          <polyline points="40,84 62,84 62,40 95,40" fill="none" style="stroke:var(--warn)" stroke-width="2"/>
+          <polygon points="50,40 62,22 80,22 92,40" fill="none" style="stroke:currentColor"/>
+          <circle cx="104" cy="40" r="5" fill="none" style="stroke:currentColor"/>
+          <rect x="98" y="80" width="4" height="30" fill="currentColor"/>
+          <text x="60" y="124" font-size="10" fill="currentColor" text-anchor="middle">lustro → oko</text>
+          <rect x="130" y="80" width="30" height="8" style="fill:var(--warn);opacity:.5"/>
+          <rect x="162" y="70" width="4" height="30" fill="currentColor"/>
+          <rect x="176" y="100" width="34" height="14" style="fill:var(--soft);stroke:currentColor"/>
+          <text x="193" y="110" font-size="10" fill="currentColor" text-anchor="middle">CPU</text>
+          <polyline points="166,100 176,107" fill="none" style="stroke:var(--muted)" stroke-dasharray="2 2"/>
+          <polyline points="210,107 220,107 220,40 205,40" fill="none" style="stroke:var(--muted)" stroke-dasharray="2 2"/>
+          <rect x="190" y="32" width="14" height="16" style="fill:var(--how)"/>
+          <circle cx="226" cy="24" r="5" fill="none" style="stroke:currentColor"/>
+          <text x="180" y="134" font-size="10" fill="currentColor" text-anchor="middle">matryca → ekran</text>
+        </svg></figure>
+          <b>Ktoś musi pokazać Ci kadr</b><p>W lustrzance lustro pod kątem 45° kieruje obraz do pryzmatu i do oka. Widzisz go optycznie, ale bez ekspozycji i balansu bieli. W a6300 i w telefonie obraz idzie z matrycy przez procesor na maleńki ekran. Dlatego w wizjerze a6300 od razu widzisz jasność, a podgląd w telefonie jest już po obróbce.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy klatki: pierwsza kurtyna zjeżdża, potem przez matrycę jedzie szczelina, na końcu druga kurtyna zasłania matrycę">
+          <rect x="15" y="20" width="60" height="80" style="fill:var(--how);opacity:.25;stroke:currentColor"/>
+          <rect x="15" y="60" width="60" height="40" fill="currentColor"/>
+          <rect x="90" y="20" width="60" height="80" style="fill:var(--how);opacity:.25;stroke:currentColor"/>
+          <rect x="90" y="20" width="60" height="38" style="fill:var(--muted)"/>
+          <rect x="90" y="72" width="60" height="28" fill="currentColor"/>
+          <rect x="165" y="20" width="60" height="80" style="fill:var(--muted);stroke:currentColor"/>
+          <path d="M45 66 v-10 M41 60 l4 -5 4 5" fill="none" style="stroke:var(--soft)"/>
+          <text x="45" y="116" font-size="10" fill="currentColor" text-anchor="middle">1. kurtyna</text>
+          <text x="120" y="116" font-size="10" fill="currentColor" text-anchor="middle">szczelina</text>
+          <text x="195" y="116" font-size="10" fill="currentColor" text-anchor="middle">2. kurtyna</text>
+          <text x="120" y="133" font-size="10" style="fill:var(--muted)" text-anchor="middle">czas = odstęp między kurtynami</text>
+        </svg></figure>
+          <b>Migawka odmierza czas</b><p>Tuż przed matrycą są dwie kurtyny: pierwsza odsłania, druga zasłania. Czas naświetlania to odstęp między nimi. W lustrzance najpierw musi odskoczyć lustro, stąd czarne mignięcie w wizjerze. a6300 może zastąpić pierwszą kurtynę elektroniką, która po prostu zeruje wiersze matrycy. Telefon nie ma kurtyn wcale, czyta matrycę wiersz po wierszu.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Po lewej przypadkowo rozrzucone kryształki na filmie. Po prawej regularna siatka studni, każda wypełniona elektronami do innego poziomu">
+          <rect x="10" y="20" width="100" height="80" style="fill:var(--soft);stroke:var(--line)"/>
+          <g style="fill:var(--muted)"><circle cx="22" cy="32" r="3"/><circle cx="40" cy="45" r="4"/><circle cx="60" cy="30" r="2.5"/><circle cx="85" cy="38" r="3.5"/><circle cx="98" cy="60" r="3"/><circle cx="30" cy="70" r="3"/><circle cx="52" cy="62" r="2"/><circle cx="72" cy="78" r="4"/><circle cx="92" cy="88" r="2.5"/><circle cx="20" cy="90" r="2.5"/><circle cx="48" cy="88" r="3"/><circle cx="75" cy="55" r="2.5"/></g>
+          <g fill="none" style="stroke:currentColor"><rect x="130" y="20" width="22" height="80"/><rect x="156" y="20" width="22" height="80"/><rect x="182" y="20" width="22" height="80"/><rect x="208" y="20" width="22" height="80"/></g>
+          <g style="fill:var(--how)"><rect x="131" y="60" width="20" height="39"/><rect x="157" y="35" width="20" height="64"/><rect x="183" y="80" width="20" height="19"/><rect x="209" y="50" width="20" height="49"/></g>
+          <text x="60" y="116" font-size="10" fill="currentColor" text-anchor="middle">film: kryształki srebra</text>
+          <text x="180" y="116" font-size="10" fill="currentColor" text-anchor="middle">matryca: studnie</text>
+          <text x="180" y="130" font-size="10" style="fill:var(--muted)" text-anchor="middle">poziom = liczba elektronów</text>
+        </svg></figure>
+          <b>Zapis światła</b><p>Na filmie światło zmienia kryształki halogenku srebra i powstaje niewidoczny obraz utajony, który pokaże dopiero wywołanie. Na matrycy każdy piksel to studnia, w której zbierają się elektrony wybite przez światło. Po zamknięciu migawki aparat je liczy i zamienia na liczby. W ARW z a6300 każda taka liczba ma 12 bitów.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Rząd ośmiu klatek w buforze; spust pada w środku; kilka klatek sprzed i po spuście składa się w jedno zdjęcie">
+          <g style="stroke:var(--muted)"><rect x="10" y="30" width="22" height="18" style="fill:var(--soft)"/><rect x="36" y="30" width="22" height="18" style="fill:var(--soft)"/><rect x="62" y="30" width="22" height="18" style="fill:var(--accent)"/><rect x="88" y="30" width="22" height="18" style="fill:var(--accent)"/><rect x="114" y="30" width="22" height="18" style="fill:var(--accent)"/><rect x="140" y="30" width="22" height="18" style="fill:var(--accent)"/><rect x="166" y="30" width="22" height="18" style="fill:var(--accent)"/><rect x="192" y="30" width="22" height="18" style="fill:var(--soft)"/></g>
+          <line x1="138" y1="16" x2="138" y2="56" style="stroke:var(--warn)" stroke-width="2"/>
+          <text x="138" y="12" font-size="10" style="fill:var(--warn)" text-anchor="middle">spust</text>
+          <path d="M73 52 L120 92 M99 52 L120 92 M125 52 L120 92 M151 52 L120 92 M177 52 L120 92" fill="none" style="stroke:var(--accent)"/>
+          <rect x="100" y="92" width="40" height="26" style="fill:var(--how);stroke:currentColor"/>
+          <text x="120" y="133" font-size="10" fill="currentColor" text-anchor="middle">jedno zdjęcie z pięciu klatek</text>
+          <text x="10" y="68" font-size="10" style="fill:var(--muted)">bufor →</text>
+        </svg></figure>
+          <b>Telefon nagrywa, zanim naciśniesz</b><p>Matryca S23+ cały czas zapisuje klatki do bufora w pamięci. Spust mówi tylko: weź kilka ostatnich i dorób kilka nowych. Procesor wyrównuje je, odrzuca poruszone i składa w jedno zdjęcie. Dlatego telefon nie ma opóźnienia spustu, a gotowe zdjęcie bywa inne niż podgląd.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy drogi do koloru: film przez laboratorium, ARW przez Camera Raw, telefon przez własny procesor; gwiazdka oznacza miejsce, gdzie powstaje kolor">
+          <g font-size="10" fill="currentColor">
+            <rect x="8" y="14" width="56" height="22" style="fill:var(--soft);stroke:var(--line)"/><text x="36" y="29" text-anchor="middle">film</text>
+            <rect x="8" y="58" width="56" height="22" style="fill:var(--soft);stroke:var(--line)"/><text x="36" y="73" text-anchor="middle">ARW</text>
+            <rect x="8" y="102" width="56" height="22" style="fill:var(--soft);stroke:var(--line)"/><text x="36" y="117" text-anchor="middle">telefon</text>
+            <rect x="96" y="14" width="76" height="22" style="fill:var(--soft);stroke:var(--line)"/><text x="134" y="29" text-anchor="middle">lab i skaner</text>
+            <rect x="96" y="58" width="76" height="22" style="fill:var(--soft);stroke:var(--accent)"/><text x="134" y="73" text-anchor="middle">Camera Raw (Ty)</text>
+            <rect x="96" y="102" width="76" height="22" style="fill:var(--soft);stroke:var(--line)"/><text x="134" y="117" text-anchor="middle">procesor</text>
+          </g>
+          <g style="stroke:var(--muted)"><line x1="64" y1="25" x2="96" y2="25"/><line x1="64" y1="69" x2="96" y2="69"/><line x1="64" y1="113" x2="96" y2="113"/><line x1="172" y1="25" x2="200" y2="25"/><line x1="172" y1="69" x2="200" y2="69"/><line x1="172" y1="113" x2="200" y2="113"/></g>
+          <g font-size="12" style="fill:var(--warn)" font-weight="700"><text x="206" y="29">★</text><text x="206" y="73">★</text><text x="206" y="117">★</text></g>
+        </svg></figure>
+          <b>★ Kolor: kto robi miks</b><p>Przy filmie kolor zrobiła emulsja i laboratorium, a skaner dołożył swoją interpretację. Przy ARW z a6300 koloru jeszcze nie ma, powstaje dopiero w Camera Raw, czyli u Ciebie. W telefonie kolor, krzywą i ostrzenie zrobił procesor, zanim w ogóle zobaczyłeś plik. W widgecie to gwiazdka ★, która w każdym przekroju zapala się w innym miejscu.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3><ul>
+        <li><b>Wizjer a6300 pokazuje podgląd JPEG-a, a nie ARW.</b> Jasność, kolor i histogram liczy aparat według Creative Style i balansu bieli. Żeby wizjer w ogóle pokazywał skutek Twoich ustawień, opcja <i>Live View Display</i> powinna być ustawiona na <i>Setting Effect ON</i>.</li>
+        <li><b>To brak lustra pozwala Ci używać Minolt.</b> Bagnet E leży tylko 18 mm od matrycy, a Minolty zaprojektowano na odległość ok. 43,5 mm. Adapter jest po prostu rurą, która wypełnia tę różnicę. W lustrzance za bagnetem siedzi lustro i na taką rurę nie byłoby miejsca.</li>
+        <li><b>S23+: wybierz, ile decyzji oddajesz telefonowi.</b> Zwykły tryb Foto daje gotowy miks. Tryb Pro z RAW jest najbliżej pojedynczego nagrania. Expert RAW daje DNG już złożony z wielu klatek: jest czystszy, ale część decyzji zapadła bez Ciebie.</li>
+        <li><b>Nie traktuj każdego DNG jak ARW.</b> DNG z telefonu mógł już przejść łączenie klatek i odszumianie. W Camera Raw odszumiaj go delikatniej niż ARW z ISO 3200.</li>
+        <li><b>Color.io zawsze pracuje „za gwiazdką”.</b> Dostaje TIFF albo JPG z gotowym kolorem, dlatego neutralny balans bieli ustawiasz wcześniej, w Camera Raw (krok 1 Twojego workflow).</li>
+        <li><b>Analog uczy namysłu.</b> Kolor wybierasz w sklepie razem z filmem, a każda klatka kosztuje. Dobre ćwiczenie, zanim zaczniesz strzelać serią.</li>
+      </ul></div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Bezlusterkowiec to uboższa lustrzanka.</span><span class="real">Matryca, migawka i plik są takie same. Brakuje tylko lustra, a w zamian wizjer pokazuje jasność i kolor jeszcze przed zdjęciem.</span></li>
+          <li><span class="myth">Telefon robi jedno zdjęcie w chwili, gdy dotkniesz spustu.</span><span class="real">Bierze klatki z bufora, także sprzed dotknięcia, i dokłada nowe. Zdjęcie to złożenie kilku chwil.</span></li>
+          <li><span class="myth">RAW to „prawdziwe zdjęcie bez obróbki”.</span><span class="real">W RAW nie ma jeszcze koloru ani krzywej. Każdy wygląd tego pliku to czyjaś interpretacja: aparatu, Camera Raw albo Twoja.</span></li>
+          <li><span class="myth">Analog nie ma obróbki.</span><span class="real">Wywołanie to obróbka chemiczna, a skaner sam ustawia krzywą i balans. Skan z labu to „zdjęcie zdjęcia” z cudzym gustem.</span></li>
+        </ul></div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Surowy plik z matrycy</td><td>DNG (LR mobile, Snapseed)</td><td>ARW, DNG otwierane w Camera Raw</td><td>(sprawdź)</td><td>raw file</td></tr>
+        <tr><td>Gotowy obraz z aparatu</td><td>JPG z telefonu</td><td>JPEG</td><td>JPG, PNG, TIFF na wejściu</td><td>out-of-camera JPEG</td></tr>
+        <tr><td>Przepis na kolor z surowych danych</td><td>Profile (LR mobile, sprawdź)</td><td>Profile (Adobe Color, Camera Matching…)</td><td>przestrzeń wejściowa, np. RAW Standard (sprawdź)</td><td>camera profile</td></tr>
+        <tr><td>Składanie kilku klatek w jedną</td><td>tryb HDR w aparacie LR mobile (sprawdź)</td><td>Photoshop: File → Automate → Merge to HDR Pro</td><td>—</td><td>multi-frame, image stacking</td></tr>
+        <tr><td>Wizjer elektroniczny</td><td>—</td><td>—</td><td>—</td><td>EVF, electronic viewfinder</td></tr>
+        <tr><td>Elektroniczna pierwsza kurtyna</td><td>—</td><td>—</td><td>—</td><td>EFCS; w Sony: e-Front Curtain Shutter</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Dlaczego lustro przetrwało tak długo</h3><p>Pierwsze aparaty cyfrowe z wymienną optyką wyglądały jak lustrzanki na film, bo korzystały z tych samych obiektywów i tych samych przyzwyczajeń. Wizjer elektroniczny długo był gorszy od optycznego: miał opóźnienie, mało pikseli i zjadał baterię. Dopiero szybkie matryce i małe ekrany OLED sprawiły, że lustro przestało się opłacać. Ubocznym skutkiem jest krótka odległość bagnetu od matrycy. Dzięki niej na a6300 założysz prawie każde stare szkło, także Twoje Minolty.</p></div>
+        <div class="part"><h3>Jak film widzi kolor bez filtra Bayera</h3><p>Kolorowy film ma kilka warstw emulsji ułożonych jedna na drugiej: czułą na niebieski, na zielony i na czerwony. Każdy punkt klatki mierzy więc wszystkie trzy kolory naraz, bez zgadywania, ale ziarno w każdej warstwie leży przypadkowo. Po wywołaniu w warstwach powstają barwniki: żółty, purpurowy i niebieskozielony. Matryca rozwiązuje to inaczej: jeden kolor na piksel i dopowiadanie reszty (<a href="02-bayer.html">lekcja 2</a>). Skąd bierze się „look” filmu, opowiada <a href="31-emulacja-filmu.html">lekcja 31</a>.</p></div>
+        <div class="part"><h3>Camera obscura dzisiaj</h3><p>Aparat otworkowy to camera obscura z kawałkiem filmu albo matrycy. Otwór daje przysłonę rzędu kilkuset, więc naświetla się sekundami albo minutami, a obraz jest miękki, za to ostry od metra do nieskończoności. Spróbujesz tego z a6300 i dekielkiem z dziurką w <a href="44-pinhole.html">lekcji 44</a>. Co dokładnie robi procesor telefonu z klatkami z bufora, rozbiera <a href="10-telefon-obliczeniowa.html">lekcja 10</a>, a czym jest surowy plik, <a href="12-raw.html">lekcja 12</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Naciśnij spust: cztery przekroje obok siebie</h2>
     <div class="split">

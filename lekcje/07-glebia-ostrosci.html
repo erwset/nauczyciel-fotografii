@@ -62,6 +62,166 @@
     <p>Dwie rzeczy, które warto zapamiętać od razu: strefa za punktem ostrzenia jest <b>dłuższa</b> niż przed nim, a jeśli ostrzysz na tzw. <b>odległość hiperfokalną</b>, strefa sięga aż do nieskończoności.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Skąd się bierze strefa ostrości i kto ustala jej granice</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Soczewka ma jedną wadę wbudowaną w samą fizykę: ostrzy dokładnie na jedną odległość. Wszystko bliżej i dalej jest już trochę rozmyte. Gdyby „ostre” znaczyło „idealnie ostre”, na każdym zdjęciu ostra byłaby tylko płaszczyzna cienka jak kartka. A jednak znasz zdjęcia ulicy, na których ostre jest wszystko od chodnika po kamienice.</p>
+        <p>Rozwiązanie wymyślono długo przed autofokusem: uznano, że ostrość to sprawa oka, a nie fizyki. Jeśli rozmycie jest mniejsze od tego, co widz zauważy na odbitce, to dla niego zdjęcie jest ostre. Tak powstała umowna tolerancja, a z niej cała „głębia ostrości”. Producenci obiektywów policzyli ją raz, dla filmu 35 mm i typowej odbitki, i wygrawerowali na tubusie jako pary kresek przy liczbach przysłony. Reporter z aparatem na film nie musiał ostrzyć w biegu. Ustawiał pierścień tak, żeby ulica zmieściła się między kreskami, i patrzył już tylko na ludzi.</p>
+        <p>Bez tego pojęcia zostaje zgadywanie. Ostrzysz na twarz i nie wiesz, czy ramię, ucho albo druga osoba krok dalej też wyjdą ostre. W telefonie tego nie czujesz, bo mała matryca z bardzo krótkim obiektywem ma strefę tak głęboką, że prawie wszystko łapie się do niej samo. Na a6300 z Minoltą strefa staje się Twoją decyzją: możesz ją policzyć, ustawić przed wyjściem z domu i z góry wiedzieć, gdzie się kończy.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Punkt sceny wysyła stożek światła, obiektyw zbiera go w punkt na matrycy">
+          <circle cx="18" cy="70" r="4" style="fill:var(--warn)"/>
+          <path d="M18 70 L90 26 M18 70 L90 114" fill="none" style="stroke:var(--warn)" stroke-opacity=".6"/>
+          <path d="M90 26 L200 70 L90 114 Z" style="fill:var(--how);stroke:var(--how)" fill-opacity=".15"/>
+          <ellipse cx="90" cy="70" rx="6" ry="46" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="200" y1="24" x2="200" y2="116" style="stroke:var(--muted)" stroke-width="3"/>
+          <circle cx="200" cy="70" r="3" style="fill:var(--ok)"/>
+          <text x="18" y="96" font-size="10" fill="currentColor" text-anchor="middle">punkt</text>
+          <text x="90" y="132" font-size="10" fill="currentColor" text-anchor="middle">obiektyw</text>
+          <text x="200" y="132" font-size="10" fill="currentColor" text-anchor="middle">matryca</text>
+        </svg></figure>
+          <b>Punkt wysyła stożek</b><p>Z każdego punktu sceny światło pada na całą przednią soczewkę, a nie tylko na jej środek. Obiektyw zbiera ten szeroki snop i zwęża go z powrotem w stożek. Tam, gdzie stożek ma wierzchołek, powstaje ostry obraz punktu. Im bliżej stoi punkt, tym dalej za obiektywem leży ten wierzchołek.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Punkt bliżej niż ostrość: stożek zbiega się za matrycą, a matryca przecina go w krążek">
+          <text x="120" y="14" font-size="10" fill="currentColor" text-anchor="middle">punkt bliżej niż ostrość</text>
+          <circle cx="14" cy="70" r="4" style="fill:var(--warn)"/>
+          <path d="M14 70 L60 30 M14 70 L60 110" fill="none" style="stroke:var(--warn)" stroke-opacity=".6"/>
+          <path d="M60 30 L150 57 L150 83 L60 110 Z" style="fill:var(--bad);stroke:var(--bad)" fill-opacity=".15"/>
+          <path d="M150 57 L190 70 L150 83" fill="none" style="stroke:var(--bad)" stroke-dasharray="3 3"/>
+          <ellipse cx="60" cy="70" rx="5" ry="44" fill="none" stroke="currentColor" stroke-width="2"/>
+          <line x1="150" y1="24" x2="150" y2="116" style="stroke:var(--muted)" stroke-width="3"/>
+          <line x1="150" y1="57" x2="150" y2="83" style="stroke:var(--bad)" stroke-width="5"/>
+          <text x="192" y="92" font-size="10" fill="currentColor" text-anchor="middle">wierzchołek</text>
+          <circle cx="216" cy="40" r="12" style="fill:var(--bad);stroke:var(--bad)" fill-opacity=".35"/>
+          <text x="216" y="64" font-size="10" fill="currentColor" text-anchor="middle">krążek</text>
+          <text x="150" y="132" font-size="10" fill="currentColor" text-anchor="middle">matryca</text>
+        </svg></figure>
+          <b>Punkt poza ostrością zostawia krążek</b><p>Matryca stoi w jednym miejscu. Punkt bliższy niż ostrość ma wierzchołek stożka za matrycą, a dalszy przed nią. W obu przypadkach matryca przecina stożek nie w wierzchołku, tylko w przekroju, czyli w krążku. Im dalej punkt leży od płaszczyzny ostrości, tym szerszy ten przekrój.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Szeroki otwór daje szeroki stożek i duży krążek, wąski otwór daje mały krążek">
+          <line x1="20" y1="18" x2="20" y2="45" stroke="currentColor" stroke-width="4"/>
+          <line x1="20" y1="95" x2="20" y2="122" stroke="currentColor" stroke-width="4"/>
+          <path d="M20 45 L110 70 L20 95 Z" style="fill:var(--how);stroke:var(--how)" fill-opacity=".15"/>
+          <line x1="90" y1="24" x2="90" y2="116" style="stroke:var(--muted)" stroke-width="3"/>
+          <line x1="90" y1="64" x2="90" y2="76" style="stroke:var(--bad)" stroke-width="5"/>
+          <line x1="140" y1="18" x2="140" y2="62" stroke="currentColor" stroke-width="4"/>
+          <line x1="140" y1="78" x2="140" y2="122" stroke="currentColor" stroke-width="4"/>
+          <path d="M140 62 L230 70 L140 78 Z" style="fill:var(--how);stroke:var(--how)" fill-opacity=".15"/>
+          <line x1="210" y1="24" x2="210" y2="116" style="stroke:var(--muted)" stroke-width="3"/>
+          <line x1="210" y1="68" x2="210" y2="72" style="stroke:var(--ok)" stroke-width="5"/>
+          <text x="20" y="136" font-size="11" fill="currentColor" text-anchor="middle">f/2</text>
+          <text x="90" y="136" font-size="10" fill="currentColor" text-anchor="middle">duży krążek</text>
+          <text x="140" y="136" font-size="11" fill="currentColor" text-anchor="middle">f/8</text>
+          <text x="210" y="136" font-size="10" fill="currentColor" text-anchor="middle">mały krążek</text>
+        </svg></figure>
+          <b>Przysłona zwęża stożek</b><p>Podstawą stożka jest otwór przysłony. Przy f/2 stożek jest szeroki i nawet mały błąd odległości daje duży krążek. Przy f/8 stożek jest smukły, a ten sam błąd zostawia krążek cztery razy mniejszy. Domknięcie nie zmienia więc miejsca ostrości, tylko to, jak szybko z niej uciekasz.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy krążki porównane z przerywanym okręgiem progu: mniejszy jest ostry, równy na granicy, większy nieostry">
+          <text x="120" y="14" font-size="10" fill="currentColor" text-anchor="middle">przerywany okrąg = próg ok. 0,02 mm</text>
+          <circle cx="40" cy="64" r="8" style="fill:var(--ok)" fill-opacity=".6"/>
+          <circle cx="40" cy="64" r="20" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+          <circle cx="120" cy="64" r="19" style="fill:var(--warn)" fill-opacity=".5"/>
+          <circle cx="120" cy="64" r="20" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+          <circle cx="200" cy="64" r="32" style="fill:var(--bad)" fill-opacity=".4"/>
+          <circle cx="200" cy="64" r="20" fill="none" stroke="currentColor" stroke-dasharray="4 3"/>
+          <text x="40" y="122" font-size="11" fill="currentColor" text-anchor="middle">ostre</text>
+          <text x="120" y="122" font-size="11" fill="currentColor" text-anchor="middle">na granicy</text>
+          <text x="200" y="122" font-size="11" fill="currentColor" text-anchor="middle">nieostre</text>
+        </svg></figure>
+          <b>Tolerancja decyduje, co jest „ostre”</b><p>Teraz wchodzi oko widza. Krążek mniejszy od umownego progu (dla a6300 ok. 0,02 mm, czyli kilka pikseli) na całym zdjęciu wygląda jak punkt. Próg nie jest prawem fizyki, tylko założeniem o tym, jak duże zdjęcie obejrzysz i z jakiej odległości. Przy wydruku na ścianę albo przy 100% w Camera Raw tolerancja maleje, a strefa się kurczy.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Strefa ostrości jest krótsza przed punktem ostrzenia i dłuższa za nim; przy hiperfokalnej sięga nieskończoności">
+          <line x1="15" y1="56" x2="228" y2="56" style="stroke:var(--muted)"/>
+          <rect x="62" y="38" width="108" height="18" style="fill:var(--ok)" fill-opacity=".3"/>
+          <line x1="94" y1="30" x2="94" y2="60" style="stroke:var(--accent)" stroke-width="2.5"/>
+          <text x="78" y="32" font-size="10" fill="currentColor" text-anchor="middle">przed</text>
+          <text x="132" y="32" font-size="10" fill="currentColor" text-anchor="middle">za</text>
+          <text x="94" y="72" font-size="10" fill="currentColor" text-anchor="middle">ostrość</text>
+          <line x1="15" y1="114" x2="228" y2="114" style="stroke:var(--muted)"/>
+          <rect x="112" y="96" width="116" height="18" style="fill:var(--ok)" fill-opacity=".3"/>
+          <line x1="150" y1="88" x2="150" y2="118" style="stroke:var(--accent)" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <text x="150" y="132" font-size="10" fill="currentColor" text-anchor="middle">hiperfokalna</text>
+          <text x="112" y="90" font-size="10" fill="currentColor" text-anchor="middle">jej połowa</text>
+          <text x="226" y="90" font-size="12" fill="currentColor" text-anchor="middle">∞</text>
+        </svg></figure>
+          <b>Strefa jest nierówna</b><p>Krążek rośnie szybko, gdy punkt zbliża się do aparatu, i powoli, gdy się oddala. Dlatego za punktem ostrzenia strefa jest dłuższa niż przed nim. Jeśli przesuniesz ostrość tak daleko, że tylna granica dotknie nieskończoności, masz odległość hiperfokalną. Od mniej więcej jej połowy aż po horyzont wszystko mieści się wtedy w tolerancji.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Tubus obiektywu ze skalą odległości i kreskami głębi dla f/8">
+          <rect x="12" y="34" width="216" height="62" rx="6" style="fill:var(--soft)" stroke="currentColor"/>
+          <text x="36" y="56" font-size="10" fill="currentColor" text-anchor="middle">0,7</text>
+          <text x="62" y="56" font-size="10" fill="currentColor" text-anchor="middle">1</text>
+          <text x="90" y="56" font-size="10" fill="currentColor" text-anchor="middle">1,5</text>
+          <text x="110" y="56" font-size="10" fill="currentColor" text-anchor="middle">2</text>
+          <text x="136" y="56" font-size="10" fill="currentColor" text-anchor="middle">3</text>
+          <text x="160" y="56" font-size="10" fill="currentColor" text-anchor="middle">5</text>
+          <text x="186" y="56" font-size="10" fill="currentColor" text-anchor="middle">10</text>
+          <text x="210" y="57" font-size="12" fill="currentColor" text-anchor="middle">∞</text>
+          <rect x="92" y="64" width="64" height="6" style="fill:var(--ok)" fill-opacity=".5"/>
+          <path d="M124 78 L119 86 L129 86 Z" style="fill:var(--accent)"/>
+          <text x="92" y="88" font-size="10" fill="currentColor" text-anchor="middle">8</text>
+          <text x="156" y="88" font-size="10" fill="currentColor" text-anchor="middle">8</text>
+          <text x="120" y="114" font-size="10" fill="currentColor" text-anchor="middle">kreski f/8: od tej odległości do tamtej</text>
+          <text x="120" y="128" font-size="10" fill="currentColor" text-anchor="middle">(liczone dla filmu 35 mm)</text>
+        </svg></figure>
+          <b>Zone focusing: strefa ustawiona z góry</b><p>Skoro strefę da się policzyć, można ją ustawić przed zdjęciem. Wybierasz przysłonę, kręcisz pierścieniem, aż strefa obejmie odległości, na których będą ludzie, i przestajesz ostrzyć. Kreski na tubusie Minolty pokazują dokładnie to, tylko dla tolerancji filmu 35 mm, więc na a6300 obiecują trochę za dużo.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Ulica z Minoltą 28 mm:</b> dobieraj strefę do tego, gdzie będą ludzie, a nie do okrągłych liczb. Ludzie 2–4 m od Ciebie: f/8 i 2,5 m. Chcesz mieć ostre także tło: f/8 i pierścień na hiperfokalną. Konkretne granice sprawdzisz w widgecie poniżej.</li>
+          <li><b>Portret Minoltą 50 mm przy f/1.7–f/2:</b> strefa ma kilka centymetrów. Ostrz na oko bliższe aparatowi, z lupą ostrości (Focus Magnifier), a nie na samym peakingu. Jeśli Ty albo modelka się kołyszecie, zrób kilka klatek.</li>
+          <li><b>Grupa w kilku rzędach:</b> ostrz trochę przed środkiem grupy, bo strefa sięga dalej do tyłu niż do przodu. O ile przed środkiem, pokaże widget przy Twojej odległości.</li>
+          <li><b>S23+:</b> zone focusing nie jest potrzebny. Główny aparat ma strefę tak głęboką, że przy zwykłych odległościach ostre jest prawie wszystko od mniej więcej metra dalej. Płytką głębię telefon może tylko dorobić programem.</li>
+          <li><b>Camera Raw:</b> ostrość oceniaj w dwóch skalach. Widok całego zdjęcia mówi, czy jest ostre dla widza na ekranie. Widok 100% mówi, czy wytrzyma duży wydruk albo kadrowanie. W 100% strefa zawsze wydaje się płytsza.</li>
+          <li><b>Color.io:</b> Diffusion i Halation zmiękczają obraz bez względu na odległość. Nie udają płytkiej głębi, bo nie wiedzą, co było blisko, a co daleko.</li>
+          <li><b>Analog:</b> ta sama Minolta na filmie 35 mm: kreski na tubusie znowu mówią prawdę, bo dla tej klatki je liczono.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Strefa zawsze leży w jednej trzeciej przed punktem ostrzenia i w dwóch trzecich za nim.</span><span class="real">To tylko przybliżenie dla średnich odległości. Z bliska podział zbliża się do pół na pół, a im bliżej hiperfokalnej, tym tył jest dłuższy, aż sięgnie nieskończoności.</span></li>
+          <li><span class="myth">W strefie wszystko jest jednakowo ostre, a za jej granicą nagle nieostre.</span><span class="real">Najostrzej jest w jednej płaszczyźnie, a ostrość spada płynnie w obie strony. Granica strefy to tylko miejsce, gdzie krążek przekracza umowny próg.</span></li>
+          <li><span class="myth">Szeroki kąt ma po prostu większą głębię niż tele.</span><span class="real">Z tego samego miejsca tak. Ale jeśli z 28 mm podejdziesz tak blisko, że twarz będzie tej samej wielkości co z 135 mm, przy tej samej liczbie f strefa wokół twarzy będzie podobna. Różnić się będzie tło: daleko za osobą szeroki kąt rozmyje je dużo słabiej.</span></li>
+          <li><span class="myth">Peaking pokazuje, co jest w strefie ostrości.</span><span class="real">Peaking podświetla kontrastowe krawędzie w podglądzie, który ma dużo mniej pikseli niż matryca. Przy f/8 świeci na dużej części kadru, a przy f/1.7 nie zauważy błędu o kilka centymetrów. Do precyzji używaj lupy.</span></li>
+          <li><span class="myth">Wyostrzanie w Camera Raw poszerza strefę.</span><span class="real">Podbija kontrast krawędzi, więc lekko nieostre miejsca wyglądają lepiej w małym podglądzie. Krążka rozproszenia nie zamieni z powrotem w punkt.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Głębia ostrości</td><td>— (w telefonie sterujesz nią tylko trybem Portret)</td><td>— (to cecha zdjęcia, a nie suwak)</td><td>—</td><td>depth of field (DOF)</td></tr>
+        <tr><td>Krążek rozproszenia</td><td>—</td><td>—</td><td>—</td><td>circle of confusion (CoC)</td></tr>
+        <tr><td>Odległość hiperfokalna</td><td>—</td><td>—</td><td>—</td><td>hyperfocal distance</td></tr>
+        <tr><td>Strefa ustawiona z góry</td><td>—</td><td>—</td><td>—</td><td>zone focusing</td></tr>
+        <tr><td>Rozmycie tła dorabiane programem</td><td>Snapseed: Rozmycie soczewkowe</td><td>PS: Filter → Blur → Lens Blur; Filter → Neural Filters → Depth Blur</td><td>—</td><td>lens blur, depth blur</td></tr>
+        <tr><td>Wyostrzanie (nie poszerza strefy)</td><td>Snapseed: Szczegóły → Wyostrzanie; LR mobile: (sprawdź)</td><td>Camera Raw: Detail → Sharpening</td><td>Texture → Acutance</td><td>sharpening</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd się wziął próg 0,03 mm</h3>
+          <p>Dla małego obrazka przyjęto mniej więcej taki scenariusz: widz ogląda odbitkę ok. 20 × 25 cm z odległości ok. 25 cm, a oko rozróżnia wtedy na papierze plamki od ok. 0,2 mm. Negatyw trzeba powiększyć ok. 8 razy, więc na filmie wychodzi ok. 0,025–0,03 mm. Różne firmy zaokrąglały to inaczej, dlatego w tabelach spotkasz 0,025, 0,029 i 0,03 mm. Dla APS-C dzieli się wynik przez crop 1,5 i zostaje ok. 0,02 mm. Kiedy oglądasz zdjęcie większe albo z bliska, tolerancję trzeba zmniejszyć. To umowa o widzu, a nie o obiektywie.</p>
+        </div>
+        <div class="part"><h3>Głębia po drugiej stronie obiektywu</h3>
+          <p>Lustrzanym odbiciem głębi ostrości jest tolerancja po stronie matrycy (po angielsku <i>depth of focus</i>): o ile matryca może stać za blisko lub za daleko, a punkt nadal mieści się w krążku. Ta tolerancja jest bardzo mała, dlatego adapter Minolta → Sony E musi mieć dokładną grubość. Wiele adapterów robi się minimalnie cieńszych, żeby obiektyw na pewno dosięgnął nieskończoności. Ostrość „∞” wypada wtedy trochę przed końcem skali, a znaczki odległości na pierścieniu lekko się rozjeżdżają. Zanim zaufasz skali przy zone focusingu, sprawdź raz w lupie, gdzie naprawdę wypada ostrość na 2,5 m.</p>
+        </div>
+        <div class="part"><h3>Powiązania</h3>
+          <p>Krążek rozproszenia to ten sam krążek, który przy dużym rozmyciu nazywasz bokehem (<a href="08-obiektywy.html">lekcja 8</a>). Dlaczego mała matryca ma większą głębię przy tym samym kadrze, wyjaśnia <a href="03-matryca-crop.html">lekcja 3</a>, a jak telefon dorabia płytką głębię, pokazuje <a href="10-telefon-obliczeniowa.html">lekcja 10</a>. Strefa jako zapas na błąd przyda się przy <a href="35-panning.html">panningu</a>, a <a href="42-brenizer.html">metoda Brenizera</a> to sposób na płytką głębię przy szerokim kadrze.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget" id="w1">
     <h2>Pokręć: strefa ostrości widziana z boku</h2>
     <div class="split">

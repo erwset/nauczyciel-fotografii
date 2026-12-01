@@ -49,6 +49,149 @@
     <p>Kłopot pojawia się wtedy, gdy w którymś dublu zagrasz inną nutę. Wtedy w miksie słychać „ducha”. Telefon musi takie miejsca wykryć i odrzucić. Tryb portretowy z kolei przypomina dokładanie pogłosu tylko do tła: działa, dopóki program dobrze odróżnia wokal od tła. Na włosach i na prześwitach między ręką a tułowiem często się myli.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Dlaczego telefon liczy, zamiast łapać więcej światła</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Telefon ma ten sam kłopot co każdy aparat, tylko większy. Matryca głównego aparatu S23+ ma ok. 8 × 6 mm, a obiektyw musi się zmieścić w obudowie grubej na niecały centymetr. Mała matryca łapie mało fotonów, więc szumi i szybko przepala światła. Małego obiektywu nie da się domknąć bez dyfrakcji ani otworzyć tak, żeby rozmył tło jak Minolta. Większego szkła nie ma gdzie wstawić.</p>
+        <p>Producenci zrobili więc coś, czego klasyczny aparat nie potrzebował: zamiast jednego zdjęcia robią serię i składają ją w procesorze. Sam pomysł nie jest nowy. Astronomowie od dawna sumują wiele klatek nieba, żeby wyciągnąć słabe gwiazdy, a fotografowie składali ręcznie HDR z kilku ekspozycji. Nowe jest to, że telefon robi to w ułamku sekundy, bez statywu i bez pytania o zgodę. Od mniej więcej połowy lat 2010. każdy duży producent ma własną wersję takiej obróbki, a tryby nocne pokazały, że z małej matrycy da się wyciągnąć zdjęcie przy świetle, w którym oko ledwo coś widzi.</p>
+        <p>Cena jest jedna: plik przestaje być zapisem jednej chwili, a staje się wynikiem decyzji programu. Telefon decyduje, które klatki wziąć, co jest ruchem, a co szumem, co ma być ostre i jaki ma być kontrast. Na ekranie telefonu te decyzje wyglądają dobrze. Gdy przenosisz plik do Camera Raw, pracujesz już na cudzym miksie, a nie na surowych śladach.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Oś czasu z klatkami nagrywanymi bez przerwy; klatki sprzed naciśnięcia spustu są brane z bufora">
+          <line x1="10" y1="84" x2="232" y2="84" style="stroke:var(--muted)"/>
+          <rect x="14" y="62" width="16" height="20" fill="none" style="stroke:var(--muted)"/>
+          <rect x="36" y="62" width="16" height="20" fill="none" style="stroke:var(--muted)"/>
+          <rect x="58" y="62" width="16" height="20" fill="none" style="stroke:var(--muted)"/>
+          <rect x="80" y="62" width="16" height="20" style="fill:var(--how);stroke:var(--how)" fill-opacity=".35"/>
+          <rect x="102" y="62" width="16" height="20" style="fill:var(--how);stroke:var(--how)" fill-opacity=".35"/>
+          <rect x="124" y="62" width="16" height="20" style="fill:var(--how);stroke:var(--how)" fill-opacity=".35"/>
+          <rect x="146" y="62" width="16" height="20" style="fill:var(--how);stroke:var(--how)" fill-opacity=".35"/>
+          <rect x="168" y="62" width="16" height="20" style="fill:var(--how);stroke:var(--how)" fill-opacity=".35"/>
+          <rect x="190" y="62" width="16" height="20" fill="none" style="stroke:var(--muted)"/>
+          <rect x="212" y="62" width="16" height="20" fill="none" style="stroke:var(--muted)"/>
+          <line x1="165" y1="24" x2="165" y2="58" style="stroke:var(--accent)" stroke-width="2"/>
+          <path d="M165 60 L160 51 L170 51 Z" style="fill:var(--accent)"/>
+          <text x="165" y="18" font-size="10" fill="currentColor" text-anchor="middle">spust</text>
+          <text x="124" y="102" font-size="10" fill="currentColor" text-anchor="middle">te klatki idą do składania</text>
+          <text x="120" y="128" font-size="10" fill="currentColor" text-anchor="middle">czas →</text>
+        </svg></figure>
+          <b>Klatki lecą bez przerwy</b><p>Gdy aplikacja aparatu jest włączona, matryca zwykle nagrywa klatki bez przerwy, a kilka ostatnich trzyma w pamięci. Naciśnięcie spustu nie zaczyna zdjęcia, tylko mówi, które klatki wziąć. Stąd wrażenie, że telefon nie ma żadnego opóźnienia migawki.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Histogram pojedynczej klatki przesunięty w lewo, z wolnym miejscem po prawej dla nieba">
+          <line x1="20" y1="104" x2="220" y2="104" style="stroke:var(--line)"/>
+          <line x1="220" y1="20" x2="220" y2="110" style="stroke:var(--bad)" stroke-width="3"/>
+          <path d="M20 104 C30 104 36 40 56 40 C76 40 86 104 120 104 Z" style="fill:var(--muted)" fill-opacity=".55"/>
+          <path d="M150 104 C160 104 162 84 170 84 C178 84 180 104 188 104 Z" style="fill:var(--how)" fill-opacity=".55"/>
+          <text x="60" y="30" font-size="10" fill="currentColor" text-anchor="middle">cienie, w szumie</text>
+          <text x="170" y="76" font-size="10" fill="currentColor" text-anchor="middle">niebo bez przepaleń</text>
+          <text x="120" y="126" font-size="10" fill="currentColor" text-anchor="middle">jedna klatka: krótka i za ciemna</text>
+        </svg></figure>
+          <b>Każda klatka jest za ciemna</b><p>Klatki są celowo krótkie i niedoświetlone. Krótkie, żeby drżenie ręki nie rozmazało pojedynczej klatki. Ciemne, żeby niebo i lampy się nie przepaliły. Cienie w każdej z nich toną w szumie, ale tym zajmie się następny krok.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Kadr podzielony na kafelki ze strzałkami przesunięć; jeden kafelek z ruchem jest odrzucony">
+          <rect x="30" y="16" width="180" height="96" fill="none" stroke="currentColor"/>
+          <path d="M60 16 L60 112 M90 16 L90 112 M120 16 L120 112 M150 16 L150 112 M180 16 L180 112 M30 40 L210 40 M30 64 L210 64 M30 88 L210 88" style="stroke:var(--line)"/>
+          <path d="M40 28 L50 26 M70 28 L80 27 M100 52 L110 50 M130 52 L139 51 M160 76 L170 74 M70 100 L80 99 M190 28 L199 27 M40 76 L50 74" style="stroke:var(--how)" stroke-width="2"/>
+          <rect x="150" y="40" width="30" height="24" style="fill:var(--bad)" fill-opacity=".3"/>
+          <path d="M156 46 L174 58 M174 46 L156 58" style="stroke:var(--bad)" stroke-width="2"/>
+          <text x="120" y="130" font-size="10" fill="currentColor" text-anchor="middle">każdy kafelek osobno; ruch → mała waga</text>
+        </svg></figure>
+          <b>Wyrównanie po kawałku</b><p>Program dzieli obraz na małe kafelki i dla każdego szuka przesunięcia względem klatki wzorcowej. Kafelek, który nie pasuje, bo ktoś przeszedł albo liść się poruszył, dostaje małą wagę albo wypada. Dlatego postać, która się ruszała, wychodzi ostra, ale bardziej zaszumiona od tła.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy poszarpane, zaszumione linie składają się w jedną gładką linię">
+          <path d="M14 30 L24 22 L34 34 L44 20 L54 31 L64 24 L74 36 L84 26 L94 30" fill="none" style="stroke:var(--muted)"/>
+          <path d="M14 66 L24 74 L34 60 L44 72 L54 62 L64 70 L74 58 L84 68 L94 64" fill="none" style="stroke:var(--muted)"/>
+          <path d="M14 104 L24 96 L34 108 L44 98 L54 106 L64 94 L74 104 L84 100 L94 108" fill="none" style="stroke:var(--muted)"/>
+          <path d="M104 66 L128 66" style="stroke:var(--accent)" stroke-width="2"/>
+          <path d="M130 66 L122 61 L122 71 Z" style="fill:var(--accent)"/>
+          <path d="M142 68 C160 64 176 64 194 66 C206 67 216 68 228 66" fill="none" style="stroke:var(--how)" stroke-width="2.5"/>
+          <text x="54" y="128" font-size="10" fill="currentColor" text-anchor="middle">klatki: ta sama treść, inny szum</text>
+          <text x="186" y="92" font-size="10" fill="currentColor" text-anchor="middle">średnia</text>
+        </svg></figure>
+          <b>Uśrednianie zbija szum</b><p>Wyrównane klatki są sumowane. Treść jest w nich taka sama, a szum za każdym razem inny, więc częściowo się znosi. Wynik przypomina jedną dłuższą ekspozycję, tylko bez rozmazania od ręki. Złożony obraz telefon trzyma z większą precyzją niż 8 bitów, więc w następnym kroku może jeszcze podnieść cienie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krzywa mapowania tonów podnosi cienie i ściska światła w porównaniu z prostą linią">
+          <line x1="30" y1="116" x2="220" y2="116" style="stroke:var(--muted)"/>
+          <line x1="30" y1="116" x2="30" y2="20" style="stroke:var(--muted)"/>
+          <path d="M30 116 L220 20" fill="none" style="stroke:var(--line)" stroke-dasharray="4 3"/>
+          <path d="M30 116 C50 60 110 36 220 26" fill="none" style="stroke:var(--how)" stroke-width="2.5"/>
+          <text x="70" y="56" font-size="10" fill="currentColor" text-anchor="middle">cienie w górę</text>
+          <text x="180" y="44" font-size="10" fill="currentColor" text-anchor="middle">światła ściśnięte</text>
+          <text x="125" y="132" font-size="10" fill="currentColor" text-anchor="middle">jasność sceny →</text>
+        </svg></figure>
+          <b>Mapowanie tonów</b><p>Scena ma większy zakres, niż zmieści ekran, więc telefon podnosi cienie i ściska światła, i to osobno w różnych częściach kadru. Stąd typowy „wygląd telefonu”: jasne cienie, ciemne niebo, mało czerni.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Kadr podzielony maskami na niebo, osobę i tło, każda część obrabiana osobno">
+          <rect x="20" y="14" width="200" height="104" fill="none" stroke="currentColor"/>
+          <rect x="20" y="14" width="200" height="40" style="fill:var(--cmp2)" fill-opacity=".25"/>
+          <rect x="20" y="54" width="200" height="64" style="fill:var(--cmp3)" fill-opacity=".18"/>
+          <circle cx="120" cy="62" r="12" style="fill:var(--cmp1)" fill-opacity=".55"/>
+          <path d="M100 118 L104 80 L136 80 L140 118 Z" style="fill:var(--cmp1)" fill-opacity=".55"/>
+          <text x="54" y="38" font-size="10" fill="currentColor" text-anchor="middle">niebo</text>
+          <text x="170" y="104" font-size="10" fill="currentColor" text-anchor="middle">tło: rozmyj</text>
+          <text x="120" y="134" font-size="10" fill="currentColor" text-anchor="middle">osoba: skóra, ostrość</text>
+        </svg></figure>
+          <b>Wykończenie i rozpoznawanie scen</b><p>Na końcu przychodzą odszumianie, wyostrzanie, podbicie kolorów i maski: niebo, skóra i roślinność dostają osobne ustawienia. W trybie Portret dochodzi mapa głębi i rozmycie tła. Do JPG-a trafia już tylko efekt końcowy, w 8 bitach i w Display P3.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Który plik w S23+:</b> JPG, gdy chcesz efekt telefonu i mało obróbki. Tryb Pro z DNG, gdy scena jest jasna, a o szumie i wyostrzaniu chcesz decydować sam. Expert RAW, gdy jest ciemno, a chcesz zachować swobodę balansu i ekspozycji.</li>
+          <li><b>Ruch nocą:</b> składanie klatek nie lubi ruchu. Jadące auta i idący ludzie wychodzą jako duchy, smugi albo plamy szumu. Jeśli ruch jest ważny, sięgnij po a6300 z krótkim czasem i wyższym ISO.</li>
+          <li><b>JPG z telefonu w Camera Raw:</b> załóż, że detal jest już „zrobiony”. Mocne Texture i Clarity szybko wyciągają ślady odszumiania, czyli akwarelę. Lepiej pracować tonami i kolorem.</li>
+          <li><b>Color.io:</b> JPG z S23+ jest w Display P3, więc jako przestrzeń wejściową wybierz Display P3, a nie sRGB. Inaczej kolory wyjdą wyprane, a Color Match będzie dopasowywał nie to, co trzeba.</li>
+          <li><b>Efekt trybu nocnego z a6300:</b> seria ze statywu złożona w Photoshopie (instrukcja w boksie niżej) daje to samo co telefon, ale Ty decydujesz, ile klatek i jak je łączyć.</li>
+          <li><b>Porównując telefon z a6300,</b> oglądaj oba pliki w 100%. Na ekranie telefonu obróbka telefonu zawsze wygrywa, bo właśnie pod ten ekran była stroiona.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Tryb nocny to po prostu długi czas naświetlania.</span><span class="real">To wiele krótszych klatek złożonych w jedną. Dzięki temu da się go zrobić z ręki, a lampy nie przepalają się tak jak przy jednej długiej ekspozycji.</span></li>
+          <li><span class="myth">50 megapikseli to 50 megapikseli detalu.</span><span class="real">Matryca S23+ domyślnie łączy piksele po cztery i zapisuje ok. 12 MP. W trybie 50 MP dostajesz więcej pikseli, ale mniej światła na każdy i plamkę dyfrakcyjną większą od piksela. Detal rośnie dużo wolniej niż liczba.</span></li>
+          <li><span class="myth">DNG z telefonu jest tak samo surowy jak ARW.</span><span class="real">DNG z trybu Pro jest blisko jednej klatki, ale bywa już częściowo poprawiony albo niesie w środku instrukcje poprawek dla programu. Expert RAW to wynik składania wielu klatek, zwykle już po demozaikowaniu.</span></li>
+          <li><span class="myth">Telefon tylko poprawia, nigdy nic nie dopowiada.</span><span class="real">Zwykle odszumia i wyostrza to, co było. Granica jest jednak płynna: rozpoznawanie scen i sieci neuronowe potrafią dodać teksturę, której matryca nie rozróżniła. Drobny detal z telefonu traktuj jak interpretację.</span></li>
+          <li><span class="myth">Im więcej klatek, tym zawsze lepiej.</span><span class="real">Szum maleje coraz wolniej, a ryzyko duchów rośnie z długością całej serii. Dlatego telefon sam dobiera liczbę klatek do światła i ruchu.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Odszumianie</td><td>(sprawdź)</td><td>Camera Raw: Detail → Noise Reduction, Color Noise Reduction</td><td>—</td><td>noise reduction</td></tr>
+        <tr><td>Wyostrzanie</td><td>Snapseed: Szczegóły → Wyostrzanie</td><td>Camera Raw: Detail → Sharpening</td><td>Texture → Acutance</td><td>sharpening</td></tr>
+        <tr><td>Składanie serii klatek</td><td>—</td><td>PS: Layer → Smart Objects → Stack Mode → Mean / Median</td><td>—</td><td>image stacking, burst merge</td></tr>
+        <tr><td>Mapowanie tonów, HDR</td><td>Snapseed: HDR Scape; LR mobile: Światło → Cienie, Światła (sprawdź)</td><td>Camera Raw: Shadows, Highlights; Merge to HDR (sprawdź)</td><td>—</td><td>tone mapping, HDR</td></tr>
+        <tr><td>Rozmycie tła z mapy głębi</td><td>Snapseed: Rozmycie soczewkowe (bez mapy głębi)</td><td>PS: Filter → Neural Filters → Depth Blur</td><td>—</td><td>depth map, portrait mode</td></tr>
+        <tr><td>Powiększanie obliczeniami</td><td>—</td><td>Camera Raw 13.2: Enhance → Super Resolution</td><td>—</td><td>super resolution</td></tr>
+        <tr><td>Łączenie pikseli matrycy</td><td>—</td><td>—</td><td>—</td><td>pixel binning</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Krótka historia</h3>
+          <p>Jednym z pierwszych szeroko opisanych systemów składania serii w telefonie był HDR+ Google'a z połowy lat 2010. W 2018 r. Google pokazało tryb nocny Night Sight, który z ręki robił zdjęcia przy bardzo słabym świetle. Apple i Samsung szybko poszli tą samą drogą, każdy z własnymi nazwami. Dziś zwykłe zdjęcie z telefonu prawie zawsze jest złożone z kilku klatek, nawet w dzień.</p>
+        </div>
+        <div class="part"><h3>Dlaczego kafelki, a nie całe klatki</h3>
+          <p>Ręka nie tylko przesuwa telefon, ale też go obraca. Rzeczy na różnych odległościach przesuwają się wtedy o różną ilość (to paralaksa), a do tego w kadrze coś się rusza. Jedno przesunięcie całej klatki nie wyrówna wszystkiego naraz. Kafelki pozwalają każdemu fragmentowi znaleźć własne przesunięcie i osobno zdecydować, czy pasuje.</p>
+        </div>
+        <div class="part"><h3>Telefon robi odwrotnie niż ETTR</h3>
+          <p>W <a href="09-pomiar-ettr-slog.html">lekcji 9</a> ETTR każe naświetlać jak najjaśniej. Telefon niedoświetla każdą klatkę. Obie strategie są rozsądne: a6300 ma jedną klatkę, więc musi wziąć z niej jak najwięcej światła. Telefon ma ich wiele, więc szum zbije uśrednianiem, a światła chroni od początku.</p>
+        </div>
+        <div class="part"><h3>Powiązania</h3>
+          <p>Ręczne odpowiedniki: <a href="36-duchy-dlugi-czas.html">mediana w lekcji 36</a> i <a href="41-hdr-bracketing.html">bracketing w lekcji 41</a>. Kolejność szum → ostrzenie → kolor: <a href="15-kolejnosc.html">lekcja 15</a>. Przypisywanie Display P3: <a href="19-konwersja-przypisanie.html">lekcja 19</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget" id="w1">
     <h2>Pokręć: 1, 4 i 16 klatek obok siebie</h2>
     <div class="split w10">

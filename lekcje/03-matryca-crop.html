@@ -56,6 +56,131 @@
     <p>Ilość światła to jak głośność całego nagrania. Przy tej samej przysłonie i czasie każdy milimetr kwadratowy matrycy dostaje tyle samo światła. Większa matryca ma więcej milimetrów, więc całe zdjęcie zbiera więcej światła i ma czystszy „sygnał” względem szumu. Różnicę liczymy w stopniach EV, tak jak różnicę głośności w decybelach: liczy się, <i>ile razy</i> więcej, a nie o ile.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Dlaczego ta sama Minolta daje różne kadry</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Ogniskowa to cecha obiektywu: mówi, jak duży obraz rysuje on za sobą. Sama nie mówi jednak, czy kadr będzie szeroki, czy wąski. To zależy od tego, jak duży kawałek tego obrazu złapie film albo matryca. Przez większość XX wieku nikt się tym nie przejmował, bo w aparatach małoobrazkowych wszyscy używali tej samej klatki 24×36 mm. Wzięła się z kina: Oskar Barnack, budując pierwsze Leiki, położył kinową taśmę 35 mm poziomo i podwoił klatkę filmową. Fotografowie nauczyli się na pamięć, że 28 mm to szeroko, 50 mm „normalnie”, a 135 mm to tele.</p>
+        <p>Cyfra to rozbiła. Matryca jest wycinana z płytki krzemu i im jest większa, tym jest droższa, a do tego rośnie szansa, że trafi na wadę i pójdzie do kosza. Dlatego tańsze aparaty dostały mniejsze matryce APS-C (nazwa została po filmowym systemie APS z lat 90.), a telefony matryce wielkości paznokcia. Nagle ten sam obiektyw 50 mm dawał różne kadry na różnych aparatach, a liczby na obiektywach przestały znaczyć to, do czego wszyscy byli przyzwyczajeni.</p>
+        <p>Rozwiązaniem stała się wspólna miara: <b>ekwiwalent pełnej klatki</b>. Każdą ogniskową przelicza się na taką, która dałaby ten sam kąt widzenia na klatce 24×36. Dlatego Samsung pisze „23 mm”, choć obiektyw ma ok. 5,4 mm, a Ty mówisz, że Minolta 50 na a6300 to „75”.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Okrągłe koło obrazu obiektywu; w środku prostokąt pełnej klatki i mniejszy prostokąt APS-C">
+          <circle cx="120" cy="70" r="62" style="fill:var(--warn);opacity:.18"/>
+          <circle cx="120" cy="70" r="62" fill="none" style="stroke:var(--warn)"/>
+          <rect x="72" y="38" width="96" height="64" fill="none" style="stroke:currentColor" stroke-width="1.5"/>
+          <rect x="89" y="49" width="62" height="42" style="fill:var(--how);opacity:.35;stroke:var(--how)" stroke-width="1.5"/>
+          <text x="76" y="34" font-size="10" fill="currentColor">pełna klatka 36×24</text>
+          <text x="120" y="74" font-size="10" fill="currentColor" text-anchor="middle">APS-C</text>
+          <text x="186" y="24" font-size="10" style="fill:var(--warn)">koło obrazu</text>
+        </svg></figure>
+          <b>Obiektyw rzuca okrągły obraz</b><p>Za obiektywem powstaje okrągła plama obrazu, ostra i jasna w środku, ciemniejąca ku brzegom. Minolty projektowano tak, żeby to koło przykryło całą klatkę 24×36 mm. Matryca a6300 jest mniejsza, więc mieści się w nim z zapasem i używa tylko najlepszego, środkowego kawałka.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Ten sam obiekt rysowany przez krótką i długą ogniskową: dłuższa daje większy obraz">
+          <line x1="20" y1="40" x2="20" y2="100" style="stroke:var(--ok)" stroke-width="4"/>
+          <line x1="20" y1="40" x2="110" y2="70" style="stroke:var(--muted)"/><line x1="20" y1="100" x2="110" y2="70" style="stroke:var(--muted)"/>
+          <line x1="110" y1="70" x2="150" y2="83" style="stroke:var(--accent)" stroke-width="1.5"/><line x1="110" y1="70" x2="150" y2="57" style="stroke:var(--accent)" stroke-width="1.5"/>
+          <line x1="150" y1="57" x2="150" y2="83" style="stroke:var(--accent)" stroke-width="3"/>
+          <line x1="110" y1="70" x2="220" y2="107" style="stroke:var(--how)" stroke-width="1.5" stroke-dasharray="4 2"/><line x1="110" y1="70" x2="220" y2="33" style="stroke:var(--how)" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <line x1="220" y1="33" x2="220" y2="107" style="stroke:var(--how)" stroke-width="3"/>
+          <ellipse cx="110" cy="70" rx="4" ry="18" style="fill:var(--soft);stroke:var(--muted)"/>
+          <text x="150" y="98" font-size="10" style="fill:var(--accent)" text-anchor="middle">28 mm</text>
+          <text x="220" y="124" font-size="10" style="fill:var(--how)" text-anchor="middle">75 mm</text>
+          <text x="20" y="116" font-size="10" fill="currentColor" text-anchor="middle">postać</text>
+        </svg></figure>
+          <b>Ogniskowa ustala skalę</b><p>Dłuższa ogniskowa rysuje ten sam obiekt większy: z tego samego miejsca 100 mm daje postać dwa razy wyższą niż 50 mm. Ogniskowa nic nie wie o matrycy. Ustala tylko, jak duży jest obraz za obiektywem.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Pejzaż z ramką pełnej klatki i mniejszą ramką APS-C w środku; mniejsza ramka obejmuje węższy kawałek sceny">
+          <rect x="20" y="15" width="200" height="110" style="fill:var(--soft)"/>
+          <polygon points="20,100 70,55 105,85 150,40 220,95 220,125 20,125" style="fill:var(--muted);opacity:.6"/>
+          <circle cx="180" cy="35" r="9" style="fill:var(--warn)"/>
+          <rect x="22" y="17" width="196" height="106" fill="none" style="stroke:currentColor" stroke-width="2"/>
+          <rect x="55" y="35" width="130" height="70" fill="none" style="stroke:var(--how)" stroke-width="2.5"/>
+          <text x="28" y="30" font-size="10" fill="currentColor">pełna klatka</text>
+          <text x="60" y="48" font-size="10" style="fill:var(--how)" font-weight="700">APS-C: węższy kąt</text>
+        </svg></figure>
+          <b>Matryca wycina prostokąt</b><p>Prostokąt matrycy łapie z obrazu tyle, ile się na nim zmieści. Mniejsza matryca łapie tylko środek, więc kąt widzenia jest węższy i kadr wygląda jak z dłuższego obiektywu. Optyka zostaje ta sama, zmienia się tylko wycinek. To te ramki widzisz w widgecie na scenie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Minolta 50 milimetrów na APS-C i obiektyw 75 milimetrów na pełnej klatce obejmują taki sam kadr">
+          <rect x="14" y="30" width="60" height="40" style="fill:var(--how);opacity:.3;stroke:var(--how)"/>
+          <text x="44" y="54" font-size="10" fill="currentColor" text-anchor="middle">50 mm</text>
+          <text x="44" y="86" font-size="10" fill="currentColor" text-anchor="middle">na APS-C</text>
+          <text x="100" y="54" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">× 1,5</text>
+          <text x="100" y="72" font-size="10" style="fill:var(--muted)" text-anchor="middle">crop</text>
+          <rect x="130" y="16" width="96" height="64" fill="none" style="stroke:currentColor" stroke-width="1.5"/>
+          <rect x="148" y="28" width="60" height="40" style="fill:var(--how);opacity:.3;stroke:var(--how)"/>
+          <text x="178" y="52" font-size="10" fill="currentColor" text-anchor="middle">75 mm</text>
+          <text x="178" y="96" font-size="10" fill="currentColor" text-anchor="middle">na pełnej klatce</text>
+          <text x="120" y="124" font-size="11" fill="currentColor" text-anchor="middle">ten sam kąt widzenia</text>
+        </svg></figure>
+          <b>Ekwiwalent: wspólny język</b><p>Żeby porównać kadry z różnych aparatów, mnożysz ogniskową przez crop, czyli przez to, ile razy przekątna pełnej klatki jest dłuższa od przekątnej Twojej matrycy. Wynik mówi: taki kadr dałby obiektyw o tej ogniskowej na klatce 24×36. To liczba z kolumny „ekw.” w tabeli równoważników.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Równy deszcz światła pada na trzy tace różnej wielkości: duża zbiera najwięcej, mała najmniej, choć na centymetr pada tyle samo">
+          <g style="stroke:var(--warn)" stroke-width="1.5"><line x1="30" y1="10" x2="30" y2="30"/><line x1="55" y1="18" x2="55" y2="38"/><line x1="80" y1="10" x2="80" y2="30"/><line x1="105" y1="18" x2="105" y2="38"/><line x1="130" y1="10" x2="130" y2="30"/><line x1="155" y1="18" x2="155" y2="38"/><line x1="180" y1="10" x2="180" y2="30"/><line x1="205" y1="18" x2="205" y2="38"/></g>
+          <rect x="16" y="78" width="100" height="22" style="fill:var(--how);opacity:.35;stroke:currentColor"/>
+          <rect x="130" y="84" width="64" height="16" style="fill:var(--how);opacity:.35;stroke:currentColor"/>
+          <rect x="206" y="90" width="24" height="10" style="fill:var(--how);opacity:.35;stroke:currentColor"/>
+          <text x="66" y="118" font-size="10" fill="currentColor" text-anchor="middle">pełna klatka</text>
+          <text x="162" y="118" font-size="10" fill="currentColor" text-anchor="middle">APS-C</text>
+          <text x="218" y="118" font-size="10" fill="currentColor" text-anchor="middle">tel.</text>
+          <text x="120" y="134" font-size="10" style="fill:var(--muted)" text-anchor="middle">na cm² tyle samo, w sumie mniej</text>
+        </svg></figure>
+          <b>Światło: na milimetr tyle samo, w sumie mniej</b><p>Przy tej samej przysłonie i czasie każdy milimetr kwadratowy dostaje tyle samo światła, więc ekspozycja się nie zmienia. Ale całe zdjęcie to suma wszystkich milimetrów. APS-C zbiera ponad dwa razy mniej światła niż pełna klatka, a matryca telefonu kilkanaście razy mniej. Po pokazaniu w tej samej wielkości daje to więcej szumu (<a href="05-iso-szum.html">lekcja 5</a>).</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Średnica otworu przy tym samym kadrze 23 milimetry ekwiwalentu i przysłonie f/1,8: telefon około 3 mm, APS-C około 8 mm, pełna klatka około 13 mm">
+          <circle cx="40" cy="62" r="5" style="fill:var(--warn);opacity:.6;stroke:currentColor"/>
+          <circle cx="110" cy="62" r="13" style="fill:var(--warn);opacity:.6;stroke:currentColor"/>
+          <circle cx="190" cy="62" r="21" style="fill:var(--warn);opacity:.6;stroke:currentColor"/>
+          <text x="40" y="100" font-size="10" fill="currentColor" text-anchor="middle">telefon</text><text x="40" y="113" font-size="10" fill="currentColor" text-anchor="middle">ok. 3 mm</text>
+          <text x="110" y="100" font-size="10" fill="currentColor" text-anchor="middle">APS-C</text><text x="110" y="113" font-size="10" fill="currentColor" text-anchor="middle">ok. 8 mm</text>
+          <text x="190" y="100" font-size="10" fill="currentColor" text-anchor="middle">pełna klatka</text><text x="190" y="113" font-size="10" fill="currentColor" text-anchor="middle">ok. 13 mm</text>
+          <text x="120" y="22" font-size="10" fill="currentColor" text-anchor="middle">kadr jak 23 mm, przysłona f/1,8</text>
+        </svg></figure>
+          <b>Rozmycie tła idzie za średnicą otworu</b><p>Telefon, żeby mieć kadr jak 23 mm, używa ogniskowej 5,4 mm. Przy f/1,8 jego otwór ma ok. 3 mm średnicy. Ten sam kadr na a6300 wymaga ok. 15 mm, czyli otworu ok. 8 mm, a na pełnej klatce ok. 13 mm. Przy tym samym kadrze i odległości rozmycie tła rośnie ze średnicą otworu, dlatego telefon dorabia je programem.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3><ul>
+        <li><b>Szeroki kąt z Minolt jest trudny.</b> Kadr jak 24 mm na pełnej klatce wymaga na a6300 ok. 16 mm, a tak krótkie Minolty są rzadkie. Na krajobraz i wnętrza szybciej sięgniesz po szeroki aparat S23+ (13 mm ekw.).</li>
+        <li><b>Tele działa na Twoją korzyść.</b> Minolta 135 mm daje kadr jak ok. 200 mm, a przysłona i czas zostają te same. Czas z ręki liczysz jednak od ogniskowej ekwiwalentnej (<a href="06-migawka.html">lekcja 6</a>).</li>
+        <li><b>Reduktor ogniskowej</b> to adapter ze szkłem, który ściska koło obrazu Minolty mniej więcej 0,7 raza. Kadr wraca bliżej pełnej klatki, a obraz jaśnieje o ok. stopień. Ceną bywa słabsza ostrość w rogach.</li>
+        <li><b>Kadrując w Camera Raw, myśl o miejscu docelowym, a nie o megapikselach.</b> Post na Instagramie ma 1080 px szerokości. Nawet crop 2× z a6300 (ok. 3000 px szerokości) ma prawie trzykrotny zapas.</li>
+        <li><b>S23+ w słabym świetle</b> potrafi przy „3×” zrobić wycinek z głównej matrycy zamiast użyć obiektywu tele, bo główna matryca zbiera więcej światła. Jeśli zależy Ci na konkretnym obiektywie, wybierz go ręcznie w trybie Pro.</li>
+      </ul></div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Na a6300 Minolta 50 mm staje się obiektywem 75 mm.</span><span class="real">Ogniskowa to cecha szkła i się nie zmienia. Zmienia się kadr, bo matryca wycina środek. Perspektywa, czyli to, jak duże jest tło względem postaci, zależy od miejsca, w którym stoisz.</span></li>
+          <li><span class="myth">Na APS-C f/2 świeci jak f/3, więc zdjęcie wyjdzie ciemniejsze.</span><span class="real">Ekspozycja jest identyczna: f/2 to f/2. „f/3” opisuje tylko głębię ostrości i całe światło przy tym samym kadrze.</span></li>
+          <li><span class="myth">Mnożnik dotyczy tylko starych obiektywów na adapterze.</span><span class="real">Dotyczy każdego obiektywu na tej matrycy, także obiektywów Sony do APS-C. 16 mm na a6300 to kadr jak 24 mm.</span></li>
+          <li><span class="myth">Zoom 2× w telefonie to zmiana obiektywu.</span><span class="real">To wycinek ze środka matrycy, tak jak crop w Camera Raw, tylko zrobiony przed zapisem i z dopowiadaniem pikseli.</span></li>
+        </ul></div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Kadrowanie</td><td>narzędzie Kadruj (nazwy w polskich wersjach sprawdź)</td><td>Crop Tool (C)</td><td>kadrowanie jest (nazwę sprawdź)</td><td>crop</td></tr>
+        <tr><td>Ogniskowa ekwiwalentna</td><td>w aparacie S23+: 0,6× / 1× / 3×</td><td>w metadanych EXIF: ogniskowa w ekwiwalencie 35 mm (nazwę pola sprawdź)</td><td>—</td><td>35 mm equivalent focal length</td></tr>
+        <tr><td>Mnożnik matrycy</td><td>—</td><td>—</td><td>—</td><td>crop factor</td></tr>
+        <tr><td>Pełna klatka</td><td>—</td><td>—</td><td>—</td><td>full frame, 35 mm format</td></tr>
+        <tr><td>Zoom cyfrowy</td><td>w aparacie S23+: 2× i wyżej poza 3×</td><td>—</td><td>—</td><td>digital zoom; w Sony: Clear Image Zoom</td></tr>
+        <tr><td>Wymiary obrazu w pikselach</td><td>(sprawdź)</td><td>Image → Image Size</td><td>Export: warianty Small / Original</td><td>image size, pixel dimensions</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd „1/1,56 cala”</h3><p>Rozmiary małych matryc podaje się w calach odziedziczonych po lampach kamer telewizyjnych. „Cal” oznaczał tam średnicę szklanej bańki, a nie światłoczułego pola, które było wyraźnie mniejsze. Ten zwyczaj przetrwał: matryca „1 cal” ma przekątną ok. 16 mm, a nie 25,4 mm. Klasa „1/1,56 cala” głównego aparatu S23+ oznacza przekątną ok. 10 mm. Dlatego do przeliczeń lepiej brać prawdziwe milimetry albo liczbę pikseli razy rozmiar piksela.</p></div>
+        <div class="part"><h3>Ogniskowa a perspektywa</h3><p>Szeroki obiektyw „powiększa nosy”, ale nie przez ogniskową, tylko przez to, że stoisz blisko. Zrób z jednego miejsca zdjęcie 28 mm i 135 mm, a potem wykadruj środek z 28 mm: proporcje nosa i tła będą identyczne, tylko pikseli zostanie mniej. Perspektywę ustawiasz nogami, ogniskowa i matryca decydują tylko o wycinku. Więcej w <a href="08-obiektywy.html">lekcji 8</a>.</p></div>
+        <div class="part"><h3>Odwrotność cropa</h3><p>Skoro mała matryca wycina środek, to sklejając wiele zdjęć obok siebie, można zrobić „wielką matrycę”. Tak działa metoda Brenizera: kilkanaście zdjęć z Minoltą 135 mm f/2,8 sklejonych w panoramę daje szeroki kadr z rozmyciem tła, jakiego żaden obiektyw na a6300 nie da (<a href="42-brenizer.html">lekcja 42</a>). Jak wielkość matrycy wpływa na głębię ostrości, liczy <a href="07-glebia-ostrosci.html">lekcja 7</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: jeden obiektyw, cztery matryce</h2>
     <div class="split">

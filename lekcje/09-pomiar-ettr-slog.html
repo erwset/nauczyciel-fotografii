@@ -47,6 +47,156 @@
     <p><b>ETTR</b> (expose to the right) to dobre ustawienie wzmocnienia na wejściu. Nagrywasz tak głośno, jak się da, zanim zacznie przesterowywać, a w miksie ściszasz. Szum taśmy zostaje wtedy daleko pod muzyką. <b>S-Log2</b> to nagrywanie przez mocny kompresor: cała dynamika zmieści się w małej liczbie bitów, ale potem trzeba ją z powrotem rozciągnąć.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Jak aparat zgaduje jasność i jak zostawić sobie zapas</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Każdy materiał światłoczuły ma ograniczony zakres. Za mało światła daje szum albo czerń, za dużo daje biel bez szczegółu. Zanim zrobisz zdjęcie, ktoś musi zdecydować, gdzie w tym zakresie ustawić scenę. Kłopot w tym, że aparat widzi tylko światło odbite od rzeczy. Nie wie, czy patrzy na biały śnieg w pochmurny dzień, czy na szary beton w pełnym słońcu, bo oba mogą odbijać do obiektywu podobną ilość światła.</p>
+        <p>Pierwsze światłomierze rozwiązały to umową: przeciętna scena po uśrednieniu daje średnią szarość, więc pod nią dobieramy ekspozycję. Działa to w większości kadrów, a w pozostałych fotograf poprawia wynik ręcznie. Ręczne światłomierze miały jeszcze drugi sposób: mierzyły światło padające na obiekt, a nie odbite, więc kolor obiektu przestawał mieć znaczenie. Aparat z pomiarem przez obiektyw tego nie umie.</p>
+        <p>Cyfra dorzuciła dwa nowe kłopoty. Matryca ma twardy sufit: co go przekroczy, znika bez śladu, a cienie mają mało poziomów i szumią. Stąd ETTR, czyli naświetlanie tak jasno, jak się da bez przepalenia. Wideo zapisuje się w 8 bitach z gotową krzywą, która obcina światła. Stąd profile logarytmiczne, takie jak S-Log2: zapisują szeroki zakres płasko, a obraz do oglądania powstaje dopiero w obróbce. Wszystkie trzy pomysły odpowiadają na jedno pytanie: gdzie ułożyć scenę w ograniczonym pudełku.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Szara kartka w słońcu i biała kartka w cieniu odbijają do aparatu tyle samo światła">
+          <circle cx="30" cy="24" r="10" style="fill:var(--warn)"/>
+          <path d="M30 6 L30 10 M30 38 L30 42 M12 24 L16 24 M44 24 L48 24" style="stroke:var(--warn)" stroke-width="2"/>
+          <rect x="128" y="20" width="96" height="70" style="fill:var(--muted)" fill-opacity=".18"/>
+          <text x="176" y="32" font-size="10" fill="currentColor" text-anchor="middle">cień</text>
+          <rect x="44" y="50" width="34" height="30" style="fill:var(--muted)" stroke="currentColor"/>
+          <rect x="160" y="50" width="34" height="30" style="fill:var(--card)" stroke="currentColor"/>
+          <path d="M61 82 L112 112 M177 82 L128 112" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <rect x="108" y="110" width="24" height="16" rx="2" stroke="currentColor" style="fill:var(--soft)"/>
+          <text x="61" y="96" font-size="10" fill="currentColor" text-anchor="middle">szara w słońcu</text>
+          <text x="177" y="96" font-size="10" fill="currentColor" text-anchor="middle">biała w cieniu</text>
+          <text x="120" y="138" font-size="10" fill="currentColor" text-anchor="middle">ten sam odczyt</text>
+        </svg></figure>
+          <b>Aparat widzi tylko światło odbite</b><p>Do obiektywu dociera połączenie dwóch rzeczy: ile światła pada na przedmiot i jaką część przedmiot odbija. Biała kartka w cieniu i szara w słońcu mogą dać ten sam odczyt. Światłomierz w aparacie nie umie ich rozdzielić.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy kadry: pomiar wielopolowy, centralnie ważony i punktowy">
+          <rect x="10" y="30" width="64" height="48" fill="none" stroke="currentColor"/>
+          <path d="M26 30 L26 78 M42 30 L42 78 M58 30 L58 78 M10 46 L74 46 M10 62 L74 62" style="stroke:var(--how)" stroke-opacity=".7"/>
+          <rect x="88" y="30" width="64" height="48" fill="none" stroke="currentColor"/>
+          <ellipse cx="120" cy="54" rx="26" ry="20" style="fill:var(--how)" fill-opacity=".15"/>
+          <ellipse cx="120" cy="54" rx="13" ry="10" style="fill:var(--how)" fill-opacity=".35"/>
+          <rect x="166" y="30" width="64" height="48" fill="none" stroke="currentColor"/>
+          <circle cx="198" cy="54" r="5" style="fill:var(--how)" fill-opacity=".7"/>
+          <text x="42" y="96" font-size="11" fill="currentColor" text-anchor="middle">Multi</text>
+          <text x="120" y="96" font-size="11" fill="currentColor" text-anchor="middle">Center</text>
+          <text x="198" y="96" font-size="11" fill="currentColor" text-anchor="middle">Spot</text>
+          <text x="120" y="122" font-size="10" fill="currentColor" text-anchor="middle">gdzie tryb patrzy i jak mocno</text>
+        </svg></figure>
+          <b>Średnia ma wyjść szara</b><p>Aparat liczy średnią jasność kadru i dobiera czas, przysłonę lub ISO tak, żeby ta średnia wypadła na umownej szarości. Tryby różnią się tylko tym, które części kadru biorą do średniej i z jaką wagą: Multi cały kadr w strefach, Center głównie środek, Spot małe kółko.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Skala kompensacji od minus trzech do plus trzech, strzałka od zera do plus dwóch dla śniegu">
+          <line x1="30" y1="76" x2="210" y2="76" stroke="currentColor"/>
+          <path d="M30 70 L30 82 M60 70 L60 82 M90 70 L90 82 M120 66 L120 86 M150 70 L150 82 M180 70 L180 82 M210 70 L210 82" stroke="currentColor"/>
+          <text x="30" y="98" font-size="10" fill="currentColor" text-anchor="middle">−3</text>
+          <text x="120" y="98" font-size="10" fill="currentColor" text-anchor="middle">0</text>
+          <text x="210" y="98" font-size="10" fill="currentColor" text-anchor="middle">+3</text>
+          <path d="M120 56 Q150 36 178 56" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+          <path d="M180 58 L171 55 L177 49 Z" style="fill:var(--accent)"/>
+          <text x="120" y="50" font-size="10" fill="currentColor" text-anchor="middle">pomiar</text>
+          <text x="186" y="40" font-size="10" fill="currentColor" text-anchor="middle">śnieg: +2</text>
+          <text x="120" y="124" font-size="10" fill="currentColor" text-anchor="middle">zmieniasz cel, a nie pomiar</text>
+        </svg></figure>
+          <b>Kompensacja to Twoja poprawka</b><p>Gdy scena naprawdę jest jaśniejsza od przeciętnej, jak śnieg, mówisz aparatowi: „to ma wyjść o dwa stopnie jaśniej niż szarość”. Kompensacja nie zmienia tego, co aparat zmierzył, tylko cel, do którego dąży.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Dwa histogramy: zwykły w środku i ETTR przesunięty w prawo tuż przed ścianą przepaleń">
+          <line x1="212" y1="10" x2="212" y2="126" style="stroke:var(--bad)" stroke-width="3"/>
+          <path d="M20 58 C50 58 60 20 90 20 C120 20 130 58 160 58 Z" style="fill:var(--muted)" fill-opacity=".5"/>
+          <line x1="20" y1="58" x2="212" y2="58" style="stroke:var(--line)"/>
+          <path d="M70 118 C100 118 110 80 140 80 C170 80 180 118 208 118 Z" style="fill:var(--how)" fill-opacity=".5"/>
+          <line x1="20" y1="118" x2="212" y2="118" style="stroke:var(--line)"/>
+          <text x="22" y="16" font-size="10" fill="currentColor">zwykle</text>
+          <text x="22" y="80" font-size="10" fill="currentColor">ETTR</text>
+          <text x="226" y="70" font-size="10" fill="currentColor" text-anchor="middle" transform="rotate(-90 226 70)">sufit</text>
+          <text x="120" y="136" font-size="10" fill="currentColor" text-anchor="middle">w prawo, ale bez dotykania ściany</text>
+        </svg></figure>
+          <b>Sufit matrycy jest twardy</b><p>W danych z matrycy najjaśniejszy stopień ma najwięcej poziomów i najmniej szumu względem sygnału, a powyżej sufitu nie ma nic. ETTR przesuwa całą scenę jak najbliżej sufitu, nie dotykając go w ważnych miejscach. Jasność wraca do normy dopiero w Camera Raw.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krzywa zwykłego profilu obcina światła, krzywa S-Log2 rośnie łagodnie przez cały zakres">
+          <line x1="30" y1="116" x2="224" y2="116" style="stroke:var(--muted)"/>
+          <line x1="30" y1="116" x2="30" y2="14" style="stroke:var(--muted)"/>
+          <path d="M30 114 C70 104 100 34 140 24 L224 24" fill="none" style="stroke:var(--cmp1)" stroke-width="2"/>
+          <path d="M30 96 L224 30" fill="none" style="stroke:var(--cmp2)" stroke-width="2"/>
+          <text x="180" y="18" font-size="10" fill="currentColor" text-anchor="middle">zwykły profil: obcięte</text>
+          <text x="170" y="64" font-size="10" fill="currentColor" text-anchor="middle">S-Log2</text>
+          <text x="127" y="132" font-size="10" fill="currentColor" text-anchor="middle">stopnie sceny →</text>
+          <text x="20" y="66" font-size="10" fill="currentColor" text-anchor="middle" transform="rotate(-90 20 66)">kody wideo</text>
+        </svg></figure>
+          <b>Wideo dostaje krzywą od razu</b><p>Film z a6300 zapisuje się w 8 bitach, już po krzywej i kolorach profilu. Zwykły profil daje ładny obraz, ale obcina jasne światła. S-Log2 zastępuje go krzywą, która rozkłada cały zakres matrycy mniej więcej równo między kody. Obraz wygląda szaro i płasko, bo jeszcze nie jest skończony.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Płaski obraz S-Log2 przechodzi przez przekształcenie i staje się kontrastowym obrazem">
+          <rect x="10" y="40" width="60" height="44" style="fill:var(--muted)" fill-opacity=".45"/>
+          <rect x="10" y="62" width="60" height="22" style="fill:var(--muted)" fill-opacity=".6"/>
+          <rect x="88" y="46" width="64" height="32" rx="4" style="fill:var(--soft)" stroke="currentColor"/>
+          <text x="120" y="60" font-size="10" fill="currentColor" text-anchor="middle">S-Log2</text>
+          <text x="120" y="72" font-size="10" fill="currentColor" text-anchor="middle">→ Rec.709</text>
+          <rect x="170" y="40" width="60" height="22" style="fill:var(--card)" stroke="currentColor"/>
+          <rect x="170" y="62" width="60" height="22" fill="currentColor" fill-opacity=".85"/>
+          <path d="M72 62 L86 62 M154 62 L168 62" style="stroke:var(--accent)" stroke-width="2"/>
+          <text x="40" y="102" font-size="10" fill="currentColor" text-anchor="middle">z aparatu</text>
+          <text x="120" y="102" font-size="10" fill="currentColor" text-anchor="middle">LUT lub wejście</text>
+          <text x="200" y="102" font-size="10" fill="currentColor" text-anchor="middle">do gradingu</text>
+        </svg></figure>
+          <b>Log trzeba rozwinąć</b><p>Płaski obraz trzeba „odkręcić”: przestrzeń wejściowa w Color.io albo LUT zamienia S-Log2 na obraz do oglądania. Dopiero potem zaczyna się grading. Bez tego kroku poprawiasz suwakami coś, co ma zupełnie inną krzywą, niż zakładają narzędzia.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Który tryb kiedy:</b> Multi na co dzień i do zone focusingu z Twoich notatek. Spot, gdy jedna rzecz (twarz w kontrze, aktor na tle czarnej sceny) jest ważniejsza niż cała reszta. Center przy portrecie w środku kadru: daje bardziej przewidywalne wyniki niż Multi, bo wiesz, co liczy.</li>
+          <li><b>Szarość bez szarej karty:</b> wnętrze dłoni jest zwykle ok. stopień jaśniejsze od średniej szarości. Spot na dłoń w tym samym świetle co obiekt i kompensacja ok. +1 EV daje rozsądny punkt wyjścia, także w trybie M.</li>
+          <li><b>Tryb M z Minoltą:</b> wskaźnik na ekranie pokazuje, o ile odbiegasz od pomiaru. Traktuj zero jako „średnia szarość”, a nie jako „dobrze”.</li>
+          <li><b>ETTR tylko do RAW:</b> ma sens, gdy potem wywołujesz ARW w Camera Raw. Jeśli robisz JPEG-i do szybkiej publikacji, naświetlaj normalnie, bo JPEG nie ma zapasu na ściemnianie.</li>
+          <li><b>S-Log2 tylko wtedy, gdy masz czas na grading.</b> Do szybkiego filmiku zwykły profil da lepszy wynik niż źle rozwinięty log w 8 bitach.</li>
+          <li><b>S23+ w kontrze:</b> dotknij twarzy, przytrzymaj, a jeśli niebo się pali, przesuń suwak jasności w dół. To ten sam Spot z kompensacją, tylko bez nazw.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Aparat mierzy, ile jest światła na scenie.</span><span class="real">Mierzy tylko światło odbite do obiektywu. Światło padające zmierzy ręczny światłomierz z białą kopułką albo, pośrednio, szara karta.</span></li>
+          <li><span class="myth">ETTR to prześwietlanie.</span><span class="real">Prześwietlenie gubi światła. ETTR kończy się tuż przed tym, a jasność wraca do normy w wywołaniu. Na ekranie aparatu zdjęcie wygląda za jasno i tak ma być.</span></li>
+          <li><span class="myth">Pomiar wielopolowy rozpoznaje sceny, więc kompensacja jest zbędna.</span><span class="real">Jest sprytniejszy od zwykłej średniej, ale nadal nie wie, że śnieg ma być biały. Przy dużych białych albo czarnych płaszczyznach dalej się myli.</span></li>
+          <li><span class="myth">S-Log2 zwiększa rozpiętość matrycy.</span><span class="real">Matryca jest ta sama. S-Log2 pozwala zmieścić więcej z jej zakresu w pliku wideo, ale płacisz wyższym minimalnym ISO i mniejszą liczbą kodów na stopień, czyli ryzykiem bandingu.</span></li>
+          <li><span class="myth">Szarość 18% to ścisły standard pomiaru.</span><span class="real">To wygodne przybliżenie. Kalibracja światłomierzy prowadzi do nieco ciemniejszej wartości, a producenci dodają własne poprawki. W praktyce różnica wynosi mniej więcej pół stopnia.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Ekspozycja w obróbce</td><td>LR mobile: Światło → Ekspozycja; Snapseed: Dostosuj zdjęcie → Jasność (sprawdź)</td><td>Camera Raw: Basic → Exposure</td><td>Balance (pad, oś Y), Exposure Curve</td><td>exposure</td></tr>
+        <tr><td>Kompensacja przy zdjęciu</td><td>— (w aparacie telefonu: suwak jasności)</td><td>—</td><td>—</td><td>exposure compensation (EV)</td></tr>
+        <tr><td>Ostrzeżenie o przepaleniach</td><td>(sprawdź)</td><td>Camera Raw: trójkąty na histogramie, klawisze O i U</td><td>(sprawdź)</td><td>clipping warning</td></tr>
+        <tr><td>Tryby pomiaru</td><td>—</td><td>—</td><td>—</td><td>multi / center-weighted / spot metering</td></tr>
+        <tr><td>Blokada ekspozycji</td><td>— (w aparacie telefonu: przytrzymanie palca)</td><td>—</td><td>—</td><td>AE lock (AEL)</td></tr>
+        <tr><td>Rozwinięcie logu</td><td>—</td><td>PS: warstwa Color Lookup z LUT-em</td><td>przestrzeń wejściowa z grupy Sony S-Log (sprawdź dokładną nazwę)</td><td>log to Rec.709, input transform</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd 18% i dlaczego to nie cała prawda</h3>
+          <p>Szara karta odbijająca 18% światła to wzorzec znany z pracowni fotograficznych. W skali, którą widzi oko, wypada mniej więcej w połowie drogi między czernią a bielą, dlatego tak dobrze udaje „średni ton”. Światłomierze kalibruje się jednak według norm, w których stała przeliczeniowa prowadzi do szarości nieco ciemniejszej, często podaje się ok. 12–13%. Do tego dochodzą poprawki producenta. Dla Ciebie wniosek jest prosty: pomiar to punkt wyjścia z dokładnością do mniej więcej pół stopnia, a ostateczną decyzję podejmujesz, patrząc na histogram.</p>
+        </div>
+        <div class="part"><h3>Światło padające i odbite</h3>
+          <p>Ręczny światłomierz z białą kopułką staje w miejscu obiektu i mierzy światło, które na nie pada. Wynik nie zależy od tego, czy fotografujesz śnieg, czy czarnego kota, bo kopułka zawsze jest taka sama. a6300 tego nie umie, ale możesz to naśladować: połóż szarą kartę w świetle obiektu, zmierz ją punktowo i zablokuj ekspozycję. Biały kot wyjdzie wtedy biały, a czarny czarny.</p>
+        </div>
+        <div class="part"><h3>S-Log2 kontra S-Log3</h3>
+          <p>a6300 ma obie krzywe. S-Log2 jest starsza i powstała dla kamer filmowych Sony. S-Log3 ma kształt bliższy klasycznym skanom filmu i oddaje trochę więcej kodów cieniom. W 8-bitowym wideo wiele osób woli S-Log2, bo mniej rozciąga kody przy rozwijaniu. Przy 10 bitach ta różnica przestaje mieć znaczenie.</p>
+        </div>
+        <div class="part"><h3>Powiązania</h3>
+          <p>Dlaczego więcej światła jest lepsze niż wyższe ISO: <a href="05-iso-szum.html">lekcja 5</a>. Dane liniowe i schodki: <a href="12-raw.html">lekcja 12</a> i <a href="14-bity-banding.html">lekcja 14</a>. Log i LUT od strony pliku: <a href="21-log.html">lekcja 21</a> i <a href="22-lut.html">lekcja 22</a>. Czytanie histogramu: <a href="24-histogram-waveform.html">lekcja 24</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget" id="w1">
     <h2>Pokręć: trzy światłomierze obok siebie, ta sama scena</h2>
     <div class="split w9">

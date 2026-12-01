@@ -43,6 +43,143 @@
     <p>Migawka w a6300 to dwie kurtyny, jak dwa zamykające się kolejno pokrywy. Pierwsza odsłania matrycę, druga ją zasłania. Przy krótkich czasach druga rusza, zanim pierwsza dojedzie do końca, więc przez matrycę przesuwa się wąska szczelina. Migawka elektroniczna nie ma kurtyn: odczytuje matrycę wiersz po wierszu, z góry na dół, a to trwa. Dolne wiersze widzą świat chwilę później niż górne, jak echo, które dochodzi z opóźnieniem.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Jak migawka odmierza czas i skąd biorą się smugi</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Pierwsze płyty fotograficzne potrzebowały sekund albo minut światła, więc migawką była dłoń fotografa. Zdejmował zatyczkę z obiektywu, liczył i zakładał ją z powrotem. Kiedy emulsje przyspieszyły, ręka okazała się za wolna: przechodnie i konie zostawiały na zdjęciach smugi. Trzeba było odmierzać ułamki sekundy mechanicznie.</p>
+        <p>Powstały dwie rodziny migawek. <b>Centralna</b> siedzi w obiektywie: kilka cienkich listków rozchyla się od środka i zamyka. Jest cicha, a lampa błyskowa działa z nią przy każdym czasie. Każdy obiektyw potrzebuje jednak własnej migawki, a bardzo krótkich czasów listki nie osiągną. <b>Szczelinowa</b> siedzi tuż przed filmem: dwie kurtyny jadą jedna za drugą. Działa z każdym wymiennym obiektywem i osiąga 1/4000 s, bo nie odsłania całej klatki naraz, tylko przeciąga przez nią wąską szczelinę. Taką ma Twój a6300.</p>
+        <p>Cyfra dodała trzecią możliwość: migawkę bez ruchomych części. Matryca sama zaczyna i kończy zbieranie światła, wiersz po wierszu. Jest bezgłośna i się nie zużywa, ale czytanie wierszy trwa, więc świat zdąży się przesunąć, zanim odczyt dojdzie od góry do dołu kadru.</p>
+        <p>Każde z tych rozwiązań odmierza czas i każde ma swoją cenę. Smuga, wygięte śmigło i pół czarnej klatki przy lampie to właśnie te ceny. Trzy widgety poniżej pokazują je po kolei.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Przed zdjęciem migawka a6300 jest otwarta, a matryca wysyła obraz na żywo do wizjera">
+          <rect x="40" y="20" width="90" height="90" fill="none" style="stroke:currentColor" stroke-width="1.5"/>
+          <rect x="50" y="30" width="70" height="70" style="fill:var(--how);opacity:.45"/>
+          <rect x="40" y="10" width="90" height="10" fill="currentColor"/>
+          <text x="85" y="126" font-size="10" fill="currentColor" text-anchor="middle">kurtyny schowane</text>
+          <line x1="130" y1="65" x2="185" y2="65" style="stroke:var(--muted)" stroke-dasharray="3 2"/>
+          <rect x="186" y="50" width="34" height="30" style="fill:var(--how);stroke:currentColor"/>
+          <text x="203" y="96" font-size="10" fill="currentColor" text-anchor="middle">wizjer</text>
+          <text x="158" y="58" font-size="10" style="fill:var(--muted)" text-anchor="middle">na żywo</text>
+        </svg></figure>
+          <b>Przed zdjęciem migawka stoi otworem</b><p>W a6300 matryca musi cały czas wysyłać obraz do wizjera, więc w spoczynku migawka jest otwarta. Po naciśnięciu spustu aparat przerywa podgląd i przygotowuje matrycę. W lustrzance jest odwrotnie: migawka zamknięta, obraz idzie przez lustro.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Pierwsza kurtyna zjeżdża w dół i odsłania matrycę; w wersji elektronicznej zamiast kurtyny wiersze zaczynają zbierać światło po kolei">
+          <rect x="30" y="20" width="80" height="90" style="fill:var(--how);opacity:.35;stroke:currentColor"/>
+          <rect x="30" y="62" width="80" height="48" fill="currentColor"/>
+          <polygon points="70,84 62,74 78,74" style="fill:var(--soft)"/>
+          <text x="70" y="126" font-size="10" fill="currentColor" text-anchor="middle">mechaniczna</text>
+          <rect x="140" y="20" width="80" height="90" style="fill:var(--how);opacity:.35;stroke:currentColor"/>
+          <g style="stroke:var(--warn)"><line x1="140" y1="30" x2="220" y2="30"/><line x1="140" y1="42" x2="220" y2="42"/><line x1="140" y1="54" x2="220" y2="54"/><line x1="140" y1="66" x2="220" y2="66" stroke-width="2.5"/></g>
+          <text x="180" y="126" font-size="10" fill="currentColor" text-anchor="middle">elektroniczna</text>
+          <text x="180" y="90" font-size="10" fill="currentColor" text-anchor="middle">start wiersz</text>
+          <text x="180" y="102" font-size="10" fill="currentColor" text-anchor="middle">po wierszu</text>
+        </svg></figure>
+          <b>Start: pierwsza kurtyna</b><p>Pierwsza kurtyna odsłania matrycę pas po pasie. W a6300 z włączonym e-Front Curtain Shutter jej rolę gra elektronika: wiersze po prostu zaczynają zbierać światło po kolei, w tym samym tempie, w jakim jechałaby kurtyna. Nic się nie rusza, więc jest mniej drgań i krótsze opóźnienie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Wykres: poziomo czas, pionowo wiersze matrycy. Dwie równoległe ukośne linie to kurtyny, pas między nimi to naświetlanie. Błysk lampy to pionowa kreska, która oświetla tylko pas odsłonięty w tej chwili">
+          <line x1="30" y1="115" x2="225" y2="115" style="stroke:var(--muted)"/>
+          <line x1="30" y1="15" x2="30" y2="115" style="stroke:var(--muted)"/>
+          <polygon points="40,20 100,110 150,110 90,20" style="fill:var(--how);opacity:.35"/>
+          <line x1="40" y1="20" x2="100" y2="110" style="stroke:currentColor" stroke-width="2"/>
+          <line x1="90" y1="20" x2="150" y2="110" style="stroke:var(--muted)" stroke-width="2"/>
+          <line x1="95" y1="15" x2="95" y2="115" style="stroke:var(--warn)" stroke-width="2.5"/>
+          <text x="98" y="14" font-size="10" style="fill:var(--warn)">błysk</text>
+          <text x="128" y="125" font-size="10" fill="currentColor" text-anchor="middle">czas →</text>
+          <text x="24" y="20" font-size="10" fill="currentColor" text-anchor="end">góra</text>
+          <text x="24" y="112" font-size="10" fill="currentColor" text-anchor="end">dół</text>
+          <text x="160" y="50" font-size="10" fill="currentColor">1. kurtyna</text>
+          <text x="160" y="64" font-size="10" style="fill:var(--muted)">2. kurtyna</text>
+          <text x="160" y="84" font-size="10" style="fill:var(--how)">szczelina</text>
+        </svg></figure>
+          <b>Szczelina i lampa</b><p>Przy krótkich czasach druga kurtyna rusza, zanim pierwsza dojedzie do końca. Przez matrycę jedzie szczelina: każdy wiersz dostaje ten sam czas, tylko w innej chwili. Błysk lampy trwa ułamek milisekundy, więc oświetli całą klatkę tylko wtedy, gdy przez moment cała jest odsłonięta. W a6300 najkrótszy taki czas to 1/160 s. Widget o kurtynach rysuje dokładnie ten wykres.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Rowerzysta jedzie w poprzek kadru i zostawia długą smugę; ten sam rowerzysta jadący prosto na aparat zostawia smugę dużo krótszą">
+          <g style="fill:var(--how);opacity:.25"><circle cx="40" cy="60" r="12"/><circle cx="55" cy="60" r="12"/><circle cx="70" cy="60" r="12"/><circle cx="85" cy="60" r="12"/></g>
+          <circle cx="100" cy="60" r="12" style="fill:var(--how)"/>
+          <line x1="30" y1="86" x2="112" y2="86" style="stroke:var(--accent)" stroke-width="2"/>
+          <polygon points="112,81 122,86 112,91" style="fill:var(--accent)"/>
+          <text x="70" y="106" font-size="10" fill="currentColor" text-anchor="middle">w poprzek: długa smuga</text>
+          <circle cx="185" cy="60" r="14" style="fill:var(--how);opacity:.3"/>
+          <circle cx="185" cy="60" r="12" style="fill:var(--how)"/>
+          <text x="185" y="96" font-size="10" fill="currentColor" text-anchor="middle">na Ciebie:</text>
+          <text x="185" y="108" font-size="10" fill="currentColor" text-anchor="middle">prawie bez smugi</text>
+          <text x="120" y="130" font-size="10" style="fill:var(--muted)" text-anchor="middle">smuga = ruch po matrycy</text>
+        </svg></figure>
+          <b>Ruch obiektu zostawia smugę</b><p>Wszystko, co przesuwa się po matrycy w czasie naświetlania, zostawia smugę. Jej długość to droga obiektu pomniejszona przez obiektyw: im bliżej i im dłuższa ogniskowa, tym dłuższa smuga. Ruch w poprzek kadru smuży najbardziej, ruch prosto na Ciebie najmniej. Suwaki „Prędkość”, „Odległość” i „Ogniskowa” w pierwszym widgecie zmieniają właśnie te trzy rzeczy.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Ten sam mały obrót aparatu: przy krótkiej ogniskowej obraz przesuwa się mało, przy długiej dużo, jak koniec długiej dźwigni">
+          <circle cx="30" cy="70" r="5" fill="currentColor"/>
+          <line x1="30" y1="70" x2="100" y2="70" style="stroke:var(--accent)" stroke-width="2"/>
+          <line x1="30" y1="70" x2="99" y2="60" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="3 2"/>
+          <line x1="100" y1="70" x2="99" y2="60" style="stroke:var(--bad)" stroke-width="3"/>
+          <line x1="30" y1="70" x2="220" y2="70" style="stroke:var(--how)" stroke-width="1" opacity=".6"/>
+          <line x1="30" y1="70" x2="218" y2="43" style="stroke:var(--how)" stroke-width="2" stroke-dasharray="3 2"/>
+          <line x1="220" y1="70" x2="218" y2="43" style="stroke:var(--bad)" stroke-width="3"/>
+          <text x="30" y="92" font-size="10" fill="currentColor" text-anchor="middle">drżenie</text>
+          <text x="100" y="88" font-size="10" style="fill:var(--accent)" text-anchor="middle">28 mm</text>
+          <text x="220" y="88" font-size="10" style="fill:var(--how)" text-anchor="middle">135 mm</text>
+          <text x="140" y="120" font-size="10" style="fill:var(--muted)" text-anchor="middle">ten sam obrót, dłuższa dźwignia</text>
+        </svg></figure>
+          <b>Ruch aparatu rozmazuje cały kadr</b><p>Drżenie rąk to mały obrót aparatu. Cały obraz przesuwa się wtedy po matrycy, a długa ogniskowa wzmacnia ten obrót jak dźwignia. Dlatego 135 mm wymaga dużo krótszego czasu niż 28 mm. Stabilizacja w obiektywie telefonu pomaga tylko na ten rodzaj smugi. Pole wyboru „z ręki” w widgecie dodaje właśnie to drżenie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Pionowy słupek przesuwający się w kadrze: przy migawce mechanicznej prawie prosty, przy elektronicznej wyraźnie pochylony, bo dolne wiersze czyta się później">
+          <rect x="30" y="20" width="80" height="90" fill="none" style="stroke:currentColor"/>
+          <polygon points="62,20 72,20 75,110 65,110" style="fill:var(--accent)"/>
+          <text x="70" y="126" font-size="10" fill="currentColor" text-anchor="middle">mechaniczna</text>
+          <rect x="140" y="20" width="80" height="90" fill="none" style="stroke:currentColor"/>
+          <polygon points="160,20 170,20 205,110 195,110" style="fill:var(--accent)"/>
+          <text x="180" y="126" font-size="10" fill="currentColor" text-anchor="middle">elektroniczna</text>
+          <polygon points="122,40 132,45 122,50" style="fill:var(--muted)"/>
+          <text x="127" y="34" font-size="10" style="fill:var(--muted)" text-anchor="middle">ruch</text>
+        </svg></figure>
+          <b>Migawka elektroniczna: wolny odczyt</b><p>Bez kurtyn start i koniec każdego wiersza wyznacza odczyt matrycy. Kurtyny przejeżdżają w kilka milisekund, a odczyt matrycy a6300 w trybie cichym trwa szacunkowo kilkadziesiąt. Szybki ruch zamienia wtedy pionowe słupki w ukośne, a śmigło w bumerangi. Światło LED albo świetlówek, które miga z częstotliwością sieci, potrafi do tego dać poziome pasy.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3><ul>
+        <li><b>Zanim wybierzesz czas, zapytaj, co się rusza.</b> Jeśli tylko Twoje ręce, wystarczy reguła z ręki. Jeśli obiekt, liczysz od jego prędkości, odległości i kierunku. Bierzesz krótszy z dwóch czasów.</li>
+        <li><b>Ruch na Ciebie możesz łapać dłuższym czasem</b> niż ruch w poprzek. Rower jadący prosto na aparat bywa ostry przy 1/250 s, a ten sam rower przejeżdżający bokiem już nie.</li>
+        <li><b>Przy czasie na granicy zrób serię 3–5 zdjęć.</b> Drżenie jest przypadkowe, więc zwykle któraś klatka wyjdzie wyraźnie ostrzejsza. W a6300 włącz zdjęcia seryjne w trybie wyzwalania (Drive Mode).</li>
+        <li><b>Lampa i czasy krótsze niż 1/160 s:</b> część klatki wyjdzie czarna albo niedoświetlona, bo błysk trafi tylko w szczelinę. Wyjątkiem jest tryb HSS w lampach, które go obsługują: lampa błyska wtedy wiele razy bardzo szybko, kosztem mocy.</li>
+        <li><b>Ekrany, świetlówki i LED-y</b> fotografuj migawką mechaniczną i, jeśli możesz, czasem 1/100 s albo 1/50 s. W Polsce sieć ma 50 Hz, światło miga 100 razy na sekundę i taki czas łapie pełne cykle migania, więc pasy słabną.</li>
+        <li><b>Camera Raw nie usunie poruszenia.</b> Ostrzenie lekko zamaskuje drobną smugę, ale prawdziwemu poruszeniu trzeba zapobiec w terenie.</li>
+      </ul></div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">1/250 s zamrozi wszystko na ulicy.</span><span class="real">Zamrozi pieszego z kilku metrów przy 28 mm. Rowerzysta z bliska albo z Minoltą 135 mm potrzebuje 1/1000 s i krócej. Liczy się prędkość na matrycy, a nie na ulicy.</span></li>
+          <li><span class="myth">Przy 1/4000 s cała klatka powstaje w 1/4000 s.</span><span class="real">Każdy wiersz dostaje 1/4000 s, ale szczelina przejeżdża przez matrycę przez kilka milisekund. Bardzo szybki ruch wychodzi lekko pochylony także z migawką mechaniczną.</span></li>
+          <li><span class="myth">Migawka elektroniczna jest szybsza, więc lepsza do sportu.</span><span class="real">Czas naświetlania może mieć krótki, ale odczyt całej matrycy trwa długo. Do ruchu wybierz mechaniczną.</span></li>
+          <li><span class="myth">Stabilizacja zamrozi biegnące dziecko.</span><span class="real">Stabilizacja kompensuje tylko ruch aparatu. Dziecko porusza się samo i potrzebuje krótkiego czasu.</span></li>
+        </ul></div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Czas naświetlania</td><td>w aparacie S23+ (Pro): S (sprawdź)</td><td>w metadanych: czas naświetlania</td><td>—</td><td>shutter speed, exposure time</td></tr>
+        <tr><td>Migawka elektroniczna</td><td>w telefonie jedyna</td><td>—</td><td>—</td><td>electronic shutter, rolling shutter; w Sony: Silent Shooting</td></tr>
+        <tr><td>Elektroniczna pierwsza kurtyna</td><td>—</td><td>—</td><td>—</td><td>EFCS; w Sony: e-Front Curtain Shutter</td></tr>
+        <tr><td>Błysk na drugą kurtynę</td><td>—</td><td>—</td><td>—</td><td>rear-curtain sync; w Sony: Rear Sync.</td></tr>
+        <tr><td>Zdjęcia seryjne</td><td>w aparacie S23+: zdjęcia seryjne (sposób wywołania sprawdź)</td><td>—</td><td>—</td><td>burst; w Sony: Continuous Shooting</td></tr>
+        <tr><td>Smuga dodana w programie</td><td>—</td><td>Photoshop: Filter → Blur → Motion Blur; Filter → Blur Gallery → Path Blur</td><td>—</td><td>motion blur</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Migawka globalna</h3><p>Rolling shutter znika, gdy matryca potrafi zacząć i skończyć naświetlanie wszystkich wierszy naraz. Takie matryce od dawna są w kamerach przemysłowych, a w aparatach z wymienną optyką pojawiły się niedawno, m.in. w Sony a9 III. Taka migawka nie wygina śmigła i synchronizuje się z lampą przy każdym czasie, ale jak na razie płaci się za nią ceną i szumem.</p></div>
+        <div class="part"><h3>Zużycie migawki</h3><p>Mechaniczna migawka ma skończoną liczbę cykli: producenci podają zwykle setki tysięcy. Elektroniczna się nie zużywa. Przy długich seriach, na przykład timelapse z setkami klatek nieruchomej sceny, cicha migawka a6300 ma więc sens. Do ruchu dalej wybierasz mechaniczną.</p></div>
+        <div class="part"><h3>Smuga jako cel</h3><p>Ta sama fizyka, której unikasz w tej lekcji, jest narzędziem w kilku następnych. Panning to smuga tła przy ostrym obiekcie (<a href="35-panning.html">lekcja 35</a>). Długi czas zamienia tłum w duchy (<a href="36-duchy-dlugi-czas.html">lekcja 36</a>). Ruch aparatu w czasie naświetlania to ICM (<a href="38-ruch-aparatu.html">lekcja 38</a>). Błysk na drugą kurtynę ustawia smugę za postacią (<a href="39-lampa-dlugi-czas.html">lekcja 39</a>), a reguła 500 przy gwiazdach to reguła z ręki, w której rusza się niebo (<a href="40-gwiazdy.html">lekcja 40</a>).</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget" id="w1">
     <h2>Pokręć: rowerzysta przy trzech czasach obok siebie</h2>
     <div class="split">

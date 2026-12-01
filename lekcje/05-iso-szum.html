@@ -49,6 +49,143 @@
     <p><b>ISO to gałka głośności.</b> Podkręcasz ją po nagraniu: muzyka i szum taśmy rosną razem. Na a6300 jest jeden haczyk: wzmacniacz w aparacie dodaje mniej własnego szumu niż późniejsze rozjaśnianie pliku. Dlatego w ciemności podniesienie ISO do ok. 800 realnie pomaga. Powyżej tego zysk jest już mały, a każdy stopień ISO zabiera stopień zapasu na światła.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Droga sygnału: gdzie rodzi się szum, a gdzie działa ISO</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>W czasach filmu czułość była cechą materiału. Szybszy film miał większe kryształki srebra: każdy łapał więcej światła, ale na odbitce widać było grube ziarno. Czułość wybierałeś w sklepie, a liczba na pudełku (ASA w Ameryce, DIN w Europie, później połączone w normę ISO) mówiła światłomierzowi, jak naświetlać.</p>
+        <p>Matryca nie ma wymiennych kryształków. Ma jedną fizyczną czułość: tyle elektronów, ile światło wybije w każdym pikselu. Żeby aparat cyfrowy dało się obsługiwać tak jak lustrzankę na film, producenci zachowali liczbę ISO, ale zmienili jej sens. Teraz to stopień wzmocnienia odczytu. Ustawiasz ISO 3200, a matryca przy tym samym czasie i przysłonie zbiera dokładnie tyle samo światła co przy ISO 100. Aparat tylko mocniej wzmacnia wynik, więc wystarcza mu krótszy czas, żeby zdjęcie wyglądało na „poprawnie jasne”.</p>
+        <p>Szum z kolei nie jest wadą, którą kiedyś da się usunąć lepszą elektroniką. Światło przychodzi porcjami i każdy pomiar małej liczby porcji się trzęsie. Dobra elektronika może najwyżej nie dokładać zbyt wiele własnego drżenia. Żeby wiedzieć, kiedy ISO pomaga, a kiedy szkodzi, trzeba przejść drogę sygnału od fotonu do liczby w pliku i zobaczyć, w którym miejscu co się dzieje. Tę samą drogę symuluje widget.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Fotony lecą do piksela; część odbija się od filtra, reszta wybija elektrony w studni">
+          <g style="stroke:var(--warn)" stroke-width="1.5"><line x1="60" y1="10" x2="90" y2="48"/><line x1="100" y1="6" x2="110" y2="48"/><line x1="140" y1="8" x2="130" y2="48"/><line x1="180" y1="10" x2="150" y2="48"/></g>
+          <path d="M150 48 L178 22" fill="none" style="stroke:var(--warn)" stroke-dasharray="3 2"/>
+          <text x="182" y="20" font-size="10" style="fill:var(--muted)">odbity</text>
+          <rect x="80" y="48" width="80" height="8" style="fill:var(--muted)"/>
+          <rect x="80" y="56" width="80" height="62" fill="none" style="stroke:currentColor"/>
+          <g style="fill:var(--how)"><circle cx="100" cy="100" r="4"/><circle cx="118" cy="106" r="4"/><circle cx="136" cy="98" r="4"/></g>
+          <text x="120" y="134" font-size="10" fill="currentColor" text-anchor="middle">3 elektrony z 4 fotonów</text>
+          <text x="20" y="90" font-size="10" fill="currentColor">ISO nie</text>
+          <text x="20" y="102" font-size="10" fill="currentColor">ma tu</text>
+          <text x="20" y="114" font-size="10" fill="currentColor">wpływu</text>
+        </svg></figure>
+          <b>Fotony zamieniają się w elektrony</b><p>Nie każdy foton się liczy: część odbije się od filtra albo trafi obok. Te, które dotrą, wybijają w fotodiodzie elektrony. Ile się ich zbierze, zależy od sceny, przysłony, czasu i wielkości piksela. ISO nie ma tu nic do powiedzenia. To odpowiada suwakom „Światło” i „Piksel” w widgecie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Duży piksel mieści dużo elektronów i jeszcze nie jest pełny; mały piksel przy tym samym świetle już się przelewa">
+          <rect x="30" y="20" width="70" height="90" fill="none" style="stroke:currentColor"/>
+          <rect x="31" y="60" width="68" height="49" style="fill:var(--how);opacity:.5"/>
+          <rect x="150" y="70" width="34" height="40" fill="none" style="stroke:currentColor"/>
+          <rect x="151" y="71" width="32" height="38" style="fill:var(--how);opacity:.5"/>
+          <path d="M150 70 q-5 -8 -12 -10 M184 70 q5 -8 12 -10" fill="none" style="stroke:var(--bad)" stroke-width="2"/>
+          <text x="65" y="126" font-size="10" fill="currentColor" text-anchor="middle">a6300, 3,9 µm</text>
+          <text x="167" y="126" font-size="10" fill="currentColor" text-anchor="middle">S23+, 1,0 µm</text>
+          <text x="167" y="50" font-size="10" style="fill:var(--bad)" text-anchor="middle">pełny</text>
+        </svg></figure>
+          <b>Studnia ma dno i brzeg</b><p>Piksel mieści ograniczoną liczbę elektronów. Jasne niebo potrafi go zapełnić i wtedy wszystko powyżej jest po prostu „pełne”, czyli przepalone. Większy piksel mieści więcej, więc może zebrać więcej światła, zanim się przepali, a im więcej zbierze, tym względnie mniej drży.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Łańcuch: piksel, dodany szum, wzmacniacz ISO, dodany szum, przetwornik">
+          <g font-size="10" fill="currentColor" text-anchor="middle">
+            <rect x="6" y="54" width="40" height="30" style="fill:var(--how);opacity:.5;stroke:currentColor"/><text x="26" y="73">piksel</text>
+            <circle cx="66" cy="69" r="10" fill="none" style="stroke:var(--bad)"/><text x="66" y="73" style="fill:var(--bad)">+</text>
+            <polygon points="90,50 90,88 128,69" style="fill:var(--soft);stroke:currentColor"/><text x="102" y="73">×</text>
+            <circle cx="150" cy="69" r="10" fill="none" style="stroke:var(--bad)"/><text x="150" y="73" style="fill:var(--bad)">+</text>
+            <rect x="174" y="54" width="60" height="30" style="fill:var(--soft);stroke:currentColor"/><text x="204" y="73">przetwornik</text>
+            <text x="66" y="104" style="fill:var(--bad)">szum przed</text>
+            <text x="108" y="40">ISO</text>
+            <text x="150" y="104" style="fill:var(--bad)">szum po</text>
+            <text x="120" y="128" style="fill:var(--muted)">wyższe ISO: „szum po” mniej waży</text>
+          </g>
+          <g style="stroke:var(--muted)"><line x1="46" y1="69" x2="56" y2="69"/><line x1="76" y1="69" x2="90" y2="69"/><line x1="128" y1="69" x2="140" y2="69"/><line x1="160" y1="69" x2="174" y2="69"/></g>
+        </svg></figure>
+          <b>Wzmacniacz, czyli ISO</b><p>Ładunek zamienia się na napięcie i trafia do wzmacniacza, którego wzmocnienie to właśnie ISO. Elektronika dokłada szum w dwóch miejscach: przed wzmacniaczem (ten rośnie razem z sygnałem) i za nim (ten już nie rośnie). Przy wyższym ISO sygnał jest duży, zanim spotka „szum po”, więc ten drugi przestaje mieć znaczenie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Skala przetwornika od 0 do 4095; przy małym wzmocnieniu jasne miejsce mieści się w skali, przy ośmiokrotnym wychodzi poza nią i jest obcięte">
+          <rect x="30" y="20" width="24" height="100" fill="none" style="stroke:currentColor"/>
+          <text x="60" y="24" font-size="10" fill="currentColor">4095</text>
+          <text x="60" y="122" font-size="10" fill="currentColor">0</text>
+          <rect x="110" y="95" width="22" height="25" style="fill:var(--how);opacity:.6"/>
+          <text x="121" y="134" font-size="10" fill="currentColor" text-anchor="middle">ISO 800</text>
+          <rect x="170" y="20" width="22" height="100" style="fill:var(--how);opacity:.6"/>
+          <rect x="170" y="4" width="22" height="16" style="fill:var(--bad);opacity:.35" stroke-dasharray="3 2"/>
+          <line x1="100" y1="20" x2="230" y2="20" style="stroke:var(--bad)" stroke-dasharray="4 2"/>
+          <text x="181" y="134" font-size="10" fill="currentColor" text-anchor="middle">ISO 6400</text>
+          <text x="200" y="15" font-size="10" style="fill:var(--bad)">obcięte</text>
+        </svg></figure>
+          <b>Przetwornik zamienia napięcie na liczbę</b><p>W a6300 wychodzi liczba od 0 do 4095 (12 bitów). Wszystko, co po wzmocnieniu przekroczy górną granicę, staje się po prostu 4095. Dlatego każdy stopień ISO w górę to stopień mniej zapasu na światła: przy ISO 6400 latarnia przepali się wcześniej niż przy ISO 800. W widgecie to białe plamy w górnym rzędzie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Dwa powiększone kawałki gładkiej ściany: po lewej szum jasności jako szare ziarno, po prawej szum koloru jako kolorowe plamki">
+          <g><rect x="25" y="20" width="16" height="16" fill="#808080"/><rect x="41" y="20" width="16" height="16" fill="#9a9a9a"/><rect x="57" y="20" width="16" height="16" fill="#6e6e6e"/><rect x="73" y="20" width="16" height="16" fill="#8a8a8a"/>
+          <rect x="25" y="36" width="16" height="16" fill="#949494"/><rect x="41" y="36" width="16" height="16" fill="#727272"/><rect x="57" y="36" width="16" height="16" fill="#858585"/><rect x="73" y="36" width="16" height="16" fill="#a0a0a0"/>
+          <rect x="25" y="52" width="16" height="16" fill="#767676"/><rect x="41" y="52" width="16" height="16" fill="#8e8e8e"/><rect x="57" y="52" width="16" height="16" fill="#9c9c9c"/><rect x="73" y="52" width="16" height="16" fill="#7a7a7a"/>
+          <rect x="25" y="68" width="16" height="16" fill="#8c8c8c"/><rect x="41" y="68" width="16" height="16" fill="#7c7c7c"/><rect x="57" y="68" width="16" height="16" fill="#7f7f7f"/><rect x="73" y="68" width="16" height="16" fill="#969696"/></g>
+          <g><rect x="140" y="20" width="16" height="16" fill="#858a80"/><rect x="156" y="20" width="16" height="16" fill="#80809a"/><rect x="172" y="20" width="16" height="16" fill="#8a8080"/><rect x="188" y="20" width="16" height="16" fill="#80858a"/>
+          <rect x="140" y="36" width="16" height="16" fill="#9a8080"/><rect x="156" y="36" width="16" height="16" fill="#80908a"/><rect x="172" y="36" width="16" height="16" fill="#8080a0"/><rect x="188" y="36" width="16" height="16" fill="#888a80"/>
+          <rect x="140" y="52" width="16" height="16" fill="#808a98"/><rect x="156" y="52" width="16" height="16" fill="#988680"/><rect x="172" y="52" width="16" height="16" fill="#809a85"/><rect x="188" y="52" width="16" height="16" fill="#90809a"/>
+          <rect x="140" y="68" width="16" height="16" fill="#8a9080"/><rect x="156" y="68" width="16" height="16" fill="#8080a0"/><rect x="172" y="68" width="16" height="16" fill="#9a8a80"/><rect x="188" y="68" width="16" height="16" fill="#80929a"/></g>
+          <text x="57" y="104" font-size="10" fill="currentColor" text-anchor="middle">jasność: ziarno</text>
+          <text x="57" y="118" font-size="10" style="fill:var(--muted)" text-anchor="middle">suwak Luminance</text>
+          <text x="172" y="104" font-size="10" fill="currentColor" text-anchor="middle">kolor: plamki</text>
+          <text x="172" y="118" font-size="10" style="fill:var(--muted)" text-anchor="middle">suwak Color</text>
+        </svg></figure>
+          <b>Szum w obrazie: jasność i kolor</b><p>Każdy z kanałów R, G i B drży niezależnie. Po demozaikowaniu wspólne drżenie daje ziarno jasności, a niezgodność kanałów kolorowe plamki. Plamki rażą bardziej, ale łatwiej je usunąć, bo oko widzi kolor mniej ostro niż jasność. Stąd w Camera Raw dwa osobne suwaki, Luminance i Color, i te same dwa w widgecie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="U góry poszarpana linia sygnału z szumem; u dołu ta sama linia wygładzona, w której zniknął też drobny prawdziwy ząbek">
+          <polyline points="15,45 25,38 35,50 45,36 55,48 65,40 75,30 80,18 85,30 95,44 105,36 115,50 125,40 135,46 145,34 155,48 165,38 175,46 185,36 195,48 205,40 225,44" fill="none" style="stroke:currentColor" stroke-width="1.5"/>
+          <text x="80" y="12" font-size="10" style="fill:var(--accent)" text-anchor="middle">detal</text>
+          <polyline points="15,105 45,102 65,100 80,95 95,100 125,102 165,101 205,102 225,103" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <text x="80" y="88" font-size="10" style="fill:var(--bad)" text-anchor="middle">detal prawie zniknął</text>
+          <line x1="120" y1="58" x2="120" y2="80" style="stroke:var(--muted)"/>
+          <polygon points="115,78 125,78 120,86" style="fill:var(--muted)"/>
+          <text x="130" y="72" font-size="10" fill="currentColor">uśrednianie sąsiadów</text>
+          <text x="120" y="128" font-size="10" style="fill:var(--muted)" text-anchor="middle">za mocno = „wosk”</text>
+        </svg></figure>
+          <b>Odszumianie zgaduje, co jest szumem</b><p>Program uśrednia każdy piksel z sąsiadami i stara się omijać krawędzie. Kiedy szum ma podobną wielkość jak faktura (skóra, liście, tkanina), nie potrafi ich odróżnić i zmywa jedno i drugie. Dlatego za mocny suwak Luminance daje efekt wosku, a nie czystszy szczegół.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3><ul>
+        <li><b>W ciemności ustalaj pokrętła w kolejności.</b> Najpierw czas, który zapewni ostrość (<a href="06-migawka.html">lekcja 6</a>), potem przysłona tak otwarta, jak pozwala głębia, a ISO na końcu. To jedyne pokrętło, które nie wpuszcza światła, więc dobiera się je jako ostatnie.</li>
+        <li><b>Oceniaj szum w wielkości, w jakiej pokażesz zdjęcie.</b> Zmniejszając zdjęcie z a6300 do 1080 px na Instagram, program uśrednia ok. 30 pikseli w jeden. Szum, który razi przy 100%, po zmniejszeniu często znika.</li>
+        <li><b>Cienie podniesione suwakiem Shadows albo krzywą szumią tak samo</b> jak rozjaśnione suwakiem Exposure. To wciąż te same, nieliczne fotony. Jeśli planujesz mocno wyciągać cienie, naświetl jaśniej już w terenie.</li>
+        <li><b>Długie czasy na a6300:</b> przy naświetlaniu rzędu sekund i dłużej pojawiają się gorące piksele, czyli pojedyncze jasne kropki. Opcja <i>Long Exposure NR</i> robi po zdjęciu drugą, ciemną klatkę i odejmuje ją od pierwszej. Kosztuje to tyle samo czasu co samo zdjęcie (<a href="36-duchy-dlugi-czas.html">lekcja 36</a>).</li>
+        <li><b>S23+ w trybie 50 Mpix</b> szumi na każdym pikselu wyraźniej niż w 12 Mpix, bo każdy piksel jest cztery razy mniejszy. W słabym świetle zostań przy 12 Mpix albo w trybie nocnym.</li>
+        <li><b>Color.io nie odszumia,</b> więc szum ustalasz w Camera Raw przed eksportem TIFF. Ziarno z Texture oceniaj przy 100%: potrafi ładnie przykryć resztki szumu, ale może też do nich dołożyć.</li>
+      </ul></div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">ISO 100 zawsze daje najlepszą jakość.</span><span class="real">Tylko gdy światła jest dość. W ciemności ISO 100 i rozjaśnianie w programie dają więcej szumu niż wyższe ISO w aparacie, bo wyciągasz na wierzch szum zza wzmacniacza.</span></li>
+          <li><span class="myth">Odszumianie odzyskuje szczegół.</span><span class="real">Usuwa drżenie, a szczegół, którego zabrakło, najwyżej zgaduje. Mocne odszumianie zmywa też fakturę.</span></li>
+          <li><span class="myth">Ziarno filmu to to samo co szum cyfrowy.</span><span class="real">Ziarno to struktura samego nośnika, widoczna także w jasnych partiach. Szum cyfrowy siedzi głównie w cieniach i bywa kolorowy. Dlatego dodane ziarno (Texture w Color.io, Grain w Camera Raw) potrafi zamaskować szum, ale go nie zastąpi.</span></li>
+          <li><span class="myth">Więcej megapikseli to zawsze więcej szumu.</span><span class="real">Każdy mniejszy piksel szumi bardziej, ale po zmniejszeniu do tej samej wielkości różnica w dużej mierze znika. Liczy się światło zebrane przez całą matrycę (<a href="03-matryca-crop.html">lekcja 3</a>).</span></li>
+        </ul></div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Odszumianie jasności</td><td>LR mobile: Szczegóły → Redukcja szumów (sprawdź); Snapseed: —</td><td>Detail → Noise Reduction → Luminance</td><td>—</td><td>luminance noise reduction</td></tr>
+        <tr><td>Odszumianie koloru</td><td>LR mobile: Szczegóły → redukcja szumu koloru (sprawdź)</td><td>Detail → Noise Reduction → Color</td><td>—</td><td>color noise reduction</td></tr>
+        <tr><td>Ziarno dodane celowo</td><td>VSCO: Grain; LR mobile: Efekty → Ziarno; Snapseed: Grainy Film (polskie nazwy sprawdź)</td><td>Effects → Grain</td><td>Texture: grain amount, grain chroma</td><td>grain</td></tr>
+        <tr><td>Automatyczne ISO</td><td>w aparacie S23+ (Pro): ISO Auto (sprawdź)</td><td>—</td><td>—</td><td>Auto ISO; w Sony: ISO AUTO i ISO AUTO Min. SS</td></tr>
+        <tr><td>Odejmowanie ciemnej klatki</td><td>—</td><td>—</td><td>—</td><td>dark frame subtraction; w Sony: Long Exposure NR</td></tr>
+        <tr><td>Szum fotonowy i szum odczytu</td><td>—</td><td>—</td><td>—</td><td>shot noise, read noise</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Dlaczego ISO 800 w dwóch aparatach to nie to samo</h3><p>Norma ISO dla aparatów cyfrowych pozwala producentom wybrać jedną z kilku metod wyznaczania czułości. W praktyce każdy ustala, jak jasny ma wyjść JPEG przy danym ISO, a ile zapasu zostaje w RAW na światła. Dlatego dwa aparaty przy „ISO 800” mogą dawać nieco inną jasność pliku, a porównywanie szumu „przy tym samym ISO” bywa mylące. Uczciwiej porównywać przy tej samej ilości światła.</p></div>
+        <div class="part"><h3>Podwójne wzmocnienie i ISO-invariance</h3><p>Wiele nowoczesnych matryc ma dwa tryby odczytu: jeden dla niskich ISO, z dużym zapasem na światła, i drugi, cichszy, który włącza się od pewnego ISO. Po przełączeniu szum odczytu nagle spada. Powyżej tego progu podnoszenie ISO prawie nic już nie daje oprócz utraty zapasu na światła. Lekcja szacuje ten próg dla a6300 na ok. ISO 800, ale dokładną wartość najlepiej sprawdzić własnym testem: ta sama scena, ISO 800 rozjaśnione w Camera Raw i ISO 3200 prosto z aparatu.</p></div>
+        <div class="part"><h3>Ciepło i gorące piksele</h3><p>Nawet w całkowitej ciemności w pikselach zbierają się elektrony z drgań cieplnych. To prąd ciemny: rośnie z temperaturą i długością naświetlania, a niektóre piksele mają go dużo więcej niż inne. Przy długich czasach i nagrzanym aparacie (lato, długie filmowanie) robi się z nich kolorowe kropki. Stąd odejmowanie ciemnej klatki i stąd lepsze nocne zdjęcia zimą (<a href="40-gwiazdy.html">lekcja 40</a>). Uśrednianie wielu klatek, z którego korzysta telefon, rozbiera <a href="10-telefon-obliczeniowa.html">lekcja 10</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget" id="w1">
     <h2>Pokręć: ta sama scena przy ISO 100, 800 i 6400</h2>
     <div class="split">
