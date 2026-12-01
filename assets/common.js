@@ -629,6 +629,13 @@
     pg.innerHTML = (prev ? `<a href="${prev.file}"><small>← wstecz</small>${prev.id}. ${prev.title}</a>` : '<span></span>') +
                    (next ? `<a href="${next.file}" style="text-align:right"><small>dalej →</small>${next.id}. ${next.title}</a>` : '<span></span>');
     document.querySelector('main').appendChild(pg);
+    // „Jak to działa”: link do pierwszego widgetu
+    const how = document.querySelector('section.how'), w = document.querySelector('section.widget');
+    if (how && w && !how.querySelector('.skip')) {
+      if (!w.id) w.id = 'widget';
+      const a = document.createElement('a'); a.className = 'skip'; a.href = '#' + w.id; a.textContent = 'Przeskocz do widgetu ↓';
+      const h = how.querySelector('h2'); h ? h.after(a) : how.prepend(a);
+    }
     N.initQuiz(lessonId);
   };
 })();

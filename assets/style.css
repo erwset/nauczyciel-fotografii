@@ -3,7 +3,7 @@
   --bg:#f6f4ef; --card:#ffffff; --ink:#1d1c1a; --muted:#6b6862; --line:#d9d5cc; --soft:#efece5;
   --accent:#2f6fd0; --ok:#23885a; --bad:#c23b3b; --warn:#c77d0a;
   --t1:#c77d0a; --t2:#c03a86; --t3:#2f6fd0; --t4:#23885a; --t5:#6f747c; --arc:#8a6fd1;
-  --why:#c77d0a; --intu:#23885a; --math:#8a6fd1; --map:#6f747c;
+  --why:#c77d0a; --intu:#23885a; --math:#8a6fd1; --map:#6f747c; --how:#0e7c86;
   --cmp1:#d9771f; --cmp2:#2f6fd0; --cmp3:#1f9a6b;
 }
 @media (prefers-color-scheme: dark){
@@ -11,7 +11,7 @@
     --bg:#151514; --card:#1f1f1d; --ink:#ecebe7; --muted:#a29f98; --line:#3a3936; --soft:#272725;
     --accent:#6aa2ff; --ok:#4fc28a; --bad:#ff7676; --warn:#f0a63a;
     --t1:#f0a63a; --t2:#ea6db4; --t3:#6aa2ff; --t4:#4fc28a; --t5:#a3a8b0; --arc:#b49cff;
-    --why:#f0a63a; --intu:#4fc28a; --math:#b49cff; --map:#a3a8b0; color-scheme:dark;
+    --why:#f0a63a; --intu:#4fc28a; --math:#b49cff; --map:#a3a8b0; --how:#4cc4cf; color-scheme:dark;
     --cmp1:#f0a050; --cmp2:#6aa2ff; --cmp3:#4fc28a;
   }
 }
@@ -19,7 +19,7 @@
   --bg:#151514; --card:#1f1f1d; --ink:#ecebe7; --muted:#a29f98; --line:#3a3936; --soft:#272725;
   --accent:#6aa2ff; --ok:#4fc28a; --bad:#ff7676; --warn:#f0a63a;
   --t1:#f0a63a; --t2:#ea6db4; --t3:#6aa2ff; --t4:#4fc28a; --t5:#a3a8b0; --arc:#b49cff;
-  --why:#f0a63a; --intu:#4fc28a; --math:#b49cff; --map:#a3a8b0; color-scheme:dark;
+  --why:#f0a63a; --intu:#4fc28a; --math:#b49cff; --map:#a3a8b0; --how:#4cc4cf; color-scheme:dark;
     --cmp1:#f0a050; --cmp2:#6aa2ff; --cmp3:#4fc28a;
 }
 *{box-sizing:border-box}
@@ -150,3 +150,40 @@ canvas.fit{max-width:100%;height:auto;margin-inline:auto}
 .meter .tick{position:absolute;top:4px;width:1px;height:18px;background:var(--muted);font-size:.7rem}
 .meter .tick span{position:absolute;top:-2px;left:4px;color:var(--muted)}
 .meter .needle{position:absolute;top:0;width:4px;height:26px;margin-left:-2px;border-radius:2px;background:var(--accent);transition:left .15s}
+
+/* ---------- „Jak to działa”: wykład przed widgetem ---------- */
+.box.how{--c:var(--how)}
+.how .skip{display:inline-block;font-size:.85rem;font-weight:600;text-decoration:none;margin:0 0 10px}
+.how .part{margin:0 0 16px;min-width:0}
+.how .part > h3{margin:4px 0 8px;font-size:1.04rem}
+.how .prose p{break-inside:avoid}
+.how .steps{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:12px;counter-reset:st}
+.how .steps > li{counter-increment:st;background:var(--soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.how .steps > li::before{content:counter(st);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--c);color:var(--card);font-weight:700;font-size:.8rem}
+.how .steps > li p{margin:0}
+.how figure.sch{margin:0;min-width:0}
+.how figure.sch svg{display:block;width:100%;height:auto;max-height:240px;color:var(--ink)}
+.how figure.sch figcaption{font-size:.8rem;color:var(--muted);margin-top:2px}
+.how ul,.how ol:not(.steps){padding-left:20px;margin:4px 0 8px}
+.how li{margin:4px 0}
+.how ul.myths{list-style:none;padding:0}
+.how ul.myths > li{border-left:3px solid var(--bad);padding:4px 0 4px 10px;margin:8px 0}
+.how ul.myths > li .real{display:block;border-left:0;color:var(--ink)}
+.how ul.myths > li .real::before{content:"Naprawdę: ";font-weight:700;color:var(--ok)}
+.how ul.myths > li .myth::before{content:"Mit: ";font-weight:700;color:var(--bad)}
+.how .tw{overflow-x:auto}
+.how table.names{border-collapse:collapse;width:100%;font-size:.88rem}
+.how table.names th,.how table.names td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.how table.names thead th{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.how details.deeper{border-top:1px dashed var(--line);margin-top:8px;padding-top:10px}
+.how details.deeper > summary{cursor:pointer;font-weight:700;color:var(--c);list-style-position:inside}
+.how details.deeper[open] > summary{margin-bottom:10px}
+.how .cols{display:grid;gap:4px 32px}
+@media (min-width:1000px){
+  .how .cols{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+  .how .steps{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+}
+@media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
+  main > .box.how{grid-column:1/-1;height:auto}
+  .how .prose{columns:auto 420px;column-gap:36px}
+}
