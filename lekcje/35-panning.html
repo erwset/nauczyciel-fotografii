@@ -14,6 +14,20 @@
   .sugg p:last-child{margin:0}
   .split > .panel .readout{display:grid;gap:3px;margin-top:0}
   .split > .panel .presets,.split > .panel .sugg{margin-top:0}
+  /* aparat stoi i panning jednocześnie, obok siebie; wybrany tryb stoi pierwszy i ma ramkę */
+  #pairCmp figure{cursor:pointer}
+  #pairCmp figure.sel canvas{outline:3px solid var(--accent);outline-offset:2px}
+  #pairCmp figcaption{font-size:.86rem}
+  #pairCmp figcaption span{white-space:normal}
+  #pairCmp.stillFirst #figStill{order:-1}
+  /* "Jak to zrobić": na szerokim ekranie lista w kolumnach */
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
+    .howto ul{columns:3 320px;column-gap:32px;margin:0}
+    .howto li{break-inside:avoid;margin-bottom:8px}
+  }
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+    #pairCmp.cmp{grid-template-columns:minmax(0,1fr)}
+  }
 </style>
 <style>
   /* Twoje zdjęcie */
@@ -55,8 +69,17 @@
     <h2>Pokręć: rowerzysta na tle ulicy</h2>
     <div class="split">
       <div class="view">
-        <canvas id="cv" class="fit" data-fitvh="0.72" width="480" height="320" aria-label="Symulacja zdjęcia z ruchem"></canvas>
-        <p class="note" style="margin:0" id="viewNote">Podgląd to cały kadr a6300 zmniejszony do <span id="vw">480</span> px, więc 1 px podglądu to ok. <span id="vk">12,5</span> px zdjęcia. Symulacja zakłada idealne prowadzenie. W prawdziwym panningu nogi, koła i Twoje drżenie rąk w pionie dokładają własne rozmycie.</p>
+        <div id="pairCmp" class="cmp" style="--cols:2">
+          <figure id="figPan" class="sel" style="--c:var(--cmp1)">
+            <canvas id="cv" width="480" height="320" aria-label="Symulacja: panning, aparat prowadzi obiekt"></canvas>
+            <figcaption><b>A</b><span><strong>Panning</strong>: aparat jedzie za obiektem, rozmywa się tło</span></figcaption>
+          </figure>
+          <figure id="figStill" style="--c:var(--cmp2)">
+            <canvas id="cvStill" width="480" height="320" aria-label="Symulacja: aparat stoi, obiekt jedzie"></canvas>
+            <figcaption><b>B</b><span><strong>Aparat stoi</strong>: tło ostre, rozmywa się obiekt</span></figcaption>
+          </figure>
+        </div>
+        <p class="note" style="margin:0" id="viewNote">Oba podglądy mają te same suwaki: smuga jest tak samo długa, zmienia się tylko to, co się rozmywa. Każdy to cały kadr a6300 zmniejszony do <span id="vw">480</span> px, więc 1 px podglądu to ok. <span id="vk">12,5</span> px zdjęcia. Symulacja zakłada idealne prowadzenie. W prawdziwym panningu nogi, koła i Twoje drżenie rąk w pionie dokładają własne rozmycie.</p>
       </div>
       <div class="panel">
         <div class="row" role="group" aria-label="Tryb">
@@ -92,7 +115,7 @@
     </div>
   </section>
 
-  <section class="box">
+  <section class="box wide howto">
     <h2>Jak to zrobić na a6300 z Minoltą</h2>
     <ul>
       <li><b>Tryb S</b> z czasem 1/30–1/60 s na start, <b>Auto ISO</b>, przysłona sama się dobierze. W pełnym słońcu przy 1/30 s może zabraknąć domknięcia, wtedy pomaga filtr ND (więcej w <a href="36-duchy-dlugi-czas.html">lekcji 36</a>).</li>
@@ -278,29 +301,35 @@ const ss = N.$('#ss'), sp = N.$('#sp'), di = N.$('#di'), fl = N.$('#fl');
 ss.value = 15; sp.value = 20; di.value = 5; fl.value = 50;
 let pan = true, raf = 0;
 N.$('#vw').textContent = W; N.$('#vk').textContent = N.fmt(6000 / W, 1);
-const cv = N.$('#cv');
+const cv = N.$('#cv'), cvStill = N.$('#cvStill');
+
+// składa kadr do OUT: panning (obiekt stoi na matrycy, tło jedzie) albo aparat stoi (tło stoi, obiekt jedzie)
+function compose(panning, L) {
+  const o = OUT.d;
+  if (panning) {
+    for (let c = 0; c < 3; c++) hblur(BG[c], T[c], L);
+    for (let p = 0, i = 0; p < WP; p++, i += 3) {
+      const a = 1 - SA[p];
+      o[i] = SC[0][p] + a * T[0][p]; o[i + 1] = SC[1][p] + a * T[1][p]; o[i + 2] = SC[2][p] + a * T[2][p];
+    }
+  } else {
+    hblur(SA, T[3], L);
+    for (let c = 0; c < 3; c++) hblur(SC[c], T[c], L);
+    for (let p = 0, i = 0; p < WP; p++, i += 3) {
+      const a = 1 - T[3][p];
+      o[i] = T[0][p] + a * BG[0][p]; o[i + 1] = T[1][p] + a * BG[1][p]; o[i + 2] = T[2][p] + a * BG[2][p];
+    }
+  }
+}
 
 function render() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
     const t = 1 / SSD[+ss.value], v = +sp.value, d = +di.value, f = +fl.value;
     buildSprite(f, d);
-    const sm = smearPx(v, t, d, f), L = sm * VIEW, o = OUT.d;
-    if (pan) {                                  // obiekt stoi na matrycy, tło jedzie
-      for (let c = 0; c < 3; c++) hblur(BG[c], T[c], L);
-      for (let p = 0, i = 0; p < WP; p++, i += 3) {
-        const a = 1 - SA[p];
-        o[i] = SC[0][p] + a * T[0][p]; o[i + 1] = SC[1][p] + a * T[1][p]; o[i + 2] = SC[2][p] + a * T[2][p];
-      }
-    } else {                                    // tło stoi, obiekt jedzie
-      hblur(SA, T[3], L);
-      for (let c = 0; c < 3; c++) hblur(SC[c], T[c], L);
-      for (let p = 0, i = 0; p < WP; p++, i += 3) {
-        const a = 1 - T[3][p];
-        o[i] = T[0][p] + a * BG[0][p]; o[i + 1] = T[1][p] + a * BG[1][p]; o[i + 2] = T[2][p] + a * BG[2][p];
-      }
-    }
-    N.show(cv, OUT);
+    const sm = smearPx(v, t, d, f), L = sm * VIEW;
+    compose(true, L); N.show(cv, OUT);          // oba tryby naraz, obok siebie
+    compose(false, L); N.show(cvStill, OUT);
 
     N.$('#smLab').textContent = pan ? 'Smuga tła' : 'Smuga obiektu';
     N.$('#smPx').textContent = N.fmt(sm, 0) + ' px przy 24 MP (' + N.fmt(sm / 60, 1) + '% szerokości kadru)';
@@ -323,7 +352,14 @@ N.bind(ss, i => '1/' + SSD[i] + ' s', render);
 N.bind(sp, v => v + ' km/h', render);
 N.bind(di, v => N.fmt(v, 1) + ' m', render);
 N.bind(fl, v => v + ' mm', render);
-const setMode = p => { pan = p; N.$('#mPan').classList.toggle('on', p); N.$('#mStill').classList.toggle('on', !p); render(); };
+const setMode = p => {
+  pan = p; N.$('#mPan').classList.toggle('on', p); N.$('#mStill').classList.toggle('on', !p);
+  N.$('#figPan').classList.toggle('sel', p); N.$('#figStill').classList.toggle('sel', !p);
+  N.$('#pairCmp').classList.toggle('stillFirst', !p);   // wybrany tryb stoi pierwszy; odczyty obok dotyczą jego
+  render();
+};
+N.$('#figPan').onclick = () => setMode(true);
+N.$('#figStill').onclick = () => setMode(false);
 N.$('#mPan').onclick = () => setMode(true);
 N.$('#mStill').onclick = () => setMode(false);
 N.$$('[data-v]').forEach(b => b.onclick = () => { sp.value = b.dataset.v; sp.dispatchEvent(new Event('input')); });

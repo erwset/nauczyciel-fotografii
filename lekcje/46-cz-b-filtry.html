@@ -19,7 +19,7 @@
   .allf figure.sel{border-color:var(--accent)}
   .allf figcaption,.chans figcaption{font-size:.78rem;color:var(--muted);text-align:center;line-height:1.3}
   .allf figcaption b{color:var(--ink)}
-  .allf .sw{display:inline-block;vertical-align:-1px;margin-right:4px}
+  .allf .sw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid var(--line);vertical-align:-1px;margin-right:4px}
   .chans{grid-template-columns:repeat(6,minmax(0,1fr))}
   .chans .chNote{grid-column:span 3;margin:0;align-self:center}
   @media (max-width:899px),(orientation:portrait) and (max-width:1199px){
@@ -267,6 +267,7 @@ function setFilter(k) {
 
 function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
 function draw() {
+  updThumbs();
   if (!work.length) return;
   const w = weights(), sum = w[0] + w[1] + w[2];
   const panels = N.compareGrid(grid, work.length);
@@ -287,15 +288,35 @@ function draw() {
   N.$('#sumWarn').textContent = bad ? `⚠ ${sum > 100 ? 'jaśniej' : 'ciemniej'} o ${N.fmt(Math.abs(Math.log2(Math.max(sum, 1) / 100)), 1)} EV dla szarości${clipMax > 0.005 ? `, przepalone ${N.fmt(clipMax * 100, 1)}%` : ''}` : '';
 }
 
+/* miniatury: kolor + każdy filtr obok siebie (klik ustawia duży widok) i kanały R, G, B.
+   Liczone raz na zdjęcie, w małej rozdzielczości; przy zmianie filtra zmienia się tylko ramka zaznaczenia. */
+const allf = N.$('#allf'), TH = [{ k: 'color', name: 'kolor', sw: 'conic-gradient(#d23a2a,#e8c22a,#3f9a3a,#3a62d2,#d23a2a)' }].concat(FILTERS);
+TH.forEach((f) => {
+  const fig = document.createElement('figure'), c = document.createElement('canvas'), cap = document.createElement('figcaption');
+  fig.dataset.f = f.k; c.setAttribute('aria-label', f.k === 'color' ? 'Oryginał w kolorze' : 'Filtr ' + f.name);
+  cap.innerHTML = `<b><span class="sw" style="background:${f.sw}"></span>${f.name}</b>` + (f.ev ? `<br>+${N.fmt(f.ev, 1)} EV na filmie` : f.k === 'none' ? '<br>szarość jak dla oka' : '<br>oryginał');
+  fig.append(c, cap); allf.appendChild(fig);
+  fig.addEventListener('click', () => { if (f.k === 'color') setColor(true); else { setColor(false); setFilter(f.k); } });
+});
 function drawChannels() {
   const im = work[chIdx] || work[0]; if (!im) return;
-  const t = shrink(im, 240);
-  ['#cR', '#cG', '#cB'].forEach((id, c) => {
-    const cv = N.$(id); cv.width = t.w; cv.height = t.h;
-    const ctx = cv.getContext('2d'), out = ctx.createImageData(t.w, t.h), o = out.data;
-    for (let p = 0, j = 0; p < t.w * t.h; p++, j += 4) { const v = N.lin8(t.d[p * 3 + c]); o[j] = o[j + 1] = o[j + 2] = v; o[j + 3] = 255; }
-    ctx.putImageData(out, 0, 0);
-  });
+  const t = shrink(im, 320), n = t.w * t.h;
+  const put = (cv, fn) => {
+    cv.width = t.w; cv.height = t.h;
+    const ctx = cv.getContext('2d'), out = ctx.createImageData(t.w, t.h);
+    fn(out.data); ctx.putImageData(out, 0, 0);
+  };
+  ['#cR', '#cG', '#cB'].forEach((id, c) => put(N.$(id), (o) => { for (let p = 0, j = 0; p < n; p++, j += 4) { const v = N.lin8(t.d[p * 3 + c]); o[j] = o[j + 1] = o[j + 2] = v; o[j + 3] = 255; } }));
+  TH.forEach((f, i) => put(allf.children[i].firstChild, (o) => {
+    if (f.w) { monoMix(t, f.w, o); return; }
+    for (let p = 0, q = 0, j = 0; p < n; p++, q += 3, j += 4) { o[j] = N.lin8(t.d[q]); o[j + 1] = N.lin8(t.d[q + 1]); o[j + 2] = N.lin8(t.d[q + 2]); o[j + 3] = 255; }
+  }));
+  N.$('#allfH').textContent = `Wszystkie filtry obok siebie${work.length > 1 ? ' · zdjęcie ' + N.cmpLetter(chIdx) : ''} (kliknij, żeby powiększyć)`;
+}
+function updThumbs() { [...allf.children].forEach((fig) => fig.classList.toggle('sel', showColor ? fig.dataset.f === 'color' : fig.dataset.f === filt)); }
+function setColor(on) {
+  showColor = on; const b = N.$('#color');
+  b.classList.toggle('on', on); b.textContent = on ? 'Pokaż czerń i biel' : 'Pokaż kolor'; render();
 }
 wI.forEach((el) => N.bind(el, (v) => v + '%', () => {
   const w = weights(), f = FILTERS.find((x) => x.w.every((v, i) => v === w[i]));
@@ -303,7 +324,7 @@ wI.forEach((el) => N.bind(el, (v) => v + '%', () => {
   if (k !== filt) { filt = k; N.$$('#filters .btn').forEach((b) => b.classList.toggle('on', b.dataset.f === k)); N.$('#desc').textContent = f ? f.desc : 'Własny miks. Porównaj z presetami: który kanał ciągnie najmocniej, ten kolor jaśnieje.'; }
   render();
 }));
-N.$('#color').onclick = (e) => { showColor = !showColor; e.currentTarget.classList.toggle('on', showColor); e.currentTarget.textContent = showColor ? 'Pokaż czerń i biel' : 'Pokaż kolor'; render(); };
+N.$('#color').onclick = () => setColor(!showColor);
 N.$('#norm').onclick = () => {
   const w = weights(), s = w[0] + w[1] + w[2]; if (!s) return;
   const n = w.map((v) => Math.round(v * 100 / s)); n[1] += 100 - (n[0] + n[1] + n[2]);

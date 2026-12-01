@@ -17,6 +17,17 @@
   .zones div{background:var(--soft);border-radius:8px;padding:5px 2px}
   .zones b{display:block;font-size:1rem;color:var(--ink);font-variant-numeric:tabular-nums}
   #cur{min-height:3.2em}
+  /* presety jako małe wielokrotności: rząd miniatur na zdjęcie */
+  .pstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 8px}
+  @media (max-width:700px){.pstrip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .pstrip button{all:unset;box-sizing:border-box;display:grid;gap:3px;align-content:start;min-width:0;cursor:pointer;padding:3px;border:2px solid transparent;border-radius:9px}
+  .pstrip button:hover{border-color:var(--line)}
+  .pstrip button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .pstrip button.on{border-color:var(--accent)}
+  .pstrip canvas{width:100%;height:auto;display:block;border-radius:5px;background:#000}
+  .pstrip span{font-size:.76rem;color:var(--muted);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pstrip .rowlab{grid-column:1/-1;font-size:.8rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+  .pstrip .rowlab i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c)}
 </style>
 </head>
 <body>
@@ -41,7 +52,9 @@
     <div class="split curve">
       <div class="view">
         <div id="picker"></div>
+        <div class="pstrip" id="pstrip" aria-label="Presety krzywych na Twoich zdjęciach"></div>
         <div id="grid"></div>
+        <p class="note" style="margin:0">Miniatury u góry: każde zdjęcie po każdym presecie, obok siebie. Kliknij miniaturę, żeby załadować preset do edytora i do dużego podglądu.</p>
         <p class="note" style="margin:0">Histogram pod zdjęciem: <span style="opacity:.6">szary</span> przed krzywą, kolorowy po krzywej. Stromy odcinek rozsuwa słupki, płaski je zgniata.</p>
         <p class="note" style="margin:0">Kliknij albo tapnij w wykres, żeby dodać punkt (do 12 na kanał). Przeciągnij, żeby przesunąć. Kliknij dwa razy w punkt, żeby go usunąć. Pod krzywą jest histogram obrazu przed krzywą, tak jak w Photoshopie i Camera Raw. Wczytaj 2–3 zdjęcia, a ta sama krzywa zadziała na wszystkie naraz; ich histogramy pojawią się pod krzywą w kolorach liter A, B, C.</p>
       </div>
@@ -256,6 +269,7 @@ function render() {
   raf = requestAnimationFrame(() => {
     drawEditor(); drawZones();
     if (!items.length) return;
+    drawStrip();
     // tablice końcowe liczone raz dla wszystkich zdjęć: najpierw krzywa RGB, potem kanałowa
     const T = [new Uint8Array(256), new Uint8Array(256), new Uint8Array(256)];
     for (let k = 0; k < 256; k++) { const v = luts.rgb[k]; T[0][k] = luts.r[v]; T[1][k] = luts.g[v]; T[2][k] = luts.b[v]; }
@@ -282,6 +296,62 @@ function render() {
     });
     drawYours();
   });
+}
+
+/* ---------- presety jako miniatury: rząd na zdjęcie, kolumna na preset ---------- */
+const pstrip = N.$('#pstrip');
+let activePreset = null, stripKey = '';
+function presetTables(p) {   // jak w render(): najpierw krzywa RGB, potem kanałowa
+  const L = {}; for (const c of CH) L[c] = curveLUT(makeSpline(p[c] || ID()));
+  const T = [new Uint8Array(256), new Uint8Array(256), new Uint8Array(256)];
+  for (let k = 0; k < 256; k++) { const v = L.rgb[k]; T[0][k] = L.r[v]; T[1][k] = L.g[v]; T[2][k] = L.b[v]; }
+  return T;
+}
+const PT = {}; for (const name in PRESETS) PT[name] = presetTables(PRESETS[name]);
+function shrink8(it, tw) {   // zmniejszony obraz 8-bit (średnia z bloków), cache na zdjęciu
+  if (it.W <= tw) return { w: it.W, h: it.H, d: it.src8 };
+  it.small = it.small || {};
+  if (it.small[tw]) return it.small[tw];
+  const th = Math.max(1, Math.round(it.H * tw / it.W)), d = new Uint8ClampedArray(tw * th * 3), sx = it.W / tw, sy = it.H / th;
+  for (let y = 0; y < th; y++) {
+    const y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+    for (let x = 0; x < tw; x++) {
+      const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx));
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * it.W + xx) * 3; r += it.src8[i]; g += it.src8[i + 1]; b += it.src8[i + 2]; n++; }
+      const o = (y * tw + x) * 3; d[o] = r / n; d[o + 1] = g / n; d[o + 2] = b / n;
+    }
+  }
+  return (it.small[tw] = { w: tw, h: th, d });
+}
+function drawStrip() {
+  const cols = (pstrip.clientWidth || 600) < 520 ? 3 : 6;
+  const tw = Math.round(N.clamp((pstrip.clientWidth || 600) / cols * Math.min(1.5, window.devicePixelRatio || 1), 100, 360) / 20) * 20;
+  const key = items.map((it) => it.name + it.W).join('|') + '/' + tw;
+  if (key !== stripKey) {
+    stripKey = key; pstrip.innerHTML = '';
+    items.forEach((it, k) => {
+      if (items.length > 1) {
+        const lab = document.createElement('div'), i = document.createElement('i'), sp = document.createElement('span');
+        lab.className = 'rowlab'; lab.style.setProperty('--c', N.cmpColor(k));
+        i.textContent = N.cmpLetter(k); sp.textContent = (it.name || '').slice(0, 60);
+        lab.append(i, sp); pstrip.appendChild(lab);
+      }
+      const sm = shrink8(it, tw);
+      for (const name in PRESETS) {
+        const b = document.createElement('button'), cv = document.createElement('canvas'), sp = document.createElement('span');
+        b.type = 'button'; b.dataset.p = name; b.title = name; sp.textContent = name;
+        cv.width = sm.w; cv.height = sm.h;
+        const ctx = cv.getContext('2d'), out = ctx.createImageData(sm.w, sm.h), o = out.data, T = PT[name], d = sm.d;
+        for (let i = 0, j = 0; i < d.length; i += 3, j += 4) { o[j] = T[0][d[i]]; o[j + 1] = T[1][d[i + 1]]; o[j + 2] = T[2][d[i + 2]]; o[j + 3] = 255; }
+        ctx.putImageData(out, 0, 0);
+        cv.setAttribute('aria-label', `${name}${items.length > 1 ? ', zdjęcie ' + N.cmpLetter(k) : ''}`);
+        b.append(cv, sp); b.onclick = () => applyPreset(name);
+        pstrip.appendChild(b);
+      }
+    });
+  }
+  N.$$('button', pstrip).forEach((b) => b.classList.toggle('on', b.dataset.p === activePreset));
 }
 
 const CHCOL = () => ({ rgb: N.css('--ink'), r: '#e5484d', g: '#30a46c', b: '#3e7bfa' });
@@ -436,14 +506,14 @@ ed.addEventListener('pointerdown', (e) => {
   const now = performance.now();
   if (bd <= R && best === lastTap.i && now - lastTap.t < 380) {   // drugie kliknięcie w ten sam punkt = usuń
     lastTap = { t: 0, i: -1 };
-    if (best > 0 && best < pts.length - 1) { pts.splice(best, 1); drag = -1; rebuild(); render(); }
+    if (best > 0 && best < pts.length - 1) { pts.splice(best, 1); drag = -1; markPreset(null); rebuild(); render(); }
     return;
   }
   if (bd > R) {   // nowy punkt: na krzywej, jeśli kliknięto blisko niej, inaczej tam, gdzie kliknięto
     const cx = N.clamp(x), fy = N.clamp(splines[ch](cx));
     if (pts.length >= 12 || cx <= pts[0][0] + 0.01 || cx >= pts[pts.length - 1][0] - 0.01 || pts.some((p) => Math.abs(p[0] - cx) < 0.01)) { lastTap = { t: 0, i: -1 }; cursor = cx; render(); return; }
     const ny = Math.abs(N.clamp(y) - fy) * PW < 24 ? fy : N.clamp(y);
-    pts.push([cx, ny]); pts.sort((a, b) => a[0] - b[0]);
+    pts.push([cx, ny]); pts.sort((a, b) => a[0] - b[0]); markPreset(null);
     best = pts.findIndex((p) => p[0] === cx);
     rebuild();
   }
@@ -455,7 +525,7 @@ ed.addEventListener('pointermove', (e) => {
   const [x, y] = pos(e);
   if (drag >= 0) {
     const pts = curves[ch], lo = drag > 0 ? pts[drag - 1][0] + 0.01 : 0, hi = drag < pts.length - 1 ? pts[drag + 1][0] - 0.01 : 1;
-    pts[drag] = [N.clamp(x, lo, hi), N.clamp(y)];
+    pts[drag] = [N.clamp(x, lo, hi), N.clamp(y)]; if (activePreset) markPreset(null);
     cursor = pts[drag][0]; rebuild(); render();
   } else if (e.pointerType === 'mouse') { cursor = N.clamp(x); render(); }
 });
@@ -468,18 +538,24 @@ ed.addEventListener('pointerleave', () => { if (drag < 0 && cursor !== null) { c
 N.$$('[data-ch]').forEach((b) => (b.onclick = () => {
   ch = b.dataset.ch; N.$$('[data-ch]').forEach((x) => x.classList.toggle('on', x === b)); render();
 }));
-N.$('#resetCh').onclick = () => { curves[ch] = ID(); rebuild(); render(); };
+N.$('#resetCh').onclick = () => { curves[ch] = ID(); markPreset(null); rebuild(); render(); };
 const pr = N.$('#presets');
+function markPreset(name) {
+  activePreset = name;
+  N.$$('#presets .btn').forEach((x) => x.classList.toggle('on', x.dataset.p === name));
+  N.$$('button', pstrip).forEach((x) => x.classList.toggle('on', x.dataset.p === name));
+}
+function applyPreset(name) {
+  const p = PRESETS[name];
+  for (const c of CH) curves[c] = (p[c] || ID()).map((q) => q.slice());
+  markPreset(name);
+  const first = CH.find((c) => p[c]) || 'rgb';   // pokaż kanał, w którym preset coś zmienia
+  N.$(`[data-ch="${first}"]`).click();
+  rebuild(); render();
+}
 for (const name in PRESETS) {
-  const b = document.createElement('button'); b.className = 'btn'; b.textContent = name;
-  b.onclick = () => {
-    const p = PRESETS[name];
-    for (const c of CH) curves[c] = (p[c] || ID()).map((q) => q.slice());
-    N.$$('#presets .btn').forEach((x) => x.classList.toggle('on', x === b));
-    const first = CH.find((c) => p[c]) || 'rgb';   // pokaż kanał, w którym preset coś zmienia
-    N.$(`[data-ch="${first}"]`).click();
-    rebuild(); render();
-  };
+  const b = document.createElement('button'); b.className = 'btn'; b.textContent = name; b.dataset.p = name;
+  b.onclick = () => applyPreset(name);
   pr.appendChild(b);
 }
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}

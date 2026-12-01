@@ -14,6 +14,17 @@
   @media (max-width:899px), (orientation:portrait) and (max-width:1199px){ .nd .split > .panel{order:-1} }
   .ndres .big{font-size:1.05rem}
   table.ladder tr.best td,table.ladder tr.best th{background:color-mix(in srgb,var(--ok) 16%,var(--card));font-weight:650}
+  /* krótki i długi czas, średnia i mediana: cztery podglądy naraz (2 × 2) */
+  #ghostCmp figure{cursor:pointer}
+  #ghostCmp figure.sel canvas{outline:3px solid var(--accent);outline-offset:2px}
+  #ghostCmp figcaption{font-size:.86rem}
+  #ghostCmp figcaption span{white-space:normal}
+  @media (max-width:560px){ #ghostCmp.cmp{grid-template-columns:minmax(0,1fr)} }
+  /* "Średnia a mediana": na szerokim ekranie tekst w kolumnach */
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
+    .avgMed .cols{columns:2 380px;column-gap:32px}
+    .avgMed .cols p{break-inside:avoid}
+  }
 </style>
 <style>
   /* Twoje zdjęcie */
@@ -56,9 +67,27 @@
     <h2>Pokręć: ulica z jedną osobą, która stoi</h2>
     <div class="split">
       <div class="view">
-        <canvas id="cv" class="fit" data-fitvh="0.72" width="480" height="270" aria-label="Symulacja długiego naświetlania ulicy"></canvas>
+        <div id="ghostCmp" class="cmp" style="--cols:2">
+          <figure data-m="short" style="--c:var(--cmp3)">
+            <canvas id="cvShort" width="480" height="270" aria-label="Jedno krótkie zdjęcie 1/250 s"></canvas>
+            <figcaption><b>A</b><span><strong>Krótki czas 1/250 s</strong>: jedno zdjęcie, ruch zamrożony</span></figcaption>
+          </figure>
+          <figure data-m="long" class="sel" style="--c:var(--cmp1)">
+            <canvas id="cv" width="480" height="270" aria-label="Symulacja długiego naświetlania ulicy"></canvas>
+            <figcaption><b>B</b><span><strong>Długi czas <span id="capLong">1/5</span></strong>: jedno zdjęcie, przechodnie jako duchy</span></figcaption>
+          </figure>
+          <figure data-m="avg" style="--c:var(--cmp2)">
+            <canvas id="cvAvg" width="480" height="270" aria-label="Średnia z 15 zdjęć"></canvas>
+            <figcaption><b>C</b><span><strong>Średnia z 15 zdjęć</strong>: każdy przechodzień zostaje bladym duchem</span></figcaption>
+          </figure>
+          <figure data-m="med" style="--c:var(--cmp2)">
+            <canvas id="cvMed" width="480" height="270" aria-label="Mediana z 15 zdjęć"></canvas>
+            <figcaption><b>D</b><span><strong>Mediana z 15 zdjęć</strong>: przechodnie znikają</span></figcaption>
+          </figure>
+        </div>
       </div>
       <div class="panel">
+        <p class="note" style="margin:0">Cztery wersje tej samej sceny naraz. Suwak zmienia długi czas (B). Wybierz wersję przyciskiem albo kliknięciem, żeby zobaczyć jej odczyty.</p>
         <div class="row" role="group" aria-label="Tryb">
           <button class="btn on" id="mLong">Jedno zdjęcie, długi czas</button>
           <button class="btn" id="mAvg">Średnia z 15 zdjęć</button>
@@ -73,11 +102,13 @@
     </div>
   </section>
 
-  <section class="box">
+  <section class="box wide avgMed">
     <h2>Średnia a mediana</h2>
+    <div class="cols">
     <p>Robisz ze statywu 15 zdjęć co kilka sekund. W każdym punkcie kadru masz 15 wartości jasności. Przez większość z nich widać tam bruk albo ścianę, a przez jedną czy dwie kogoś, kto akurat przechodził.</p>
     <p><b>Średnia</b> dodaje wszystkie 15 i dzieli przez 15, więc przechodzień wnosi swoje 1/15 i zostaje jako blady duch. To ten sam miks co długi czas, tylko z 15 chwil zamiast tysiąca.</p>
     <p><b>Mediana</b> ustawia 15 wartości od najciemniejszej do najjaśniejszej i bierze środkową, ósmą. Przechodzień jest wartością skrajną, ląduje na jednym z końców kolejki i w ogóle nie trafia do wyniku. Dopóki ktoś zasłania dany punkt na mniej niż połowie zdjęć, mediana go usuwa. Osoba, która stała przez wszystkie 15 zdjęć, zostaje.</p>
+    </div>
     <p class="note">W Photoshopie 2021: File → Scripts → Load Files into Stack, zaznacz „Attempt to Automatically Align Source Images” i „Create Smart Object after Loading Layers”, potem Layer → Smart Objects → Stack Mode → Median. Na a6300 fotografuj w trybie M ze stałą przysłoną, czasem, ISO, balansem bieli i ręczną ostrością, żeby klatki różniły się tylko ludźmi.</p>
   </section>
 
@@ -329,22 +360,30 @@ function buildStack() {
 
 const cv = N.$('#cv'), ssIn = N.$('#ss'), ro = N.$('#ro');
 let mode = 'long', raf = 0;
+// stałe podglądy obok długiego czasu: krótkie zdjęcie (raz) oraz średnia i mediana (raz, po pierwszym rysowaniu)
+longExposure(ssT(0)); N.show(N.$('#cvShort'), OUT);
+setTimeout(() => {
+  const st = buildStack();
+  OUT.d.set(st.avg); N.show(N.$('#cvAvg'), OUT);
+  OUT.d.set(st.med); N.show(N.$('#cvMed'), OUT);
+  render();                                        // OUT wraca do długiego czasu
+}, 40);
 function render() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
+    const T = ssT(+ssIn.value), K = longExposure(T);
+    N.show(cv, OUT);
+    N.$('#capLong').textContent = SSL[+ssIn.value] + (+ssIn.value < 19 ? ' s' : '');
     if (mode === 'long') {
-      const T = ssT(+ssIn.value), K = longExposure(T);
-      N.show(cv, OUT);
       const travel = 1.4 * PPM * T, body = 0.45 * PPM;                 // typowy przechodzień
       const op = travel <= body ? 100 : body / travel * 100;
       ro.innerHTML = `<span>Przechodzień (1,4 m/s) przesuwa się o <b>${N.fmt(1.4 * T * 100, 0)} cm</b></span>` +
         `<span>Krycie w środku sylwetki: <b>ok. ${N.fmt(op, 0)}%</b>${op >= 99 ? ' (rozmazany, jeszcze nie duch)' : ''}</span>` +
         `<span>Klatek pośrednich w symulacji: <b>${K}</b></span>` +
         (T > 1 / 30 ? '<span class="warn">z ręki nie utrzymasz, potrzebny statyw</span>' : '');
+    } else if (mode === 'short') {
+      ro.innerHTML = '<span>Jedno zdjęcie <b>1/250 s</b>: przechodzień przesuwa się o niecały centymetr, więc wszyscy są ostrzy. Tak wygląda każda z 15 klatek, z których powstają C i D.</span>';
     } else {
-      const st = buildStack();
-      OUT.d.set(mode === 'avg' ? st.avg : st.med);
-      N.show(cv, OUT);
       ro.innerHTML = mode === 'avg'
         ? '<span>15 zdjęć po 1/250 s co 2 s, <b>średnia</b>: każdy przechodzień zostaje jako duch o kryciu ok. 1/15 (7%) w każdym miejscu, przez które przeszedł.</span>'
         : '<span>15 zdjęć po 1/250 s co 2 s, <b>mediana</b>: przechodnie znikają, bo w każdym punkcie są tylko na nielicznych zdjęciach. Stojąca osoba zostaje.</span>';
@@ -354,8 +393,10 @@ function render() {
 const setMode = m => {
   mode = m;
   N.$('#mLong').classList.toggle('on', m === 'long'); N.$('#mAvg').classList.toggle('on', m === 'avg'); N.$('#mMed').classList.toggle('on', m === 'med');
-  if (m !== 'long') { ro.innerHTML = '<span>Liczę 15 zdjęć…</span>'; setTimeout(render, 30); } else render();
+  N.$$('#ghostCmp figure').forEach(fg => fg.classList.toggle('sel', fg.dataset.m === m));
+  render();
 };
+N.$$('#ghostCmp figure').forEach(fg => fg.onclick = () => setMode(fg.dataset.m));
 N.$('#mLong').onclick = () => setMode('long');
 N.$('#mAvg').onclick = () => setMode('avg');
 N.$('#mMed').onclick = () => setMode('med');

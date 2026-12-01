@@ -20,9 +20,21 @@
   #grid.one .pread{grid-area:rd;align-self:start}
   #grid.one .scopes{grid-area:sc}
   #grid.one .scopehead:first-child{margin-top:0}
+  /* "Wszystkie trzy": Luma, RGB nałożone i RGB Parade jednocześnie.
+     Jedno zdjęcie: obraz + histogram u góry, trzy waveformy w rzędzie pod spodem.
+     2–3 zdjęcia: panele zdjęć w rzędzie, w każdym trzy waveformy jeden pod drugim (wiersze = tryby). */
+  .wfs{display:grid;gap:4px 12px}
+  #grid.one.all figure{grid-template-areas:"img hb" "cap hb" "rd hb" "wfs wfs";grid-template-rows:auto auto 1fr auto}
+  #grid.one.all .scopes{display:contents}
+  #grid.one.all .hb{grid-area:hb}
+  #grid.one.all .wfs{grid-area:wfs;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px}
   @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
     #grid.one figure{grid-template-columns:minmax(0,1fr);grid-template-areas:"img" "cap" "rd" "sc"}
+    #grid.one.all figure{grid-template-areas:"img" "cap" "rd" "hb" "wfs";grid-template-rows:none}
+    #grid.one.all .wfs{grid-template-columns:minmax(0,1fr)}
   }
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:24px}
+  #yours.wide > :not(.yp){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -64,6 +76,7 @@
         </div>
         <h3>Waveform</h3>
         <div class="row modes" id="modes">
+          <button class="btn" data-m="all">Wszystkie trzy obok siebie</button>
           <button class="btn on" data-m="luma">Luma</button>
           <button class="btn" data-m="over">RGB nałożone</button>
           <button class="btn" data-m="parade">RGB Parade</button>
@@ -145,15 +158,17 @@ przepalone = h[255] / liczba pikseli
 N.initLesson(24);
 
 // ==PURE==
-/* liniowe RGB obrazu -> bajty po ekspozycji i kontraście, histogramy i waveform.
-   mode: 'luma' | 'over' | 'parade'. Zwraca liczniki; obraz wynikowy w out (RGBA). */
-function analyze(im, mult, k, mode, WW, out) {
+/* liniowe RGB obrazu -> bajty po ekspozycji i kontraście, histogramy i waveformy.
+   modes: lista z 'luma' | 'over' | 'parade' (liczone w jednym przebiegu). Zwraca liczniki; obraz wynikowy w out (RGBA). */
+function analyze(im, mult, k, modes, WW, out) {
   const w = im.w, h = im.h, d = im.d, n = w * h;
   const ct = new Uint8Array(256);   // kontrast wokół środka skali, na wartościach 8-bitowych
   for (let v = 0; v < 256; v++) ct[v] = Math.max(0, Math.min(255, Math.round(127.5 + (v - 127.5) * k)));
   const hL = new Uint32Array(256), hR = new Uint32Array(256), hG = new Uint32Array(256), hB = new Uint32Array(256);
-  const chans = mode === 'luma' ? 1 : 3, wf = new Uint32Array(WW * 256 * chans);
-  const pw = mode === 'parade' ? Math.floor((WW - 8) / 3) : WW;   // szerokość jednego panelu (Parade: 3 panele + 2 odstępy po 4 px)
+  const pwP = Math.floor((WW - 8) / 3);   // szerokość jednego panelu Parade: 3 panele + 2 odstępy po 4 px
+  const wfL = modes.includes('luma') ? new Uint32Array(WW * 256) : null;
+  const wfO = modes.includes('over') ? new Uint32Array(WW * 256 * 3) : null;
+  const wfP = modes.includes('parade') ? new Uint32Array(pwP * 256 * 3) : null;
   let hi = 0, lo = 0, sum = 0;
   for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
     const R = ct[N.lin8(d[i] * mult)], G = ct[N.lin8(d[i + 1] * mult)], B = ct[N.lin8(d[i + 2] * mult)];
@@ -162,18 +177,25 @@ function analyze(im, mult, k, mode, WW, out) {
     hL[Y]++; hR[R]++; hG[G]++; hB[B]++; sum += Y;
     if (R === 255 || G === 255 || B === 255) hi++;
     if (R === 0 || G === 0 || B === 0) lo++;
-    const col = Math.min(pw - 1, Math.floor((p % w) * pw / w));
-    if (chans === 1) wf[col * 256 + Y]++;
-    else { const b = col * 256 * 3; wf[b + R * 3]++; wf[b + G * 3 + 1]++; wf[b + B * 3 + 2]++; }
+    const x = p % w, col = Math.min(WW - 1, Math.floor(x * WW / w));
+    if (wfL) wfL[col * 256 + Y]++;
+    if (wfO) { const b = col * 256 * 3; wfO[b + R * 3]++; wfO[b + G * 3 + 1]++; wfO[b + B * 3 + 2]++; }
+    if (wfP) { const b = Math.min(pwP - 1, Math.floor(x * pwP / w)) * 256 * 3; wfP[b + R * 3]++; wfP[b + G * 3 + 1]++; wfP[b + B * 3 + 2]++; }
   }
-  return { hL, hR, hG, hB, wf, pw, chans, hi: hi / n, lo: lo / n, avg: sum / n / 255, perCol: h * w / pw };
+  const W = {};
+  if (wfL) W.luma = { wf: wfL, pw: WW, chans: 1, perCol: n / WW };
+  if (wfO) W.over = { wf: wfO, pw: WW, chans: 3, perCol: n / WW };
+  if (wfP) W.parade = { wf: wfP, pw: pwP, chans: 3, perCol: n / pwP };
+  return { hL, hR, hG, hB, W, hi: hi / n, lo: lo / n, avg: sum / n / 255, h };
 }
 // ==/PURE==
 
 let WW = 480;   // szerokość waveformu w pikselach: 480 przy jednym zdjęciu, 360 przy 2–3 (wyższy w kolumnie)
 const WH = 272, TOP = 8;   // waveform: 256 wierszy jasności + margines
 const grid = N.$('#grid'), evInp = N.$('#ev'), conInp = N.$('#con'), tgtSel = N.$('#tgt');
-let items = [], mode = 'luma', warn = false, selF = null, tgt = 'all', raf = 0;
+const WIDE = () => (window.innerWidth || 0) >= 1200 && (window.innerWidth || 0) > (window.innerHeight || 0);
+const MODES = ['luma', 'over', 'parade'], MNAME = { luma: 'Luma', over: 'RGB nałożone', parade: 'RGB Parade' };
+let items = [], mode = WIDE() ? 'all' : 'luma', warn = false, selF = null, tgt = 'all', raf = 0;
 const esc = (t) => String(t).replace(/[<>&"]/g, (ch) => '&#' + ch.charCodeAt(0) + ';');
 const fmtEv = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + N.fmt(Math.abs(v), 1) + ' EV';
 const fmtCon = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
@@ -183,6 +205,7 @@ N.multiPicker(N.$('#pick'), (list) => {
   items = list.map((im) => ({ im, ev: +evInp.value, con: +conInp.value, dirty: true }));
   WW = list.length === 1 ? 480 : 360;
   grid.classList.toggle('one', list.length === 1);
+  grid.classList.toggle('all', mode === 'all');
   selF = null;
   const k = items.length;
   N.$('#tgtRow').hidden = k < 2;
@@ -202,10 +225,14 @@ function syncSliders() {   // suwaki pokazują ustawienia wybranego zdjęcia (al
 tgtSel.addEventListener('change', () => { tgt = tgtSel.value === 'all' ? 'all' : +tgtSel.value; syncSliders(); });
 N.bind(evInp, fmtEv, (v) => { targets().forEach((it) => { it.ev = v; it.dirty = true; }); render(); });
 N.bind(conInp, fmtCon, (v) => { targets().forEach((it) => { it.con = v; it.dirty = true; }); render(); });
-N.$$('#modes .btn').forEach((b) => b.addEventListener('click', () => {
-  N.$$('#modes .btn').forEach((x) => x.classList.toggle('on', x === b)); mode = b.dataset.m;
-  items.forEach((it) => (it.dirty = true)); render();
-}));
+N.$$('#modes .btn').forEach((b) => {
+  b.classList.toggle('on', b.dataset.m === mode);
+  b.addEventListener('click', () => {
+    N.$$('#modes .btn').forEach((x) => x.classList.toggle('on', x === b)); mode = b.dataset.m;
+    grid.classList.toggle('all', mode === 'all');
+    items.forEach((it) => (it.dirty = true)); render();
+  });
+});
 N.$('#warnBtn').onclick = (e) => { warn = !warn; e.currentTarget.classList.toggle('on', warn); render(); };
 N.$('#resetBtn').onclick = () => { for (const el of [evInp, conInp]) { el.value = 0; el.dispatchEvent(new Event('input')); } };
 
@@ -213,18 +240,23 @@ N.$('#resetBtn').onclick = () => { for (const el of [evInp, conInp]) { el.value 
 function addScopes(fig, i) {
   fig.insertAdjacentHTML('beforeend',
     '<div class="pread"><span>Przepalone <b data-k="hi">0%</b></span><span>Cienie <b data-k="lo">0%</b></span><span>Średnio <b data-k="avg">0%</b></span></div>' +
-    '<div class="scopes"><div class="scopehead"><span>Histogram</span><span class="note">czerń ← → biel</span></div><canvas class="hist" aria-label="Histogram"></canvas>' +
-    '<div class="scopehead"><span>Waveform</span><span class="note">lewo–prawo jak w kadrze</span></div><canvas class="wf" aria-label="Waveform"></canvas></div>');
-  const img = fig.querySelector('canvas'), wf = fig.querySelector('canvas.wf');
-  img.classList.add('scope'); wf.classList.add('scope');
+    '<div class="scopes"><div class="hb"><div class="scopehead"><span>Histogram</span><span class="note">czerń ← → biel</span></div><canvas class="hist" aria-label="Histogram"></canvas></div>' +
+    '<div class="wfs">' + MODES.map((m) => `<div class="wfb" data-m="${m}"><div class="scopehead"><span>Waveform: ${MNAME[m]}</span><span class="note">lewo–prawo jak w kadrze</span></div>` +
+      `<canvas class="wf" data-m="${m}" aria-label="Waveform ${MNAME[m]}"></canvas></div>`).join('') + '</div></div>');
+  const img = fig.querySelector('canvas');
+  img.classList.add('scope');
   track(img, (fx) => fx);
-  track(wf, (fx) => {   // pozycja na waveformie -> ułamek szerokości kadru
-    const it = items[i]; if (!it || !it.A) return null;
-    const px = fx * WW, pw = it.A.pw, gap = mode === 'parade' ? 4 : 0;
-    const c = mode === 'parade' ? Math.min(2, Math.floor(px / (pw + gap))) : 0;
-    return N.clamp(px - c * (pw + gap), 0, pw - 1) / pw;
+  fig.querySelectorAll('canvas.wf').forEach((wf) => {
+    const m = wf.dataset.m; wf.classList.add('scope');
+    track(wf, (fx) => {   // pozycja na waveformie -> ułamek szerokości kadru
+      const it = items[i], A = it && it.A && it.A.W[m]; if (!A) return null;
+      const px = fx * WW, pw = A.pw, gap = m === 'parade' ? 4 : 0;
+      const c = m === 'parade' ? Math.min(2, Math.floor(px / (pw + gap))) : 0;
+      return N.clamp(px - c * (pw + gap), 0, pw - 1) / pw;
+    });
   });
 }
+const shownModes = () => (mode === 'all' ? MODES : [mode]);
 
 function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(renderNow); }
 function renderNow() {
@@ -238,7 +270,7 @@ function renderNow() {
     if (it.dirty || !it.data || P.canvas.width !== im.w || P.canvas.height !== im.h) {
       P.canvas.width = im.w; P.canvas.height = im.h; N.fit(P.canvas, 0.62);
       it.data = P.canvas.getContext('2d').createImageData(im.w, im.h);
-      it.A = analyze(im, Math.pow(2, it.ev), Math.pow(2, it.con / 100), mode, WW, it.data.data);
+      it.A = analyze(im, Math.pow(2, it.ev), Math.pow(2, it.con / 100), shownModes(), WW, it.data.data);
       it.dirty = false;
       const q = (k) => P.fig.querySelector(`[data-k="${k}"]`);
       q('hi').textContent = N.fmt(it.A.hi * 100, 1) + '%';
@@ -247,9 +279,15 @@ function renderNow() {
       drawHist(P.fig.querySelector('canvas.hist'), it.A);
     }
     drawImage(P.canvas, it);
-    drawWave(P.fig.querySelector('canvas.wf'), it);
+    P.fig.querySelectorAll('.wfb').forEach((b) => {
+      const m = b.dataset.m, on = !!it.A.W[m]; b.hidden = !on;
+      if (on) drawWave(b.querySelector('canvas.wf'), it, m);
+    });
   });
-  if (anyDirty) N.yourPhoto(N.$('#yours'), items.map((it) => it.im), yourLines);
+  if (anyDirty) {
+    N.yourPhoto(N.$('#yours'), items.map((it) => it.im), yourLines);
+    N.$('#yours').classList.toggle('wide', items.filter((it) => !it.im.isScene).length > 1);
+  }
 }
 
 /* ---------- „Na Twoim zdjęciu” ---------- */
@@ -326,8 +364,8 @@ function drawHist(cv, A) {
   tri(W - 4, -1, A.hR[255], A.hG[255], A.hB[255]);
 }
 
-function drawWave(cv, it) {
-  const A = it.A, im = it.im;
+function drawWave(cv, it, m) {
+  const A = it.A.W[m], im = it.im, mode = m;
   if (cv.width !== WW || cv.height !== WH) { cv.width = WW; cv.height = WH; }
   const ctx = cv.getContext('2d'), id = ctx.createImageData(WW, WH), o = id.data;
   for (let j = 3; j < o.length; j += 4) o[j] = 255;
