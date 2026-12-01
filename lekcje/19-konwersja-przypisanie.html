@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konwersja a przypisanie</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .v4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .v4 figure,.under figure,.frow figure{margin:0;min-width:0;display:grid;gap:4px;align-content:start}
+  .v4 figcaption,.under figcaption,.frow figcaption{font-size:.8rem;color:var(--muted);line-height:1.35}
+  .v4 figcaption b,.under figcaption b,.frow figcaption b{color:var(--ink)}
+  .v4 canvas{cursor:crosshair;touch-action:pan-y}
+  .under{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+  .tag2{display:inline-block;font-size:.72rem;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px;color:var(--bg);background:var(--c)}
+  table.num{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+  table.num th,table.num td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:middle}
+  table.num th{color:var(--muted);font-weight:600;font-size:.78rem}
+  table.num td.sw{width:34px;padding:2px}
+  table.num td.sw i{display:block;height:22px;border-radius:5px;border:1px solid var(--line)}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--muted);align-items:center}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .scr{font-size:.85rem;border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:var(--soft)}
+  /* Twoje pliki */
+  .ftable{overflow-x:auto}
+  table.meta{border-collapse:collapse;width:100%;font-size:.86rem;table-layout:fixed}
+  table.meta th,table.meta td{border:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+  table.meta th{background:var(--soft);width:150px;font-weight:600}
+  table.meta thead th{background:transparent;border-top:3px solid var(--c,var(--line))}
+  table.meta td.ok{color:var(--ok)} table.meta td.bad{color:var(--bad)}
+  .frows{display:grid;gap:12px;margin-top:12px}
+  .frow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border-left:3px solid var(--c);padding-left:8px}
+  .frow .rl{grid-column:1/-1;font-size:.82rem;color:var(--muted);display:flex;gap:6px;align-items:center;min-width:0}
+  .frow .rl b{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c)}
+  .frow .rl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:24px}
+  #yours.wide > :not(.yp){grid-column:1/-1}
+  .how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ol,.how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  .cmp2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cmp2 > div{background:var(--soft);border-radius:10px;padding:10px 12px}
+  .cmp2 h3{margin:0 0 4px;font-size:.95rem}
+  @media (max-width:1199px){.v4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+    .under,.how3,.cmp2{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){.frow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Konwersja a przypisanie profilu</h1>
+  <p class="lead">Plik to tylko liczby. Profil ICC mówi, jakie kolory te liczby znaczą. <b>Przypisanie</b> zmienia znaczenie liczb, więc kolor na ekranie się zmienia. <b>Konwersja</b> zmienia liczby tak, żeby kolor się nie zmienił.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Bo Twój telefon zapisuje w P3, a Windows nie ma profilu P3</h2>
+    <p>JPG z S23+ ma osadzony profil Display P3 („DCI-P3 D65 Gamut with sRGB Transfer”). Photoshop go przeczyta, bo profil siedzi w pliku. Ale jeśli po drodze ktoś go wytnie (komunikator, stary program, zła opcja eksportu), liczby zostaną te same, a każdy program uzna je za sRGB. Zdjęcie zrobi się blade, choć nikt nic nie „zepsuł” w kolorach.</p>
+    <p>Odwrotnie też się da: plik sRGB oznaczony jako P3 wygląda przesycony. W Photoshopie te dwa przyciski stoją obok siebie w menu Edit (Assign Profile i Convert to Profile), a robią przeciwne rzeczy. Ta lekcja jest o tym, którego kiedy użyć.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Nuty i strój instrumentu</h2>
+    <p>Zapis nutowy dla klarnetu B jest transponowany: nuta „C” w jego partii brzmi jak B. Jeśli klarnecista zagra z partii skrzypiec, nie zmieniając nut, zabrzmi o ton za nisko. To <b>przypisanie</b>: te same nuty, inny instrument, inny dźwięk.</p>
+    <p>Żeby skrzypce zabrzmiały na klarnecie tak samo, ktoś musi <b>przepisać nuty</b> o ton w górę. To <b>konwersja</b>: zapis się zmienia, dźwięk zostaje. A jeśli jakiś dźwięk wychodzi poza skalę klarnetu, trzeba go zagrać oktawę niżej albo najbliższym dostępnym. To jest <b>intent</b>, czyli sposób na kolory spoza gamutu.</p>
+    <p>Profil ICC to informacja „dla jakiego instrumentu są te nuty”. Display P3 to instrument o szerszej skali niż sRGB (<a href="18-gamut.html">lekcja 18</a>).</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: ten sam plik P3 na cztery sposoby</h2>
+    <div class="split">
+      <div class="view">
+        <div class="v4" id="v4"></div>
+        <div class="under">
+          <figure><canvas id="mapCv" class="plain" aria-label="Mapa pikseli poza sRGB"></canvas>
+            <figcaption><b>Mapa poza sRGB</b>: kolorowe są piksele, których kolor z pliku P3 nie mieści się w sRGB. Tylko one zmieniają się przy konwersji.</figcaption>
+            <div class="legend"><span><i style="background:#ffd400"></i>tuż za krawędzią</span><span><i style="background:#ff7a00"></i>wyraźnie</span><span><i style="background:#e0006a"></i>daleko poza sRGB</span></div>
+          </figure>
+          <div>
+            <p class="note" style="margin:0 0 6px">Kliknij dowolny podgląd, żeby zobaczyć liczby jednego piksela w każdym wariancie. ΔE to różnica koloru względem prawdy: poniżej ok. 2 zwykle niewidoczna, powyżej 5 wyraźna.</p>
+            <div class="scroll"><table class="num" id="probe"></table></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Nasycenie w pliku P3</span><input type="range" id="sat" min="1" max="1.8" step="0.05" value="1.4"><output></output></label>
+          <label class="ctrl"><span>Kolano Perceptual</span><input type="range" id="knee" min="0.5" max="0.95" step="0.05" value="0.8"><output></output></label>
+        </div>
+        <p class="note" style="margin:0">Nasycenie wypycha kolory sceny poza sRGB, tak jak soczysta zieleń albo neon w zdjęciu z telefonu. Kolano mówi, od jakiej części drogi do krawędzi sRGB Perceptual zaczyna ściskać kolory.</p>
+        <div class="readout" id="stats" style="margin-top:0"></div>
+        <p class="scr" id="screenNote"></p>
+        <h3>Co tu widzisz</h3>
+        <ul class="note" style="margin:0;padding-left:18px">
+          <li><b>Prawda</b>: liczby P3 pokazane z właściwym profilem.</li>
+          <li><b>Przypisane sRGB</b>: te same liczby, ale uznane za sRGB. Wszystko blednie, także kolory, które w sRGB by się zmieściły.</li>
+          <li><b>Konwersja, Relative Colorimetric</b>: nowe liczby, ten sam kolor. Kolory spoza sRGB są przycięte do krawędzi.</li>
+          <li><b>Konwersja, Perceptual</b>: najmocniejsze kolory są łagodnie ściśnięte, a te bliskie krawędzi oddają trochę nasycenia, żeby zostało miejsce na różnice.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box wide">
+    <h2>Relative Colorimetric czy Perceptual?</h2>
+    <div class="cmp2">
+      <div>
+        <h3>Relative Colorimetric</h3>
+        <p>Kolory mieszczące się w docelowej przestrzeni zostają co do joty, a te spoza niej są przycinane do krawędzi. Zaleta: większość zdjęcia jest dokładna. Wada: kilka różnych, bardzo nasyconych odcieni może zlać się w jeden (w liściach znika rysunek, w neonie gradient). Z <b>Black Point Compensation</b> najgłębsza czerń trafia w najgłębszą czerń celu.</p>
+      </div>
+      <div>
+        <h3>Perceptual</h3>
+        <p>Cały zakres kolorów jest ściskany tak, żeby zmieścił się w celu z zachowaniem różnic między nimi. Zaleta: gradienty nie pękają. Wada: zmieniają się też kolory, które by się zmieściły. <b>Ważne:</b> profile sRGB, Display P3 i Adobe RGB to proste profile macierzowe i nie mają tablic Perceptual. Photoshop użyje wtedy przeliczenia kolorymetrycznego, więc przy P3 → sRGB oba intenty dadzą u Ciebie praktycznie ten sam wynik. Różnicę zobaczysz przy profilach z tablicami, np. drukarek CMYK. Perceptual w widgecie to pokaz idei ściskania.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h2>Na Twoich plikach: jaki profil, co się stanie przy jego zgubieniu</h2>
+    <div class="row">
+      <button class="btn on" type="button" id="fScene">Przykładowa scena (P3)</button>
+      <label class="btn">Wczytaj pliki (1–3)<input type="file" multiple hidden id="fLoad"></label>
+      <label class="btn" id="fAddBtn">+ Dodaj do porównania<input type="file" multiple hidden id="fAdd"></label>
+      <span class="note" id="fInfo">pliki zostają na Twoim urządzeniu</span>
+    </div>
+    <p class="note">Wczytaj na przykład JPG z S23+, wyeksportowany PNG i plik z a6300. Tabela pokazuje profile obok siebie. Pod nią każdy plik: tak, jak powinien wyglądać, jak wygląda, gdy profil zostanie zgubiony albo pomylony, i gdzie leżą kolory spoza sRGB.</p>
+    <div class="ftable"><table class="meta" id="ftab"></table></div>
+    <div class="frows" id="frows"></div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Krok po kroku w Twoim zestawie</h2>
+    <div class="how3">
+      <div>
+        <h3>Photoshop 2021</h3>
+        <ol>
+          <li><b>Edit → Color Settings</b> (Shift+Ctrl+K): Working Spaces RGB zostaw <b>sRGB IEC61966-2.1</b>. W Color Management Policies dla RGB ustaw <b>Preserve Embedded Profiles</b> i zaznacz Ask When Opening przy Profile Mismatches i przy Missing Profiles.</li>
+          <li>Otwierasz JPG z S23+ → okno <b>Embedded Profile Mismatch</b>. Wybierz <b>Use the embedded profile</b>: dokument zostaje w P3. Opcja „Convert document's colors to the working space” od razu konwertuje do sRGB. Nigdy nie wybieraj „Discard the embedded profile”: to jest właśnie zgubienie profilu, czyli przypisanie sRGB.</li>
+          <li>Jaki profil ma dokument? Na pasku stanu pod obrazem kliknij strzałkę → <b>Document Profile</b>.</li>
+          <li>Przed eksportem: View → Proof Setup → Internet Standard RGB (sRGB), potem View → <b>Gamut Warning</b> (Shift+Ctrl+Y). Szare plamy to piksele z mapy w widgecie.</li>
+          <li><b>Edit → Convert to Profile</b>: Destination sRGB IEC61966-2.1, Engine Adobe (ACE), Intent Relative Colorimetric, Use Black Point Compensation zaznaczone. Albo przy eksporcie: File → Export → Export As z zaznaczonym <b>Convert to sRGB</b> i <b>Embed Color Profile</b>.</li>
+          <li><b>Edit → Assign Profile</b> tylko wtedy, gdy plik ma zły albo żaden profil, a Ty wiesz, jaki powinien mieć. Display P3 nie znajdziesz na liście, dopóki nie doinstalujesz pliku .icc w Windows. Pliki, które mają profil w środku, otwierają się poprawnie i bez tego.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Color.io</h3>
+        <ul>
+          <li>Przestrzeń wejściową wybierasz z listy (sRGB, Display P3, Adobe RGB, ProPhoto…). Ten wybór to <b>przypisanie</b>: mówisz programowi, jak czytać liczby. Wybierz to, w czym plik naprawdę jest. JPG z S23+ to Display P3, TIFF z Photoshopa ma ten profil, który miał dokument przy zapisie.</li>
+          <li>Oficjalna współpraca z Photoshopem idzie przez Display P3. U Ciebie, bez profilu P3 w Windows, bezpieczną przestrzenią wymiany jest <b>Adobe RGB</b>: w Photoshopie Convert to Profile → Adobe RGB (1998), zapis TIFF z profilem, a w Color.io wejście Adobe RGB.</li>
+          <li>Przy eksporcie z Color.io sprawdź Export → Color Management. Na Instagram wybierz sRGB, a do powrotu do Photoshopa tę samą przestrzeń, którą wybrałeś na wejściu.</li>
+          <li>Po zmianie przestrzeni wejściowej wygeneruj Color Match AI od nowa: dopasowanie liczono dla starego „znaczenia” liczb.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Instagram, telefon, a6300</h3>
+        <ul>
+          <li><b>Instagram</b>: najpewniej wysłać plik już w sRGB, z osadzonym profilem. Wtedy nic nie zależy od tego, czy aplikacja po drodze dobrze przeliczy P3. To krok „Convert to sRGB” przy eksporcie.</li>
+          <li>Niektóre komunikatory i serwisy przy kompresji zdjęć mogą zgubić profil. Jeśli zdjęcie z S23+ po wysłaniu nagle wygląda bladziej, to zwykle właśnie przypisanie sRGB do liczb P3.</li>
+          <li><b>S23+</b>: JPG w Display P3, na ekranie telefonu wygląda dobrze, bo ekran jest szeroki. DNG nie ma takiej etykiety: kolory nadaje dopiero wywołanie w Camera Raw.</li>
+          <li><b>a6300</b>: w menu jest Przestrzeń barw sRGB albo AdobeRGB, ale dotyczy tylko JPG. Plik AdobeRGB jest oznaczony w EXIF, zwykle bez osadzonego profilu ICC, więc program, który nie czyta tej etykiety, przypisze mu sRGB i pokaże blado. Do sieci zostaw sRGB, a RAW i tak dostaje przestrzeń w Camera Raw (Workflow Options pod podglądem). To już konwersja, liczona od surowych danych.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Przepisanie nut: krzywa, mikser i tablica</h2>
+    <span class="op">op 4 · Krzywa</span><span class="op">op 6 · Mikser 3×3</span><span class="op">op 7 · Tablica + zgadywanie pomiędzy</span>
+    <p><b>Konwersja P3 → sRGB to trzy kroki.</b> Najpierw zdejmujesz krzywą zapisu (P3 i sRGB mają tę samą krzywą, więc to proste, op 4). Potem mikser 3×3 zamienia światło P3 na uniwersalne XYZ, a drugi mikser zamienia XYZ na sRGB. Dwa miksery można połączyć w jeden. Na końcu znów nakładasz krzywą.</p>
+    <p><b>Czerwony P3 to „więcej niż 100% czerwieni sRGB i trochę mniej niż zero zieleni”.</b> W mikserze P3 → sRGB są gałki ujemne. Dlatego mocny kolor P3 daje w sRGB liczby poniżej 0 albo powyżej 255, a tych zapisać się nie da. Wtedy wkracza intent: Relative Colorimetric po prostu ucina do 0 i 255, Perceptual ściska.</p>
+    <p><b>Przypisanie nie liczy nic.</b> Liczby zostają, zmienia się tylko etykieta, czyli to, który mikser zostanie użyty przy wyświetlaniu. Jak zmiana stroju instrumentu bez przepisywania nut.</p>
+    <p><b>Profile z tablicami (op 7).</b> Profile drukarek i część profili wyświetlaczy zamiast miksera mają tablicę 3D, jak LUT: dla siatki kolorów zapisane są wyniki, a resztę program dopowiada między punktami. Tylko w takich profilach są osobne tablice dla Perceptual.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">liniowe = zdejmij krzywą sRGB (P3 ma tę samą krzywą)
+
+liniowe sRGB = M · liniowe P3, gdzie (P3 → XYZ → sRGB w jednym):
+R = 1,2249·R₃ − 0,2247·G₃ + 0,0000·B₃
+G = −0,0420·R₃ + 1,0419·G₃ + 0,0000·B₃
+B = −0,0197·R₃ − 0,0786·G₃ + 1,0979·B₃
+
+Relative Colorimetric:  każdy kanał przytnij do 0..1
+Perceptual (w widgecie): d = jak daleko do krawędzi (1 = na krawędzi),
+   powyżej kolana k: d' = k + (1 − k)·(1 − e^(−(d − k)/(1 − k)))
+   kolor = jasność + (kolor − jasność) · d'/d
+
+przypisanie: liczby bez zmian, inna macierz przy wyświetlaniu
+ΔE76 = odległość w Lab</div>
+      <p class="note">Prawdziwe tablice Perceptual w profilach są budowane przez producentów różnymi metodami. Krzywa w widgecie to jedna z prostych możliwości, nie algorytm Adobe.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł C, nić „Kolor”, ogniwo: etykieta pliku</h2>
+    <p>Lekcja 18 pokazała, że przestrzenie mają różne trójkąty. Tu jest instrukcja, jak przenosić kolor między nimi bez strat albo ze świadomymi stratami. Łączy się z:</p>
+    <ul>
+      <li><a href="18-gamut.html">18. Gamut na diagramie</a>: mapa poza sRGB to punkty poza trójkątem sRGB.</li>
+      <li><a href="20-zarzadzanie-kolorem.html">20. Zarządzanie kolorem w Twoim zestawie</a>: cały łańcuch Camera Raw → Photoshop → Color.io → eksport z poprawnymi konwersjami.</li>
+      <li><a href="23-monitor-d65.html">23. Monitor, D65 i Instagram</a>: ostatnia konwersja, z pliku do monitora.</li>
+      <li><a href="13-gamma.html">13. Gamma</a>: krzywa, którą zdejmuje się przed mikserem i zakłada po nim.</li>
+      <li><a href="22-lut.html">22. LUT od środka</a>: LUT zakłada konkretną przestrzeń wejścia. Zły wybór w Color.io to też przypisanie.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>JPG z S23+ po wysłaniu przez komunikator wygląda bladziej, choć nikt go nie edytował. Co się najpewniej stało?</p>
+      <div class="opts"><button>Plik skonwertowano do sRGB z Perceptual</button><button>Profil P3 zgubiono, więc liczby P3 są czytane jak sRGB (przypisanie)</button><button>Komunikator zmniejszył liczbę bitów</button></div>
+      <p class="expl">Konwersja zachowałaby wygląd (z wyjątkiem kolorów spoza sRGB). Zbladnięcie wszystkich kolorów naraz to typowy objaw przypisania węższej przestrzeni do liczb z szerszej.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Masz dokument P3 w Photoshopie i chcesz go wysłać na Instagram. Którego polecenia użyć?</p>
+      <div class="opts"><button>Edit → Convert to Profile → sRGB (albo Export As z Convert to sRGB)</button><button>Edit → Assign Profile → sRGB</button><button>Żadnego, Instagram sam zgadnie</button></div>
+      <p class="expl">Konwersja przelicza liczby tak, żeby kolor się nie zmienił, a tylko kolory spoza sRGB zostają dociśnięte do krawędzi. Przypisanie sRGB wyprałoby całe zdjęcie.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Konwertujesz z Display P3 do sRGB w Photoshopie i porównujesz intent Perceptual z Relative Colorimetric. Wynik prawie się nie różni. Dlaczego?</p>
+      <div class="opts"><button>Bo w zdjęciu nie było kolorów spoza sRGB</button><button>Bo Photoshop 2021 nie obsługuje Perceptual</button><button>Bo oba profile są macierzowe i nie mają tablic Perceptual, więc Photoshop liczy kolorymetrycznie</button></div>
+      <p class="expl">Perceptual wymaga tablic w profilu. Proste profile RGB (sRGB, Display P3, Adobe RGB) ich nie mają, więc intent spada do kolorymetrycznego. Różnicę zobaczysz np. przy konwersji do profilu drukarki.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(19);
+
+// ==PURE==
+const s2l = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+const l2s = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+const mul3 = (m, v) => [m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2], m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2], m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]];
+const mm3 = (a, b) => a.map((r) => [0, 1, 2].map((j) => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
+function inv3(m) {
+  const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+  const A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, det = a * A + b * B + c * C;
+  return [[A / det, (c * h - b * i) / det, (b * f - c * e) / det],
+          [B / det, (a * i - c * g) / det, (c * d - a * f) / det],
+          [C / det, (b * g - a * h) / det, (a * e - b * d) / det]];
+}
+const SRGB2XYZ = [[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522, 0.0721750], [0.0193339, 0.1191920, 0.9503041]];
+const P32XYZ = [[0.4865709, 0.2656677, 0.1982173], [0.2289746, 0.6917385, 0.0792869], [0.0000000, 0.0451134, 1.0439444]];
+const XYZ2SRGB = inv3(SRGB2XYZ);
+const P3_TO_SRGB = mm3(XYZ2SRGB, P32XYZ), SRGB_TO_P3 = inv3(P3_TO_SRGB);
+const WHITE = [0.95047, 1, 1.08883];
+const fLab = (t) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+function xyzLab(X) { const fx = fLab(X[0] / WHITE[0]), fy = fLab(X[1] / WHITE[1]), fz = fLab(X[2] / WHITE[2]); return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)]; }
+const dE = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+/* jak daleko kolor (liniowe sRGB) jest od krawędzi sRGB, idąc od szarości o tej samej jasności: ≤ 1 = mieści się */
+function need(c) {
+  const Y = N.clamp(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], 1e-6, 1 - 1e-6);
+  let d = 0;
+  for (let k = 0; k < 3; k++) { const v = c[k]; d = Math.max(d, v > Y ? (v - Y) / (1 - Y) : (Y - v) / Y); }
+  return { d, Y };
+}
+const relCol = (c) => c.map((v) => Math.min(1, Math.max(0, v)));
+/* Perceptual (pokaz idei): miękkie kolano, kolory blisko i za krawędzią ściśnięte do środka */
+function perc(c, knee) {
+  const { d, Y } = need(c);
+  if (d <= knee) return relCol(c);
+  const d2 = knee + (1 - knee) * (1 - Math.exp(-(d - knee) / (1 - knee)));
+  const s = d2 / d;
+  return relCol(c.map((v) => Y + (v - Y) * s));
+}
+/* liczby P3 (zakodowane 0..1) -> liniowe sRGB bez przycięcia */
+const p3ToSrgbLin = (r, g, b) => mul3(P3_TO_SRGB, [s2l(r), s2l(g), s2l(b)]);
+/* Lab „prawdy” i wariantów */
+const labOfP3 = (e) => xyzLab(mul3(P32XYZ, e.map(s2l)));
+const labOfSrgb = (e) => xyzLab(mul3(SRGB2XYZ, e.map(s2l)));
+const labOfLin = (l) => xyzLab(mul3(SRGB2XYZ, l));
+/* przykładowa scena zapisana w P3: scena liniowa sRGB -> P3, nasycenie podbite w P3, na dole pasek najmocniejszych barw P3 */
+function hsl2rgb(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, hp = ((h % 360) + 360) % 360 / 60, x = c * (1 - Math.abs(hp % 2 - 1)), m = l - c / 2;
+  const [r, g, b] = hp < 1 ? [c, x, 0] : hp < 2 ? [x, c, 0] : hp < 3 ? [0, c, x] : hp < 4 ? [0, x, c] : hp < 5 ? [x, 0, c] : [c, 0, x];
+  return [r + m, g + m, b + m];
+}
+function p3Scene(base, sat) {
+  const { w, h } = base, enc = new Float32Array(w * h * 3), band = Math.round(h * 0.12);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = (y * w + x) * 3;
+    let c;
+    if (y >= h - band) c = hsl2rgb(x / w * 360, 1, 0.5).map(s2l);   // krawędź P3
+    else {
+      c = mul3(SRGB_TO_P3, [Math.min(1, base.d[p]), Math.min(1, base.d[p + 1]), Math.min(1, base.d[p + 2])]);
+      const Y = 0.2289746 * c[0] + 0.6917385 * c[1] + 0.0792869 * c[2];
+      c = c.map((v) => Math.min(1, Math.max(0, Y + (v - Y) * sat)));
+    }
+    enc[p] = l2s(c[0]); enc[p + 1] = l2s(c[1]); enc[p + 2] = l2s(c[2]);
+  }
+  return { w, h, enc, space: 'p3' };
+}
+// ==/PURE==
+
+/* ---------- wsparcie ekranu i przeglądarki ---------- */
+const CAN_P3 = (() => { try { const c = document.createElement('canvas'), x = c.getContext('2d', { colorSpace: 'display-p3' }); return !!(x && x.getContextAttributes && x.getContextAttributes().colorSpace === 'display-p3'); } catch (e) { return false; } })();
+const WIDE_SCREEN = (() => { try { return matchMedia('(color-gamut: p3)').matches; } catch (e) { return false; } })();
+/* rysowanie: fn(p) -> [r,g,b] 0..1 zakodowane; space = przestrzeń canvasu */
+function paint(cv, w, h, fn, space) {
+  cv.width = w; cv.height = h;
+  let ctx = null, sp = 'srgb';
+  if (space === 'p3' && CAN_P3) { try { ctx = cv.getContext('2d', { colorSpace: 'display-p3' }); sp = 'p3'; } catch (e) { ctx = null; } }
+  if (!ctx) ctx = cv.getContext('2d');
+  const img = sp === 'p3' ? ctx.createImageData(w, h, { colorSpace: 'display-p3' }) : ctx.createImageData(w, h), o = img.data;
+  for (let p = 0, j = 0; p < w * h; p++, j += 4) { const c = fn(p, sp); o[j] = 255 * c[0] + 0.5; o[j + 1] = 255 * c[1] + 0.5; o[j + 2] = 255 * c[2] + 0.5; o[j + 3] = 255; }
+  ctx.putImageData(img, 0, 0);
+  return sp;
+}
+/* warianty jednego piksela pliku w przestrzeni space (enc = liczby z pliku) */
+function variants(e, space, knee) {
+  if (space === 'p3') {
+    const lin = p3ToSrgbLin(e[0], e[1], e[2]);
+    return { truthLin: lin, assign: e, rel: relCol(lin).map(l2s), per: perc(lin, knee).map(l2s), d: need(lin).d };
+  }
+  // plik sRGB: „prawda” mieści się w sRGB; błędne przypisanie = liczby sRGB uznane za P3
+  const lin = e.map(s2l), wrong = p3ToSrgbLin(e[0], e[1], e[2]);
+  return { truthLin: lin, assign: relCol(wrong).map(l2s), assignLin: wrong, rel: e, per: e, d: need(lin).d };
+}
+function mapColor(d, Y) {
+  if (d <= 1.001) { const g = l2s(Math.min(1, Y)) * 0.55 + 0.08; return [g, g, g]; }
+  const t = N.clamp((d - 1) / 0.35);
+  return t < 0.5 ? [1, N.lerp(0.83, 0.48, t * 2), 0] : [N.lerp(1, 0.88, (t - 0.5) * 2), N.lerp(0.48, 0, (t - 0.5) * 2), N.lerp(0, 0.42, (t - 0.5) * 2)];
+}
+
+/* ---------- główny widget ---------- */
+const V4 = [
+  ['prawda', 'Prawda', 'liczby P3 + profil P3', '--t4'],
+  ['assign', 'Przypisane sRGB', 'te same liczby, profil sRGB', '--bad'],
+  ['rel', 'Konwersja · Relative Col.', 'nowe liczby, przycięte', '--t3'],
+  ['per', 'Konwersja · Perceptual', 'nowe liczby, ściśnięte', '--t1'],
+];
+N.$('#v4').innerHTML = V4.map(([k, t, s, c]) => `<figure><canvas class="plain vcv" data-v="${k}" aria-label="${t}"></canvas><figcaption><span class="tag2" style="--c:var(${c})">${t}</span>${s}</figcaption></figure>`).join('');
+let BASE = null, SRC = null, sat = 1.4, knee = 0.8, probeP = -1, ready = false;
+function buildSrc() {
+  const v = N.$('#v4'), cw = (v && v.clientWidth) || 900;
+  const w = Math.round(N.clamp(cw / ((window.innerWidth || 1200) >= 1200 ? 4 : 2) * Math.min(1.5, window.devicePixelRatio || 1), 240, 560)), h = Math.round(w * 0.625);
+  if (!BASE || BASE.w !== w) BASE = N.scene(w, h);
+  SRC = p3Scene(BASE, sat);
+  if (probeP < 0 || probeP >= w * h) probeP = Math.round(h * 0.75) * w + Math.round(w * 0.34);   // kurtka
+}
+function render() {
+  if (!ready) return;
+  buildSrc();
+  const { w, h, enc } = SRC, n = w * h;
+  const V = new Array(n);
+  let out = 0, sA = 0, sR = 0, sP = 0, mxA = 0, mxR = 0, cnt = 0;
+  for (let p = 0; p < n; p++) {
+    const e = [enc[p * 3], enc[p * 3 + 1], enc[p * 3 + 2]], v = variants(e, 'p3', knee); V[p] = v;
+    if (v.d > 1.001) out++;
+    if (p % 3 === 0) {
+      const t = labOfLin(v.truthLin.map((x) => Math.max(0, x))), tl = labOfP3(e);
+      const a = dE(labOfSrgb(v.assign), tl), r = dE(labOfSrgb(v.rel), tl), q = dE(labOfSrgb(v.per), tl);
+      sA += a; sR += r; sP += q; mxA = Math.max(mxA, a); mxR = Math.max(mxR, r); cnt++;
+    }
+  }
+  const vh = (window.innerWidth || 1200) >= 1200 ? 0.3 : 0.26;
+  N.$$('canvas.vcv').forEach((cv) => {
+    const k = cv.dataset.v;
+    if (k === 'prawda') cv._sp = paint(cv, w, h, (p, sp) => (sp === 'p3' ? [enc[p * 3], enc[p * 3 + 1], enc[p * 3 + 2]] : V[p].rel), 'p3');
+    else paint(cv, w, h, (p) => V[p][k]);
+    cv.dataset.fitvh = vh; N.fit(cv, vh);
+    drawMark(cv, w, h);
+  });
+  const mc = N.$('#mapCv');
+  paint(mc, w, h, (p) => { const L = V[p].truthLin; return mapColor(V[p].d, 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2]); });
+  mc.dataset.fitvh = 0.34; N.fit(mc, 0.34); drawMark(mc, w, h);
+  N.$('#stats').innerHTML = `<span>poza sRGB <b>${N.fmt(out / n * 100, 1)}%</b> pikseli</span>` +
+    `<span>przypisanie: ΔE średnio <b>${N.fmt(sA / cnt, 1)}</b>, max ${Math.round(mxA)}</span>` +
+    `<span>Relative: ΔE średnio <b>${N.fmt(sR / cnt, 1)}</b>, max ${Math.round(mxR)}</span>` +
+    `<span>Perceptual: ΔE średnio <b>${N.fmt(sP / cnt, 1)}</b></span>`;
+  const prawdaSp = (N.$('canvas.vcv[data-v="prawda"]') || {})._sp;
+  N.$('#screenNote').innerHTML = (prawdaSp === 'p3' || CAN_P3 ? 'Przeglądarka umie rysować w Display P3' : 'Ta przeglądarka rysuje tylko w sRGB, więc „Prawda” jest tu pokazana po konwersji') +
+    (WIDE_SCREEN ? ', a Twój ekran zgłasza gamut P3: na „Prawdzie” zobaczysz kolory, których sRGB nie ma.' : ', ale ekran zgłasza tylko sRGB: „Prawda” wygląda wtedy jak konwersja Relative, bo monitor sam przycina resztę. Różnicę między przypisaniem a konwersją widać na każdym ekranie.');
+  drawProbe();
+}
+function drawMark(cv, w, h) {
+  if (probeP < 0) return;
+  const ctx = cv.getContext('2d'), x = probeP % w, y = Math.floor(probeP / w), r = Math.max(5, w / 60);
+  ctx.lineWidth = Math.max(2, w / 200); ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(x + 0.5, y + 0.5, r, 0, 7); ctx.stroke();
+  ctx.lineWidth = Math.max(1, w / 400); ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(x + 0.5, y + 0.5, r, 0, 7); ctx.stroke();
+}
+const b255 = (c) => c.map((v) => Math.round(255 * N.clamp(v)));
+function drawProbe() {
+  if (!SRC || probeP < 0) return;
+  const p = probeP, e = [SRC.enc[p * 3], SRC.enc[p * 3 + 1], SRC.enc[p * 3 + 2]], v = variants(e, 'p3', knee), tl = labOfP3(e);
+  const raw = v.truthLin.map((x) => Math.round(255 * x));
+  const rows = [
+    ['Prawda', 'liczby w pliku (P3)', e, 0, v.rel],
+    ['Przypisane sRGB', 'te same liczby', v.assign, dE(labOfSrgb(v.assign), tl), v.assign],
+    ['Relative Col.', 'liczby po konwersji', v.rel, dE(labOfSrgb(v.rel), tl), v.rel],
+    ['Perceptual', 'liczby po konwersji', v.per, dE(labOfSrgb(v.per), tl), v.per],
+  ];
+  N.$('#probe').innerHTML = '<tr><th></th><th>Wariant</th><th>R, G, B (0–255)</th><th>ΔE od prawdy</th></tr>' +
+    rows.map(([n, s, c, d, show]) => `<tr><td class="sw"><i style="background:rgb(${b255(show).join(',')})"></i></td><td><b>${n}</b><br><span class="note">${s}</span></td><td><b>${b255(c).join(', ')}</b></td><td>${n === 'Prawda' ? '—' : `<b>${N.fmt(d, 1)}</b>`}</td></tr>`).join('') +
+    `<tr><td></td><td colspan="3" class="note">Ten kolor w sRGB przed przycięciem to R, G, B = ${raw.map((x) => (x < 0 || x > 255 ? `<b style="color:var(--bad)">${x}</b>` : x)).join(', ')}. ${v.d > 1.001 ? 'Liczby spoza 0–255 nie dają się zapisać, dlatego konwersja musi coś z nimi zrobić.' : 'Wszystkie mieszczą się w 0–255, więc konwersja odda ten kolor dokładnie.'}</td></tr>`;
+}
+function onPick(e) {
+  const cv = e.currentTarget; if (!SRC) return;
+  const r = cv.getBoundingClientRect(), x = Math.floor(N.clamp((e.clientX - r.left) / r.width, 0, 0.999) * SRC.w), y = Math.floor(N.clamp((e.clientY - r.top) / r.height, 0, 0.999) * SRC.h);
+  probeP = y * SRC.w + x; render();
+}
+N.$$('canvas.vcv').concat([N.$('#mapCv')]).forEach((cv) => cv.addEventListener('pointerdown', onPick));
+N.bind('#sat', (v) => '×' + N.fmt(v, 2), (v) => { sat = v; render(); });
+N.bind('#knee', (v) => N.fmt(v * 100, 0) + '%', (v) => { knee = v; render(); });
+
+/* ---------- Twoje pliki ---------- */
+const MAXF = 3;
+let files = [];
+function readP3(file) {   // liczby pliku w Display P3 (Chrome, Edge, Safari); null, gdy przeglądarka nie umie
+  return new Promise((res) => {
+    if (!CAN_P3) return res(null);
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      try {
+        const sc = Math.min(1, 480 / img.naturalWidth), w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d', { colorSpace: 'display-p3' }); ctx.drawImage(img, 0, 0, w, h);
+        const d = ctx.getImageData(0, 0, w, h, { colorSpace: 'display-p3' }).data, enc = new Float32Array(w * h * 3);
+        for (let p = 0; p < w * h; p++) { enc[p * 3] = d[p * 4] / 255; enc[p * 3 + 1] = d[p * 4 + 1] / 255; enc[p * 3 + 2] = d[p * 4 + 2] / 255; }
+        res({ w, h, enc });
+      } catch (e) { res(null); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+}
+const isP3 = (m) => !!(m && /P3/i.test(m.icc || ''));
+async function loadFile(file) {
+  const im = await N.readPhotoFile(file, 480), m = im.meta;
+  let src = null;
+  if (isP3(m) && (m.kind === 'JPEG' || m.kind === 'PNG')) { const p = await readP3(file); if (p) src = { ...p, space: 'p3' }; }
+  if (!src) {   // liczby sRGB (przeglądarka już przeliczyła z profilu, jeśli był)
+    const enc = new Float32Array(im.w * im.h * 3);
+    for (let i = 0; i < enc.length; i++) enc[i] = l2s(Math.min(1, im.d[i]));
+    src = { w: im.w, h: im.h, enc, space: 'srgb' };
+  }
+  im.src19 = src; im.p3Read = src.space === 'p3';
+  return im;
+}
+function sceneItem() {
+  const base = N.scene(360, 225), src = p3Scene(base, 1.4);
+  const im = { name: 'Przykładowa scena (zapisana jako P3)', isScene: true, w: base.w, h: base.h, d: base.d, m: base.m, src19: src, p3Read: true, meta: null };
+  // obraz roboczy do statystyk: prawda przycięta do sRGB (liniowo)
+  const d = new Float32Array(base.w * base.h * 3);
+  for (let p = 0; p < base.w * base.h; p++) { const l = relCol(p3ToSrgbLin(src.enc[p * 3], src.enc[p * 3 + 1], src.enc[p * 3 + 2])); d[p * 3] = l[0]; d[p * 3 + 1] = l[1]; d[p * 3 + 2] = l[2]; }
+  im.d = d;
+  return im;
+}
+function analyse(im) {
+  if (im._a19) return im._a19;
+  const s = im.src19, n = s.w * s.h; let out = 0, sumA = 0, c = 0, maxD = 0;
+  for (let p = 0; p < n; p += 2) {
+    const e = [s.enc[p * 3], s.enc[p * 3 + 1], s.enc[p * 3 + 2]], v = variants(e, s.space, 0.8);
+    if (v.d > 1.001) out++;
+    maxD = Math.max(maxD, v.d);
+    const truth = s.space === 'p3' ? labOfP3(e) : labOfSrgb(e);
+    const wrong = s.space === 'p3' ? labOfSrgb(e) : labOfLin(v.assignLin.map((x) => Math.max(0, x)));
+    sumA += dE(wrong, truth); c++;
+  }
+  return (im._a19 = { out: out / c, dA: sumA / c, maxD });
+}
+function fileVerdict(im) {
+  const m = im.meta;
+  if (!m) return { prof: 'Display P3 (symulacja)', ps: 'Embedded Profile Mismatch → Use the embedded profile', ig: 'Konwertuj do sRGB przed wysłaniem', cls: '' };
+  const raw = m.kind === 'ARW' || m.kind === 'DNG';
+  if (raw) return { prof: 'brak (RAW nie ma przestrzeni barw)', ps: 'Camera Raw wywołuje i konwertuje do przestrzeni z Workflow Options', ig: 'Eksport JPG w sRGB', cls: '' };
+  if (isP3(m)) return { prof: m.icc, ps: 'Okno Profile Mismatch: wybierz Use the embedded profile albo Convert', ig: 'Convert to sRGB przy eksporcie, inaczej ryzyko bladości', cls: 'bad' };
+  if (/sRGB/i.test(m.icc || '')) return { prof: m.icc, ps: 'Otworzy się bez pytań (zgodny z przestrzenią roboczą sRGB)', ig: 'Gotowe do wysłania', cls: 'ok' };
+  if (m.icc) return { prof: m.icc, ps: 'Okno Profile Mismatch: zachowaj profil, konwertuj dopiero przy eksporcie', ig: 'Convert to sRGB przed wysłaniem', cls: 'bad' };
+  if (/Adobe|nieokre/i.test(m.colorSpace || '')) return { prof: 'brak ICC; EXIF: ' + m.colorSpace, ps: 'Okno Missing Profile: jeśli to AdobeRGB z aparatu, Assign profile → Adobe RGB (1998)', ig: 'Najpierw przypisz właściwy profil, potem konwertuj do sRGB', cls: 'bad' };
+  return { prof: 'brak' + (m.colorSpace ? ' (EXIF: ' + m.colorSpace + ')' : ''), ps: 'Okno Missing Profile: Assign working RGB (sRGB)', ig: 'Przeglądarki i Instagram uznają go za sRGB', cls: '' };
+}
+function drawFiles() {
+  const list = files, multi = list.length > 1;
+  // tabela profili obok siebie
+  const head = list.map((im, k) => `<th style="--c:${N.cmpColor(k)}">${multi ? `<span class="tag2" style="--c:${N.cmpColor(k)}">${N.cmpLetter(k)}</span>` : ''}${N.shortName(im.isScene ? 'Przykładowa scena' : im.name, 34)}</th>`).join('');
+  const row = (label, f) => `<tr><th>${label}</th>${list.map((im, k) => f(im, k)).join('')}</tr>`;
+  N.$('#ftab').innerHTML = `<thead><tr><th style="background:transparent;border-top:0"></th>${head}</tr></thead><tbody>` +
+    row('Typ pliku', (im) => `<td>${im.meta ? N.esc(im.meta.kind) + (im.meta.bits ? ', ' + im.meta.bits + ' bit' : '') + (im.meta.rawBits ? ` (RAW ${im.meta.rawBits} bit)` : '') : 'wygenerowany'}</td>`) +
+    row('Aparat', (im) => `<td>${im.meta ? N.esc([im.meta.make, im.meta.model].filter(Boolean).join(' ') || '—') : '—'}</td>`) +
+    row('Profil ICC', (im) => { const v = fileVerdict(im); return `<td><b>${N.esc(v.prof)}</b></td>`; }) +
+    row('EXIF ColorSpace', (im) => `<td>${im.meta && im.meta.colorSpace ? N.esc(im.meta.colorSpace) : '—'}</td>`) +
+    row('Odczyt w lekcji', (im) => `<td>${im.p3Read ? 'liczby P3 (pełny gamut)' : im.meta && isP3(im.meta) ? 'przeglądarka dała tylko sRGB' : 'liczby sRGB'}</td>`) +
+    row('Poza sRGB', (im) => `<td>${im.p3Read ? N.fmt(analyse(im).out * 100, 1) + '% pikseli' : '0% (już w sRGB)'}</td>`) +
+    row('Photoshop 2021', (im) => `<td>${N.esc(fileVerdict(im).ps)}</td>`) +
+    row('Instagram', (im) => { const v = fileVerdict(im); return `<td class="${v.cls}">${N.esc(v.ig)}</td>`; }) + '</tbody>';
+  // rzędy obrazów
+  const fr = N.$('#frows');
+  fr.innerHTML = list.map((im, k) => {
+    const p3 = im.src19.space === 'p3';
+    return `<div class="frow" style="--c:${N.cmpColor(k)}"><div class="rl">${multi ? `<b>${N.cmpLetter(k)}</b>` : ''}<span>${N.esc(im.isScene ? 'Przykładowa scena' : im.name)}</span></div>` +
+      `<figure><canvas class="plain fcv" data-r="${k}" data-v="ok"></canvas><figcaption><b>Z właściwym profilem</b>${p3 ? ' (P3)' : ' (sRGB)'}</figcaption></figure>` +
+      `<figure><canvas class="plain fcv" data-r="${k}" data-v="wrong"></canvas><figcaption><b>${p3 ? 'Profil zgubiony: przypisane sRGB' : 'Pomyłka: przypisane Display P3'}</b>${p3 ? ', blado' : ', przesyt'}</figcaption></figure>` +
+      `<figure><canvas class="plain fcv" data-r="${k}" data-v="map"></canvas><figcaption><b>Poza sRGB</b>${p3 ? '' : ': nic, plik już jest w sRGB'}</figcaption></figure></div>`;
+  }).join('');
+  const vh = multi ? 0.24 : 0.34;
+  N.$$('canvas.fcv', fr).forEach((cv) => {
+    const im = list[+cv.dataset.r]; if (!im) return;
+    const s = im.src19, e = s.enc, kind = cv.dataset.v, p3 = s.space === 'p3';
+    const px = (p) => [e[p * 3], e[p * 3 + 1], e[p * 3 + 2]];
+    if (kind === 'ok') paint(cv, s.w, s.h, (p, sp) => (p3 ? (sp === 'p3' ? px(p) : relCol(p3ToSrgbLin(...px(p))).map(l2s)) : px(p)), p3 ? 'p3' : 'srgb');
+    else if (kind === 'wrong') paint(cv, s.w, s.h, (p) => (p3 ? px(p) : relCol(p3ToSrgbLin(...px(p))).map(l2s)));
+    else paint(cv, s.w, s.h, (p) => { const l = p3 ? p3ToSrgbLin(...px(p)) : px(p).map(s2l); return mapColor(p3 ? need(l).d : 0, 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]); });
+    cv.dataset.fitvh = vh; N.fit(cv, vh);
+  });
+  N.$('#fScene').classList.toggle('on', list.length === 1 && list[0].isScene);
+  N.$('#fAddBtn').style.opacity = list.length >= MAXF ? 0.45 : '';
+  N.yourPhoto(N.$('#yours'), list, yourLines);
+  N.$('#yours').classList.toggle('wide', list.filter((im) => !im.isScene).length > 1);
+}
+function yourLines(im, st, meta) {
+  const a = analyse(im), L = [], v = fileVerdict(im);
+  if (!meta) {
+    L.push(`Scena jest zapisana w P3 z podbitym nasyceniem: <b>${N.fmt(a.out * 100, 1)}%</b> pikseli leży poza sRGB. Zgubienie profilu zmieniłoby kolor średnio o <b>ΔE ${N.fmt(a.dA, 1)}</b>, czyli wyraźnie.`);
+    return L;
+  }
+  const raw = meta.kind === 'ARW' || meta.kind === 'DNG';
+  if (raw) {
+    L.push(`To ${meta.kind}: surowe dane nie mają profilu ICC, bo to jeszcze nie są kolory, tylko odczyty czujnika. Przestrzeń dostają dopiero przy wywołaniu w Camera Raw, i to jest konwersja, nie przypisanie.`);
+    L.push('Ta lekcja widzi tylko wbudowany podgląd JPEG, który aparat zapisał w sRGB.');
+    return L;
+  }
+  if (isP3(meta)) {
+    L.push(`Profil <b>${N.esc(meta.icc)}</b>: to Display P3${/samsung/i.test(meta.make || '') ? ', tak zapisuje Twój S23+' : ''}. Photoshop przeczyta go z pliku, mimo że Windows nie ma własnego profilu P3.`);
+    if (im.p3Read) {
+      L.push(`Poza sRGB leży <b>${N.fmt(a.out * 100, 1)}%</b> pikseli. ${a.out > 0.01 ? 'To one zmienią się przy konwersji na Instagram (Relative przytnie je do krawędzi). Sprawdź je w Photoshopie przez Gamut Warning.' : 'Konwersja do sRGB praktycznie niczego tu nie zmieni.'}`);
+      L.push(`Gdyby profil zginął (przypisanie sRGB), kolor zmieniłby się średnio o <b>ΔE ${N.fmt(a.dA, 1)}</b>. ${a.dA > 3 ? 'To widać gołym okiem: zdjęcie zblednie.' : 'To niewiele, bo w kadrze jest mało mocnych kolorów.'}`);
+    } else L.push('Ta przeglądarka nie odda liczb P3, więc kolumny „poza sRGB” i „profil zgubiony” liczę od wersji już przeliczonej do sRGB. Otwórz lekcję w Chrome albo Edge, żeby zobaczyć pełny obraz.');
+  } else if (/sRGB/i.test(meta.icc || '')) {
+    L.push(`Profil <b>${N.esc(meta.icc)}</b>: plik jest gotowy na Instagram, nic nie trzeba konwertować.`);
+    L.push(`Środkowy podgląd pokazuje odwrotny błąd: gdyby ktoś przypisał temu plikowi Display P3, kolory zmieniłyby się średnio o <b>ΔE ${N.fmt(a.dA, 1)}</b> i zrobiłyby się przesycone.`);
+  } else {
+    L.push(`${meta.icc ? `Profil <b>${N.esc(meta.icc)}</b>.` : 'Plik nie ma osadzonego profilu ICC.'} ${v.ig}.`);
+    if (!meta.icc) L.push(`Bez profilu każdy program zgaduje, a prawie zawsze zgaduje sRGB. ${meta.kind === 'PNG' ? 'Przy eksporcie PNG z Photoshopa zaznacz Embed Color Profile, wtedy zgadywania nie ma.' : ''}`);
+  }
+  return L;
+}
+async function takeFiles(inp, append) {
+  const fl = [...(inp.files || [])]; inp.value = ''; if (!fl.length) return;
+  const room = append ? MAXF - files.filter((f) => !f.isScene).length : MAXF;
+  if (room <= 0) { N.$('#fInfo').textContent = `Najwyżej ${MAXF} pliki naraz.`; return; }
+  try {
+    const ims = await Promise.all(fl.slice(0, room).map(loadFile));
+    files = append ? files.filter((f) => !f.isScene).concat(ims) : ims;
+    N.$('#fInfo').textContent = `${files.length} z ${MAXF} · pliki zostają na Twoim urządzeniu` + (fl.length > room ? ` · pominięto ${fl.length - room}` : '');
+    drawFiles();
+  } catch (e) { N.$('#fInfo').textContent = e.message; }
+}
+N.$('#fLoad').accept = N.ACCEPT; N.$('#fAdd').accept = N.ACCEPT;
+N.$('#fLoad').onchange = (e) => takeFiles(e.target, false);
+N.$('#fAdd').onchange = (e) => takeFiles(e.target, true);
+N.$('#fScene').onclick = () => { files = [sceneItem()]; drawFiles(); };
+files = [sceneItem()];
+
+/* ---------- start ---------- */
+ready = true;
+function renderAll() { render(); drawFiles(); }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll); } catch (e) {}
+new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(render, 150); });
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matryca i crop</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:start}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.two{grid-template-columns:1fr}}
+  .two figure,.row4 figure{margin:0;min-width:0;display:grid;gap:3px;align-content:start}
+  .two figcaption{font-size:.8rem;color:var(--muted)}
+  #sens{background:var(--card);border:1px solid var(--line)}
+  #scn{cursor:crosshair;touch-action:none}
+  .rowhead{font-size:.86rem;font-weight:650;margin:4px 0 0}
+  .rowhead span{font-weight:400;color:var(--muted)}
+  .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  @media (max-width:700px){.row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .row4 figure{border-top:3px solid var(--c);padding-top:3px}
+  .row4 figcaption{font-size:.78rem;line-height:1.3;color:var(--muted)}
+  .row4 figcaption b{color:var(--ink)}
+  .row4 figcaption i{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+  .seg .btn{padding:3px 9px}
+  table.eq{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
+  table.eq th,table.eq td{border-bottom:1px solid var(--line);padding:3px 3px;text-align:right;white-space:nowrap}
+  table.eq th:first-child,table.eq td:first-child{text-align:left}
+  table.eq td:first-child i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:4px}
+  table.eq tr.sel td{font-weight:700}
+  .crops{display:grid;gap:8px}
+  .crops .rowlab{font-size:.82rem;color:var(--muted);display:flex;gap:6px;align-items:center;min-width:0}
+  .crops .rowlab b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c);flex:none}
+  .crops .rowlab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .colsW{display:grid;gap:4px 28px;align-items:start}
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){.colsW{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+  .colsW h3{margin-top:4px}
+  .colsW ul{padding-left:20px;margin:4px 0}
+  .colsW li{margin:3px 0}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #yours.wide > h2,#yours.wide > p{grid-column:1/-1}
+</style>
+</head>
+<body>
+<main>
+  <h1>Wielkość matrycy i crop 1,5×</h1>
+  <p class="lead">Ten sam obiektyw na mniejszej matrycy daje węższy kadr, bo mniejszy prostokąt wycina środek tego samego obrazu. Stąd „Minolta 50 mm na a6300 to jak 75 mm”. Wielkość matrycy decyduje też o tym, ile światła zbiera całe zdjęcie i jak łatwo rozmyć tło.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, co naprawdę znaczą „mm” na obiektywie i w telefonie</h2>
+    <p>W aparacie telefonu przełączasz „0,6×, 1×, 3×” i widzisz ogniskowe 13, 23 i 69 mm. To nie są prawdziwe milimetry, tylko <b>ekwiwalent</b>: jaki obiektyw dałby ten sam kadr na pełnej klatce. Prawdziwa ogniskowa głównego aparatu S23+ to ok. 5,4 mm. Twoje Minolty projektowano pod film 35 mm, czyli pełną klatkę, a a6300 ma mniejszą matrycę APS-C. Kiedy to rozumiesz, wiesz, którą Minoltę wziąć na ulicę, dlaczego telefon nie rozmyje tła jak 50 mm f/2 i dlaczego kadrowanie w Camera Raw działa jak „zoom”, ale kosztuje piksele.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Ten sam koncert, mniejsza sala nagrań</h2>
+    <p>Obiektyw rzuca za siebie okrągły obraz, jak projektor na ścianę. Matryca to prostokątny ekran ustawiony w środku tego koła. Mniejszy ekran łapie tylko środek, więc kadr jest węższy, jakby obiektyw był dłuższy. Optyka się nie zmienia: to tylko wycinek. W Lightroomie mobile zrobiłbyś to samo narzędziem Kadruj.</p>
+    <p>Ilość światła to jak głośność całego nagrania. Przy tej samej przysłonie i czasie każdy milimetr kwadratowy matrycy dostaje tyle samo światła. Większa matryca ma więcej milimetrów, więc całe zdjęcie zbiera więcej światła i ma czystszy „sygnał” względem szumu. Różnicę liczymy w stopniach EV, tak jak różnicę głośności w decybelach: liczy się, <i>ile razy</i> więcej, a nie o ile.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: jeden obiektyw, cztery matryce</h2>
+    <div class="split">
+      <div class="view">
+        <div class="two">
+          <figure><canvas id="sens" class="plain" aria-label="Matryce narysowane obok siebie w tej samej skali"></canvas><figcaption>Matryce obok siebie w tej samej skali (milimetry). Kliknij matrycę, żeby była „Twoja”.</figcaption></figure>
+          <figure><canvas id="scn" aria-label="Scena z ramkami kadrów. Kliknij, aby wycelować."></canvas><figcaption>Kadry przy tej samej ogniskowej na różnych matrycach. Cała scena to kadr pełnej klatki z 24 mm. Kliknij, żeby wycelować aparat w inne miejsce.</figcaption></figure>
+        </div>
+        <p class="rowhead" id="hB"></p>
+        <div class="row4" id="rowB"></div>
+        <p class="rowhead" id="hC"></p>
+        <div class="row4" id="rowC"></div>
+      </div>
+      <div class="panel">
+        <div class="row seg" id="selBtns"><span class="note">Ogniskowa należy do:</span></div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Ogniskowa</span><input type="range" id="F" min="0" max="1000" step="1" value="500"><output></output></label>
+          <label class="ctrl"><span>Przysłona</span><input type="range" id="Nf" min="0" max="21" step="1" value="6"><output></output></label>
+          <label class="ctrl"><span>Do postaci</span><input type="range" id="dist" min="0.8" max="10" step="0.1" value="2.5"><output></output></label>
+        </div>
+        <div class="row seg">
+          <span class="note">Gotowe:</span>
+          <button class="btn" data-pre="m50">Minolta 50 mm f/2 na a6300</button>
+          <button class="btn" data-pre="m28">Minolta 28 mm f/8 na a6300</button>
+          <button class="btn" data-pre="s23">S23+ główny 5,4 mm f/1,8</button>
+          <button class="btn" data-pre="tele">S23+ tele</button>
+        </div>
+        <h3>Równoważniki</h3>
+        <table class="eq" id="eq"></table>
+        <p class="note" style="margin:0" id="eqNote"></p>
+        <label class="note"><input type="checkbox" id="extra"> pokaż też szeroki i tele z S23+</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Na Twoich zdjęciach: crop 1,5× i 2× obok siebie</h2>
+    <div class="split">
+      <div class="view">
+        <div id="ysPick"></div>
+        <div class="crops" id="ysCrops"></div>
+        <p class="note" style="margin:0">Każde zdjęcie dostaje rząd: cały kadr z ramkami, wycinek 1,5× (tyle, ile APS-C wycina z pełnej klatki) i wycinek 2× (tak działa „2×” w S23+ i Clear Image Zoom w a6300). Wycinek ma mniej pikseli, więc przy tej samej wielkości na ekranie widać mniej szczegółu.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Poziomo</span><input type="range" id="cx" min="0" max="100" step="1" value="50"><output></output></label>
+          <label class="ctrl"><span>Pionowo</span><input type="range" id="cy" min="0" max="100" step="1" value="50"><output></output></label>
+        </div>
+        <div class="readout" id="ysRead" style="margin-top:0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2>Jak to zrobić: crop w aparacie, w telefonie i w programie</h2>
+    <div class="colsW">
+      <div><h3>Sony a6300 z Minoltą</h3><ul>
+        <li>Mnożnik 1,5× działa zawsze, bo matryca jest APS-C: 28 mm daje kadr jak ok. 42 mm, 50 mm jak ok. 75 mm, 135 mm jak ok. 200 mm.</li>
+        <li>Na ulicę zamiast 50 mm weź 28 mm (ekw. ok. 42 mm, blisko „normalnego” kadru).</li>
+        <li><i>Clear Image Zoom</i> to cyfrowy crop do 2×; działa tylko przy zapisie JPEG, z ARW tego nie zrobisz.</li></ul></div>
+      <div><h3>Galaxy S23+</h3><ul>
+        <li>0,6×, 1× i 3× to trzy osobne aparaty z różnymi matrycami (13, 23 i 69 mm ekw.).</li>
+        <li>2× to wycinek ze środka 50-megapikselowej matrycy głównej, który Samsung reklamuje jako jakość „optyczną”. Tryb Pro i Expert RAW pozwalają wybrać obiektyw ręcznie.</li>
+        <li>Każde powiększenie między 1× a 3× i ponad 3× to crop z interpolacją.</li></ul></div>
+      <div><h3>Camera Raw 13.2</h3><ul>
+        <li>Narzędzie Crop (klawisz C), proporcja 2:3 dla a6300.</li>
+        <li>Crop 1,5× = 67% szerokości i wysokości, czyli 44% pikseli. Z 24 Mpix zostaje ok. 10,7 Mpix. Crop 2× = 50% boku, czyli 25% pikseli: 6 Mpix.</li>
+        <li>Wymiary po cropie widać pod podglądem (klik w nie otwiera opcje).</li></ul></div>
+      <div><h3>Photoshop 2021</h3><ul>
+        <li>Crop Tool (C), na pasku proporcje albo W×H×Resolution. Wyłącz <i>Delete Cropped Pixels</i>, jeśli chcesz potem zmienić zdanie.</li>
+        <li>Image → Image Size pokazuje, ile pikseli zostało po cropie.</li></ul></div>
+      <div><h3>Analog</h3><ul>
+        <li>Klatka filmu 35 mm to 36×24 mm, czyli pełna klatka. Na korpusie Minolty 50 mm to „normalny” obiektyw, bez mnożnika.</li>
+        <li>Na a6300 Minolta używa tylko środka swojego koła obrazu, więc rogi bywają ostrzejsze niż na filmie.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Mnożnik i stopnie światła</h2>
+    <span class="op">op 3 · Mnożenie</span><span class="op">op 2 · Logarytm</span>
+    <p><b>Mnożenie.</b> Crop factor to stosunek przekątnych: o ile razy przekątna pełnej klatki jest dłuższa od przekątnej Twojej matrycy. Dla a6300 to ok. 1,53, w praktyce „1,5×”. Mnożysz przez niego ogniskową, żeby poznać kadr (50 mm × 1,5 = 75 mm), i liczbę f, żeby poznać głębię ostrości i całe światło przy tym samym kadrze (f/2 × 1,5 = f/3). Sama jasność ekspozycji się nie zmienia: f/2 to f/2, czas i ISO ustawiasz tak samo. To jak gałka głośności: przestawiasz skalę, a nie dźwięk.</p>
+    <p><b>Logarytm.</b> Powierzchnia rośnie z kwadratem boku: pełna klatka ma 864 mm², APS-C ok. 367 mm², czyli 2,36 raza mniej. Każde podwojenie to jeden stopień EV, tak jak każde podwojenie mocy to ok. 3 dB. Stąd 2,36 raza to ok. 1,2 EV. Główna matryca S23+ ma ok. 50 mm², czyli ok. 17 razy mniej niż pełna klatka: ok. 4 EV. Przy tym samym kadrze, przysłonie i czasie telefon zbiera więc ok. 16 razy mniej światła na całe zdjęcie i dlatego składa kilka klatek (lekcja 1).</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">crop = przekątna FF / przekątna matrycy = 43,3 mm / przekątna
+  a6300: 43,3 / 28,2 ≈ 1,53      S23+ główny: 43,3 / 10,2 ≈ 4,2
+
+ogniskowa ekw. = ogniskowa × crop         50 × 1,53 ≈ 77 mm  (Sony podaje „1,5×”: 75 mm)
+przysłona ekw. = liczba f × crop          f/2 × 1,53 ≈ f/3,1   (dla głębi i całego światła)
+kąt widzenia (poziomy) = 2 · arctg( szerokość / (2 · ogniskowa) )
+
+światło całego kadru: ΔEV = log₂( pole FF / pole matrycy )
+  APS-C: log₂(864 / 366,6) ≈ 1,24 EV      S23+: log₂(864 / 49,9) ≈ 4,1 EV</div>
+      <p class="note">Wymiary matrycy S23+ policzyłem z liczby pikseli (8160×6120) i ich rozmiaru (ok. 1,0 µm). Producent podaje tylko klasę „1/1,56 cala”, która nie jest prawdziwym wymiarem, a dokładne milimetry mogą się nieznacznie różnić.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł A, nici „Ilość światła” i „Kadr”</h2>
+    <ul>
+      <li><a href="01-cztery-aparaty.html">1. Cztery aparaty</a>: film 35 mm, APS-C i matryca telefonu w przekroju.</li>
+      <li><a href="02-bayer.html">2. Filtr Bayera</a>: ile pikseli mieści się na matrycy i dlaczego crop je zjada.</li>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: te same stopnie, w których liczymy różnicę powierzchni.</li>
+      <li><a href="07-glebia-ostrosci.html">7. Głębia ostrości</a>: krążek 0,02 mm dla APS-C i ściąga dla Minolty 28 mm.</li>
+      <li><a href="42-brenizer.html">42. Metoda Brenizera</a>: sposób odwrotny do cropa, czyli „większa matryca” sklejona z wielu zdjęć.</li>
+      <li>Dalej: lekcja 5 („ISO i szum”), bo mniej światła na zdjęcie to więcej szumu.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Zakładasz Minoltę 50 mm f/2 na a6300. Co się zmienia w porównaniu z tym samym obiektywem na filmie 35 mm?</p>
+      <div class="opts"><button>Obiektyw staje się prawdziwym 75 mm z mniejszą głębią ostrości</button><button>Kadr jest węższy, jak z 75 mm na pełnej klatce; ekspozycja przy f/2 zostaje ta sama</button><button>Zdjęcie jest o 1,5 stopnia ciemniejsze</button></div>
+      <p class="expl">Matryca wycina środek obrazu. Ogniskowa i jasność f/2 na milimetr kwadratowy się nie zmieniają, więc czas i ISO ustawiasz tak samo. Zmienia się kadr, a przy tym samym kadrze także głębia (jak f/3 na pełnej klatce).</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Dlaczego telefon z obiektywem f/1,8 nie rozmyje tła tak jak pełna klatka z f/1,8 przy tym samym kadrze?</p>
+      <div class="opts"><button>Bo przy matrycy ok. 4,2 razy mniejszej f/1,8 daje głębię jak f/7,6 na pełnej klatce</button><button>Bo telefon ma gorszy obiektyw</button><button>Bo telefon ma mniej pikseli</button></div>
+      <p class="expl">Rozmycie tła zależy od fizycznej średnicy otworu. Żeby mieć ten sam kadr, telefon używa ogniskowej 5,4 mm zamiast 23 mm, więc jego otwór przy f/1,8 ma ok. 3 mm. Dlatego telefon dorabia rozmycie programowo w trybie Portret.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Kadrujesz zdjęcie z a6300 (24 Mpix) w Camera Raw o 2× (połowa szerokości i wysokości). Ile pikseli zostaje?</p>
+      <div class="opts"><button>12 Mpix</button><button>18 Mpix</button><button>6 Mpix</button></div>
+      <p class="expl">Połowa szerokości razy połowa wysokości to jedna czwarta powierzchni: 24 / 4 = 6 Mpix. Crop 1,5× zostawia 1/2,25 pikseli, czyli ok. 10,7 Mpix.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(3);
+
+/* ================= dane matryc (mm) ================= */
+const FF_DIAG = Math.hypot(36, 24);
+const SENS = [
+  { k: 'ff', name: 'Pełna klatka', short: 'FF', sub: 'film 35 mm, np. Sony A7', w: 36, h: 24, col: '--t5' },
+  { k: 'apsc', name: 'APS-C', short: 'APS-C', sub: 'Twój Sony a6300', w: 23.5, h: 15.6, col: '--t3' },
+  { k: 'one', name: '1 cal', short: '1″', sub: 'np. Sony RX100', w: 13.2, h: 8.8, col: '--t2' },
+  { k: 'ph', name: 'S23+ główny', short: 'S23+', sub: 'ok. 1/1,56″, 50 Mpix, f/1,8', w: 8.16, h: 6.12, col: '--t4', fixF: 5.4, fixN: 1.8 },
+  { k: 'uw', name: 'S23+ szeroki', short: 'S23+ 0,6×', sub: 'ok. 1/2,55″, 12 Mpix, f/2,2', w: 5.6, h: 4.2, col: '--t1', extra: true, fixF: 2.1, fixN: 2.2 },
+  { k: 'tele', name: 'S23+ tele', short: 'S23+ 3×', sub: 'ok. 1/3,94″, 10 Mpix, f/2,4', w: 3.65, h: 2.74, col: '--t1', extra: true, fixF: 7.3, fixN: 2.4 },
+];
+SENS.forEach((s) => { s.diag = Math.hypot(s.w, s.h); s.crop = FF_DIAG / s.diag; s.area = s.w * s.h; s.ev = Math.log2(36 * 24 / s.area); });
+const MAIN = SENS.filter((s) => !s.extra);
+const byK = (k) => SENS.find((s) => s.k === k);
+// ogniskowa w skali logarytmicznej: suwak 0..1000 → 2..300 mm
+const F_MIN = 2, F_MAX = 300;
+const sl2F = (v) => F_MIN * Math.pow(F_MAX / F_MIN, v / 1000);
+const F2sl = (f) => Math.round(1000 * Math.log(f / F_MIN) / Math.log(F_MAX / F_MIN));
+const NS = [1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.8, 3.2, 3.5, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11, 13, 14, 16];
+const fmtF = (n) => 'f/' + N.fmt(n, n < 10 ? 1 : 0);
+const fmtMM = (f) => N.fmt(f, f < 10 ? 1 : 0) + ' mm';
+const aov = (w, f) => 2 * Math.atan(w / (2 * f)) * 180 / Math.PI;
+
+/* ================= scena: cała = poziomy kadr pełnej klatki przy 24 mm ================= */
+const F_REF = 24, SCW = 1200, SCH = 750;
+const SC = N.scene(SCW, SCH);
+const scCv = document.createElement('canvas'); N.show(scCv, SC);
+// ramka kadru matrycy s przy ogniskowej f, w pikselach sceny, środek w punkcie celowania
+function frameOf(s, f, ax, ay) {
+  const fw = s.w * F_REF / (36 * f) * SCW, fh = fw * s.h / s.w;
+  return { x: ax - fw / 2, y: ay - fh / 2, w: fw, h: fh };
+}
+// rysuj prostokąt sceny (może wystawać poza scenę: tam szare kreskowanie)
+function drawFrame(ctx, r, dw, dh) {
+  ctx.fillStyle = '#3a3936'; ctx.fillRect(0, 0, dw, dh);
+  const kx = dw / r.w, ky = dh / r.h;
+  const sx = Math.max(0, r.x), sy = Math.max(0, r.y), ex = Math.min(SCW, r.x + r.w), ey = Math.min(SCH, r.y + r.h);
+  if (ex > sx && ey > sy) ctx.drawImage(scCv, sx, sy, ex - sx, ey - sy, (sx - r.x) * kx, (sy - r.y) * ky, (ex - sx) * kx, (ey - sy) * ky);
+  if (r.x < 0 || r.y < 0 || r.x + r.w > SCW || r.y + r.h > SCH) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = '11px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('kadr szerszy niż scena', dw / 2, dh - 8); }
+}
+// wycinek sceny w danych liniowych (do rozmycia tła)
+function sampleFrame(r, dw, dh) {
+  const im = N.makeImage(dw, dh), k = Math.max(1, Math.min(3, Math.round(r.w / dw)));
+  for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++) {
+    let R = 0, G = 0, B = 0, Mk = 0, n = 0;
+    for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) {
+      const X = Math.floor(r.x + (x + (i + 0.5) / k) * r.w / dw), Y = Math.floor(r.y + (y + (j + 0.5) / k) * r.h / dh);
+      if (X < 0 || Y < 0 || X >= SCW || Y >= SCH) { R += 0.04; G += 0.04; B += 0.04; n++; continue; }
+      const p = Y * SCW + X; R += Math.min(SC.d[p * 3], 3); G += Math.min(SC.d[p * 3 + 1], 3); B += Math.min(SC.d[p * 3 + 2], 3); Mk += SC.m[p]; n++;
+    }
+    const p = y * dw + x; im.d[p * 3] = R / n; im.d[p * 3 + 1] = G / n; im.d[p * 3 + 2] = B / n; im.m[p] = Mk / n;
+  }
+  return im;
+}
+
+/* ================= stan ================= */
+let F = 50, NN = 2, DIST = 2.5, SEL = 'apsc', EXTRA = false, ax = 0.34 * SCW, ay = 0.47 * SCH;
+
+/* ---------- rząd B i C: panele ---------- */
+function mkRow(el) {
+  return MAIN.map((s) => {
+    const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+    fig.style.setProperty('--c', `var(${s.col})`); cv.setAttribute('aria-label', s.name);
+    fig.append(cv, cap); el.appendChild(fig); return { s, fig, cv, cap };
+  });
+}
+const rowB = mkRow(N.$('#rowB')), rowC = mkRow(N.$('#rowC'));
+
+let raf = 0;
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+function draw() {
+  drawSensors(); drawScene(); drawRowB(); drawRowC(); drawTable();
+}
+function cssW(el, def = 300) { return (el && el.clientWidth) || def; }
+
+function drawSensors() {
+  const cv = N.$('#sens'), list = SENS.filter((s) => !s.extra || EXTRA);
+  const Wc = Math.round(N.clamp(cssW(cv.parentElement, 480), 260, 900)), gap = 3, totalMM = list.reduce((a, s) => a + s.w, 0) + gap * (list.length - 1);
+  const k = (Wc - 16) / totalMM, Hc = Math.round(24 * k + 74);
+  const ctx = N.chart(cv, Wc, Hc), ink = N.css('--ink'), muted = N.css('--muted');
+  ctx.fillStyle = N.css('--card'); ctx.fillRect(0, 0, Wc, Hc);
+  let x = 8; const base = 24 * k + 8;
+  cv._hit = []; cv._W = Wc;
+  list.forEach((s) => {
+    const w = s.w * k, h = s.h * k, y = base - h, col = N.css(s.col), on = s.k === SEL;
+    ctx.globalAlpha = on ? 0.45 : 0.18; ctx.fillStyle = col; ctx.fillRect(x, y, w, h); ctx.globalAlpha = 1;
+    ctx.strokeStyle = col; ctx.lineWidth = on ? 3 : 1.5; ctx.strokeRect(x, y, w, h);
+    cv._hit.push({ k: s.k, x0: x, x1: x + w });
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    const lines = [[s.short, ink, '700 11px'], [`${N.fmt(s.w, 1)}×${N.fmt(s.h, 1)}`, muted, '10px'], [`×${N.fmt(s.crop, 2)}`, muted, '10px'], [s.k === 'ff' ? '0 EV' : `−${N.fmt(s.ev, 1)} EV`, muted, '10px']];
+    const mw = Math.max(18, w + gap * k - 3);   // tekst nie wchodzi na sąsiednią matrycę
+    lines.forEach(([t, c, f], i) => { ctx.font = `${f} system-ui,sans-serif`; ctx.fillStyle = c; ctx.fillText(t, x, base + 6 + i * 14, mw); });
+    x += w + gap * k;
+  });
+  ctx.fillStyle = muted; ctx.font = '10px system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+  ctx.fillText('10 mm', Wc - 8, 4); ctx.fillStyle = ink; ctx.fillRect(Wc - 8 - 10 * k, 16, 10 * k, 2);
+}
+N.$('#sens').addEventListener('click', (e) => {
+  const cv = e.currentTarget, r = cv.getBoundingClientRect(), css = (e.clientX - r.left) / (r.width || 1) * (cv._W || 1);   // x w jednostkach rysunku
+  const hit = (cv._hit || []).find((h) => css >= h.x0 - 4 && css <= h.x1 + 4);
+  if (hit) setSel(hit.k, true);
+});
+
+function drawScene() {
+  const cv = N.$('#scn'), Wc = Math.round(N.clamp(cssW(cv.parentElement, 560), 260, 1000)), Hc = Math.round(Wc * SCH / SCW);
+  const ctx = N.chart(cv, Wc, Hc), k = Wc / SCW;
+  ctx.drawImage(scCv, 0, 0, Wc, Hc);
+  SENS.filter((s) => !s.extra || EXTRA).forEach((s) => {
+    const r = frameOf(s, F, ax, ay), col = N.css(s.col);
+    ctx.strokeStyle = col; ctx.lineWidth = s.k === SEL ? 3 : 1.6; ctx.setLineDash(s.k === SEL ? [] : [5, 3]);
+    ctx.strokeRect(r.x * k, r.y * k, r.w * k, r.h * k); ctx.setLineDash([]);
+    const lx = N.clamp(r.x * k + 3, 2, Wc - 60), ly = N.clamp(r.y * k + 3, 2, Hc - 16);
+    ctx.font = '600 11px system-ui,sans-serif'; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+    const t = s.short; const tw = ctx.measureText(t).width;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(lx - 2, ly - 1, tw + 4, 14); ctx.fillStyle = col; ctx.fillText(t, lx, ly);
+  });
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ax * k - 6, ay * k); ctx.lineTo(ax * k + 6, ay * k); ctx.moveTo(ax * k, ay * k - 6); ctx.lineTo(ax * k, ay * k + 6); ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, Hc - 18, Wc, 18); ctx.fillStyle = '#fff'; ctx.font = '11px system-ui,sans-serif'; ctx.textBaseline = 'middle';
+  ctx.fillText(`Ten sam obiektyw ${fmtMM(F)} na każdej matrycy`, 6, Hc - 9);
+}
+let dragS = false;
+const scn = N.$('#scn');
+const aim = (e) => { const r = scn.getBoundingClientRect(); ax = N.clamp((e.clientX - r.left) / r.width, 0, 1) * SCW; ay = N.clamp((e.clientY - r.top) / r.height, 0, 1) * SCH; render(); };
+scn.addEventListener('pointerdown', (e) => { dragS = true; scn.setPointerCapture(e.pointerId); aim(e); });
+scn.addEventListener('pointermove', (e) => { if (dragS) aim(e); });
+scn.addEventListener('pointerup', () => { dragS = false; });
+scn.addEventListener('pointercancel', () => { dragS = false; });
+
+function panelSize(fig, s) {
+  const DW = Math.round(N.clamp(cssW(fig, 240) * Math.min(2, window.devicePixelRatio || 1), 160, 640));
+  return [DW, Math.round(DW * s.h / s.w)];
+}
+function drawRowB() {
+  N.$('#hB').innerHTML = `Ta sama ogniskowa ${fmtMM(F)} na każdej matrycy <span>· mniejsza matryca = węższy kadr</span>`;
+  rowB.forEach(({ s, fig, cv, cap }) => {
+    const [DW, DH] = panelSize(fig, s); cv.width = DW; cv.height = DH;
+    const ctx = cv.getContext('2d'); drawFrame(ctx, frameOf(s, F, ax, ay), DW, DH);
+    cap.innerHTML = `<b>${s.name}</b> · kadr jak <i>${fmtMM(F * s.crop)}</i> na FF · kąt <i>${N.fmt(aov(s.w, F), 0)}°</i>`;
+  });
+}
+// rozmycie tła: średnica krążka dla tła w nieskończoności, jako ułamek szerokości kadru
+const blurFrac = (f, n, distM, w) => { const s = distM * 1000; return s > f ? f * f / (n * (s - f)) / w : 0; };
+const cCache = new Map();
+function drawRowC() {
+  const sel = byK(SEL), fEq = F * sel.crop;   // kadr jak FF z fEq
+  N.$('#hC').innerHTML = `Ten sam kadr co ${sel.name} z ${fmtMM(F)}, ta sama przysłona ${fmtF(NN)}, postać ${N.fmt(DIST, 1)} m <span>· mniejsza matryca = ostrzejsze tło i mniej światła na całe zdjęcie</span>`;
+  const frame = frameOf(byK('ff'), fEq, ax, ay);
+  rowC.forEach(({ s, fig, cv, cap }) => {
+    const fi = fEq / s.crop, [DW0, DH0] = panelSize(fig, s), DW = Math.min(DW0, 420), DH = Math.round(DW * s.h / s.w);
+    // ten sam środek kadru; wysokość wg proporcji matrycy
+    const r = { x: frame.x, y: ay - frame.w * s.h / s.w / 2, w: frame.w, h: frame.w * s.h / s.w };
+    const bf = blurFrac(fi, NN, DIST, s.w), D = bf * DW, rad = Math.round(D / 4);
+    const key = [s.k, Math.round(r.x), Math.round(r.y), Math.round(r.w), DW, rad].join('|');
+    let im = cCache.get(key);
+    if (!im) {
+      const base = sampleFrame(r, DW, DH);
+      let bl = rad >= 1 ? N.blur(N.blur(base, rad), rad) : base;
+      im = N.makeImage(DW, DH);
+      for (let p = 0; p < DW * DH; p++) { const a = base.m[p]; for (let c = 0; c < 3; c++) im.d[p * 3 + c] = a * base.d[p * 3 + c] + (1 - a) * bl.d[p * 3 + c]; }
+      if (cCache.size > 40) cCache.clear();
+      cCache.set(key, im);
+    }
+    N.show(cv, im);
+    cap.innerHTML = `<b>${s.name}</b>: <i>${fmtMM(fi)} ${fmtF(NN)}</i><br>głębia jak <i>${fmtF(NN * s.crop)}</i> na FF · tło rozmyte na <i>${N.fmt(bf * 100, bf < 0.01 ? 2 : 1)}%</i> kadru · światła <i>${s.k === 'ff' ? '0' : '−' + N.fmt(s.ev, 1)} EV</i>`;
+  });
+}
+function drawTable() {
+  const list = SENS.filter((s) => !s.extra || EXTRA), sel = byK(SEL), fEq = F * sel.crop;
+  N.$('#eq').innerHTML = `<tr><th>Matryca</th><th>crop</th><th>ta ogn. = ekw.</th><th>ten kadr: ogn.</th><th>${fmtF(NN)} jak</th><th>kąt</th><th>światło</th></tr>` +
+    list.map((s) => `<tr class="${s.k === SEL ? 'sel' : ''}" style="--c:${N.css(s.col)}"><td><i></i>${s.short}</td><td>×${N.fmt(s.crop, 2)}</td><td>${fmtMM(F * s.crop)}</td><td>${fmtMM(fEq / s.crop)}</td><td>${fmtF(NN * s.crop)}</td><td>${N.fmt(aov(s.w, F), 0)}°</td><td>${s.k === 'ff' ? '0' : '−' + N.fmt(s.ev, 1)} EV</td></tr>`).join('');
+  let note = `„ta ogn. = ekw.”: ${fmtMM(F)} na danej matrycy daje kadr jak tyle mm na pełnej klatce. „ten kadr”: jakiej ogniskowej potrzeba, żeby powtórzyć kadr ${sel.name} z ${fmtMM(F)}. „${fmtF(NN)} jak”: głębia ostrości i całe światło przy tym samym kadrze, przeliczone na pełną klatkę. Kąt jest poziomy.`;
+  if (SEL === 'apsc' && Math.abs(F - 50) < 1) note += ' Minolta 50 mm na a6300: kadr jak ok. 75–77 mm, a przy f/2 głębia jak ok. f/3 na pełnej klatce.';
+  if (sel.fixF && Math.abs(F - sel.fixF) > 0.3) note += ` Uwaga: ${sel.name} ma stały obiektyw ok. ${fmtMM(sel.fixF)} ${fmtF(sel.fixN)}; inne ogniskowe telefon robi cropem albo innym aparatem.`;
+  N.$('#eqNote').textContent = note;
+}
+
+/* ---------- sterowanie ---------- */
+const sel = N.$('#selBtns');
+MAIN.concat(SENS.filter((s) => s.extra)).forEach((s) => {
+  const b = document.createElement('button'); b.className = 'btn'; b.textContent = s.short; b.dataset.s = s.k; b.style.borderColor = `var(${s.col})`;
+  if (s.extra) b.dataset.extra = '1';
+  b.onclick = () => setSel(s.k, false); sel.appendChild(b);
+});
+function setSel(k, keepF) {
+  SEL = k; const s = byK(k);
+  if (s.extra && !EXTRA) { EXTRA = true; N.$('#extra').checked = true; }
+  N.$$('#selBtns [data-s]').forEach((b) => { b.classList.toggle('on', b.dataset.s === k); b.style.display = b.dataset.extra && !EXTRA ? 'none' : ''; });
+  if (!keepF && s.fixF) { setF(s.fixF); setN(s.fixN); }
+  render();
+}
+const fIn = N.bind('#F', (v) => fmtMM(sl2F(v)), (v) => { F = sl2F(v); render(); });
+const nIn = N.bind('#Nf', (v) => fmtF(NS[v]), (v) => { NN = NS[v]; render(); });
+N.bind('#dist', (v) => N.fmt(v, 1) + ' m', (v) => { DIST = v; render(); });
+function setF(f) { fIn.value = F2sl(f); fIn.dispatchEvent(new Event('input')); F = f; }
+function setN(n) { let best = 0; NS.forEach((x, i) => { if (Math.abs(x - n) < Math.abs(NS[best] - n)) best = i; }); nIn.value = best; nIn.dispatchEvent(new Event('input')); }
+N.$('#extra').addEventListener('change', (e) => {
+  EXTRA = e.target.checked; if (!EXTRA && byK(SEL).extra) SEL = 'ph';
+  setSel(SEL, true);
+});
+const PRE = { m50: ['apsc', 50, 2], m28: ['apsc', 28, 8], s23: ['ph', 5.4, 1.8], tele: ['tele', 7.3, 2.4] };
+N.$$('[data-pre]').forEach((b) => (b.onclick = () => {
+  const [k, f, n] = PRE[b.dataset.pre]; setSel(k, true); setF(f); setN(n);
+  N.$$('[data-pre]').forEach((x) => x.classList.toggle('on', x === b)); render();
+}));
+setSel('apsc', true); setF(50); setN(2);
+
+/* ================= Twoje zdjęcia: crop 1,5× i 2× ================= */
+const crops = N.$('#ysCrops');
+let ysList = [], ccx = 0.5, ccy = 0.5, ysRaf = 0;
+const srcCache = new WeakMap();
+const srcOf = (im) => { if (!srcCache.has(im)) { const c = document.createElement('canvas'); N.show(c, im); srcCache.set(im, c); } return srcCache.get(im); };
+const CROPS = [[1, 'Cały kadr'], [1.5, 'Crop 1,5×'], [2, 'Crop 2×']];
+function cropRect(im, z) {
+  const w = im.w / z, h = im.h / z;
+  return { x: N.clamp(ccx * im.w - w / 2, 0, im.w - w), y: N.clamp(ccy * im.h - h / 2, 0, im.h - h), w, h };
+}
+function renderYs() {
+  cancelAnimationFrame(ysRaf);
+  ysRaf = requestAnimationFrame(() => {
+    if (crops._n !== ysList.length) {
+      crops.innerHTML = '';
+      crops._rows = ysList.map(() => { const lab = document.createElement('div'), grid = document.createElement('div'); lab.className = 'rowlab'; crops.append(lab, grid); return { lab, grid }; });
+      crops._n = ysList.length;
+    }
+    const reads = [];
+    ysList.forEach((im, i) => {
+      const { lab, grid } = crops._rows[i], panels = N.compareGrid(grid, 3), src = srcOf(im);
+      lab.style.setProperty('--c', N.cmpColor(i));
+      lab.innerHTML = `<b>${N.cmpLetter(i)}</b><span></span>`; lab.lastChild.textContent = im.isScene ? 'Przykładowa scena' : im.name;
+      lab.style.display = ysList.length > 1 ? '' : 'none';
+      const mp = megapix(im);
+      CROPS.forEach(([z, name], j) => {
+        const { fig, canvas: cv, cap } = panels[j], r = cropRect(im, z);
+        fig.style.setProperty('--c', N.cmpColor(i));
+        const DW = Math.round(N.clamp(N.workW(fig, 900, 240), 240, 900)), DH = Math.round(DW * im.h / im.w);
+        cv.width = DW; cv.height = DH;
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(src, r.x, r.y, r.w, r.h, 0, 0, DW, DH);
+        if (z === 1) {   // ramki wycinków na całym kadrze
+          const k = DW / im.w;
+          [[1.5, N.css('--cmp2')], [2, N.css('--cmp1')]].forEach(([zz, col]) => { const q = cropRect(im, zz); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(q.x * k, q.y * k, q.w * k, q.h * k); });
+        }
+        cv.setAttribute('aria-label', `${name}, zdjęcie ${N.cmpLetter(i)}`);
+        const eq = equivOf(im);
+        cap.innerHTML = `<span>${name}${mp ? ` · ${N.fmt(mp / (z * z), 1)} Mpix` : ''}${eq ? ` · ok. ${Math.round(eq.f * z)} mm ekw.` : ''}</span>`;
+        N.fit(cv, ysList.length > 1 ? 0.3 : 0.5);
+      });
+    });
+    N.$('#ysRead').innerHTML = '<span>Ramka <b style="color:var(--cmp2)">niebieska</b>: 1,5×, <b style="color:var(--cmp1)">pomarańczowa</b>: 2×.</span><span>Środek wycinka: suwaki powyżej, wspólne dla wszystkich zdjęć.</span>';
+    const el = N.$('#yours'); N.yourPhoto(el, ysList, yourLines);
+    el.classList.toggle('wide', ysList.filter((im) => !im.isScene).length > 1);
+  });
+}
+// liczba megapikseli oryginału (z metadanych; dla RAW pełna matryca, nie podgląd)
+function megapix(im) {
+  const m = im.meta; if (!m || !m.w || !m.h) return 0;
+  return m.w * m.h / 1e6;
+}
+// ogniskowa ekwiwalentna zdjęcia: z EXIF albo założenie dla a6300 + Minolty
+function equivOf(im) {
+  const m = im.meta; if (!m) return null;
+  if (m.focal35) return { f: m.focal35, how: 'z EXIF', crop: m.focal ? m.focal35 / m.focal : 0 };
+  if (m.focal && /sony/i.test(m.make || '')) return { f: m.focal * 1.5, how: 'ogniskowa z EXIF × 1,5', crop: 1.5 };
+  return null;
+}
+function yourLines(im, st, m) {
+  const L = [], mp = megapix(im), eq = equivOf(im);
+  if (!m) { L.push('Przykładowa scena: wycinek 1,5× to dokładnie to, co APS-C „widzi” z kadru pełnej klatki przy tym samym obiektywie.'); return L; }
+  if (eq) {
+    L.push(`Ogniskowa: <b>${Math.round(eq.f)} mm ekw.</b> (${eq.how}${eq.crop ? `, mnożnik matrycy ok. ×${N.fmt(eq.crop, 1)}` : ''}). Crop 1,5× daje kadr jak ok. <b>${Math.round(eq.f * 1.5)} mm</b>, crop 2× jak ok. <b>${Math.round(eq.f * 2)} mm</b>.`);
+    if (/samsung/i.test(m.make || '') && eq.f > 18 && eq.f < 30) L.push('To główny aparat S23+. Przycisk 2× w aparacie robi właśnie taki wycinek, ale z pełnych 50 Mpix matrycy, więc zostaje ok. 12 Mpix zamiast 3.');
+  } else if (/sony/i.test(m.make || '')) {
+    L.push('Aparat nie zapisał ogniskowej (Minolta na adapterze bez styków). Jeśli to Minolta 50 mm, kadr odpowiada ok. <b>75 mm</b> na pełnej klatce; crop 1,5× zrobi z niego ok. 113 mm, a 2× ok. 150 mm. Dla 28 mm: ok. 42, 63 i 84 mm.');
+  }
+  if (mp) L.push(`Plik ma ok. <b>${N.fmt(mp, 1)} Mpix</b>${m.kind === 'ARW' || m.kind === 'DNG' ? ' (pełne dane RAW; tu widzisz tylko podgląd)' : ''}. Po cropie 1,5× zostanie ok. <b>${N.fmt(mp / 2.25, 1)}</b>, po 2× ok. <b>${N.fmt(mp / 4, 1)} Mpix</b>. ${mp / 4 >= 4 ? 'Na Instagram (1080 px szerokości) wystarczy nawet 2×.' : 'Po 2× może zabraknąć pikseli na duży wydruk; na Instagram (1080 px) zwykle jeszcze starczy.'}`);
+  return L;
+}
+N.bind('#cx', (v) => v + '%', (v) => { ccx = v / 100; renderYs(); });
+N.bind('#cy', (v) => v + '%', (v) => { ccy = v / 100; renderYs(); });
+N.multiPicker(N.$('#ysPick'), (list) => { ysList = list; renderYs(); }, { max: 3 });
+
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
+new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); renderYs(); }, 150); });
+render();
+</script>
+</body>
+</html>

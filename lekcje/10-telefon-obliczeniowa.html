@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotografia obliczeniowa w telefonie</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .split.w10{grid-template-columns:minmax(0,1fr) clamp(280px,26%,400px)}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.split.w10{grid-template-columns:1fr}}
+  .crops{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .crops canvas{image-rendering:pixelated;border-radius:4px}
+  .crops span{font-size:.74rem;color:var(--muted);display:block;text-align:center}
+  #bGrid.cmp{--cols:4}
+  @media (max-width:1199px){#bGrid.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .mtab{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+  .mtab td,.mtab th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .mtab th{color:var(--muted);font-weight:600}
+  .mtab td b{color:var(--ink)}
+  .mtab i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c)}
+  .ck{display:flex;gap:8px;align-items:center;font-size:.9rem}
+  .ctrl select{grid-column:span 2;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:3px 6px}
+  #yGrid figure > canvas:first-child{cursor:crosshair}
+  .how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ol,.how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+  .vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .vs > div{background:var(--soft);border-radius:10px;padding:10px 12px}
+  .vs h3{margin:0 0 6px;font-size:.95rem}
+  @media (max-width:700px){.vs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Fotografia obliczeniowa w telefonie</h1>
+  <p class="lead">Kiedy naciskasz spust w S23+, telefon nie robi jednego zdjęcia. Robi serię klatek, wyrównuje je, uśrednia, mapuje tony, odszumia, wyostrza, a w trybie portretowym jeszcze zgaduje głębię. a6300 robi dokładnie jedną klatkę. Ta lekcja pokazuje, co z tego wynika.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, co jest w pliku, zanim zaczniesz go obrabiać</h2>
+    <p>JPEG z telefonu w Snapseedzie czy Lightroomie mobile wygląda „gotowo”, bo jest gotowy: przeszedł już przez kilkanaście kroków obróbki. Kiedy przenosisz go do Camera Raw, wyostrzasz drugi raz coś, co już było wyostrzone, i odszumiasz coś, co już było odszumione. Z DNG z trybu Pro i z Expert RAW jest inaczej, a każdy z nich jeszcze inaczej. Kiedy wiesz, co zrobił telefon, wiesz, czego nie powtarzać i czego się nie da już odkręcić.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Szesnaście dubli tej samej partii</h2>
+    <p>Nagrywasz tę samą partię gitary cztery razy i miksujesz wszystkie ślady razem. Muzyka jest w każdym dublu taka sama, więc się sumuje. Szum taśmy w każdym jest inny, więc częściowo się znosi. Cztery duble dają szum mniejszy o połowę, szesnaście o trzy czwarte. Tak działa <b>stacking</b> w telefonie: wiele krótkich klatek zamiast jednej długiej.</p>
+    <p>Kłopot pojawia się wtedy, gdy w którymś dublu zagrasz inną nutę. Wtedy w miksie słychać „ducha”. Telefon musi takie miejsca wykryć i odrzucić. Tryb portretowy z kolei przypomina dokładanie pogłosu tylko do tła: działa, dopóki program dobrze odróżnia wokal od tła. Na włosach i na prześwitach między ręką a tułowiem często się myli.</p>
+  </section>
+
+  <section class="widget" id="w1">
+    <h2>Pokręć: 1, 4 i 16 klatek obok siebie</h2>
+    <div class="split w10">
+      <div class="view">
+        <div id="sGrid"></div>
+        <p class="note" style="margin:0">Każdy panel to ta sama scena o zmierzchu, złożona z innej liczby krótkich klatek. Lupy pod spodem: twarz (tu widać duchy, gdy postać się rusza) i ciemna tabliczka (tu widać szum), powiększone 3×. Szum jest liczony na szarej karcie w prawym dolnym rogu.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Światło sceny</span><input type="range" id="ev" min="-6" max="0" step="0.3333333" value="-4"><output></output></label>
+          <label class="ctrl"><span>Niedoświetl klatki</span><input type="range" id="ue" min="-3" max="0" step="0.3333333" value="-1"><output></output></label>
+          <label class="ctrl"><span>Drżenie ręki</span><input type="range" id="shake" min="0" max="8" step="1" value="3"><output></output></label>
+          <label class="ctrl"><span>Ruch postaci</span><input type="range" id="speed" min="0" max="6" step="1" value="2"><output></output></label>
+        </div>
+        <label class="ck"><input type="checkbox" id="align" checked> Wyrównaj klatki (jak telefon)</label>
+        <label class="ck"><input type="checkbox" id="ghost" checked> Odrzucaj duchy (piksele inne niż w klatce wzorcowej)</label>
+        <label class="ck"><input type="checkbox" id="hdr" checked> Mapowanie tonów (HDR: ściśnij światła)</label>
+        <label class="ck"><input type="checkbox" id="ai"> Odszumianie i wyostrzanie „AI”</label>
+        <table class="mtab" id="sTab"></table>
+        <p class="note" id="sNote" style="margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="w2">
+    <h2>Pokręć: tryb portretowy kontra prawdziwy bokeh</h2>
+    <div class="split w10">
+      <div class="view">
+        <div id="bGrid"></div>
+        <p class="note" style="margin:0">A: zwykłe zdjęcie z telefonu (mała matryca, tło prawie ostre). B: maska głębi, którą telefon zgadł; <span style="color:#e5484d">czerwone</span> to tło uznane za osobę, <span style="color:#2bb3c0">turkusowe</span> to osoba uznana za tło. C: tryb portretowy, czyli rozmycie według tej maski. D: a6300 z jasną Minoltą, gdzie rozmycie robi optyka. Lupy: kosmyki włosów i prześwit między ręką a tułowiem.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Siła rozmycia</span><input type="range" id="blur" min="2" max="18" step="2" value="10"><output></output></label>
+          <label class="ctrl"><span>Jakość maski</span><input type="range" id="mq" min="0" max="100" step="10" value="40"><output></output></label>
+        </div>
+        <label class="ck"><input type="checkbox" id="errOn" checked> Zaznacz błędy maski na B</label>
+        <table class="mtab" id="bTab"></table>
+        <p class="note" id="bNote" style="margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="box wide">
+    <h2>S23+ kontra a6300: te same prawa fizyki, inna strategia</h2>
+    <div class="vs">
+      <div>
+        <h3>Samsung Galaxy S23+</h3>
+        <ul>
+          <li>Matryca głównego aparatu ma ok. 8 × 6 mm, czyli mniej więcej <b>7 razy mniejszą powierzchnię</b> niż APS-C w a6300 (23,5 × 15,6 mm). Przy tej samej przysłonie i czasie łapie ok. 7 razy mniej światła, czyli prawie 3 stopnie.</li>
+          <li>Odrabia to liczbą klatek: kilka do kilkunastu klatek daje tyle światła, co jedna klatka z a6300. Nocą składa ich więcej i dłużej (tryb nocny trwa kilka sekund).</li>
+          <li>Przysłona jest stała (f/1.8 w głównym, f/2.2 w szerokim 13 mm, f/2.4 w tele 69 mm), więc rozmycie tła trzeba dorobić programem.</li>
+          <li>Matryca 50 MP domyślnie łączy cztery piksele w jeden i daje plik 12 MP.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Sony a6300 + Minolta</h3>
+        <ul>
+          <li>Jedna klatka, jeden czas. Szum zależy tylko od światła, które wpadło, i od ISO. Nie ma ukrytego uśredniania ani odszumiania w ARW.</li>
+          <li>Rozmycie tła robi optyka: zależy od przysłony, ogniskowej i odległości (lekcje 7 i 8). Kosmyki włosów są ostre, bo leżą w płaszczyźnie ostrości.</li>
+          <li>Ruch zostaje tak, jak był: brak duchów, ale też brak „cudownego” trybu nocnego. Statyw i długi czas dają to, co telefon robi stackingiem.</li>
+          <li>Stacking możesz zrobić ręcznie: seria zdjęć ze statywu, potem Photoshop (opis niżej).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Na Twoich zdjęciach: co mówi plik i co widać w lupie</h2>
+    <div class="split w10">
+      <div class="view">
+        <div id="ysPick"></div>
+        <div id="yGrid"></div>
+      </div>
+      <div class="panel">
+        <p class="note" style="margin:0">Wczytaj 1–3 pliki, najlepiej z różnych źródeł: JPG z telefonu, DNG z trybu Pro, DNG z Expert RAW, ARW z a6300. Pod miniaturą zobaczysz wycinek 1:1 z pełnej rozdzielczości i to samo przez „filtr górnoprzepustowy”, który zostawia tylko drobny detal, szum i ślady wyostrzania. <b>Kliknij w miniaturę</b>, żeby przesunąć lupę na wszystkich zdjęciach naraz.</p>
+        <div class="ctrls">
+          <label class="ctrl"><span>Lupa</span><select id="zoom"><option value="1" selected>100%</option><option value="2">200%</option></select></label>
+          <label class="ctrl"><span>Podbicie detalu</span><input type="range" id="hpg" min="2" max="10" step="1" value="5"><output></output></label>
+        </div>
+        <table class="mtab" id="yTab"></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Twoje aparaty i programy</h2>
+    <div class="how3">
+      <div>
+        <h3>Telefon S23+</h3>
+        <ul>
+          <li><b>Zwykłe zdjęcie (JPG):</b> pełna obróbka telefonu: stacking, HDR, odszumianie, wyostrzanie, optymalizator scen. Wyłącz <b>Optymalizator scen</b> w ustawieniach aparatu, jeśli kolory wychodzą za „soczyste”.</li>
+          <li><b>Tryb Pro z RAW:</b> plik DNG obok JPG. Zwykle jest bliżej surowych danych z jednej klatki, więc szumi bardziej, ale niczego za Ciebie nie wyostrzył.</li>
+          <li><b>Expert RAW</b> (osobna aplikacja Samsunga): DNG po złożeniu kilku klatek. Mniej szumu i więcej zakresu niż zwykły RAW, ale część pracy obliczeniowej jest już w pliku.</li>
+          <li><b>Portret:</b> siłę rozmycia możesz zmienić po zrobieniu zdjęcia w Galerii. Najlepsze tło to takie, które jest daleko od osoby i nie ma cienkich linii przy jej krawędzi.</li>
+          <li><b>Noc:</b> oprzyj telefon albo połóż go na czymś. Im mniej drżenia, tym mniej klatek trzeba odrzucić.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>a6300 + Photoshop 2021: stacking ręcznie</h3>
+        <ol>
+          <li>Statyw, tryb M, RAW, 8–16 zdjęć seryjnie z tymi samymi ustawieniami.</li>
+          <li>Camera Raw: zaznacz wszystkie, ustaw jedno, <b>Sync Settings</b> (bez wyostrzania i odszumiania).</li>
+          <li>Photoshop: <b>File → Scripts → Load Files into Stack</b>, zaznacz <b>Attempt to Automatically Align Source Images</b> i <b>Create Smart Object after Loading Layers</b>.</li>
+          <li><b>Layer → Smart Objects → Stack Mode → Mean</b> (średnia: najmniej szumu) albo <b>Median</b> (usuwa przechodniów i duchy, lekcja 36).</li>
+          <li>Prawdziwy bokeh: najjaśniejsza przysłona Minolty, osoba blisko, tło daleko.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2 i inne programy</h3>
+        <ul>
+          <li>JPG z telefonu: w panelu <b>Detail</b> zacznij od Sharpening 0–10 i Noise Reduction 0. Telefon już to zrobił; drugie wyostrzanie robi „chrupiące” krawędzie i obwódki.</li>
+          <li>DNG z trybu Pro: normalna obróbka RAW, Noise Reduction ok. 15–30, Color Noise ok. 25.</li>
+          <li><b>Enhance → Super Resolution</b> (nowość w Camera Raw 13.2) i <b>Enhance Details</b> to też obliczenia na pikselach, tylko na komputerze, a nie w telefonie.</li>
+          <li>Rozmycie tła w Photoshopie 2021: <b>Filter → Neural Filters → Depth Blur</b> (beta). Ma te same problemy z włosami co telefon. Snapseed ma <b>Rozmycie soczewkowe</b>, ale ono rozmywa według kształtu, który narysujesz, a nie według głębi.</li>
+          <li>Color.io pracuje na tym, co dostanie. Plik po mocnym odszumianiu telefonu ma mniej detalu do „ziarna” z panelu Texture.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Analizator, mikser i korektor</h2>
+    <span class="op">op 9 · Statystyka</span><span class="op">op 5 · Średnia ważona</span><span class="op">op 11 · Częstotliwości</span>
+    <p><b>Dlaczego szum maleje jak pierwiastek.</b> Sygnał jest w każdej klatce taki sam, więc średnia go nie zmienia. Szum jest losowy: raz w górę, raz w dół. Kiedy uśredniasz N klatek, przypadkowe odchyłki częściowo się znoszą. Analizator pokazałby, że rozrzut maleje nie N razy, tylko pierwiastek z N razy: 4 klatki to szum o połowę mniejszy, 16 to cztery razy mniejszy, 64 to osiem razy. Każde kolejne zmniejszenie szumu o połowę kosztuje cztery razy więcej klatek, czyli 2 stopnie światła.</p>
+    <p><b>Odrzucanie duchów to średnia ważona.</b> Każda klatka dostaje dla każdego piksela swój suwak w mikserze. Jeśli piksel wygląda inaczej niż w klatce wzorcowej (bardziej, niż tłumaczyłby to szum), jego suwak spada do zera. Dlatego w miejscu, gdzie postać się ruszała, zostaje mniej klatek i więcej szumu.</p>
+    <p><b>Rozmycie i wyostrzanie to korektor.</b> Rozmycie tła wycina wysokie częstotliwości, jak suwak tonów wysokich w dół. Wyostrzanie podbija je, jak „presence” w górę. Odszumianie AI działa jak inteligentna bramka szumów: tnie wysokie tony tam, gdzie uznaje je za szum, a zostawia przy krawędziach. Na drobnej fakturze (trawa, włosy, liście) myli szum z detalem i powstaje „akwarela”.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">średnia z N klatek:   wynik = (k₁ + k₂ + … + k_N) / N
+szum średniej:        σ_N = σ₁ / √N            (16 klatek → σ₁ / 4)
+w stopniach:          zysk = log₂(√N) = ½·log₂ N   (16 klatek → 2 EV)
+
+odrzucanie duchów:    wᵢ = 1, gdy |kᵢ − k_wzorcowa| < 3·σ·√2,  inaczej 0
+                      wynik = Σ wᵢ·kᵢ / Σ wᵢ
+
+sztuczny bokeh:       wynik = maska·ostre + (1 − maska)·rozmyte
+prawdziwy bokeh:      wynik = α·osoba + (1 − α)·rozmyte_tło</div>
+      <p class="note">Telefon nie dzieli klatek tak prosto. Dzieli obraz na małe kafelki, wyrównuje każdy osobno i łączy je z wagami zależnymi od podobieństwa. Zasada pierwiastka zostaje ta sama.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł A, nić „Szum i detal”</h2>
+    <p>Ogniwa: <b>Światło → Matryca → Obróbka w aparacie → Plik</b>. Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="03-matryca-crop.html">3. Wielkość matrycy</a> i <a href="05-iso-szum.html">5. ISO i szum</a>: dlaczego mała matryca potrzebuje wielu klatek.</li>
+      <li><a href="08-obiektywy.html">8. Obiektywy i bokeh</a>: co robi optyka, którą telefon naśladuje.</li>
+      <li><a href="09-pomiar-ettr-slog.html">9. Pomiar i ETTR</a>: jak telefon chroni światła, niedoświetlając klatki.</li>
+      <li><a href="15-kolejnosc.html">15. Kolejność: szum → ostrzenie → kolor</a>: telefon robi to za Ciebie, więc w Camera Raw nie powtarzaj.</li>
+      <li><a href="36-duchy-dlugi-czas.html">36. Duchy w tłumie</a> i <a href="41-hdr-bracketing.html">41. HDR i bracketing</a>: ten sam stacking zrobiony ręcznie.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Telefon łączy 16 klatek o tej samej ekspozycji. Ile razy mniejszy jest szum niż w jednej klatce?</p>
+      <div class="opts"><button>16 razy</button><button>4 razy, bo szum maleje jak pierwiastek z liczby klatek</button><button>2 razy</button></div>
+      <p class="expl">Pierwiastek z 16 to 4. To tyle, ile dałyby 2 stopnie więcej światła. Żeby zbić szum o kolejną połowę, trzeba by 64 klatek.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Dlaczego tryb portretowy często rozmywa kosmyki włosów, a zostawia ostry prześwit między ręką a tułowiem?</p>
+      <div class="opts"><button>Bo obiektyw telefonu ma za małą przysłonę</button><button>Bo telefon rozmywa wszystko, co jest ciemne</button><button>Bo maska głębi jest zgrubna: cienkie pasma giną, małe dziury zostają zalane</button></div>
+      <p class="expl">Telefon zgaduje głębię w niskiej rozdzielczości i potem ją wygładza. Detal cieńszy niż „oczko” tej siatki zostaje przypisany do tła albo do osoby w całości.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Czym zwykle różni się DNG z Expert RAW od DNG z trybu Pro?</p>
+      <div class="opts"><button>Expert RAW zapisuje dane po złożeniu kilku klatek, więc mają mniej szumu, ale nie są już jedną surową klatką</button><button>Niczym, to ten sam plik</button><button>Expert RAW to JPEG ze zmienionym rozszerzeniem</button></div>
+      <p class="expl">Expert RAW składa klatki i zapisuje wynik jako liniowy DNG (zwykle 16-bitowy, już po demozaikowaniu). Tryb Pro zapisuje dane bliższe jednej klatce z filtra Bayera. Oba da się obrabiać w Camera Raw.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(10);
+
+/* ================= pomocniki ================= */
+const GP = (() => { const a = new Float32Array(1 << 18); for (let i = 0; i < a.length; i++) a[i] = N.gauss(); return a; })();
+const GM = GP.length - 1;
+const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const DPR = () => Math.min(1.5, window.devicePixelRatio || 1);
+const gridW = (el, cols, cap = 520) => Math.round(N.clamp(((el && el.clientWidth) || 900) / cols * DPR(), 220, cap) / 8) * 8;
+const evTxt = (e) => (Math.abs(e) < 0.05 ? '±0' : (e > 0 ? '+' : '−') + N.fmt(Math.abs(e), 1)) + ' EV';
+const pct = (x) => N.fmt(x * 100, x < 0.1 ? 1 : 0) + '%';
+function boxBlur3(src, w, h, r) {
+  if (r < 1) return new Float32Array(src);
+  const tmp = new Float32Array(src.length), out = new Float32Array(src.length), n = 2 * r + 1;
+  for (let y = 0; y < h; y++) for (let c = 0; c < 3; c++) {
+    let s = 0; const o = y * w * 3 + c;
+    for (let k = -r; k <= r; k++) s += src[o + N.clamp(k, 0, w - 1) * 3];
+    for (let x = 0; x < w; x++) { tmp[o + x * 3] = s / n; s += src[o + Math.min(w - 1, x + r + 1) * 3] - src[o + Math.max(0, x - r) * 3]; }
+  }
+  for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) {
+    let s = 0; const o = x * 3 + c, st = w * 3;
+    for (let k = -r; k <= r; k++) s += tmp[o + N.clamp(k, 0, h - 1) * st];
+    for (let y = 0; y < h; y++) { out[o + y * st] = s / n; s += tmp[o + Math.min(h - 1, y + r + 1) * st] - tmp[o + Math.max(0, y - r) * st]; }
+  }
+  return out;
+}
+// liniowe RGB → ImageData na canvasie; enc = true, gdy wartości są już w sRGB 0..1
+function putArr(cv, arr, w, h, enc) {
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
+  for (let i = 0, j = 0; j < o.length; i += 3, j += 4) {
+    if (enc) { o[j] = arr[i] * 255; o[j + 1] = arr[i + 1] * 255; o[j + 2] = arr[i + 2] * 255; }
+    else { o[j] = N.lin8(arr[i]); o[j + 1] = N.lin8(arr[i + 1]); o[j + 2] = N.lin8(arr[i + 2]); }
+    o[j + 3] = 255;
+  }
+  ctx.putImageData(out, 0, 0); return { ctx, out };
+}
+// lupa 3× z ImageData (bez wygładzania)
+function cropFrom(cv, data, w, h, R, sc = 3) {
+  const x0 = Math.floor(R[0] * w), y0 = Math.floor(R[1] * h), cw = Math.max(1, Math.floor(R[2] * w) - x0), ch = Math.max(1, Math.floor(R[3] * h) - y0);
+  const src = document.createElement('canvas'); src.width = cw; src.height = ch;
+  const sx = src.getContext('2d'), id = sx.createImageData(cw, ch), o = id.data, d = data.data;
+  for (let y = 0, j = 0; y < ch; y++) for (let x = 0; x < cw; x++, j += 4) { const k = ((y0 + y) * w + x0 + x) * 4; o[j] = d[k]; o[j + 1] = d[k + 1]; o[j + 2] = d[k + 2]; o[j + 3] = 255; }
+  sx.putImageData(id, 0, 0);
+  cv.width = cw * sc; cv.height = ch * sc;
+  const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false; cx.drawImage(src, 0, 0, cw * sc, ch * sc);
+}
+const addCrops = (a, b) => (fig) => {
+  const box = document.createElement('div'); box.className = 'crops';
+  const mk = (t) => { const d = document.createElement('div'), c = document.createElement('canvas'), s = document.createElement('span'); c.className = 'plain'; s.textContent = t; d.append(c, s); box.appendChild(d); return c; };
+  fig._c1 = mk(a); fig._c2 = mk(b); fig.appendChild(box);
+};
+
+/* ================= widget 1: stacking ================= */
+const NG = 1 / 800, NR = 0.002;                 // szum małej matrycy: fotony i elektronika
+const FR = [1, 4, 16];
+const CARD = [0.655, 0.82, 0.715, 0.9];          // szara karta (pomiar szumu)
+const RG1 = { face: [0.27, 0.24, 0.41, 0.5], sign: [0.05, 0.57, 0.22, 0.75] };
+const sGrid = N.$('#sGrid');
+const evEl = N.$('#ev'), ueEl = N.$('#ue'), shEl = N.$('#shake'), spEl = N.$('#speed');
+const alEl = N.$('#align'), ghEl = N.$('#ghost'), hdrEl = N.$('#hdr'), aiEl = N.$('#ai');
+let S1 = null, raf1 = 0;
+function stackBase(W) {
+  if (S1 && S1.W === W) return S1;
+  const im = N.scene(W, Math.round(W * 0.625)), w = im.w, h = im.h, bg = new Float32Array(im.d);
+  // tło bez postaci: w każdym wierszu zamaluj postać, przechodząc płynnie od lewego do prawego sąsiada
+  for (let y = 0; y < h; y++) {
+    let x = 0;
+    while (x < w) {
+      if (im.m[y * w + x] > 0) {
+        let x1 = x; while (x1 < w && im.m[y * w + x1] > 0) x1++;
+        const L = Math.max(0, x - 2), R = Math.min(w - 1, x1 + 1);
+        for (let k = x; k < x1; k++) { const t = (k - L) / Math.max(1, R - L); for (let c = 0; c < 3; c++) bg[(y * w + k) * 3 + c] = im.d[(y * w + L) * 3 + c] * (1 - t) + im.d[(y * w + R) * 3 + c] * t; }
+        x = x1;
+      } else x++;
+    }
+  }
+  return (S1 = { W, im, bg, w, h });
+}
+// jedna klatka f: przesunięcie aparatu (dx, dy), postać przesunięta o ox; zwraca sygnał z matrycy (z szumem, sufit 1)
+function makeFrame(B, f, dx, dy, ox, mul, out) {
+  const { im, bg, w, h } = B, d = im.d, m = im.m, seed = (f * 104729) & GM;
+  for (let y = 0; y < h; y++) {
+    const ys = N.clamp(y + dy, 0, h - 1);
+    for (let x = 0; x < w; x++) {
+      const xs = N.clamp(x + dx, 0, w - 1), xo = xs - ox, j = (y * w + x) * 3;
+      const subj = xo >= 0 && xo < w && m[ys * w + xo] > 0, k = subj ? (ys * w + xo) * 3 : (ys * w + xs) * 3, src = subj ? d : bg;
+      for (let c = 0; c < 3; c++) {
+        const s = src[k + c] * mul;
+        out[j + c] = Math.min(1, s + Math.sqrt(s * NG + NR * NR) * GP[(j + c + seed) & GM]);
+      }
+    }
+  }
+}
+function stack(B, N_, opt) {
+  const { w, h } = B, n3 = w * h * 3, acc = new Float32Array(n3), wsum = new Float32Array(w * h), fr = new Float32Array(n3);
+  let ref = null;
+  for (let f = 0; f < N_; f++) {
+    const dx = opt.align || !opt.shake ? 0 : Math.round((hash(f * 7.1 + 3) * 2 - 1) * opt.shake);
+    const dy = opt.align || !opt.shake ? 0 : Math.round((hash(f * 3.3 + 9) * 2 - 1) * opt.shake);
+    makeFrame(B, f, dx, dy, Math.round((f - 0) * opt.speed), opt.mul, fr);
+    if (f === 0) ref = new Float32Array(fr);
+    for (let p = 0, j = 0; p < w * h; p++, j += 3) {
+      let wt = 1;
+      if (opt.ghost && f > 0) {
+        const a = 0.2126 * fr[j] + 0.7152 * fr[j + 1] + 0.0722 * fr[j + 2], b = 0.2126 * ref[j] + 0.7152 * ref[j + 1] + 0.0722 * ref[j + 2];
+        const sg = Math.sqrt(Math.max(b, 0) * NG + NR * NR);
+        if (Math.abs(a - b) > 4.2 * sg) wt = 0;
+      }
+      if (wt) { acc[j] += fr[j]; acc[j + 1] += fr[j + 1]; acc[j + 2] += fr[j + 2]; wsum[p] += 1; }
+    }
+  }
+  let used = 0;
+  for (let p = 0, j = 0; p < w * h; p++, j += 3) { const s = wsum[p] || 1; acc[j] /= s; acc[j + 1] /= s; acc[j + 2] /= s; used += wsum[p]; }
+  return { img: acc, used: used / (w * h) };
+}
+// mapowanie tonów: liniowo do 0,6, potem miękkie ściśnięcie świateł
+const tmo = (x) => (x <= 0.6 ? x : 0.6 + 0.4 * (1 - Math.exp(-(x - 0.6) / 0.4)));
+// „AI”: wygładź tam, gdzie różnice są małe (uznane za szum), potem wyostrz (podbij wysokie częstotliwości)
+function aiProcess(enc, w, h) {
+  const b = boxBlur3(enc, w, h, 2), t = 0.05, den = new Float32Array(enc.length);
+  for (let i = 0; i < enc.length; i++) { const d = enc[i] - b[i], wt = Math.exp(-(d * d) / (2 * t * t)); den[i] = enc[i] - wt * d; }
+  const b2 = boxBlur3(den, w, h, 1), out = new Float32Array(enc.length);
+  for (let i = 0; i < enc.length; i++) out[i] = N.clamp(den[i] + 1.2 * (den[i] - b2[i]));
+  return out;
+}
+function cardNoise(img, w, h) {
+  const x0 = Math.floor(CARD[0] * w) + 2, x1 = Math.floor(CARD[2] * w) - 2, y0 = Math.floor(CARD[1] * h) + 2, y1 = Math.floor(CARD[3] * h) - 2;
+  let s = 0, s2 = 0, n = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const v = img[(y * w + x) * 3 + 1]; s += v; s2 += v * v; n++; }
+  const m = s / Math.max(1, n); return Math.sqrt(Math.max(0, s2 / Math.max(1, n) - m * m)) / Math.max(1e-6, m);
+}
+function render1() {
+  cancelAnimationFrame(raf1);
+  raf1 = requestAnimationFrame(() => {
+    const W = gridW(sGrid, 3, 440), B = stackBase(W), w = B.w, h = B.h;
+    const ev = +evEl.value, ue = +ueEl.value, mul = Math.pow(2, ev + ue);
+    const opt = { mul, shake: +shEl.value, speed: +spEl.value * W / 480, align: alEl.checked, ghost: ghEl.checked };
+    const panels = N.compareGrid(sGrid, 3, { extra: addCrops('lupa: twarz', 'lupa: tabliczka') });
+    const res = [];
+    FR.forEach((nf, i) => {
+      const r = stack(B, nf, opt), img = r.img;
+      const fin = new Float32Array(img.length);
+      for (let k = 0; k < img.length; k++) fin[k] = img[k] / mul;                 // podniesienie jasności (cyfrowo)
+      const noise = cardNoise(fin, w, h);
+      let enc = new Float32Array(fin.length);
+      for (let k = 0; k < fin.length; k++) enc[k] = N.linToSrgb(N.clamp(hdrEl.checked ? tmo(fin[k]) : fin[k]));
+      if (aiEl.checked) enc = aiProcess(enc, w, h);
+      const P = panels[i], dr = putArr(P.canvas, enc, w, h, true);
+      P.canvas.dataset.fitvh = '0.36'; N.fit(P.canvas, 0.36);
+      P.fig.style.setProperty('--c', N.cmpColor(i));
+      P.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span>${nf === 1 ? '1 klatka' : nf + ' klatek uśrednionych'}</span>`;
+      P.canvas.setAttribute('aria-label', `Scena złożona z ${nf} klatek`);
+      cropFrom(P.fig._c1, dr.out, w, h, RG1.face); cropFrom(P.fig._c2, dr.out, w, h, RG1.sign);
+      // ile sceny przepaliło się już na matrycy (słońce i niebo przy nim)
+      let clip = 0; for (let k = 0; k < img.length; k += 3) if (Math.max(img[k], img[k + 1], img[k + 2]) >= 0.999) clip++;
+      res.push({ nf, noise, used: r.used, clip: clip / (w * h) });
+    });
+    const n0 = res[0].noise;
+    N.$('#sTab').innerHTML = '<tr><th></th><th>Szum na karcie</th><th>Teoria</th><th>Użyte klatki</th></tr>' + res.map((r, i) =>
+      `<tr style="--c:${N.cmpColor(i)}"><td><i>${N.cmpLetter(i)}</i></td><td><b>${N.fmt(r.noise * 100, 1)}%</b></td><td>${i ? N.fmt(n0 * 100 / Math.sqrt(r.nf), 1) + '%' : '—'}</td><td>${N.fmt(r.used, 1)} z ${r.nf}</td></tr>`).join('');
+    const notes = [];
+    notes.push(`Światło sceny ${evTxt(ev)} względem dnia, ${ue < -0.1 ? 'każda klatka niedoświetlona o ' + N.fmt(-ue, 1) + ' EV' : 'klatki naświetlone normalnie'}: przepalone na matrycy ${pct(res[0].clip)} kadru (słońce i niebo przy nim).`);
+    if (ue < -0.5) notes.push('To sztuczka znana z HDR+: krótkie, ciemne klatki chronią niebo, a uśrednienie 16 klatek oddaje 2 stopnie czystości w cieniach (pierwiastek z 16 to 4, czyli dwa podwojenia).');
+    if (aiEl.checked) notes.push('Szum w tabeli jest mierzony przed „AI”.');
+    if (!alEl.checked && +shEl.value > 0) notes.push('Bez wyrównania klatki z drżącej ręki składają się w rozmyty obraz: szum spada, ale ostrość też.');
+    if (+spEl.value > 0 && !ghEl.checked) notes.push('Postać się rusza, a duchy nie są odrzucane: w lupie twarzy widać kilka nałożonych twarzy.');
+    if (+spEl.value > 0 && ghEl.checked) notes.push(`Duchy odrzucone: w miejscu ruchu zostaje mniej klatek (średnio ${N.fmt(res[2].used, 1)} z 16 na piksel w całym kadrze), więc twarz szumi bardziej niż tło.`);
+    if (aiEl.checked) notes.push('„AI” wygładza płaskie miejsca i wyostrza krawędzie. Przy 1 klatce szum zamienia się w plamy z ostrymi brzegami: to „akwarela” znana z nocnych zdjęć telefonem.');
+    N.$('#sNote').innerHTML = notes.join(' ');
+  });
+}
+N.bind(evEl, evTxt, render1);
+N.bind(ueEl, evTxt, render1);
+N.bind(shEl, (v) => v + ' px', render1);
+N.bind(spEl, (v) => v + ' px/klatkę', render1);
+[alEl, ghEl, hdrEl, aiEl].forEach((el) => el.addEventListener('change', render1));
+
+/* ================= widget 2: tryb portretowy ================= */
+const bGrid = N.$('#bGrid'), blurEl = N.$('#blur'), mqEl = N.$('#mq'), errEl = N.$('#errOn');
+let PT = null, raf2 = 0;
+function buildPortrait(W) {
+  if (PT && PT.W === W) return PT;
+  const w = W, h = Math.round(W * 0.625), n = w * h, A = w / h;
+  const bg = new Float32Array(n * 3), fg = new Float32Array(n * 3), al = new Float32Array(n), gap = new Uint8Array(n);
+  const LIGHTS = []; for (let k = 0; k < 20; k++) { const lu = 0.03 + k * 0.05; LIGHTS.push([lu * w, (0.2 + 0.07 * Math.sin(lu * Math.PI * 1.3)) * h]); }
+  const rl = 0.0045 * w, ry = 0.13, rx = ry / A, hcy = 0.34;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x / w, v = y / h, p = y * w + x, i = p * 3;
+    let r, g, b;
+    if (v < 0.58) {
+      const t = hash((x >> 2) * 17 + (y >> 2) * 389), t2 = hash((x >> 3) * 7 + (y >> 3) * 131);
+      if (t2 > 0.83 && v < 0.42) { r = 0.55; g = 0.62; b = 0.7; } else { r = 0.04 + 0.04 * t; g = 0.08 + 0.06 * t; b = 0.03 + 0.03 * t; }
+    } else { const t = (v - 0.58) / 0.42, z = 0.9 + 0.2 * hash(x * 3 + y * 701); r = (0.16 - 0.05 * t) * z; g = (0.14 - 0.05 * t) * z; b = (0.11 - 0.04 * t) * z; }
+    for (const [lx, ly] of LIGHTS) { const dd = (x - lx) * (x - lx) + (y - ly) * (y - ly); if (dd < rl * rl) { r = 3; g = 2.3; b = 1.2; } }
+    bg[i] = r; bg[i + 1] = g; bg[i + 2] = b;
+    // osoba
+    let a = 0, fr = 0, fgc = 0, fb = 0;
+    const hx = (u - 0.5) / rx, hy = (v - hcy) / ry, d2 = hx * hx + hy * hy;
+    if (d2 < 1) {
+      a = N.clamp((1 - Math.sqrt(d2)) * ry * h);
+      if (hy < -0.3 || (Math.abs(hx) > 0.75 && hy < 0.5)) { fr = 0.06; fgc = 0.035; fb = 0.02; }
+      else { const s = 0.8 + 0.25 * (hx * 0.5 + 0.5); fr = 0.42 * s; fgc = 0.25 * s; fb = 0.17 * s; }
+    }
+    const du = Math.abs(u - 0.5);
+    if (du * A < 0.04 && v > hcy + ry * 0.8 && v < 0.53) { a = 1; fr = 0.36; fgc = 0.21; fb = 0.14; }
+    if (v >= 0.5) {
+      const wTot = Math.min(0.04 + (v - 0.5) * 3, 0.17 + (v - 0.5) * 0.35), gIn = 0.09 + (v - 0.5) * 0.3;
+      const inGap = v > 0.63 && v < 0.9 && du > gIn && du < gIn + 0.03;
+      if (du < wTot && !inGap) { a = 1; const s = 0.85 + 0.2 * hash((x >> 1) * 5 + (y >> 1) * 77); fr = 0.33 * s; fgc = 0.27 * s; fb = 0.2 * s; }
+      if (inGap && du < wTot) gap[p] = 1;
+    }
+    al[p] = a; fg[i] = fr; fg[i + 1] = fgc; fg[i + 2] = fb;
+  }
+  // kosmyki włosów: cienkie krzywe wychodzące z głowy na zewnątrz
+  const cx = 0.5 * w, cy = hcy * h, RX = rx * w, RY = ry * h;
+  for (let s = 0; s < 22; s++) {
+    const th = -Math.PI * 0.97 + (s / 21) * Math.PI * 0.94 + (hash(s * 9.1) - 0.5) * 0.08;
+    let px = cx + RX * 0.96 * Math.cos(th), py = cy + RY * 0.96 * Math.sin(th);
+    let dir = th + (hash(s * 4.7) - 0.5) * 0.6; const len = (0.04 + 0.07 * hash(s * 2.3)) * h, bend = (hash(s * 6.1) - 0.5) * 0.06;
+    for (let k = 0; k < len * 2; k++) {
+      px += Math.cos(dir) * 0.5; py += Math.sin(dir) * 0.5; dir += bend;
+      const X = Math.round(px), Y = Math.round(py);
+      if (X < 1 || Y < 1 || X >= w - 1 || Y >= h - 1) break;
+      const p = Y * w + X; al[p] = Math.max(al[p], 0.85); fg[p * 3] = 0.07; fg[p * 3 + 1] = 0.04; fg[p * 3 + 2] = 0.025;
+      for (const q of [p - 1, p + 1, p - w, p + w]) if (al[q] < 0.3) { al[q] = 0.3; fg[q * 3] = 0.07; fg[q * 3 + 1] = 0.04; fg[q * 3 + 2] = 0.025; }
+    }
+  }
+  const comp = new Float32Array(n * 3);
+  for (let p = 0; p < n; p++) for (let c = 0; c < 3; c++) comp[p * 3 + c] = al[p] * fg[p * 3 + c] + (1 - al[p]) * bg[p * 3 + c];
+  return (PT = { W, w, h, bg, fg, al, gap, comp, rx, ry, hcy, cache: {} });
+}
+// rozmycie krążkiem (bokeh): próbki rozłożone spiralą wewnątrz koła o promieniu r
+function discBlur(src, w, h, r) {
+  const n = Math.round(N.clamp(Math.PI * r * r / 3, 12, 90)), off = [];
+  for (let i = 0; i < n; i++) { const rr = r * Math.sqrt((i + 0.5) / n), a = i * 2.39996; off.push([Math.round(rr * Math.cos(a)), Math.round(rr * Math.sin(a))]); }
+  const out = new Float32Array(src.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let r0 = 0, g0 = 0, b0 = 0;
+    for (const [dx, dy] of off) { const k = (N.clamp(y + dy, 0, h - 1) * w + N.clamp(x + dx, 0, w - 1)) * 3; r0 += src[k]; g0 += src[k + 1]; b0 += src[k + 2]; }
+    const j = (y * w + x) * 3; out[j] = r0 / n; out[j + 1] = g0 / n; out[j + 2] = b0 / n;
+  }
+  return out;
+}
+function cachedBlur(P, key, src, r) { const k = key + r; return P.cache[k] || (P.cache[k] = discBlur(src, P.w, P.h, r)); }
+// maska telefonu: średnia w dużych oczkach → próg → płynne powiększenie → zmiękczenie krawędzi
+function estMask(P, q) {
+  const k = 'm' + q; if (P.cache[k]) return P.cache[k];
+  const { w, h, al } = P, F = Math.max(3, Math.round((24 - q * 0.2) * P.W / 480)), cw = Math.ceil(w / F), ch = Math.ceil(h / F);
+  const low = new Float32Array(cw * ch);
+  for (let cy = 0; cy < ch; cy++) for (let cx = 0; cx < cw; cx++) {
+    let s = 0, n = 0;
+    for (let y = cy * F; y < Math.min(h, cy * F + F); y++) for (let x = cx * F; x < Math.min(w, cx * F + F); x++) { s += al[y * w + x]; n++; }
+    low[cy * cw + cx] = s / n > 0.5 ? 1 : 0;
+  }
+  const m = new Float32Array(w * h), fe = 0.32 - q * 0.0022;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const fx = N.clamp((x + 0.5) / F - 0.5, 0, cw - 1), fy = N.clamp((y + 0.5) / F - 0.5, 0, ch - 1), x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(cw - 1, x0 + 1), y1 = Math.min(ch - 1, y0 + 1), tx = fx - x0, ty = fy - y0;
+    const v = (low[y0 * cw + x0] * (1 - tx) + low[y0 * cw + x1] * tx) * (1 - ty) + (low[y1 * cw + x0] * (1 - tx) + low[y1 * cw + x1] * tx) * ty;
+    const t = N.clamp((v - 0.5 + fe) / (2 * fe)); m[y * w + x] = t * t * (3 - 2 * t);
+  }
+  return (P.cache[k] = m);
+}
+const RG2 = { hair: [0.34, 0.08, 0.47, 0.32], gap: [0.56, 0.6, 0.72, 0.88] };
+function render2() {
+  cancelAnimationFrame(raf2);
+  raf2 = requestAnimationFrame(() => {
+    const W = gridW(bGrid, (bGrid.clientWidth || 900) < 760 ? 2 : 4, 440), P = buildPortrait(W), { w, h, al, fg, comp } = P;
+    const r = Math.max(1, Math.round(+blurEl.value * W / 480)), q = +mqEl.value, m = estMask(P, q);
+    const blurAll = cachedBlur(P, 'a', comp, r), blurBg = cachedBlur(P, 'b', P.bg, r);
+    const n = w * h, C = new Float32Array(n * 3), D = new Float32Array(n * 3), Bv = new Float32Array(n * 3);
+    let lostHair = 0, hairN = 0, gapFill = 0, gapN = 0, wrongBg = 0;
+    for (let p = 0; p < n; p++) {
+      const mm = m[p], a = al[p];
+      for (let c = 0; c < 3; c++) {
+        const j = p * 3 + c;
+        C[j] = mm * comp[j] + (1 - mm) * blurAll[j];
+        D[j] = a * fg[j] + (1 - a) * blurBg[j];
+      }
+      let g = mm * 0.85 + 0.04, R = g, G = g, Bc = g;
+      const fgWrong = mm > 0.5 && a < 0.2, bgWrong = mm < 0.5 && a > 0.25;
+      if (errEl.checked && fgWrong) { R = 0.9; G = 0.12; Bc = 0.12; }
+      if (errEl.checked && bgWrong) { R = 0.08; G = 0.65; Bc = 0.75; }
+      Bv[p * 3] = R; Bv[p * 3 + 1] = G; Bv[p * 3 + 2] = Bc;
+      if (a > 0.25 && a < 0.95) { hairN++; if (mm < 0.5) lostHair++; }
+      if (P.gap[p]) { gapN++; if (mm > 0.5) gapFill++; }
+      if (fgWrong) wrongBg++;
+    }
+    const panels = N.compareGrid(bGrid, 4, { extra: addCrops('lupa: włosy', 'lupa: prześwit') });
+    const set = [
+      [comp, false, 'Telefon: zwykłe zdjęcie'],
+      [Bv, true, 'Maska głębi telefonu'],
+      [C, false, 'Tryb portretowy (maska + rozmycie)'],
+      [D, false, 'a6300 + Minolta: optyka'],
+    ];
+    set.forEach(([arr, enc, name], i) => {
+      const Pn = panels[i], dr = putArr(Pn.canvas, arr, w, h, enc);
+      Pn.canvas.dataset.fitvh = '0.34'; N.fit(Pn.canvas, 0.34);
+      Pn.fig.style.setProperty('--c', N.css(['--cmp1', '--cmp2', '--cmp3', '--t2'][i]));
+      Pn.cap.innerHTML = `<b>${'ABCD'[i]}</b><span>${name}</span>`;
+      Pn.canvas.setAttribute('aria-label', name);
+      cropFrom(Pn.fig._c1, dr.out, w, h, RG2.hair); cropFrom(Pn.fig._c2, dr.out, w, h, RG2.gap);
+    });
+    const lh = lostHair / Math.max(1, hairN), gf = gapFill / Math.max(1, gapN);
+    N.$('#bTab').innerHTML = `<tr><th>Błąd maski</th><th>Ile</th></tr>
+      <tr><td>Kosmyki i krawędzie uznane za tło</td><td><b>${pct(lh)}</b></td></tr>
+      <tr><td>Prześwit przy ręce uznany za osobę</td><td><b>${pct(gf)}</b></td></tr>
+      <tr><td>Tło uznane za osobę (cały kadr)</td><td><b>${pct(wrongBg / n)}</b></td></tr>`;
+    const notes = [];
+    notes.push(lh > 0.5 ? 'Maska jest zgrubna: większość kosmyków trafia do tła i zostaje rozmyta razem z nim. Na C włosy wyglądają jak ostrzyżone równo z konturem głowy.' : 'Lepsza maska łapie więcej krawędzi, ale najcieńsze kosmyki i tak giną.');
+    notes.push(gf > 0.3 ? 'Prześwit między ręką a tułowiem jest za mały dla maski: telefon zalał go „osobą”, więc tło w nim zostało ostre.' : 'Przy tej jakości prześwit przy ręce jest rozpoznany jako tło.');
+    notes.push('Na C widać też poświatę: rozmyte jest całe zdjęcie, łącznie z osobą, więc kolor swetra i włosów rozlewa się na tło wokół konturu. Na D tego nie ma, bo optyka rozmywa tylko to, co leży daleko.');
+    N.$('#bNote').innerHTML = notes.join(' ');
+  });
+}
+N.bind(blurEl, (v) => v + ' px', render2);
+N.bind(mqEl, (v) => v + '%', render2);
+errEl.addEventListener('change', render2);
+
+/* ================= Na Twoich zdjęciach: pliki, metadane, lupa 1:1 ================= */
+const yGrid = N.$('#yGrid'), zoomEl = N.$('#zoom'), hpgEl = N.$('#hpg');
+let yList = [], raf3 = 0, lens = { x: 0.5, y: 0.5 };
+const FILES = {};   // nazwa → File (przechwycone z przycisków wyboru, zanim multiPicker je wyczyści)
+N.$('#ysPick').addEventListener('change', (ev) => { const t = ev.target; if (t && t.files) [...t.files].forEach((f) => { FILES[f.name] = f; }); }, true);
+// pełniejsze metadane: TIFF/EXIF z JPG, DNG i ARW (tagi, których nie czyta common.js)
+async function deepMeta(file) {
+  const out = {};
+  try {
+    const head = await file.slice(0, Math.min(file.size, 1 << 20)).arrayBuffer();
+    let dv = new DataView(head), base = -1;
+    if (dv.getUint16(0) === 0xffd8) {
+      let p = 2;
+      while (p + 10 < dv.byteLength && dv.getUint8(p) === 0xff) {
+        const mk = dv.getUint8(p + 1), sl = dv.getUint16(p + 2);
+        if (mk === 0xe1 && dv.getUint32(p + 4) === 0x45786966) { base = p + 10; break; }
+        if (mk === 0xda) break; p += 2 + sl;
+      }
+    } else if (dv.getUint16(0) === 0x4949 || dv.getUint16(0) === 0x4d4d) {
+      base = 0; dv = new DataView(await file.arrayBuffer());   // RAW: IFD-y mogą leżeć dalej w pliku
+    }
+    if (base < 0) return out;
+    const ifds = N.parseTiff(dv, base) || [];
+    const get = (t) => { for (const f of ifds) if (f[t] !== undefined && f[t] !== '') return f[t]; };
+    const one = (v) => (Array.isArray(v) ? v[0] : v);
+    out.software = get(0x0131); out.program = one(get(0x8822)); out.metering = one(get(0x9207)); out.wb = one(get(0xa403));
+    out.zoom = one(get(0xa404)); out.sceneType = one(get(0xa406)); out.custom = one(get(0xa401)); out.flash = one(get(0x9209));
+    out.pw = one(get(0xa002)); out.ph = one(get(0xa003));
+    // główne dane RAW: IFD z NewSubFileType = 0 i fotometrią CFA (32803) albo Linear Raw (34892)
+    for (const f of ifds) {
+      const ph = f[0x0106];
+      if ((ph === 32803 || ph === 34892) && !f[0x00fe]) {
+        out.photometric = ph; out.rawW = f[0x0100]; out.rawH = f[0x0101];
+        const b = f[0x0102]; out.rawBits = Array.isArray(b) ? b[0] : b; out.spp = f[0x0115];
+      }
+    }
+    out.dngVer = get(0xc612); out.asShot = get(0xc628); out.profile = get(0xc6f8);
+  } catch (e) { out.err = e.message; }
+  return out;
+}
+async function fullSrc(file) {
+  const r = await N.inspectFile(file);
+  if (r.canvas) return r.canvas;
+  const url = URL.createObjectURL(r.blob);
+  return new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('nie da się zdekodować')); }; img.src = url; });
+}
+function prepY(im) {
+  if (im._p10) return im._p10;
+  const P = (im._p10 = { deep: null, src: null, ready: false });
+  const f = FILES[im.name];
+  if (!im.isScene && f) {
+    Promise.all([deepMeta(f), fullSrc(f).catch(() => null)]).then(([d, s]) => { P.deep = d; P.src = s; P.ready = true; render3(); });
+  } else P.ready = true;
+  return P;
+}
+const addLoupe = (fig) => {
+  const box = document.createElement('div'); box.className = 'crops';
+  const mk = (t) => { const d = document.createElement('div'), c = document.createElement('canvas'), s = document.createElement('span'); c.className = 'plain'; s.textContent = t; d.append(c, s); box.appendChild(d); return c; };
+  fig._c1 = mk('wycinek 1:1'); fig._c2 = mk('tylko drobny detal (górnoprzepustowy)'); fig.appendChild(box);
+};
+function drawLoupe(fig, im, P) {
+  const z = +zoomEl.value, S = 150, c1 = fig._c1, c2 = fig._c2;
+  c1.width = S; c1.height = S; c2.width = S; c2.height = S;
+  const x1 = c1.getContext('2d'); x1.imageSmoothingEnabled = false;
+  const src = P.src;
+  if (src) {
+    const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height, cw = S / z;
+    const sx = N.clamp(lens.x * sw - cw / 2, 0, Math.max(0, sw - cw)), sy = N.clamp(lens.y * sh - cw / 2, 0, Math.max(0, sh - cw));
+    x1.drawImage(src, sx, sy, cw, cw, 0, 0, S, S);
+  } else {   // scena albo brak pliku: powiększ obraz roboczy (to nie jest prawdziwe 1:1)
+    const tmp = document.createElement('canvas'); N.show(tmp, im);
+    const cw = Math.min(im.w, im.h) / 3 / z;
+    x1.drawImage(tmp, N.clamp(lens.x * im.w - cw / 2, 0, im.w - cw), N.clamp(lens.y * im.h - cw / 2, 0, im.h - cw), cw, cw, 0, 0, S, S);
+  }
+  // filtr górnoprzepustowy: obraz minus jego rozmycie, wzmocnione wokół szarości 128 (op 11)
+  const d = x1.getImageData(0, 0, S, S), px = d.data, f = new Float32Array(S * S * 3);
+  for (let i = 0, j = 0; j < px.length; i += 3, j += 4) { f[i] = px[j] / 255; f[i + 1] = px[j + 1] / 255; f[i + 2] = px[j + 2] / 255; }
+  const b = boxBlur3(f, S, S, 2), g = +hpgEl.value, x2 = c2.getContext('2d'), o = x2.createImageData(S, S);
+  let energy = 0;
+  for (let i = 0, j = 0; j < o.data.length; i += 3, j += 4) {
+    let e = 0;
+    for (let c = 0; c < 3; c++) { const hp = f[i + c] - b[i + c]; o.data[j + c] = 128 + hp * 255 * g; e += Math.abs(hp); }
+    o.data[j + 3] = 255; energy += e / 3;
+  }
+  x2.putImageData(o, 0, 0);
+  return energy / (S * S) * 255;
+}
+const LENSES = [[13, 'ultraszeroki 13 mm (f/2.2)'], [23, 'główny 23 mm (f/1.8)'], [69, 'tele 69 mm, 3× (f/2.4)']];
+function lensName(f35) {
+  if (!f35) return null;
+  let best = LENSES[0]; for (const L of LENSES) if (Math.abs(Math.log(f35 / L[0])) < Math.abs(Math.log(f35 / best[0]))) best = L;
+  const ratio = f35 / best[0];
+  return Math.abs(Math.log(ratio)) < 0.08 ? `obiektyw ${best[1]}` : f35 > best[0] ? `wycinek ×${N.fmt(ratio, 1)} z obiektywu ${best[1]} (zoom cyfrowy: mniej pikseli z matrycy, resztę dopowiada algorytm)` : `ekwiwalent ${f35} mm`;
+}
+function yLines(im, st, meta) {
+  const L = [], P = prepY(im), d = P.deep || {};
+  if (im.isScene) { L.push('Przykładowa scena nie ma pliku ani EXIF. Wczytaj JPG albo DNG z telefonu i ARW z a6300, a porównam, co zapisał każdy z nich.'); return L; }
+  if (!P.ready) { L.push('Czytam metadane i pełną rozdzielczość…'); return L; }
+  const m = meta || {}, phone = /samsung/i.test(m.make || ''), sony = /sony/i.test(m.make || '');
+  if (phone) {
+    const ln = lensName(m.focal35); if (ln) L.push(`Aparat: ${ln}.`);
+    const W = d.rawW || d.pw || m.w, H = d.rawH || d.ph || m.h;
+    if (W && H) { const mp = W * H / 1e6; L.push(`Rozdzielczość ${W}×${H} (${N.fmt(mp, 1)} MP). ` + (mp > 40 ? 'To tryb 50 MP: każdy piksel osobno, więcej detalu w dobrym świetle, więcej szumu w słabym.' : mp > 9 && mp < 14 ? 'To 12 MP, typowe dla S23+: matryca łączy 4 sąsiednie piksele w jeden (binning), więc szum jest mniejszy, a plik lżejszy.' : '')); }
+    if (m.kind === 'DNG') {
+      if (d.photometric === 34892) L.push(`DNG typu <b>Linear Raw</b>${d.rawBits ? ', ' + d.rawBits + '-bitowy' : ''}: dane są już zdemozaikowane i najpewniej złożone z kilku klatek. Tak zapisuje Expert RAW. Mniej szumu niż w zwykłym RAW, ale część obróbki obliczeniowej już się odbyła.`);
+      else if (d.photometric === 32803) L.push(`DNG z danymi z <b>filtra Bayera</b> (CFA)${d.rawBits ? ', ' + d.rawBits + '-bitowy' : ''}: to surowe dane, zwykle z trybu Pro. Szumi bardziej niż JPG, ale nic tu nie zostało wyostrzone ani wygładzone za Ciebie.`);
+      else L.push('DNG, ale nie umiem odczytać, jaki rodzaj danych zawiera.');
+      if (d.asShot) L.push('Plik ma zapisane mnożniki balansu bieli z chwili zdjęcia (AsShotNeutral). Camera Raw użyje ich jako „As Shot”.');
+    } else if (m.kind === 'JPEG') {
+      L.push('JPEG z telefonu: zawiera wynik całego łańcucha (kilka klatek, mapowanie tonów, odszumianie, wyostrzanie). W lupie górnoprzepustowej szukaj jasnych obwódek wzdłuż krawędzi (wyostrzanie) i gładkich plam tam, gdzie powinna być faktura (odszumianie).');
+      if (m.icc) L.push(`Profil koloru: ${N.esc(m.icc)}. To szerszy gamut Display P3 (lekcje 18 i 20).`);
+    }
+    if (m.t && m.iso) {
+      const ev = m.f ? Math.log2(m.f * m.f / m.t) - Math.log2(m.iso / 100) : null;
+      L.push(`EXIF: ${N.fmtTime(m.t)}, ISO ${m.iso}${m.f ? ', f/' + N.fmt(m.f, 1) : ''}${ev !== null ? ` (EV ${N.fmt(ev, 1)})` : ''}. To zwykle ustawienia jednej klatki; standardowy EXIF nie mówi, ile klatek telefon złożył.` + (m.t >= 1 / 10 ? ' Tak długi czas z ręki zwykle oznacza tryb nocny albo łączenie wielu klatek.' : ''));
+    }
+    if (d.sceneType === 3) L.push('Telefon oznaczył scenę jako nocną (Scene Capture Type = Night).');
+    if (d.zoom && d.zoom > 1.05) L.push(`Zoom cyfrowy ×${N.fmt(d.zoom, 1)} zapisany w EXIF.`);
+  } else if (sony) {
+    L.push(`${N.esc(m.model || 'Sony')}: jedna klatka, jeden czas, bez łączenia klatek i bez sztucznej głębi.` + (m.kind === 'ARW' ? ` ARW ma dane ${m.rawBits || 12}-bitowe z filtra Bayera; tu widzisz tylko wbudowany podgląd JPEG (${m.preview ? m.preview.w + '×' + m.preview.h : 'mały'}), więc lupa nie pokazuje prawdziwego 1:1 matrycy.` : ''));
+    if (m.iso) L.push(`ISO ${m.iso}: cały szum na tym zdjęciu pochodzi z jednej ekspozycji. Telefonowi przy tym samym świetle trzeba by ok. 7–8 klatek, żeby zebrać tyle światła (matryca ok. 7 razy mniejsza).`);
+  } else if (m.kind === 'PNG') L.push('PNG to gotowy eksport bez EXIF. Lupa pokaże, co zostało po obróbce, ale nie powie, z jakiego aparatu jest plik.');
+  else L.push('Plik bez rozpoznanego producenta. Lupa i tak pokaże detal, ale opis źródła będzie skromny.');
+  if (d.software) L.push(`Oprogramowanie zapisane w pliku: <code>${N.esc(String(d.software).slice(0, 60))}</code>.`);
+  if (P.energy !== undefined) L.push(`Energia drobnego detalu w lupie: <b>${N.fmt(P.energy, 1)}</b>. Przy porównaniu kilku plików w podobnym miejscu: wysoka liczba to dużo faktury, szumu albo wyostrzania; niska to gładkość po odszumianiu albo nieostrość.`);
+  return L;
+}
+function render3() {
+  cancelAnimationFrame(raf3);
+  raf3 = requestAnimationFrame(() => {
+    const n = yList.length, panels = N.compareGrid(yGrid, n, { extra: addLoupe }), rows = [];
+    yList.forEach((im, i) => {
+      const Pn = panels[i], P = prepY(im);
+      N.show(Pn.canvas, im);
+      const ctx = Pn.canvas.getContext('2d'), lw = Math.max(1.5, im.w / 300), bw = Math.min(im.w, im.h) * 0.12;
+      ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = lw; ctx.strokeRect(lens.x * im.w - bw / 2, lens.y * im.h - bw / 2, bw, bw);
+      Pn.canvas.dataset.fitvh = n > 1 ? '0.32' : '0.45'; N.fit(Pn.canvas, +Pn.canvas.dataset.fitvh);
+      Pn.fig.style.setProperty('--c', N.cmpColor(i));
+      Pn.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span></span>`; Pn.cap.lastChild.textContent = im.isScene ? 'Przykładowa scena' : (im.name || 'zdjęcie');
+      Pn.canvas.setAttribute('aria-label', 'Miniatura; kliknij, aby przesunąć lupę');
+      P.energy = drawLoupe(Pn.fig, im, P);
+      const m = im.meta || {};
+      rows.push(`<tr style="--c:${N.cmpColor(i)}"><td><i>${N.cmpLetter(i)}</i></td><td>${N.esc(m.kind || 'scena')}${P.deep && P.deep.photometric === 34892 ? ' (Linear)' : P.deep && P.deep.photometric === 32803 ? ' (Bayer)' : ''}</td><td>detal <b>${N.fmt(P.energy, 1)}</b></td></tr>`);
+    });
+    N.$('#yTab').innerHTML = rows.join('');
+    N.yourPhoto(N.$('#yours'), yList, yLines);
+  });
+}
+yGrid.addEventListener('click', (ev) => {
+  const cv = ev.target && ev.target.closest ? ev.target.closest('figure > canvas:first-child') : null; if (!cv) return;
+  const r = cv.getBoundingClientRect(); lens = { x: N.clamp((ev.clientX - r.left) / r.width), y: N.clamp((ev.clientY - r.top) / r.height) }; render3();
+});
+N.multiPicker(N.$('#ysPick'), (l) => { yList = l; render3(); }, { max: 3 });
+zoomEl.addEventListener('change', render3);
+N.bind(hpgEl, (v) => '×' + v, render3);
+
+let rsT = 0;
+window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render1(); render2(); render3(); }, 180); });
+render1(); render2();
+</script>
+</body>
+</html>

@@ -255,11 +255,12 @@ function contrastLUT(c) {
   return t;
 }
 const lut = (t, v) => t[(clamp01(v) * 1024 + 0.5) | 0];
-// błędy sceny: zafarb żarówki (stopnie), ekspozycja (EV), mgiełka (0..1), wszystko w świetle liniowym
+// błędy sceny: mgiełka (0..1), zafarb żarówki (stopnie), ekspozycja (EV), wszystko w świetle liniowym
 function applyDefects(d, df) {
   const out = new Float32Array(d.length), [gR, gG, gB] = wbGains(df.cast, 0), m = Math.pow(2, df.ev), hz = df.haze;
   for (let i = 0; i < d.length; i += 3) {
-    out[i] = (d[i] * gR * m) * (1 - hz) + hz * 0.2; out[i + 1] = (d[i + 1] * gG * m) * (1 - hz) + hz * 0.2; out[i + 2] = (d[i + 2] * gB * m) * (1 - hz) + hz * 0.2;
+    // mgiełka (rozproszone światło) ma kolor tego samego światła, więc dodaję ją przed zafarbem
+    out[i] = (d[i] * (1 - hz) + hz * 0.2) * gR * m; out[i + 1] = (d[i + 1] * (1 - hz) + hz * 0.2) * gG * m; out[i + 2] = (d[i + 2] * (1 - hz) + hz * 0.2) * gB * m;
   }
   return out;
 }

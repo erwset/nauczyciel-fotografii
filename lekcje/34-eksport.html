@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eksport na sieć</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  /* siatka wariantów: 4 kolumny (źródło + 3 jakości), rząd na format, blok na zdjęcie */
+  .enc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+  .enc .rowlab{grid-column:1/-1;font-size:.82rem;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:4px}
+  .enc .rowlab i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c)}
+  .enc figure{margin:0;min-width:0;display:grid;gap:4px;align-content:start}
+  .enc figure > canvas.big{cursor:crosshair}
+  .enc .crops{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .widget .enc .crops canvas{image-rendering:pixelated;border-radius:4px}
+  .enc figcaption{font-size:.8rem;color:var(--muted);line-height:1.35}
+  .enc figcaption b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .enc figcaption .kb{display:block;font-size:1rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .enc .info{font-size:.82rem;color:var(--muted);background:var(--soft);border-radius:10px;padding:8px 10px;align-self:start}
+  .enc .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+  .enc .bar i{display:block;height:100%;background:var(--accent)}
+  .cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+  .cs figure{margin:0;min-width:0;display:grid;gap:4px}
+  .widget .cs canvas{image-rendering:pixelated}
+  .cs figcaption{font-size:.8rem;color:var(--muted)}
+  .cs .rowlab{grid-column:1/-1;font-size:.82rem;color:var(--muted);margin-top:2px}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #yours.wide > h2,#yours.wide > p{grid-column:1/-1}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:6px}
+  .cols > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .cols h3{margin:0 0 6px;font-size:.95rem}
+  .cols ol,.cols ul{margin:0;padding-left:18px}
+  .cols li{margin:3px 0}
+  table.fmt{border-collapse:collapse;width:100%;font-size:.88rem}
+  table.fmt th,table.fmt td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  table.fmt th{background:var(--soft)}
+  .wide2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px 28px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Eksport na sieć</h1>
+  <p class="lead">Ostatni krok decyduje, ile z Twojej pracy dotrze do odbiorcy. JPEG wyrzuca drobiazgi, których oko prawie nie widzi. Prawie, bo przy złych ustawieniach zobaczysz kostki, brudne krawędzie i pasy na niebie.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Bo Instagram i tak skompresuje plik jeszcze raz</h2>
+    <p>W Lightroom mobile i VSCO eksport to jeden przycisk, a w Snapseedzie „Zapisz”. Te aplikacje same dobierają rozmiar, jakość i przestrzeń sRGB. W Photoshopie, Camera Raw i Color.io wybierasz to sam. Możesz wysłać plik za duży, który Instagram mocno przeskaluje i przekompresuje. Możesz też wysłać plik z profilem P3, ostrzony pod 6000 px, albo PNG, który zajmuje 5 MB i nic na tym nie zyskuje.</p>
+    <p>Twoje gotowe eksporty to 8-bitowe PNG. Ta lekcja pokaże na Twoich plikach, co zyskasz i co stracisz, przechodząc na dobrze ustawiony JPEG 1080 px.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">JPEG to MP3 dla zdjęć</h2>
+    <p>MP3 rozkłada dźwięk na pasma częstotliwości i najmocniej odchudza te, których ucho prawie nie słyszy: najwyższe tony i ciche dźwięki zagłuszone przez głośne. Bitrate 320 kb/s brzmi jak płyta, 96 kb/s już „bulgocze”.</p>
+    <p>JPEG robi to samo z obrazem. Tnie go na kostki 8×8 pikseli i każdą rozkłada na „częstotliwości”: od gładkiej plamy do drobnej kratki. Gładkie plamy zapisuje dokładnie, a drobne wzory zgrubnie, na schodkach. Suwak <b>jakości</b> ustala, jak duże są te schodki, tak jak bitrate w MP3. Do tego JPEG zwykle zapisuje kolor w połowie rozdzielczości, bo oko widzi ostro jasność, a kolor mniej ostro. To jak zapis basu w mono: i tak nie słychać, skąd dochodzi.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: prawdziwe kodowanie w Twojej przeglądarce</h2>
+    <div class="split">
+      <div class="view">
+        <div id="picker"></div>
+        <div class="enc" id="grid"></div>
+        <p class="note" style="margin:0" id="encNote">Każda kolumna to ten sam obraz, naprawdę zakodowany w tej przeglądarce jako JPEG (i WebP, jeśli przeglądarka to umie), a potem odczytany z powrotem. Rozmiar w KB to rozmiar prawdziwego pliku. Pod każdym obrazem: wycinek w powiększeniu 200% i różnica względem źródła wzmocniona ×8 (czarne = brak różnicy). Kliknij w dowolny obraz, żeby przesunąć wycinek.</p>
+      </div>
+      <div class="panel">
+        <h3>Jakość trzech wariantów</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Wariant 1</span><input type="range" id="q1" min="10" max="100" step="1" value="92"><output></output></label>
+          <label class="ctrl"><span>Wariant 2</span><input type="range" id="q2" min="10" max="100" step="1" value="75"><output></output></label>
+          <label class="ctrl"><span>Wariant 3</span><input type="range" id="q3" min="10" max="100" step="1" value="40"><output></output></label>
+        </div>
+        <h3>Przygotowanie pod Instagram</h3>
+        <div class="row" id="aspect">
+          <button class="btn on" data-a="0">oryginalny kadr</button><button class="btn" data-a="0.8">4:5</button><button class="btn" data-a="1">1:1</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Wyostrzanie na wyjście</span><input type="range" id="sh" min="0" max="150" step="10" value="0"><output></output></label>
+        </div>
+        <div class="row">
+          <label class="note"><input type="checkbox" id="grid8"> siatka 8×8 na wycinkach</label>
+          <label class="note"><input type="checkbox" id="webp" checked> pokaż też WebP</label>
+        </div>
+        <div class="readout" id="read" style="margin-top:0"><span>Koduję…</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h2>Zobacz: kolor w połowie rozdzielczości (4:2:0)</h2>
+    <div class="cs" id="cs"></div>
+    <p class="note" style="margin:6px 0 0">Wycinki w powiększeniu 400%. Lewa kolumna: pełny kolor w każdym pikselu (4:4:4). Środkowa: kolor uśredniony w kwadratach 2×2, jasność nietknięta (4:2:0), tak jak w większości JPEG-ów z sieci. Prawa: różnica ×8. Na zdjęciu zwykle prawie nic nie widać. Na czerwonym napisie na niebieskim tle widać od razu: krawędzie liter robią się brudne. Dolny rząd to ten sam wycinek Twojego zdjęcia co wyżej.</p>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2>Format: JPEG, PNG czy WebP, i co z Twoimi 8-bitowymi PNG</h2>
+    <div class="wide2">
+      <div class="scroll">
+        <table class="fmt">
+          <tr><th></th><th>JPEG</th><th>PNG 8 bit</th><th>WebP</th></tr>
+          <tr><th>Kompresja</th><td>stratna (kostki 8×8, częstotliwości)</td><td>bezstratna, jak ZIP</td><td>stratna albo bezstratna</td></tr>
+          <tr><th>Rozmiar 1080×1350</th><td>zwykle 200–600 KB przy jakości 80–92%</td><td>zwykle 1,5–3 MB</td><td>zwykle o 20–30% mniej niż JPEG o podobnym wyglądzie</td></tr>
+          <tr><th>Bity na kanał</th><td>8</td><td>8 (Twoje eksporty) albo 16</td><td>8</td></tr>
+          <tr><th>Profil ICC</th><td>tak</td><td>tak</td><td>tak</td></tr>
+          <tr><th>Instagram</th><td>przyjmuje i koduje od nowa</td><td>przyjmuje, zamienia na JPEG</td><td>nie licz na to; wysyłaj JPEG</td></tr>
+        </table>
+      </div>
+      <div>
+        <p><b>Plusy Twoich 8-bitowych PNG.</b> Nie ma artefaktów kompresji, więc PNG to dobra kopia „matka”: możesz ją potem zapisać do JPEG w dowolnej jakości i rozmiarze bez strat z poprzedniej kompresji.</p>
+        <p><b>Minusy.</b> Plik jest kilka razy większy, a na Instagramie nic na tym nie zyskasz, bo i tak zamieni go na JPEG. PNG 8-bitowy ma dokładnie tyle samo odcieni co JPEG, więc <b>nie chroni przed pasami</b> na niebie (lekcja 14). Jako archiwum do dalszej obróbki lepszy jest PNG 16 bit albo TIFF 16 bit, które Color.io i Photoshop też zapisują.</p>
+        <p><b>Praktycznie:</b> archiwum w 16 bitach, na sieć JPEG sRGB z profilem, 1080 px szerokości, jakość 85–92%. Jeśli niebo łapie pasy, dodaj przed eksportem odrobinę ziarna (np. Texture → Grain w Color.io). Szum rozbija schodki, choć powiększa plik.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Eksport w Twoich programach</h2>
+    <div class="cols">
+      <div>
+        <h3>Photoshop 2021: Export As</h3>
+        <ol>
+          <li>Najpierw Image → Image Size: Width 1080 px (Resample: Bicubic Sharper albo Automatic). Potem wyostrzanie na wyjście, np. Filter → Sharpen → Smart Sharpen, Amount 50–100%, Radius 0,3–0,6 px. Oceniaj w 100%.</li>
+          <li>File → Export → <b>Export As</b> (Alt+Shift+Ctrl+W): Format JPG, Quality 80–90%.</li>
+          <li>Zaznacz <b>Convert to sRGB</b> i <b>Embed Color Profile</b>. Metadata: wedle uznania.</li>
+          <li>Rozmiar możesz też ustawić tutaj, w Image Size. Okno pokazuje rozmiar pliku.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Photoshop 2021: Save for Web</h3>
+        <ol>
+          <li>File → Export → <b>Save for Web (Legacy)</b> (Alt+Shift+Ctrl+S).</li>
+          <li>JPEG, Quality 70–85 (to inna skala niż w Export As). Zakładka 2-Up pokazuje oryginał i wynik obok siebie, z rozmiarem.</li>
+          <li>Zaznacz <b>Convert to sRGB</b> i Embed Color Profile. Image Size: 1080 px.</li>
+          <li>W Photoshopie przy niskich jakościach kolor jest zapisywany w połowie rozdzielczości (4:2:0). Przy wysokich zostaje pełny, ale dokładny próg zależy od okna zapisu.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2: Save Image</h3>
+        <ol>
+          <li>Ikona <b>Zapisz obraz</b> w prawym górnym rogu okna Camera Raw.</li>
+          <li>Format: JPEG, Quality 10–12 (skala 0–12) albo limit rozmiaru pliku.</li>
+          <li>Color Space: <b>sRGB IEC61966-2.1</b>, 8 bit.</li>
+          <li>Image Sizing: Resize to Fit, szerokość 1080 px (dla 4:5 wysokość 1350).</li>
+          <li>Output Sharpening: Sharpen For <b>Screen</b>, Amount <b>Standard</b>.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Color.io</h3>
+        <ol>
+          <li>Export (Ctrl+E). Format JPG albo WebP, a do archiwum PNG 16-bit lub TIFF.</li>
+          <li>Color Management: <b>sRGB</b> (nie „Same as Preview”, jeśli podgląd jest w P3).</li>
+          <li>Preset „Small” daje mniejszy plik, „Original” pełny rozmiar. Jeśli nie ustawisz tu dokładnie 1080 px, wyeksportuj Original i przeskaluj w Photoshopie.</li>
+          <li>Ziarno i halację oceniaj w 100% na pliku po przeskalowaniu, bo przy zmniejszaniu ziarno się wygładza.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Galaxy S23+ i Instagram</h3>
+        <ol>
+          <li>Instagram: Ustawienia → Wykorzystanie danych i jakość multimediów → przesyłanie w <b>najwyższej jakości</b>.</li>
+          <li>Kadry: pion 4:5 to <b>1080×1350</b>, kwadrat 1080×1080, poziom 1080×566. Nowsze wersje aplikacji pokazują też pion 3:4 (1080×1440).</li>
+          <li>Zdjęcia HEIF z aparatu wysyłaj jako JPG (ustawienie Formaty zdjęć w aparacie), żeby nie było dodatkowej konwersji.</li>
+          <li>Plik z PC przerzucaj kablem, przez Quick Share albo chmurę „w oryginale”. Komunikatory często zmniejszają zdjęcia i gubią profil.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Częstotliwości i schodki</h2>
+    <span class="op">op 11 · Częstotliwości</span><span class="op">op 10 · Schodki</span><span class="op">op 5 · Średnia ważona</span>
+    <p><b>Częstotliwości (DCT).</b> Każda kostka 8×8 pikseli zostaje zapisana jako przepis z 64 gotowych wzorów: od płaskiej plamy, przez łagodne przejścia, po drobną szachownicę. To jak korektor graficzny z 64 suwakami: pierwszy suwak to „bas”, czyli średnia jasność kostki, ostatnie to najwyższe tony, czyli najdrobniejszy detal. Ten krok niczego nie gubi, tylko zmienia zapis.</p>
+    <p><b>Schodki (kwantyzacja).</b> Tu powstaje strata. Każdy suwak zaokrągla się do schodka: niskie częstotliwości do drobnych schodków, wysokie do grubych. Wiele drobnych detali zaokrągla się do zera i znika. Niższa jakość to grubsze schodki, więc więcej zer, mniejszy plik i więcej kostek. Tak samo jak przy przejściu z 24 na 8 bitów w audio, tylko osobno dla każdego „pasma”.</p>
+    <p><b>Średnia ważona (4:2:0).</b> Obraz zamienia się na jasność i dwa kanały koloru (YCbCr). Kolor uśrednia się w kwadratach 2×2, czyli zostaje go jedna czwarta. Wyostrzanie na wyjście działa odwrotnie: dodaje wysokich częstotliwości, więc plik rośnie. Sprawdź suwakiem w widgecie.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">Y  =  0,299·R + 0,587·G + 0,114·B
+Cb = 128 − 0,1687·R − 0,3313·G + 0,5·B
+Cr = 128 + 0,5·R − 0,4187·G − 0,0813·B
+
+DCT kostki 8×8:  F(u,v) = ¼·C(u)·C(v)·Σx Σy f(x,y)·cos[(2x+1)uπ/16]·cos[(2y+1)vπ/16]
+kwantyzacja:     Fq(u,v) = zaokrąglij( F(u,v) / Q(u,v) )
+jakość:          tablica Q mnożona przez skalę zależną od suwaka (niżej = większe Q)
+
+wyostrzanie (maska wyostrzająca): wynik = obraz + siła · (obraz − rozmyty obraz)</div>
+      <p class="note">Tablica Q nie jest częścią standardu, więc „jakość 80” w Photoshopie, w przeglądarce i w Camera Raw to różne pliki. Porównuj wygląd i rozmiar, a nie samą liczbę.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł E, nici „Dane” i „Detal”</h2>
+    <p>Ogniwo: <b>Eksport</b>. Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: 8 bitów w JPEG i PNG, i dlaczego niebo łapie pasy.</li>
+      <li><a href="20-zarzadzanie-kolorem.html">20. Zarządzanie kolorem w Twoim zestawie</a>: konwersja do sRGB i osadzony profil.</li>
+      <li><a href="23-monitor-d65.html">23. Monitor, D65 i Instagram</a>: na czym odbiorca zobaczy Twój plik.</li>
+      <li><a href="31-emulacja-filmu.html">31. Emulacja filmu</a>: ziarno pomaga na pasy, ale kosztuje kilobajty.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Eksportujesz zdjęcie na Instagram jako PNG 8 bit zamiast JPEG 90%. Co zyskujesz?</p>
+      <div class="opts"><button>Więcej odcieni, więc mniej pasów na niebie</button><button>Praktycznie nic: Instagram i tak zrobi z tego JPEG, a PNG 8 bit ma tyle samo odcieni</button><button>Szerszy gamut kolorów</button></div>
+      <p class="expl">PNG chroni przed artefaktami tylko do chwili wysłania. Liczba odcieni (8 bitów) jest taka sama jak w JPEG, a gamut zależy od profilu, nie od formatu.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Podnosisz wyostrzanie na wyjście z 0 do 100% przy tej samej jakości JPEG. Co dzieje się z rozmiarem pliku?</p>
+      <div class="opts"><button>Maleje, bo krawędzie są prostsze</button><button>Nie zmienia się</button><button>Rośnie, bo wyostrzanie dodaje wysokich częstotliwości, które JPEG musi zapisać</button></div>
+      <p class="expl">Wyostrzanie to podbicie wysokich częstotliwości. Mniej z nich zaokrągla się do zera, więc plik rośnie. Za mocne wyostrzanie dodatkowo rodzi obwódki, które kompresja Instagrama jeszcze podkreśli.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Masz pionowe zdjęcie 3000×4000 px z telefonu. Jaki plik wysłać na Instagram w kadrze 4:5?</p>
+      <div class="opts"><button>1080×1350 px, sRGB, JPEG 85–92%</button><button>3000×3750 px, bo więcej pikseli to lepsza jakość</button><button>1080×1440 px PNG w Display P3</button></div>
+      <p class="expl">Instagram i tak zmniejszy plik do szerokości 1080 px. Jeśli zrobisz to sam, wybierasz metodę skalowania i wyostrzanie, a jego kompresja ma mniej do zepsucia.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(34);
+
+// ==core==
+/* YCbCr (JFIF) i podpróbkowanie koloru 4:2:0 na danych RGBA 8-bit (w miejscu kopii) */
+function sub420(src, w, h) {
+  const out = new Uint8ClampedArray(src.length), n = w * h, Y = new Float32Array(n), Cb = new Float32Array(n), Cr = new Float32Array(n);
+  for (let p = 0, j = 0; p < n; p++, j += 4) {
+    const r = src[j], g = src[j + 1], b = src[j + 2];
+    Y[p] = 0.299 * r + 0.587 * g + 0.114 * b;
+    Cb[p] = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+    Cr[p] = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+  }
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+    let sb = 0, sr = 0, c = 0;
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) { const xx = x + dx, yy = y + dy; if (xx < w && yy < h) { const p = yy * w + xx; sb += Cb[p]; sr += Cr[p]; c++; } }
+    sb /= c; sr /= c;
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) { const xx = x + dx, yy = y + dy; if (xx < w && yy < h) { const p = yy * w + xx; Cb[p] = sb; Cr[p] = sr; } }
+  }
+  for (let p = 0, j = 0; p < n; p++, j += 4) {
+    const yv = Y[p], cb = Cb[p] - 128, cr = Cr[p] - 128;
+    out[j] = yv + 1.402 * cr; out[j + 1] = yv - 0.344136 * cb - 0.714136 * cr; out[j + 2] = yv + 1.772 * cb; out[j + 3] = 255;
+  }
+  return out;
+}
+/* maska wyostrzająca na RGBA 8-bit: rozmycie [1 2 1]⊗[1 2 1]/16 (promień ok. 1 px) */
+function unsharp(d, w, h, amount) {
+  if (amount <= 0) return d;
+  const out = new Uint8ClampedArray(d.length), at = (x, y, c) => d[((y < 0 ? 0 : y >= h ? h - 1 : y) * w + (x < 0 ? 0 : x >= w ? w - 1 : x)) * 4 + c];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const j = (y * w + x) * 4;
+    for (let c = 0; c < 3; c++) {
+      const bl = (at(x - 1, y - 1, c) + 2 * at(x, y - 1, c) + at(x + 1, y - 1, c) + 2 * at(x - 1, y, c) + 4 * d[j + c] + 2 * at(x + 1, y, c) + at(x - 1, y + 1, c) + 2 * at(x, y + 1, c) + at(x + 1, y + 1, c)) / 16;
+      out[j + c] = d[j + c] + amount * (d[j + c] - bl);
+    }
+    out[j + 3] = 255;
+  }
+  return out;
+}
+/* średni błąd (w kodach 0..255) między dwoma obrazami RGBA, co 3. piksel */
+function meanErr(a, b) {
+  let s = 0, n = 0;
+  for (let j = 0; j < a.length; j += 12) { s += Math.abs(a[j] - b[j]) + Math.abs(a[j + 1] - b[j + 1]) + Math.abs(a[j + 2] - b[j + 2]); n += 3; }
+  return n ? s / n : 0;
+}
+// ==/core==
+
+const TW = 1080;   // szerokość pod Instagram
+let Q = [92, 75, 40], aspect = 0, sharp = 0, show8 = false, wantWebp = true, crop = { x: 0.34, y: 0.4 };
+const fmtKB = (b) => (b >= 1048576 ? N.fmt(b / 1048576, 2) + ' MB' : Math.round(b / 1024) + ' KB');
+
+/* czy przeglądarka koduje WebP */
+let webpOK = false;
+try { const c = document.createElement('canvas'); c.width = c.height = 1; webpOK = String(c.toDataURL('image/webp')).indexOf('data:image/webp') === 0; } catch (e) { webpOK = false; }
+if (!webpOK) { const w = N.$('#webp'); w.checked = false; w.disabled = true; w.parentElement.insertAdjacentHTML('beforeend', ' (ta przeglądarka nie koduje WebP)'); }
+
+/* ---------- przygotowanie źródła: 8 bit, kadr, 1080 px, wyostrzanie ---------- */
+const base8 = new WeakMap();
+function toCanvas8(im) {
+  if (base8.has(im)) return base8.get(im);
+  const c = document.createElement('canvas'); c.width = im.w; c.height = im.h;
+  const ctx = c.getContext('2d'), out = ctx.createImageData(im.w, im.h), o = out.data, d = im.d;
+  for (let p = 0, i = 0, j = 0; p < im.w * im.h; p++, i += 3, j += 4) { o[j] = N.lin8(d[i]); o[j + 1] = N.lin8(d[i + 1]); o[j + 2] = N.lin8(d[i + 2]); o[j + 3] = 255; }
+  ctx.putImageData(out, 0, 0);
+  base8.set(im, c); return c;
+}
+function prepare(im) {
+  const key = aspect + '/' + sharp;
+  if (im._prep && im._prep.key === key) return im._prep;
+  const b = toCanvas8(im);
+  let sx = 0, sy = 0, sw = im.w, sh = im.h;
+  if (aspect) { if (sw / sh > aspect) { sw = Math.round(sh * aspect); sx = Math.round((im.w - sw) / 2); } else { sh = Math.round(sw / aspect); sy = Math.round((im.h - sh) / 2); } }
+  const W = TW, H = Math.round(TW * sh / sw), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(b, sx, sy, sw, sh, 0, 0, W, H);
+  let id = ctx.getImageData(0, 0, W, H);
+  if (sharp > 0) { const s = unsharp(id.data, W, H, sharp / 100); id = ctx.createImageData(W, H); id.data.set(s); ctx.putImageData(id, 0, 0); }
+  return (im._prep = { key, c, W, H, data: id.data, up: sw < W, srcW: sw });
+}
+const encode = (c, type, q) => new Promise((res) => { try { c.toBlob((b) => res(b), type, q); } catch (e) { res(null); } });
+function decode(blob) {
+  if (window.createImageBitmap) return createImageBitmap(blob);
+  return new Promise((res, rej) => { const u = URL.createObjectURL(blob), img = new Image(); img.onload = () => { URL.revokeObjectURL(u); res(img); }; img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('dekodowanie')); }; img.src = u; });
+}
+
+/* ---------- siatka ---------- */
+const grid = N.$('#grid');
+let imgList = [], ver = 0, gridKey = '', tmr = 0;
+function fig(cls) {
+  const f = document.createElement('figure'), big = document.createElement('canvas'), crops = document.createElement('div'), c1 = document.createElement('canvas'), c2 = document.createElement('canvas'), cap = document.createElement('figcaption');
+  f.className = cls || ''; big.className = 'big'; crops.className = 'crops'; c1.className = 'c1'; c2.className = 'c2';
+  crops.append(c1, c2); f.append(big, crops, cap);
+  big.addEventListener('click', (e) => {
+    const r = big.getBoundingClientRect(); if (!r.width) return;
+    crop = { x: N.clamp((e.clientX - r.left) / r.width), y: N.clamp((e.clientY - r.top) / r.height) };
+    redrawCrops(); drawCS();
+  });
+  return f;
+}
+function buildGrid() {
+  const rows = wantWebp && webpOK ? 2 : 1, key = imgList.map((im) => im.name).join('|') + rows;
+  if (key === gridKey) return;
+  gridKey = key; grid.innerHTML = '';
+  imgList.forEach((im, k) => {
+    const lab = (txt) => { const d = document.createElement('div'), i = document.createElement('i'), sp = document.createElement('span'); d.className = 'rowlab'; d.style.setProperty('--c', N.cmpColor(k)); i.textContent = N.cmpLetter(k); sp.textContent = txt; d.append(i, sp); grid.appendChild(d); };
+    lab((imgList.length > 1 ? (im.name || '').slice(0, 50) + ' · ' : '') + 'JPEG');
+    const f0 = fig('src'); f0.dataset.k = k; grid.appendChild(f0);
+    for (let q = 0; q < 3; q++) { const f = fig('jpg'); f.dataset.k = k; f.dataset.q = q; grid.appendChild(f); }
+    if (rows > 1) {
+      lab((imgList.length > 1 ? N.cmpLetter(k) + ' · ' : '') + 'WebP, te same jakości');
+      const info = document.createElement('div'); info.className = 'info'; info.dataset.k = k; grid.appendChild(info);
+      for (let q = 0; q < 3; q++) { const f = fig('webp'); f.dataset.k = k; f.dataset.q = q; grid.appendChild(f); }
+    }
+  });
+}
+const cropPx = () => {
+  const f = N.$('#grid figure'); const cw = (f && f.clientWidth) || 300;
+  return Math.round(N.clamp(cw / 4 * Math.min(1.5, window.devicePixelRatio || 1), 32, 120));
+};
+/* wycinek 200% (z danych pikseli) i różnica ×8 względem źródła */
+function drawCrop(f, data, src, W, H) {
+  const n = cropPx(), x0 = Math.round(N.clamp(crop.x * W - n / 2, 0, Math.max(0, W - n))), y0 = Math.round(N.clamp(crop.y * H - n / 2, 0, Math.max(0, H - n)));
+  const c1 = f.querySelector('.c1'), c2 = f.querySelector('.c2');
+  [c1, c2].forEach((c, which) => {
+    c.width = n * 2; c.height = n * 2;
+    const ctx = c.getContext('2d'), out = ctx.createImageData(n * 2, n * 2), o = out.data;
+    for (let y = 0; y < n * 2; y++) for (let x = 0; x < n * 2; x++) {
+      const sx = Math.min(W - 1, x0 + (x >> 1)), sy = Math.min(H - 1, y0 + (y >> 1)), i = (sy * W + sx) * 4, j = (y * n * 2 + x) * 4;
+      if (which === 0) { o[j] = data[i]; o[j + 1] = data[i + 1]; o[j + 2] = data[i + 2]; }
+      else { o[j] = Math.abs(data[i] - src[i]) * 8; o[j + 1] = Math.abs(data[i + 1] - src[i + 1]) * 8; o[j + 2] = Math.abs(data[i + 2] - src[i + 2]) * 8; }
+      o[j + 3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+    if (show8) {
+      ctx.strokeStyle = 'rgba(255,220,0,.55)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (let k = 0; k <= n; k++) { if ((x0 + k) % 8 === 0) { ctx.moveTo(k * 2 + 0.5, 0); ctx.lineTo(k * 2 + 0.5, n * 2); } if ((y0 + k) % 8 === 0) { ctx.moveTo(0, k * 2 + 0.5); ctx.lineTo(n * 2, k * 2 + 0.5); } }
+      ctx.stroke();
+    }
+  });
+}
+function redrawCrops() {
+  imgList.forEach((im, k) => {
+    const p = im._prep; if (!p) return;
+    N.$$(`#grid figure[data-k="${k}"]`).forEach((f) => { const d = f._data || (f.classList.contains('src') ? p.data : null); if (d) drawCrop(f, d, p.data, p.W, p.H); });
+  });
+}
+function schedule() { clearTimeout(tmr); tmr = setTimeout(run, 160); }
+async function run() {
+  const my = ++ver;
+  if (!imgList.length) return;
+  buildGrid();
+  N.$('#read').innerHTML = '<span>Koduję…</span>';
+  const rows = wantWebp && webpOK;
+  const vh = imgList.length > 1 ? 0.22 : 0.34;
+  for (let k = 0; k < imgList.length; k++) {
+    const im = imgList[k], p = prepare(im), figs = N.$$(`#grid figure[data-k="${k}"]`);
+    const res = im._res = { W: p.W, H: p.H, up: p.up, jpg: [], webp: [] };
+    // źródło: bezstratnie, rozmiar jako PNG
+    const f0 = figs.find((f) => f.classList.contains('src'));
+    if (f0) {
+      const big = f0.querySelector('.big'); big.width = p.W; big.height = p.H; big.getContext('2d').drawImage(p.c, 0, 0); N.fit(big, vh);
+      drawCrop(f0, p.data, p.data, p.W, p.H);
+      const png = await encode(p.c, 'image/png'); if (my !== ver) return;
+      res.png = png ? png.size : 0;
+      f0.querySelector('figcaption').innerHTML = `<span class="kb">${png ? fmtKB(png.size) : '—'}</span>Źródło ${p.W}×${p.H}, zapisane jako PNG 8 bit (bez strat)${p.up ? '. <b>Uwaga:</b> po kadrowaniu zostało tylko ' + p.srcW + ' px szerokości, więc obraz jest powiększony.' : ''}`;
+    }
+    const kinds = [['image/jpeg', 'jpg', 'JPEG']].concat(rows ? [['image/webp', 'webp', 'WebP']] : []);
+    for (const [type, cls, label] of kinds) {
+      for (let q = 0; q < 3; q++) {
+        const f = figs.find((x) => x.classList.contains(cls) && +x.dataset.q === q); if (!f) continue;
+        const blob = await encode(p.c, type, Q[q] / 100); if (my !== ver) return;
+        if (!blob) { f.querySelector('figcaption').textContent = 'Ta przeglądarka nie zakodowała tego formatu.'; continue; }
+        let bmp; try { bmp = await decode(blob); } catch (e) { bmp = null; } if (my !== ver) return;
+        const big = f.querySelector('.big'); big.width = p.W; big.height = p.H;
+        const ctx = big.getContext('2d'); if (bmp) ctx.drawImage(bmp, 0, 0, p.W, p.H);
+        const data = ctx.getImageData(0, 0, p.W, p.H).data; f._data = data;
+        N.fit(big, vh);
+        drawCrop(f, data, p.data, p.W, p.H);
+        const err = meanErr(data, p.data), r = { q: Q[q], size: blob.size, err, type: blob.type };
+        res[cls][q] = r;
+        const ratio = res.png ? res.png / blob.size : 0, bpp = blob.size * 8 / (p.W * p.H);
+        const fake = cls === 'webp' && blob.type !== 'image/webp';
+        f.querySelector('figcaption').innerHTML = `<span class="kb">${fmtKB(blob.size)}</span>${label} ${Q[q]}% · ${N.fmt(bpp, 2)} bit/piksel${ratio ? ` · ${N.fmt(ratio, 1)}× mniej niż PNG` : ''}<br>średni błąd <b>${N.fmt(err, 2)}</b> kodu${fake ? ' · <b>przeglądarka oddała inny format</b>' : ''}`;
+      }
+    }
+    if (rows) {
+      const info = N.$(`#grid .info[data-k="${k}"]`);
+      if (info && res.jpg.length === 3 && res.webp.length === 3) {
+        const d = res.webp.map((w, q) => Math.round((1 - w.size / res.jpg[q].size) * 100));
+        info.innerHTML = `WebP przy tych samych liczbach jakości: ${d.map((v, q) => `${Q[q]}%: <b>${v >= 0 ? '−' : '+'}${Math.abs(v)}%</b>`).join(', ')} rozmiaru względem JPEG. Skale jakości obu formatów nie są takie same, więc porównuj też wycinki i błąd.`;
+      }
+    }
+  }
+  drawRead(); drawYours(); drawCS();
+}
+function drawRead() {
+  const r = imgList[0] && imgList[0]._res; if (!r || !r.jpg.length) return;
+  const parts = [`<span>Plik <b>${r.W}×${r.H}</b></span>`, `<span>PNG <b>${fmtKB(r.png || 0)}</b></span>`];
+  r.jpg.forEach((j) => parts.push(`<span>JPEG ${j.q}% <b>${fmtKB(j.size)}</b></span>`));
+  r.webp.forEach((j) => parts.push(`<span>WebP ${j.q}% <b>${fmtKB(j.size)}</b></span>`));
+  N.$('#read').innerHTML = parts.join('');
+}
+
+/* ---------- 4:4:4 a 4:2:0 ---------- */
+const cs = N.$('#cs');
+let testImg = null;
+function makeTest(n) {
+  const c = document.createElement('canvas'); c.width = n; c.height = n;
+  const x = c.getContext('2d');
+  x.fillStyle = 'rgb(20,60,200)'; x.fillRect(0, 0, n, n);
+  x.fillStyle = 'rgb(230,20,30)'; x.font = `bold ${Math.round(n * 0.36)}px system-ui, sans-serif`; x.textBaseline = 'top'; x.fillText('Ab', n * 0.06, n * 0.05);
+  for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? 'rgb(0,170,60)' : 'rgb(220,30,40)'; x.fillRect(i, n * 0.58, 1, n * 0.18); }
+  x.fillStyle = 'rgb(240,200,40)'; x.fillRect(n * 0.1, n * 0.82, n * 0.35, n * 0.12);
+  x.fillStyle = 'rgb(170,40,190)'; x.fillRect(n * 0.45, n * 0.82, n * 0.4, n * 0.12);
+  return x.getImageData(0, 0, n, n).data;
+}
+function drawCS() {
+  const p = imgList[0] && imgList[0]._prep, n = 72;
+  if (!testImg) testImg = makeTest(n);
+  const srcs = [['Test: czerwony napis na niebieskim', testImg, n, n]];
+  if (p) {
+    const x0 = Math.round(N.clamp(crop.x * p.W - n / 2, 0, Math.max(0, p.W - n))), y0 = Math.round(N.clamp(crop.y * p.H - n / 2, 0, Math.max(0, p.H - n)));
+    const d = new Uint8ClampedArray(n * n * 4);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = ((y0 + y) * p.W + x0 + x) * 4, j = (y * n + x) * 4; d[j] = p.data[i]; d[j + 1] = p.data[i + 1]; d[j + 2] = p.data[i + 2]; d[j + 3] = 255; }
+    srcs.push([imgList[0].isScene ? 'Wycinek przykładowej sceny' : 'Wycinek Twojego zdjęcia', d, n, n]);
+  }
+  if (cs._n !== srcs.length) {
+    cs._n = srcs.length; cs.innerHTML = '';
+    srcs.forEach(() => { for (let i = 0; i < 3; i++) { const f = document.createElement('figure'), c = document.createElement('canvas'), cap = document.createElement('figcaption'); f.append(c, cap); cs.appendChild(f); } });
+  }
+  const figs = N.$$('figure', cs);
+  srcs.forEach(([name, d, w, h], r) => {
+    const s = sub420(d, w, h), diff = new Uint8ClampedArray(d.length);
+    for (let j = 0; j < d.length; j += 4) { diff[j] = Math.abs(d[j] - s[j]) * 8; diff[j + 1] = Math.abs(d[j + 1] - s[j + 1]) * 8; diff[j + 2] = Math.abs(d[j + 2] - s[j + 2]) * 8; diff[j + 3] = 255; }
+    [[d, '4:4:4, ' + name.toLowerCase()], [s, '4:2:0: kolor co drugi piksel'], [diff, 'różnica ×8']].forEach(([px, cap], i) => {
+      const f = figs[r * 3 + i]; if (!f) return;
+      const c = f.querySelector('canvas'); c.width = w * 4; c.height = h * 4;
+      const ctx = c.getContext('2d'), out = ctx.createImageData(w * 4, h * 4), o = out.data;
+      for (let y = 0; y < h * 4; y++) for (let x = 0; x < w * 4; x++) { const i2 = ((y >> 2) * w + (x >> 2)) * 4, j = (y * w * 4 + x) * 4; o[j] = px[i2]; o[j + 1] = px[i2 + 1]; o[j + 2] = px[i2 + 2]; o[j + 3] = 255; }
+      ctx.putImageData(out, 0, 0);
+      f.querySelector('figcaption').textContent = cap.charAt(0).toUpperCase() + cap.slice(1);
+    });
+  });
+}
+
+/* ---------- Na Twoim zdjęciu ---------- */
+function yourLines(im, st, meta) {
+  const L = [], r = im._res;
+  if (meta) {
+    const w = meta.preview ? meta.preview.w : meta.w, h = meta.preview ? meta.preview.h : meta.h;
+    if (meta.w && meta.h) L.push(`Plik ma <b>${meta.w}×${meta.h}</b> px${meta.preview ? ` (podgląd w środku: ${meta.preview.w}×${meta.preview.h})` : ''}. Instagram pokaże go w szerokości 1080 px, więc ${w > 1080 ? `zmniejszy go ${N.fmt(w / 1080, 1)}×. Lepiej zrobić to samemu, z wyostrzaniem na wyjście.` : 'nie ma czego zmniejszać; przy kadrowaniu do 4:5 obraz trzeba będzie powiększyć.'}`);
+    if (meta.kind === 'PNG') L.push(`To PNG ${meta.bits || 8}-bitowy${meta.size ? `, ${fmtKB(meta.size)}` : ''}. ${meta.bits > 8 ? 'Szesnaście bitów ma sens jako archiwum, ale przeglądarka i Instagram i tak zobaczą 8 bitów.' : 'Jako kopia „matka” jest w porządku. Na Instagram wysyłaj z niego JPEG: odcieni będzie tyle samo, a plik kilka razy mniejszy.'}`);
+    else if (meta.kind === 'JPEG' && meta.size) L.push(`To JPEG o rozmiarze ${fmtKB(meta.size)} (${N.fmt(meta.size * 8 / ((meta.w || 1) * (meta.h || 1)), 2)} bit/piksel). Każdy kolejny zapis do JPEG dokłada nową porcję strat, więc eksport na sieć rób z TIFF-a albo PNG, a nie z tego pliku.`);
+    else if (meta.kind === 'ARW' || meta.kind === 'DNG') L.push(`To ${meta.kind}: widzisz tylko wbudowany podgląd. Eksport na sieć rób z wywołanego pliku (Camera Raw → Save Image albo Photoshop → Export As).`);
+    if (meta.icc && !/srgb/i.test(meta.icc)) L.push(`Profil „${N.esc(meta.icc)}”: przy eksporcie zaznacz Convert to sRGB (lekcja 20).`);
+    else if (!meta.icc && meta.kind !== 'ARW' && meta.kind !== 'DNG') L.push('Brak osadzonego profilu: jeśli plik był w sRGB, nic się nie stanie; jeśli w P3 albo Adobe RGB, kolory zbledną.');
+  }
+  if (r && r.jpg.length) {
+    const j = r.jpg, best = j.reduce((a, b) => (b.err < 1.5 && b.size < a.size ? b : a), j[0]);
+    L.push(`W kadrze ${r.W}×${r.H}: PNG ${fmtKB(r.png || 0)}, JPEG ${j.map((x) => `${x.q}% ${fmtKB(x.size)}`).join(', ')}.${best ? ` Najmniejszy wariant ze średnim błędem poniżej 1,5 kodu to <b>${best.q}%</b>.` : ''}`);
+    if (st.meanSat > 0.35) L.push('Zdjęcie ma dużo nasyconego koloru: przy niskiej jakości szukaj brudnych krawędzi na czerwieniach i błękitach (zobacz sekcję 4:2:0).');
+    if (st.rangeStops > 0 && st.clipHi < 0.02 && st.medianLin > 0.1) L.push('Duże gładkie, jasne płaszczyzny (niebo, ściana) najszybciej pokazują kostki 8×8. Ustaw tam wycinek kliknięciem i włącz siatkę 8×8.');
+  }
+  return L;
+}
+function drawYours() {
+  const el = N.$('#yours'); if (!el) return;
+  N.yourPhoto(el, imgList, yourLines);
+  el.classList.toggle('wide', imgList.filter((im) => !im.isScene).length > 1);
+}
+
+/* ---------- sterowanie ---------- */
+N.multiPicker(N.$('#picker'), (list) => { imgList = list; gridKey = ''; schedule(); }, { max: 3, maxW: 1440 });
+['#q1', '#q2', '#q3'].forEach((id, i) => N.bind(id, (v) => v + '%', (v) => { Q[i] = v; schedule(); }));
+N.bind('#sh', (v) => (v ? v + '%' : 'brak'), (v) => { sharp = v; schedule(); });
+N.$$('#aspect .btn').forEach((b) => (b.onclick = () => { aspect = +b.dataset.a; N.$$('#aspect .btn').forEach((x) => x.classList.toggle('on', x === b)); schedule(); }));
+N.$('#grid8').addEventListener('change', (e) => { show8 = e.target.checked; redrawCrops(); });
+N.$('#webp').addEventListener('change', (e) => { wantWebp = e.target.checked; schedule(); });
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { redrawCrops(); drawCS(); }, 150); });
+drawCS();
+</script>
+</body>
+</html>

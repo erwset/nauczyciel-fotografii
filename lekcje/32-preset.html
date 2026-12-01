@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomia presetu</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  figure{margin:0;min-width:0}
+  .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .strip figure,.three figure{display:grid;gap:3px;align-content:start}
+  .strip canvas,.three canvas{width:100%;height:auto;display:block;border-radius:6px;background:#000}
+  .strip figcaption{font-size:.78rem;color:var(--muted);line-height:1.3;text-align:center}
+  .strip figcaption b{color:var(--ink);display:block;font-size:.8rem}
+  .strip figure.off{opacity:.45}
+  .three{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:12px}
+  .three button{all:unset;box-sizing:border-box;display:grid;gap:4px;min-width:0;cursor:pointer;padding:3px;border:2px solid transparent;border-radius:10px}
+  .three button:hover{border-color:var(--line)}
+  .three button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .three button.on{border-color:var(--accent)}
+  .three .t{font-size:.86rem;font-weight:650;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lay{display:grid;gap:6px}
+  .lay label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:2px 8px;align-items:start;font-size:.9rem;cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:5px 8px;background:var(--soft)}
+  .lay input{accent-color:var(--accent);width:18px;height:18px;margin:2px 0 0}
+  .lay small{grid-column:2;color:var(--muted);font-size:.78rem;line-height:1.3;overflow-wrap:anywhere}
+  .lay label.empty{opacity:.55}
+  .slots{display:flex;flex-wrap:wrap;gap:6px}
+  .slots .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  table.rec{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+  table.rec th,table.rec td{border-bottom:1px solid var(--line);padding:3px 8px;text-align:left;vertical-align:top}
+  table.rec thead th{position:sticky;top:0;background:var(--card);font-size:.86rem}
+  table.rec td.k{color:var(--muted);white-space:nowrap}
+  table.rec td.k code{font-size:.74rem;opacity:.8}
+  table.rec tr.g th{background:var(--soft);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  table.rec td.v{min-width:110px}
+  table.rec .na{color:var(--muted);font-size:.74rem;margin-left:4px}
+  .tscroll{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
+  .upl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .warnbox{border-left:3px solid var(--warn);padding:4px 10px;font-size:.88rem;color:var(--muted);margin:0}
+  .twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+  .howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 24px}
+  .howto h3{margin-top:6px}
+  .howto ul{margin:0;padding-left:20px}
+  .howto li{margin:3px 0}
+  .box.yours.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}
+  .box.yours.cols > h2,.box.yours.cols > p{grid-column:1 / -1}
+  @media (max-width:1100px){.twocol{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.box.yours.cols{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:560px){.three{grid-template-columns:minmax(0,1fr)}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Anatomia presetu</h1>
+  <p class="lead">Preset to przepis: lista ustawień suwaków, które program nakłada od nowa na każde zdjęcie. LUT to zapisany wynik. Kiedy rozbierzesz preset na warstwy, widzisz, który składnik robi „klimat”, a który tylko przeszkadza.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby stroić preset, a nie tylko suwak „Intensywność”</h2>
+    <p>Filtr w VSCO albo preset w Lightroom mobile ma zwykle jeden suwak siły. Kiedy na Twoim zdjęciu wygląda źle, możesz go tylko osłabić. A zwykle psuje jeden składnik: za mocny fade w czerni, zieleń przesunięta w stronę żółci albo za ciepły balans na zdjęciu, które już było ciepłe.</p>
+    <p>W Camera Raw preset otwiera się jako zwykłe ustawienia suwaków. Każdy możesz zobaczyć i poprawić. Tego nie da się zrobić z LUT-em ani z gotowym JPG-iem: one zapisały już tylko wynik.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Partytura kontra nagranie</h2>
+    <p>Preset to <b>partytura</b>: kolejne instrukcje (ociepl o tyle, spłaszcz czerń, przyciemnij błękit). Zagrana na innym zdjęciu brzmi trochę inaczej, ale możesz zmienić pojedynczą nutę. LUT to <b>nagranie</b>: gotowy dźwięk. Możesz go ściszyć (krycie warstwy) albo nie, ale nie poprawisz jednego instrumentu.</p>
+    <p>Typowy look składa się z kilku warstw, jak utwór z kilku ścieżek: <b>balans</b> (temperatura i tint), <b>krzywa tonalna</b> (kontrast, fade), <b>krzywe kanałów</b> (kolor zależny od jasności), <b>HSL</b> (osobne korekty dla barw), <b>color grading</b> (barwienie cieni i świateł), <b>ziarno</b> i <b>winieta</b>. Wycisz po kolei każdą ścieżkę, a usłyszysz, co która wnosi.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: preset rozłożony na warstwy</h2>
+    <div class="split">
+      <div class="view">
+        <div id="picker"></div>
+        <figure><canvas id="big" aria-label="Podgląd: zdjęcie po presecie z włączonymi warstwami"></canvas></figure>
+        <h3 style="margin:2px 0 0">Kumulacja: każda miniatura dokłada jedną warstwę</h3>
+        <div class="strip" id="strip" aria-label="Miniatury: baza i kolejne warstwy presetu"></div>
+        <div id="multi"></div>
+        <p class="note" style="margin:0">Miniatury liczą się w mniejszej rozdzielczości. Ziarno ocenia się na dużym podglądzie (najlepiej w 100%), bo na małym obrazku zlewa się w szum.</p>
+      </div>
+      <div class="panel">
+        <h3>Preset</h3>
+        <div class="slots" id="slots"></div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Intensywność</span><input type="range" id="amt" min="0" max="150" step="5" value="100"><output></output></label>
+        </div>
+        <h3>Warstwy (wyłącz, żeby usłyszeć różnicę)</h3>
+        <div class="lay" id="layers"></div>
+        <div class="readout" id="ro"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours" aria-live="polite"></section>
+
+  <section class="widget">
+    <h2>Trzy presety na tym samym zdjęciu i ich przepisy obok siebie</h2>
+    <div class="upl">
+      <label class="btn">Wczytaj presety XMP (1–3)<input type="file" id="xmpIn" accept=".xmp,.lrtemplate,application/rdf+xml,text/xml" multiple hidden></label>
+      <button class="btn" type="button" id="xmpReset">Wróć do wbudowanych</button>
+      <span class="note" id="xmpInfo">Plik zostaje na Twoim urządzeniu. Bez wczytania widzisz trzy wbudowane presety tej lekcji.</span>
+    </div>
+    <p class="warnbox" style="margin-top:10px">Podgląd presetu z pliku to <b>przybliżenie</b>. Odtwarzam tylko podstawowe pola (balans, ekspozycję, kontrast, światła i cienie, krzywe, HSL, split toning i Color Grading, ziarno, winietę) prostszymi wzorami niż Adobe, i na JPG-u zamiast na RAW-ie. Pola oznaczone „tylko w tabeli” (np. Clarity, Dehaze, kalibracja, profil) nie są w podglądzie. Prawdziwy wygląd sprawdzisz tylko w Camera Raw.</p>
+    <div class="twocol" style="margin-top:12px">
+      <div>
+        <div class="three" id="three" aria-label="Trzy presety na tym samym zdjęciu"></div>
+        <p class="note">Kliknij miniaturę, żeby rozłożyć ten preset na warstwy w podglądzie wyżej.</p>
+      </div>
+      <div class="tscroll"><table class="rec" id="rec"></table></div>
+    </div>
+  </section>
+
+  <section class="box wide">
+    <h2>Preset, filtr, profil, LUT: co jest czym</h2>
+    <div class="scroll">
+      <table class="ladder">
+        <tr><th></th><th>Preset XMP (Camera Raw, Lightroom)</th><th>Filtr VSCO, preset LR mobile</th><th>Preset Color.io</th><th>LUT (.cube) i profil z LUT-em</th></tr>
+        <tr><th>Co zapisuje</th><td>wartości suwaków (crs:Contrast2012 = +20…)</td><td>przepis, ale ukryty; widzisz tylko siłę</td><td>ustawienia paneli Color.io (plik JSON)</td><td>gotowe odpowiedzi: kolor wejścia → kolor wyjścia</td></tr>
+        <tr><th>Po nałożeniu</th><td>każdy suwak widać i można poprawić</td><td>w LR mobile widać suwaki, w VSCO tylko siłę filtra</td><td>każdy panel można poprawić</td><td>zostaje siła (Opacity albo Amount profilu) i maska</td></tr>
+        <tr><th>Na RAW</th><td>pracuje na pełnych danych</td><td>zależnie od aplikacji</td><td>na pliku, który wczytasz (u Ciebie TIFF z Camera Raw)</td><td>dostaje już wywołany obraz</td></tr>
+        <tr><th>Ziarno, winieta</th><td>tak</td><td>tak</td><td>tak, ale w FX: nie trafiają do eksportowanego LUT-a</td><td>nie</td></tr>
+      </table>
+    </div>
+    <p class="note" style="margin-top:8px">Eksport z Color.io do Camera Raw (XMP) daje <b>profil</b> z tablicą LUT w środku, a nie przepis z suwakami. Wczytaj taki plik wyżej: tabela pokaże prawie same puste pola, bo cały look siedzi w tablicy, której nie da się „przeczytać” jak suwaków.</p>
+  </section>
+
+  <section class="box wide">
+    <h2>Jak to zrobić</h2>
+    <div class="howto">
+      <div>
+        <h3>Telefon</h3>
+        <ul>
+          <li><b>Lightroom mobile</b>: po kliknięciu presetu przejrzyj panele Światło, Kolor, Efekty. Wszystko, co preset ustawił, stoi na suwakach. Zmień jeden składnik i zapisz jako własny preset.</li>
+          <li><b>VSCO</b>: filtr ma tylko siłę. Żeby zbudować podobny look „na piechotę”, dołóż narzędzia: temperatura, kontrast, fade, split tone, HSL, ziarno, winieta. Ta lista to dokładnie warstwy z widgetu.</li>
+          <li><b>Snapseed</b>: „Wygląd” to gotowe filtry. Własny przepis zapiszesz w stosie edycji jako „Wygląd” i nałożysz na kolejne zdjęcia.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2</h3>
+        <ul>
+          <li><b>Presety</b> (ikona w prawym panelu, skrót Shift+P): kliknięcie presetu ustawia suwaki. Potem w panelach Basic, Curve, HSL/Color, Color Grading, Effects widzisz każdą wartość.</li>
+          <li><b>Rozbieranie</b>: w panelu wyłącz oko (podgląd panelu), żeby zobaczyć zdjęcie bez danej warstwy. To ten sam ruch co pole wyboru w widgecie.</li>
+          <li><b>Zapis własnego</b>: w panelu Presets ikona „Create Preset”. Zaznacz tylko te grupy, które mają wejść do przepisu. Odznacz ekspozycję i balans, jeśli preset ma działać na różnych zdjęciach.</li>
+          <li><b>Plik</b>: presety XMP leżą w folderze Settings Camera Raw (Windows: %AppData%\Adobe\CameraRaw\Settings). To zwykły tekst, który możesz otworzyć w Notatniku.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Photoshop 2021 i Color.io</h3>
+        <ul>
+          <li><b>Photoshop</b>: preset Camera Raw nakładasz przez Filter → Camera Raw Filter na Smart Objecie. Zostaje edytowalny.</li>
+          <li><b>Color.io</b>: panel Presets to pierwszy krok potoku. Po wybraniu presetu każdy kolejny panel (Balance, Exposure Curve, Contrast Curve, Scattering, Refraction…) pokazuje jego ustawienia. Przytrzymaj Ctrl nad listą, żeby przeglądać presety bez podglądu na żywo.</li>
+          <li><b>Do Camera Raw</b>: Export 3D LUT → Camera RAW (XMP) zamienia look w profil. Tracisz przy tym przepis: zostaje tablica. Ziarno, halacja i dyfuzja z FX do LUT-a nie wchodzą.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Łańcuch efektów</h2>
+    <span class="op">op 3 · Mnożenie</span><span class="op">op 4 · Krzywa</span><span class="op">op 8 · Kąt i odległość</span><span class="op">op 5 · Średnia ważona</span>
+    <p><b>Mnożenie.</b> Balans bieli i ekspozycja to gałki głośności na kanałach: czerwony trochę głośniej, niebieski trochę ciszej i obraz robi się cieplejszy.</p>
+    <p><b>Krzywa.</b> Kontrast, światła, cienie, fade i krzywe kanałów to charakterystyki kompresora: każdy ton wejścia dostaje swój ton wyjścia. Krzywe kanałów to trzy osobne kompresory, więc kolor zależy od jasności.</p>
+    <p><b>Kąt i odległość.</b> HSL obraca odcień konkretnych barw (kąt) i zmienia ich nasycenie (odległość od środka), jak korektor graficzny, który podbija tylko wybrane pasmo.</p>
+    <p><b>Średnia ważona.</b> Color grading dokłada barwę do cieni i świateł z wagą zależną od jasności piksela. Suwak Intensywność to miks przepisu z „zerem”: każda wartość jest mnożona przez tę samą liczbę, a krzywe przesuwają się w stronę prostej.</p>
+    <p><b>Kolejność ma znaczenie.</b> Łańcuch efektów w DAW gra inaczej, gdy zamienisz kompresor i korektor miejscami. Tutaj kolejność jest stała: balans, krzywa, kanały, HSL, grading, ziarno, winieta. Camera Raw też ma stałą kolejność, dlatego preset jest przepisem: liczy się, co i ile, a nie w jakiej kolejności klikałeś.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">balans:   R·g_R, G·g_G, B·g_B,   g_R = e^(0,35·t), g_B = e^(−0,35·t)   (t = temperatura)
+ekspozycja: × 2^EV
+krzywa:   v′ = T[v]   (tablica 1024 wartości z kontrastu, świateł, cieni i krzywej punktowej)
+kontrast: v′ = v − 0,16 · k · sin(2π·v)
+HSL:      h′ = h + Σ wᵢ · Hueᵢ/100 · 30°,  s′ = s · (1 + Σ wᵢ · Satᵢ/100)
+          wᵢ = udział pasma i (trójkąty między środkami pasm: 0°, 30°, 60°, 120°, 180°, 240°, 270°, 300°)
+grading:  RGB′ = RGB + barwa(h) · s · waga_cieni(Y)  (i tak samo dla świateł)
+siła a:   wartość′ = a · wartość,   krzywa′(x) = x + a · (krzywa(x) − x)</div>
+      <p class="note">To uproszczony model do nauki. Adobe liczy te kroki w swojej liniowej przestrzeni roboczej i z innymi kształtami krzywych, więc liczby z pliku dają u mnie podobny kierunek, a nie identyczny obraz.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł E, ogniwo „Grading”</h2>
+    <p>Preset łączy prawie wszystko z modułów C, D i E w jednym pliku. Każda warstwa ma swoją lekcję:</p>
+    <ul>
+      <li><a href="11-kelvin-tint.html">11. Kelvin i tint</a>: balans; <a href="26-krzywe.html">26. Krzywe</a>: krzywa tonalna i krzywe kanałów.</li>
+      <li><a href="29-separacja-gestosc.html">29. Separacja i gęstość</a>: to, co robią HSL i grading; <a href="30-skora.html">30. Skóra</a>: pierwsze, co psuje zbyt mocny preset.</li>
+      <li><a href="22-lut.html">22. LUT od środka</a>: drugi sposób zapisu looku; <a href="31-emulacja-filmu.html">31. Emulacja filmu</a>: ziarno i krzywe filmu.</li>
+      <li><a href="33-referencja.html">33. Kradzież koloru z referencji</a>: jak zbudować przepis, patrząc na cudze zdjęcie.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="0">
+      <p>Masz ten sam look jako preset XMP i jako LUT. Na Twoim zdjęciu zieleń wychodzi zbyt żółta. Gdzie łatwiej to poprawić?</p>
+      <div class="opts"><button>W presecie: w HSL zmieniam Green Hue, reszta zostaje</button><button>W LUT-cie: zmniejszam krycie warstwy</button><button>Nigdzie, to wina zdjęcia</button></div>
+      <p class="expl">Preset to przepis, więc jedną nutę zmieniasz bez ruszania reszty. Krycie LUT-a osłabia wszystko naraz, także to, co było dobre.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Ten sam preset na jednym zdjęciu wygląda dobrze, a na drugim zbyt ciepło. Który składnik sprawdzasz najpierw?</p>
+      <div class="opts"><button>Ziarno</button><button>Winietę</button><button>Balans: przesunięcie temperatury dodaje się do tego, co już było na zdjęciu</button></div>
+      <p class="expl">Przepis mówi „ociepl o tyle”, a nie „ustaw dokładnie taki kolor”. Zdjęcie, które było już ciepłe, po takim przesunięciu jest za ciepłe. Dlatego dobre presety często nie zawierają balansu.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>Wczytujesz XMP wyeksportowany z Color.io i w tabeli prawie wszystkie pola są puste. Dlaczego?</p>
+      <div class="opts"><button>Plik jest uszkodzony</button><button>To profil z tablicą LUT: zapisany wynik, a nie ustawienia suwaków</button><button>Color.io nie zapisuje koloru</button></div>
+      <p class="expl">Eksport LUT do Camera Raw tworzy profil. Cały look siedzi w tablicy kolorów, a nie w polach typu Contrast czy Temperature.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(32);
+
+/* ================= logika: przepis → obraz (bez DOM) ================= */
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+// monotoniczna krzywa przez punkty (jak w lekcji 26)
+function makeSpline(pts) {
+  const n = pts.length, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  if (n < 2) return () => (n ? ys[0] : 0);
+  const h = [], d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) { h[i] = Math.max(1e-6, xs[i + 1] - xs[i]); d[i] = (ys[i + 1] - ys[i]) / h[i]; }
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+  }
+  return (x) => {
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[n - 1]) return ys[n - 1];
+    let i = 0; while (x > xs[i + 1]) i++;
+    const t = (x - xs[i]) / h[i], t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h[i] * m[i + 1];
+  };
+}
+const isIdCurve = (c) => !c || c.length < 2 || c.every(([x, y]) => Math.abs(x - y) < 0.5);
+// warstwy i pola Adobe (nazwy crs:…), które do nich należą
+const LAYERS = [
+  { key: 'wb', name: 'Balans i ekspozycja', fields: ['Temperature', 'Tint', 'IncrementalTemperature', 'IncrementalTint', 'Exposure2012'] },
+  { key: 'tone', name: 'Krzywa tonalna', fields: ['Contrast2012', 'Highlights2012', 'Shadows2012', 'Whites2012', 'Blacks2012', 'ParametricShadows', 'ParametricDarks', 'ParametricLights', 'ParametricHighlights', 'ToneCurvePV2012'] },
+  { key: 'chan', name: 'Krzywe kanałów', fields: ['ToneCurvePV2012Red', 'ToneCurvePV2012Green', 'ToneCurvePV2012Blue'] },
+  { key: 'hsl', name: 'HSL i nasycenie', fields: ['Vibrance', 'Saturation', 'ConvertToGrayscale'] },   // + HueAdjustment*, SaturationAdjustment*, LuminanceAdjustment*
+  { key: 'grade', name: 'Split toning / Color Grading', fields: [] },                                  // + SplitToning*, ColorGrade*
+  { key: 'grain', name: 'Ziarno', fields: ['GrainAmount', 'GrainSize', 'GrainFrequency'] },
+  { key: 'vig', name: 'Winieta', fields: ['PostCropVignetteAmount', 'PostCropVignetteMidpoint', 'PostCropVignetteFeather', 'PostCropVignetteRoundness'] },
+];
+const BANDS = ['Red', 'Orange', 'Yellow', 'Green', 'Aqua', 'Blue', 'Purple', 'Magenta'];
+const BAND_PL = ['czerwone', 'pomarańczowe', 'żółte', 'zielone', 'turkusowe', 'niebieskie', 'fioletowe', 'magenta'];
+const BAND_H = [0, 30, 60, 120, 180, 240, 270, 300];
+for (const b of BANDS) LAYERS[3].fields.push('HueAdjustment' + b, 'SaturationAdjustment' + b, 'LuminanceAdjustment' + b);
+LAYERS[4].fields.push('SplitToningShadowHue', 'SplitToningShadowSaturation', 'SplitToningHighlightHue', 'SplitToningHighlightSaturation', 'SplitToningBalance',
+  'ColorGradeShadowLum', 'ColorGradeMidtoneHue', 'ColorGradeMidtoneSat', 'ColorGradeMidtoneLum', 'ColorGradeHighlightLum', 'ColorGradeGlobalHue', 'ColorGradeGlobalSat', 'ColorGradeGlobalLum', 'ColorGradeBlending');
+const LAYER_OF = {}; LAYERS.forEach((L, i) => L.fields.forEach((f) => (LAYER_OF[f] = i)));
+// pola czytane i pokazywane, ale nieodtwarzane w podglądzie
+const TABLE_ONLY = ['Texture', 'Clarity2012', 'Dehaze', 'Sharpness', 'LuminanceSmoothing', 'ColorNoiseReduction', 'RedHue', 'RedSaturation', 'GreenHue', 'GreenSaturation', 'BlueHue', 'BlueSaturation', 'ShadowTint', 'PostCropVignetteStyle', 'PostCropVignetteHighlightContrast', 'CameraProfile', 'LookName', 'LookAmount', 'ProcessVersion', 'WhiteBalance', 'ParametricShadowSplit', 'ParametricMidtoneSplit', 'ParametricHighlightSplit'];
+// wartości, których siła presetu nie skaluje (położenia, odcienie, rozmiary)
+const NO_SCALE = /Hue$|Split$|Midpoint|Feather|Roundness|Style|GrainSize|GrainFrequency|Blending|^Temperature$|ConvertToGrayscale|ProcessVersion|CameraProfile|LookName|WhiteBalance/;
+const LABELS = {
+  Temperature: 'Temperatura (K)', Tint: 'Tint', IncrementalTemperature: 'Temperatura (przesunięcie)', IncrementalTint: 'Tint (przesunięcie)', Exposure2012: 'Ekspozycja (EV)',
+  Contrast2012: 'Kontrast', Highlights2012: 'Światła', Shadows2012: 'Cienie', Whites2012: 'Biele', Blacks2012: 'Czernie',
+  ParametricShadows: 'Krzywa param.: cienie', ParametricDarks: 'Krzywa param.: ciemne', ParametricLights: 'Krzywa param.: jasne', ParametricHighlights: 'Krzywa param.: światła',
+  ParametricShadowSplit: 'Krzywa param.: podział 1', ParametricMidtoneSplit: 'Krzywa param.: podział 2', ParametricHighlightSplit: 'Krzywa param.: podział 3',
+  ToneCurvePV2012: 'Krzywa punktowa RGB', ToneCurvePV2012Red: 'Krzywa: czerwony', ToneCurvePV2012Green: 'Krzywa: zielony', ToneCurvePV2012Blue: 'Krzywa: niebieski',
+  Vibrance: 'Vibrance (jaskrawość)', Saturation: 'Nasycenie', ConvertToGrayscale: 'Czarno-białe',
+  SplitToningShadowHue: 'Split toning: cienie, odcień', SplitToningShadowSaturation: 'Split toning: cienie, nasycenie', SplitToningHighlightHue: 'Split toning: światła, odcień', SplitToningHighlightSaturation: 'Split toning: światła, nasycenie', SplitToningBalance: 'Balance (cienie ↔ światła)',
+  ColorGradeShadowLum: 'Grading: cienie, jasność', ColorGradeMidtoneHue: 'Grading: półtony, odcień', ColorGradeMidtoneSat: 'Grading: półtony, nasycenie', ColorGradeMidtoneLum: 'Grading: półtony, jasność', ColorGradeHighlightLum: 'Grading: światła, jasność',
+  ColorGradeGlobalHue: 'Grading: global, odcień', ColorGradeGlobalSat: 'Grading: global, nasycenie', ColorGradeGlobalLum: 'Grading: global, jasność', ColorGradeBlending: 'Grading: Blending',
+  GrainAmount: 'Ziarno: ilość', GrainSize: 'Ziarno: rozmiar', GrainFrequency: 'Ziarno: chropowatość',
+  PostCropVignetteAmount: 'Winieta: ilość', PostCropVignetteMidpoint: 'Winieta: środek', PostCropVignetteFeather: 'Winieta: wtapianie', PostCropVignetteRoundness: 'Winieta: okrągłość', PostCropVignetteStyle: 'Winieta: styl', PostCropVignetteHighlightContrast: 'Winieta: kontrast świateł',
+  Texture: 'Tekstura', Clarity2012: 'Clarity (przejrzystość)', Dehaze: 'Dehaze (usuwanie mgły)', Sharpness: 'Ostrzenie', LuminanceSmoothing: 'Odszumianie jasności', ColorNoiseReduction: 'Odszumianie koloru',
+  RedHue: 'Kalibracja: czerwony, odcień', RedSaturation: 'Kalibracja: czerwony, nasycenie', GreenHue: 'Kalibracja: zielony, odcień', GreenSaturation: 'Kalibracja: zielony, nasycenie', BlueHue: 'Kalibracja: niebieski, odcień', BlueSaturation: 'Kalibracja: niebieski, nasycenie', ShadowTint: 'Kalibracja: tint cieni',
+  CameraProfile: 'Profil aparatu', LookName: 'Profil (Look)', LookAmount: 'Siła profilu', ProcessVersion: 'Wersja procesu', WhiteBalance: 'Balans bieli (tryb)',
+};
+BANDS.forEach((b, i) => { LABELS['HueAdjustment' + b] = 'HSL odcień: ' + BAND_PL[i]; LABELS['SaturationAdjustment' + b] = 'HSL nasycenie: ' + BAND_PL[i]; LABELS['LuminanceAdjustment' + b] = 'HSL jasność: ' + BAND_PL[i]; });
+const GROUPS = [['Balans i ekspozycja', 0], ['Krzywa tonalna', 1], ['Krzywe kanałów', 2], ['HSL i nasycenie', 3], ['Split toning / Color Grading', 4], ['Ziarno', 5], ['Winieta', 6], ['Tylko w tabeli (nie w podglądzie)', -1]];
+
+/* ---- czytanie pliku XMP (i prostego .lrtemplate) ---- */
+function parsePreset(text, fileName) {
+  const P = {}, out = { name: '', params: P, file: fileName, profile: false, unknown: [], notes: [] };
+  const num = (s) => { const v = parseFloat(String(s).replace(',', '.')); return isFinite(v) ? v : String(s); };
+  let t = String(text || '');
+  if (/^\s*s\s*=\s*\{/.test(t) || /\.lrtemplate$/i.test(fileName || '')) {   // stary format Lightroom (Lua)
+    out.notes.push('Stary format .lrtemplate: czytam tylko proste pary „nazwa = liczba”.');
+    const nm = t.match(/title\s*=\s*"([^"]*)"/); if (nm) out.name = nm[1];
+    let m; const re = /\b([A-Za-z][A-Za-z0-9]*)\s*=\s*(-?\d+(?:\.\d+)?|true|false)\s*,/g;
+    while ((m = re.exec(t))) { const k = m[1]; P[k] = m[2] === 'true' ? true : m[2] === 'false' ? false : num(m[2]); }
+    for (const k of ['ToneCurvePV2012', 'ToneCurvePV2012Red', 'ToneCurvePV2012Green', 'ToneCurvePV2012Blue']) {
+      const c = t.match(new RegExp('\\b' + k + '\\s*=\\s*\\{([^}]*)\\}'));
+      if (c) { const a = c[1].split(',').map((s) => parseFloat(s)).filter(isFinite), pts = []; for (let i = 0; i + 1 < a.length; i += 2) pts.push([a[i], a[i + 1]]); if (pts.length >= 2) P[k] = pts; }
+    }
+  } else {
+    if (!/crs:|camera-raw-settings/i.test(t)) out.notes.push('W pliku nie ma pól Camera Raw (crs:…). To chyba nie jest preset Lightroom/Camera Raw.');
+    // profil (Look) w środku presetu: osobny blok z własnym crs:Name
+    const look = t.match(/<crs:Look>([\s\S]*?)<\/crs:Look>/);
+    if (look) { const ln = look[1].match(/crs:Name="([^"]*)"/); if (ln) P.LookName = ln[1]; const la = look[1].match(/crs:Amount="([^"]*)"/); if (la) P.LookAmount = num(la[1]); t = t.replace(look[0], ''); }
+    const nm = t.match(/<crs:Name>\s*<rdf:Alt>\s*<rdf:li[^>]*>([^<]*)<\/rdf:li>/);
+    if (nm) out.name = nm[1].trim();
+    if (/crs:(RGBTable|LookTable|Table_)|<crs:RGBTable|crs:ProfileName/i.test(t) || /<crs:Cluster>|crs:PresetType="Look"/.test(t)) out.profile = /RGBTable|LookTable|Table_/i.test(t);
+    let m; const at = /\bcrs:([A-Za-z0-9]+)="([^"]*)"/g;
+    while ((m = at.exec(t))) { const k = m[1], v = m[2]; P[k] = v === 'True' ? true : v === 'False' ? false : num(v); }
+    const el = /<crs:([A-Za-z0-9]+)>([^<]+)<\/crs:\1>/g;
+    while ((m = el.exec(t))) if (!(m[1] in P)) P[m[1]] = num(m[2].trim());
+    const cv = /<crs:(ToneCurvePV2012(?:Red|Green|Blue)?)>\s*<rdf:Seq>([\s\S]*?)<\/rdf:Seq>/g;
+    while ((m = cv.exec(t))) {
+      const pts = []; let q; const li = /<rdf:li>\s*([\d.]+)\s*,\s*([\d.]+)\s*<\/rdf:li>/g;
+      while ((q = li.exec(m[2]))) pts.push([+q[1], +q[2]]);
+      if (pts.length >= 2) P[m[1]] = pts;
+    }
+  }
+  if (!out.name) out.name = (fileName || 'preset').replace(/\.(xmp|lrtemplate)$/i, '');
+  // pola, których nie znamy (do licznika „inne”)
+  out.unknown = Object.keys(P).filter((k) => !(k in LAYER_OF) && !TABLE_ONLY.includes(k) && !/^(Name|UUID|Group|SupportsAmount|SupportsColor|SupportsMonochrome|SupportsHighDynamicRange|SupportsNormalDynamicRange|SupportsSceneReferred|SupportsOutputReferred|Version|HasSettings|ToneCurveName2012|ToneCurveName|PresetType|Cluster|Copyright|ContactInfo|Description|SortName|RequiresRGBTables|CameraModelRestriction|ShortName)$/.test(k));
+  if (out.profile) out.notes.push('To profil z tablicą kolorów (LUT): look jest zapisany jako wynik, nie jako suwaki. Podgląd go nie odtworzy.');
+  return out;
+}
+
+/* ---- przepis → potok obróbki. a = siła (0..1,5) ---- */
+function makePipe(P, a) {
+  const g = (k) => { const v = P[k]; return typeof v === 'number' ? (NO_SCALE.test(k) ? v : v * a) : 0; };
+  const has = (k) => typeof P[k] === 'number' && P[k] !== 0;
+  const curve = (k) => { const c = P[k]; if (!Array.isArray(c) || isIdCurve(c)) return null; const s = makeSpline(c.map(([x, y]) => [x / 255, (x + a * (y - x)) / 255])); return s; };
+  const pipe = { on: [false, false, false, false, false, false, false] };
+  // 1. balans i ekspozycja
+  let t = g('IncrementalTemperature') / 100 * 0.6, tn = g('IncrementalTint') / 100 * 0.6;
+  if (has('Temperature')) { const m0 = 1e6 / 5500, m = m0 + a * (1e6 / Math.max(2000, P.Temperature) - m0); t += (m0 - m) / 80; }
+  if (has('Tint')) tn += g('Tint') / 150 * 0.6;
+  const ev = g('Exposure2012');
+  if (t || tn || ev) {
+    let gr = Math.exp(0.35 * t + 0.1 * tn), gg = Math.exp(-0.3 * tn), gb = Math.exp(-0.35 * t + 0.1 * tn);
+    const y = 0.2126 * gr + 0.7152 * gg + 0.0722 * gb, e = Math.pow(2, ev) / y;
+    pipe.wb = [gr * e, gg * e, gb * e]; pipe.on[0] = true;
+  }
+  // 2. krzywa tonalna → tablica 1024
+  const ct = g('Contrast2012') / 100, hi = g('Highlights2012') / 100, sh = g('Shadows2012') / 100, wh = g('Whites2012') / 100, bl = g('Blacks2012') / 100;
+  const s1 = (P.ParametricShadowSplit || 25) / 100, s2 = (P.ParametricMidtoneSplit || 50) / 100, s3 = (P.ParametricHighlightSplit || 75) / 100;
+  const par = [[g('ParametricShadows'), s1 / 2, s1 / 2 + 0.05], [g('ParametricDarks'), (s1 + s2) / 2, (s2 - s1) / 2 + 0.06], [g('ParametricLights'), (s2 + s3) / 2, (s3 - s2) / 2 + 0.06], [g('ParametricHighlights'), (s3 + 1) / 2, (1 - s3) / 2 + 0.05]];
+  const master = curve('ToneCurvePV2012');
+  const bump = (v, c, w) => Math.exp(-(((v - c) / w) ** 2));
+  if (ct || hi || sh || wh || bl || par.some((p) => p[0]) || master) {
+    const T = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) {
+      let v = i / 1023;
+      v += hi * 0.13 * bump(v, 0.75, 0.17) + sh * 0.13 * bump(v, 0.28, 0.17) + wh * 0.08 * bump(v, 1, 0.22) + bl * 0.08 * bump(v, 0, 0.16);
+      v = clamp01(v);
+      if (ct) v = clamp01(v - Math.max(-1, Math.min(1, ct)) * 0.16 * Math.sin(2 * Math.PI * v));
+      for (const [amt, c, w] of par) if (amt) v += amt / 100 * 0.15 * bump(v, c, w);
+      v = clamp01(v);
+      if (master) v = clamp01(master(v));
+      T[i] = v;
+    }
+    pipe.tone = T; pipe.on[1] = true;
+  }
+  // 3. krzywe kanałów
+  const cr = curve('ToneCurvePV2012Red'), cg = curve('ToneCurvePV2012Green'), cb = curve('ToneCurvePV2012Blue');
+  if (cr || cg || cb) {
+    pipe.chan = [cr, cg, cb].map((f) => { const T = new Float32Array(1024); for (let i = 0; i < 1024; i++) T[i] = f ? clamp01(f(i / 1023)) : i / 1023; return T; });
+    pipe.on[2] = true;
+  }
+  // 4. HSL
+  const hue = BANDS.map((b) => g('HueAdjustment' + b) / 100 * 30), sat = BANDS.map((b) => g('SaturationAdjustment' + b) / 100), lum = BANDS.map((b) => g('LuminanceAdjustment' + b) / 100);
+  const vib = g('Vibrance') / 100, gs = g('Saturation') / 100, gray = P.ConvertToGrayscale === true;
+  if (hue.some(Boolean) || sat.some(Boolean) || lum.some(Boolean) || vib || gs || gray) { pipe.hsl = { hue, sat, lum, vib, gs, gray }; pipe.on[3] = true; }
+  // 5. split toning / color grading
+  const sp = (hk, sk) => ({ h: P[hk] || 0, s: g(sk) / 100 });
+  const gr = {
+    sh: sp('SplitToningShadowHue', 'SplitToningShadowSaturation'),
+    hi: sp('SplitToningHighlightHue', 'SplitToningHighlightSaturation'), mid: sp('ColorGradeMidtoneHue', 'ColorGradeMidtoneSat'), glob: sp('ColorGradeGlobalHue', 'ColorGradeGlobalSat'),
+    bal: g('SplitToningBalance') / 100, blend: (P.ColorGradeBlending ?? 50) / 100,
+    lum: [g('ColorGradeShadowLum'), g('ColorGradeMidtoneLum'), g('ColorGradeHighlightLum'), g('ColorGradeGlobalLum')].map((v) => v / 100),
+  };
+  if (gr.sh.s || gr.hi.s || gr.mid.s || gr.glob.s || gr.lum.some(Boolean)) { pipe.grade = gr; pipe.on[4] = true; }
+  // 6. ziarno, 7. winieta
+  const ga = g('GrainAmount');
+  if (ga > 0) { pipe.grain = { a: ga / 100, size: (P.GrainSize ?? 25) / 100, rough: (P.GrainFrequency ?? 50) / 100 }; pipe.on[5] = true; }
+  const va = g('PostCropVignetteAmount');
+  if (va) { pipe.vig = { a: Math.max(-1, Math.min(1, va / 100)), mid: (P.PostCropVignetteMidpoint ?? 50) / 100, feather: (P.PostCropVignetteFeather ?? 50) / 100, round: (P.PostCropVignetteRoundness ?? 0) / 100 }; pipe.on[6] = true; }
+  return pipe;
+}
+// barwa o odcieniu h (stopnie) jako przesunięcie RGB o zerowej jasności
+function tintVec(h) {
+  const c = hsl2rgb(((h % 360) + 360) % 360, 1, 0.5), y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  return [c[0] - y, c[1] - y, c[2] - y];
+}
+function rgb2hsl(r, g, b) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (d < 1e-6) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1) || 1e-6);
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h *= 60; if (h < 0) h += 360;
+  return [h, Math.min(1, s), l];
+}
+function hsl2rgb(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2;
+  const k = Math.floor(h / 60) % 6, t = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][k < 0 ? 0 : k];
+  return [t[0] + m, t[1] + m, t[2] + m];
+}
+// udziały pasm HSL dla odcienia h (trójkąty między sąsiednimi środkami; suma = 1)
+function bandW(h, out) {
+  out.fill(0);
+  for (let i = 0; i < 8; i++) {
+    const a = BAND_H[i], b = i < 7 ? BAND_H[i + 1] : 360;
+    if (h >= a && h < b) { const t = (h - a) / (b - a); out[i] += 1 - t; out[(i + 1) % 8] += t; return out; }
+  }
+  out[0] = 1; return out;
+}
+const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+const LG = new Float32Array(4097); for (let i = 0; i <= 4096; i++) LG[i] = N.linToSrgb(i / 4096);
+const toG = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : LG[(v * 4096) | 0]);
+/* src = {w, h, d (liniowe RGB)}; on = które warstwy włączone (tablica 7 bool); out = Uint8ClampedArray RGBA */
+function runPipe(src, pipe, on, out) {
+  const { w, h, d } = src, n = w * h, bw = new Float32Array(8);
+  const E = (k) => on[k] && pipe.on[k];
+  const wb = E(0) && pipe.wb, T = E(1) && pipe.tone, C = E(2) && pipe.chan, H = E(3) && pipe.hsl, G = E(4) && pipe.grade, GR = E(5) && pipe.grain, V = E(6) && pipe.vig;
+  let tS, tH, tM, tG;
+  if (G) { tS = tintVec(G.sh.h); tH = tintVec(G.hi.h); tM = tintVec(G.mid.h); tG = tintVec(G.glob.h); }
+  const gcell = GR ? Math.max(1, w * (0.7 + 2.2 * GR.size) / 1100) : 1;
+  let sumY = 0, sumS = 0, clip = 0;
+  for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
+    let r = d[i], g = d[i + 1], b = d[i + 2];
+    if (wb) { r *= wb[0]; g *= wb[1]; b *= wb[2]; }
+    r = toG(r); g = toG(g); b = toG(b);
+    if (T) { r = T[(r * 1023) | 0]; g = T[(g * 1023) | 0]; b = T[(b * 1023) | 0]; }
+    if (C) { r = C[0][(r * 1023) | 0]; g = C[1][(g * 1023) | 0]; b = C[2][(b * 1023) | 0]; }
+    if (H) {
+      let [hh, s, l] = rgb2hsl(r, g, b);
+      if (H.gray) s = 0;
+      else if (s > 0.001) {
+        bandW(hh, bw); let dh = 0, ds = 0, dl = 0;
+        for (let k = 0; k < 8; k++) if (bw[k]) { dh += bw[k] * H.hue[k]; ds += bw[k] * H.sat[k]; dl += bw[k] * H.lum[k]; }
+        hh = (hh + dh + 360) % 360;
+        const s0 = s;
+        s = s * Math.max(0, 1 + ds);
+        s = s * Math.max(0, 1 + H.gs);
+        if (H.vib) s = s * Math.max(0, 1 + H.vib * (1 - Math.min(1, s0)) * 1.2);
+        l = clamp01(l + dl * 0.22 * Math.min(1, s0 * 1.5) * (1 - Math.abs(2 * l - 1) * 0.5));
+        s = Math.min(1, s);
+      }
+      [r, g, b] = hsl2rgb(hh, s, l);
+    }
+    if (G) {
+      const y = 0.2126 * r + 0.7152 * g + 0.0722 * b, pv = 0.5 - G.bal * 0.3, soft = 0.25 + 0.5 * G.blend;
+      const wS = 1 - sstep(pv - soft, pv + soft * 0.6, y), wH = sstep(pv - soft * 0.6, pv + soft, y), wM = Math.max(0, 1 - Math.abs(y - 0.5) * 2.2);
+      const k = 0.2, add = (v, ww, s) => { r += v[0] * s * ww * k; g += v[1] * s * ww * k; b += v[2] * s * ww * k; };
+      if (G.sh.s) add(tS, wS, G.sh.s);
+      if (G.hi.s) add(tH, wH, G.hi.s);
+      if (G.mid.s) add(tM, wM, G.mid.s);
+      if (G.glob.s) add(tG, 1, G.glob.s * 0.8);
+      const dl = (G.lum[0] * wS + G.lum[1] * wM + G.lum[2] * wH + G.lum[3]) * 0.12;
+      r += dl; g += dl; b += dl;
+    }
+    if (GR) {
+      const x = p % w, yy = (p / w) | 0, cx = (x / gcell) | 0, cy = (yy / gcell) | 0;
+      let nz = hash(cx, cy) - 0.5; if (GR.rough > 0.3) nz = nz * (1 - GR.rough * 0.5) + (hash(x, yy + 7919) - 0.5) * GR.rough * 0.5;
+      const yv = 0.2126 * r + 0.7152 * g + 0.0722 * b, amp = GR.a * 0.2 * (0.25 + 3 * yv * (1 - yv));
+      r += nz * amp; g += nz * amp; b += nz * amp;
+    }
+    if (V) {
+      const x = (p % w) / w - 0.5, yy = ((p / w) | 0) / h - 0.5, ax = 1 + Math.max(0, V.round) * (w / h - 1);   // okrągłość > 0: bardziej koło niż elipsa kadru
+      const rr = Math.sqrt((2 * x * ax) ** 2 + (2 * yy) ** 2) / Math.SQRT2;
+      const inner = 0.15 + 0.75 * V.mid, f = 0.08 + 0.6 * V.feather, m = sstep(inner - f * 0.3, inner + f, rr);
+      if (V.a < 0) { const k = 1 + V.a * 0.85 * m; r *= k; g *= k; b *= k; }
+      else { const k = V.a * 0.85 * m; r += (1 - r) * k; g += (1 - g) * k; b += (1 - b) * k; }
+    }
+    r = clamp01(r); g = clamp01(g); b = clamp01(b);
+    out[j] = r * 255; out[j + 1] = g * 255; out[j + 2] = b * 255; out[j + 3] = 255;
+    const y = 0.2126 * r + 0.7152 * g + 0.0722 * b, mx = Math.max(r, g, b);
+    sumY += y; sumS += mx > 0 ? (mx - Math.min(r, g, b)) / mx : 0; if (mx >= 0.996) clip++;
+  }
+  return { meanY: sumY / n, meanS: sumS / n, clip: clip / n };
+}
+// krótki opis warstwy w przepisie
+const sgn = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + N.fmt(Math.abs(v), d);
+function layerSummary(P, li) {
+  const f = LAYERS[li].fields.filter((k) => P[k] !== undefined && P[k] !== 0 && P[k] !== false && !(Array.isArray(P[k]) && isIdCurve(P[k])));
+  if (!f.length) return '';
+  return f.slice(0, 6).map((k) => {
+    const v = P[k], lab = (LABELS[k] || k).replace(/^(HSL |Grading: |Split toning: |Ziarno: |Winieta: |Krzywa param\.: )/, '');
+    return Array.isArray(v) ? `${lab}: ${v.length} pkt` : typeof v === 'boolean' ? lab : `${lab} ${/Hue$|Midpoint|Feather|Size|Frequency|Blending|Roundness|^Temperature$/.test(k) ? N.fmt(v, 0) : sgn(v, k === 'Exposure2012' ? 2 : 0)}`;
+  }).join(' · ') + (f.length > 6 ? ` · +${f.length - 6}` : '');
+}
+/* ================= koniec logiki ================= */
+
+/* wbudowane presety (zapisane jak pola Camera Raw) */
+const BUILTIN = [
+  { name: 'Ciepły film', file: 'wbudowany', params: {
+    IncrementalTemperature: 14, IncrementalTint: 4, Exposure2012: 0.1, Contrast2012: -12, Highlights2012: -25, Shadows2012: 18,
+    ToneCurvePV2012: [[0, 22], [64, 66], [192, 196], [255, 244]], ToneCurvePV2012Red: [[0, 0], [128, 133], [255, 255]], ToneCurvePV2012Blue: [[0, 12], [128, 124], [255, 238]],
+    SaturationAdjustmentOrange: -8, LuminanceAdjustmentOrange: 8, HueAdjustmentGreen: 25, SaturationAdjustmentGreen: -25, SaturationAdjustmentBlue: -15, LuminanceAdjustmentBlue: -10,
+    SplitToningShadowHue: 200, SplitToningShadowSaturation: 12, SplitToningHighlightHue: 45, SplitToningHighlightSaturation: 18, SplitToningBalance: 10,
+    GrainAmount: 28, GrainSize: 25, GrainFrequency: 50, PostCropVignetteAmount: -14, PostCropVignetteMidpoint: 50, PostCropVignetteFeather: 60 } },
+  { name: 'Chłodny mat', file: 'wbudowany', params: {
+    IncrementalTemperature: -16, IncrementalTint: -3, Contrast2012: 6,
+    ToneCurvePV2012: [[0, 34], [70, 64], [190, 198], [255, 236]], ToneCurvePV2012Blue: [[0, 16], [255, 250]],
+    Saturation: -22, Vibrance: 6, SaturationAdjustmentYellow: -30, HueAdjustmentGreen: -10, SaturationAdjustmentGreen: -40, HueAdjustmentBlue: -10,
+    SplitToningShadowHue: 215, SplitToningShadowSaturation: 22, SplitToningHighlightHue: 190, SplitToningHighlightSaturation: 8,
+    GrainAmount: 12, GrainSize: 20 } },
+  { name: 'Teal & orange', file: 'wbudowany', params: {
+    Contrast2012: 25, Highlights2012: -30, Shadows2012: 20, Whites2012: 10, Blacks2012: -15, Vibrance: 15,
+    ToneCurvePV2012: [[0, 0], [64, 56], [192, 200], [255, 255]],
+    HueAdjustmentOrange: -5, SaturationAdjustmentOrange: 10, HueAdjustmentYellow: -30, HueAdjustmentGreen: 60, SaturationAdjustmentGreen: -35, HueAdjustmentAqua: -15, HueAdjustmentBlue: -20, SaturationAdjustmentBlue: 15,
+    SplitToningShadowHue: 195, SplitToningShadowSaturation: 35, SplitToningHighlightHue: 35, SplitToningHighlightSaturation: 25, SplitToningBalance: -10,
+    PostCropVignetteAmount: -22, PostCropVignetteMidpoint: 40, PostCropVignetteFeather: 70 } },
+];
+
+/* ---------- stan ---------- */
+let slots = BUILTIN.slice(), active = 0, imgs = [], srcs = [], layerOn = [true, true, true, true, true, true, true];
+const amtIn = N.$('#amt'), big = N.$('#big'), strip = N.$('#strip'), three = N.$('#three'), multiBox = N.$('#multi');
+const rafs = {}; const schedule = (k, fn) => { cancelAnimationFrame(rafs[k]); rafs[k] = requestAnimationFrame(fn); };
+function shrink(im, w2) {
+  if (im.w <= w2) return im;
+  const h2 = Math.max(1, Math.round(im.h * w2 / im.w)), out = N.makeImage(w2, h2), s = im.d, o = out.d;
+  for (let y = 0; y < h2; y++) {
+    const y0 = Math.floor(y * im.h / h2), y1 = Math.max(y0 + 1, Math.floor((y + 1) * im.h / h2));
+    for (let x = 0; x < w2; x++) {
+      const x0 = Math.floor(x * im.w / w2), x1 = Math.max(x0 + 1, Math.floor((x + 1) * im.w / w2));
+      let r = 0, g = 0, b = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += s[i]; g += s[i + 1]; b += s[i + 2]; }
+      const k = 1 / ((y1 - y0) * (x1 - x0)), j = (y * w2 + x) * 3; o[j] = r * k; o[j + 1] = g * k; o[j + 2] = b * k;
+    }
+  }
+  return out;
+}
+function draw(cv, src, pipe, on) {
+  if (cv.width !== src.w || cv.height !== src.h) { cv.width = src.w; cv.height = src.h; }
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(src.w, src.h);
+  const st = runPipe(src, pipe, on, img.data); ctx.putImageData(img, 0, 0); return st;
+}
+const NONE = [false, false, false, false, false, false, false];
+
+/* ---------- panel: presety i warstwy ---------- */
+function buildSlots() {
+  const box = N.$('#slots'); box.innerHTML = '';
+  slots.forEach((s, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (i === active ? ' on' : '');
+    b.textContent = N.cmpLetter(i) + ': ' + s.name; b.title = s.name;
+    b.onclick = () => { active = i; buildSlots(); render(); };
+    box.appendChild(b);
+  });
+}
+function buildLayers() {
+  const box = N.$('#layers'), P = slots[active].params; box.innerHTML = '';
+  LAYERS.forEach((L, i) => {
+    const lab = document.createElement('label'), cb = document.createElement('input'), t = document.createElement('span'), sm = document.createElement('small');
+    cb.type = 'checkbox'; cb.checked = layerOn[i]; cb.onchange = () => { layerOn[i] = cb.checked; render(); };
+    const sum = layerSummary(P, i); t.textContent = (i + 1) + '. ' + L.name; sm.textContent = sum || 'ten preset nic tu nie ustawia';
+    if (!sum) lab.classList.add('empty');
+    lab.append(cb, t, sm); box.appendChild(lab);
+  });
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (!srcs.length) return;
+  schedule('r', () => {
+    buildLayers();
+    const a = +amtIn.value / 100, S = slots[active], pipe = makePipe(S.params, a), A = srcs[0];
+    // duży podgląd
+    const st = draw(big, A.big, pipe, layerOn); N.fit(big, 0.58);
+    big.setAttribute('aria-label', `Podgląd: ${S.name}, intensywność ${Math.round(a * 100)}%`);
+    const base = A.base || (A.base = runPipe(A.small, makePipe({}, 1), NONE, new Uint8ClampedArray(A.small.w * A.small.h * 4)));
+    N.$('#ro').innerHTML = `<span>Średnia jasność <b>${Math.round(base.meanY * 255)} → ${Math.round(st.meanY * 255)}</b></span><span>Nasycenie <b>${Math.round(base.meanS * 100)}% → ${Math.round(st.meanS * 100)}%</b></span><span>Przepalone <b>${N.fmt(st.clip * 100, 1)}%</b></span>`;
+    // kumulacja: baza, +1, +1..2, …
+    const tw = A.small;
+    if (strip._n !== 8) { strip.innerHTML = ''; strip._f = Array.from({ length: 8 }, () => { const f = document.createElement('figure'), c = document.createElement('canvas'), cap = document.createElement('figcaption'); f.append(c, cap); strip.appendChild(f); return { f, c, cap }; }); strip._n = 8; }
+    for (let k = 0; k < 8; k++) {
+      const on = NONE.map((_, i) => i < k && layerOn[i]), F = strip._f[k];
+      draw(F.c, tw, pipe, on);
+      const L = k ? LAYERS[k - 1] : null, empty = L && !pipe.on[k - 1], off = L && !layerOn[k - 1];
+      F.cap.innerHTML = k ? `<b>+ ${L.name}</b>` : '<b>Baza</b>bez presetu';
+      if (k) { const s = document.createElement('span'); s.textContent = off ? 'wyłączona' : empty ? 'puste w tym presecie' : layerSummary(S.params, k - 1); F.cap.appendChild(s); }
+      F.f.classList.toggle('off', !!(off || empty));
+      F.c.setAttribute('aria-label', k ? 'Baza plus warstwy do: ' + L.name : 'Baza bez presetu');
+    }
+    // trzy presety obok siebie (to samo zdjęcie, ta sama intensywność, wszystkie warstwy)
+    three.style.setProperty('--cols', slots.length);
+    if (three._n !== slots.length) { three.innerHTML = ''; three._b = slots.map((_, i) => { const b = document.createElement('button'), t = document.createElement('span'), c = document.createElement('canvas'); b.type = 'button'; t.className = 't'; b.append(c, t); b.onclick = () => { active = i; buildSlots(); render(); }; three.appendChild(b); return { b, t, c }; }); three._n = slots.length; }
+    slots.forEach((s, i) => {
+      const B = three._b[i]; draw(B.c, tw, makePipe(s.params, a), layerOn.map(() => true));
+      B.t.textContent = N.cmpLetter(i) + ': ' + s.name; B.b.classList.toggle('on', i === active); B.c.setAttribute('aria-label', 'Preset ' + s.name);
+    });
+    // ten sam preset na 2–3 zdjęciach
+    if (srcs.length > 1) {
+      multiBox.style.display = '';
+      const panels = N.compareGrid(multiBox, srcs.length);
+      srcs.forEach((X, k) => {
+        const { fig, canvas, cap } = panels[k];
+        fig.style.setProperty('--c', N.cmpColor(k)); cap.innerHTML = '<b></b><span></span>'; cap.firstChild.textContent = N.cmpLetter(k); cap.lastChild.textContent = X.name;
+        X.after = draw(canvas, X.mid, pipe, layerOn); X.before = X.before || runPipe(X.mid, makePipe({}, 1), NONE, new Uint8ClampedArray(X.mid.w * X.mid.h * 4));
+        N.fit(canvas, 0.4);
+      });
+    } else { multiBox.style.display = 'none'; srcs[0].after = st; srcs[0].before = base; }
+    showYours();
+    table();
+  });
+}
+function showYours() {
+  const el = N.$('#yours');
+  N.yourPhoto(el, imgs, (im, st) => {
+    const X = srcs.find((s) => s.src === im); if (!X || !X.after) return [];
+    const S = slots[active], P = S.params, L = [], b = X.before, a = X.after;
+    L.push(`Preset „${N.esc(S.name)}” zmienia średnią jasność z ${Math.round(b.meanY * 255)} na <b>${Math.round(a.meanY * 255)}</b>, nasycenie z ${Math.round(b.meanS * 100)}% na <b>${Math.round(a.meanS * 100)}%</b>, przepalenia: <b>${N.fmt(a.clip * 100, 1)}%</b>.`);
+    const warm = (P.IncrementalTemperature || 0) > 5 || (P.Temperature || 0) > 6000, cool = (P.IncrementalTemperature || 0) < -5;
+    if (warm && st.warmCool > 0.3) L.push('Zdjęcie już jest ciepłe, a preset jeszcze ociepla. Wyłącz warstwę „Balans” i zobacz, czy nie wygląda lepiej: przesunięcie dodaje się do tego, co już jest.');
+    else if (cool && st.warmCool < -0.3) L.push('Zdjęcie już jest chłodne, a preset jeszcze je chłodzi. Sprawdź, czy wersja bez warstwy „Balans” nie jest lepsza.');
+    else if (warm || cool) L.push(`Balans w presecie ${warm ? 'ociepla' : 'chłodzi'}, a zdjęcie ${st.warmCool > 0.3 ? 'jest ciepłe' : st.warmCool < -0.3 ? 'jest chłodne' : 'ma dość neutralne barwy'}. Na innym zdjęciu ta sama liczba da inny efekt.`);
+    if (st.key.startsWith('ciemne') && Array.isArray(P.ToneCurvePV2012) && P.ToneCurvePV2012[0][1] > 15) L.push('Zdjęcie jest ciemne, a krzywa presetu podnosi czerń (fade). Większość pikseli leży właśnie tam, więc całość może zrobić się szara i mętna. Zmniejsz lewy punkt krzywej.');
+    if (st.skin > 0.03) L.push(`Około ${N.fmt(st.skin * 100, 0)}% kadru ma odcień skóry. Sprawdź warstwy HSL i grading: tam preset najczęściej przesuwa twarze (lekcja 30).`);
+    if (a.clip > b.clip + 0.01) L.push(`Preset dokłada ${N.fmt((a.clip - b.clip) * 100, 1)} pkt proc. przepaleń. Winna jest zwykle krzywa albo Biele/Ekspozycja.`);
+    if (im.meta && (im.meta.kind === 'ARW' || im.meta.kind === 'DNG')) L.push(`To podgląd JPEG z pliku ${im.meta.kind}. Prawdziwy preset w Camera Raw zadziała na surowych danych, z większym zapasem w światłach.`);
+    return L;
+  });
+  const own = imgs.filter((im) => !im.isScene).length;
+  el.classList.toggle('wide', own > 1); el.classList.toggle('cols', own > 1); el.style.setProperty('--n', Math.max(1, own));
+}
+
+/* ---------- tabela przepisów obok siebie ---------- */
+function fmtVal(k, v) {
+  if (v === undefined) return '<span class="note">—</span>';
+  if (Array.isArray(v)) return isIdCurve(v) ? 'prosta' : v.map(([x, y]) => `(${Math.round(x)},${Math.round(y)})`).join(' ');
+  if (typeof v === 'boolean') return v ? 'tak' : 'nie';
+  if (typeof v !== 'number') return N.esc(v);
+  if (/Hue$|Midpoint|Feather|Size|Frequency|Roundness|Split$|^Temperature$|Blending|Style|ProcessVersion/.test(k)) return N.fmt(v, 0);
+  return sgn(v, k === 'Exposure2012' ? 2 : 0);
+}
+function table() {
+  const tb = N.$('#rec'), cols = slots;
+  let h = `<thead><tr><th>Pole</th>${cols.map((s, i) => `<th>${N.cmpLetter(i)}: ${N.esc(s.name)}</th>`).join('')}</tr></thead><tbody>`;
+  const present = (k) => cols.some((s) => s.params[k] !== undefined);
+  for (const [gname, gi] of GROUPS) {
+    const keys = gi >= 0 ? LAYERS[gi].fields : TABLE_ONLY;
+    const rows = keys.filter(present);
+    if (!rows.length) continue;
+    h += `<tr class="g"><th colspan="${cols.length + 1}">${gname}</th></tr>`;
+    for (const k of rows) h += `<tr><td class="k">${N.esc(LABELS[k] || k)}<br><code>${N.esc(k)}</code>${gi < 0 ? '<span class="na">tylko w tabeli</span>' : ''}</td>${cols.map((s) => `<td class="v">${fmtVal(k, s.params[k])}</td>`).join('')}</tr>`;
+  }
+  const notes = cols.map((s, i) => [...(s.notes || []), ...(s.unknown && s.unknown.length ? [`Inne pola (${s.unknown.length}), pominięte: ${s.unknown.slice(0, 8).join(', ')}${s.unknown.length > 8 ? '…' : ''}`] : [])].map((t) => `${N.cmpLetter(i)}: ${N.esc(t)}`)).flat();
+  if (notes.length) h += `<tr class="g"><th colspan="${cols.length + 1}">Uwagi do plików</th></tr>` + notes.map((t) => `<tr><td colspan="${cols.length + 1}" class="note">${t}</td></tr>`).join('');
+  tb.innerHTML = h + '</tbody>';
+}
+
+/* ---------- wgrywanie XMP ---------- */
+N.$('#xmpIn').addEventListener('change', async (e) => {
+  const inp = e.target, files = [...(inp.files || [])].slice(0, 3); inp.value = '';
+  if (!files.length) return;
+  try {
+    const texts = await N.readTextFiles(files);
+    slots = texts.map((t) => parsePreset(t.text, t.name)); active = 0;
+    const prof = slots.filter((s) => s.profile).length;
+    N.$('#xmpInfo').textContent = `Wczytano ${slots.length} ${slots.length === 1 ? 'plik' : 'pliki'}${prof ? `, w tym ${prof} z tablicą LUT (profil)` : ''}. Pliki zostają na Twoim urządzeniu.`;
+  } catch (err) { N.$('#xmpInfo').textContent = 'Nie udało się przeczytać pliku: ' + err.message; }
+  buildSlots(); render();
+});
+N.$('#xmpReset').onclick = () => { slots = BUILTIN.slice(); active = 0; N.$('#xmpInfo').textContent = 'Wbudowane presety tej lekcji.'; buildSlots(); render(); };
+
+/* ---------- zdjęcia ---------- */
+N.multiPicker(N.$('#picker'), (list) => {
+  imgs = list;
+  const bw = N.clamp(N.workW(big.parentElement, 900, 420), 420, 900);
+  srcs = list.map((im) => ({ src: im, name: im.isScene ? 'Przykładowa scena' : im.name || '', big: shrink(im, bw), small: shrink(im, 260), mid: shrink(im, list.length === 2 ? 560 : 420) }));
+  render();
+}, { max: 3 });
+N.bind(amtIn, (v) => v + '%', render);
+buildSlots();
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(render, 150); });
+</script>
+</body>
+</html>

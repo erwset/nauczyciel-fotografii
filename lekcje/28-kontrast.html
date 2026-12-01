@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontrast tonalny i koloru</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  /* macierz 2×2: kolumny = kontrast koloru, wiersze = kontrast tonalny */
+  .m22{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px 12px;align-items:start}
+  .m22 .hd{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:center}
+  .m22 .vh{writing-mode:vertical-rl;transform:rotate(180deg);align-self:center;justify-self:center}
+  .m22 figure{margin:0;min-width:0;display:grid;gap:3px;align-content:start}
+  .m22 figcaption{font-size:.84rem;display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .m22 figcaption b{color:var(--ink)}
+  .m22 figcaption .q{font-weight:650;color:var(--ink)}
+  @media (max-width:560px){ .m22{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .m22 .vh,.m22 .corner{display:none} .m22 figcaption .q{flex-basis:100%} }
+  .tbl{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+  .tbl td,.tbl th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right}
+  .tbl th:first-child,.tbl td:first-child{text-align:left}
+  .tbl th{color:var(--muted);font-weight:600}
+  .tbl i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:#fff;margin-right:4px}
+  #modes .btn{flex:1 1 auto}
+  #which .btn{min-width:42px}
+  canvas.chart{background:transparent;width:100%;height:auto;display:block}
+  /* Twoje zdjęcia: podglądy obok siebie + wykres punktowy */
+  .yrow{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:18px;align-items:start}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){ .yrow{grid-template-columns:minmax(0,1fr)} }
+  #pgrid figcaption{font-size:.84rem}
+  .pr{font-size:.84rem;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:0 12px}
+  .pr b{color:var(--ink)}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:24px}
+  #yours.wide > :not(.yp){grid-column:1/-1}
+  .howto .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px}
+  .howto h3{margin-top:6px}
+  .howto ul{margin:0;padding-left:20px}
+  .howto li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kontrast tonalny a kontrast koloru</h1>
+  <p class="lead">Są dwa różne kontrasty. Tonalny to różnica jasności: ciemne i jasne. Kolorowy to różnica barw: ciepłe i zimne, przeciwne odcienie, nasycone obok stonowanych. Da się mieć jeden bez drugiego, a dobry look świadomie ustawia oba.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Bo „dodaj kontrastu” to dwie różne prośby</h2>
+    <p>Kiedy zdjęcie jest „płaskie”, odruchowo ciągniesz Kontrast albo Strukturę w Snapseedzie. Czasem pomaga, czasem robi z twarzy maskę i zatapia cienie. Bywa, że zdjęciu brakuje nie jasności, tylko koloru: wszystko jest beżowo-szare, a wystarczyłoby oddzielić ciepły temat od chłodnego tła.</p>
+    <p>Wiele looków filmowych ma <b>niski kontrast tonalny i wysoki kolorowy</b>: miękka, podniesiona czerń, a do tego wyraźne ciepło-zimno. Inne odwrotnie: twarde czernie przy prawie monochromatycznej palecie (bleach bypass). Kiedy umiesz te dwie osie rozdzielić, wiesz, który suwak ruszyć i co robi preset.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Głośność i barwa dźwięku</h2>
+    <p>Kontrast tonalny jest jak dynamika utworu: ciche i głośne fragmenty. Kompresor ją zmniejsza, ekspander zwiększa. Na zdjęciu robi to krzywa: S-krzywa rozsuwa ciemne i jasne, płaska krzywa je zbliża.</p>
+    <p>Kontrast koloru jest jak barwa instrumentów w aranżacji. Utwór może być cichy i równy, a mimo to wyraźny, bo ciepła wiolonczela gra obok jasnego fletu. Albo głośny i dynamiczny, ale cały na jednym instrumencie. Na zdjęciu barwę dają przeciwne odcienie (pomarańcz i turkus), temperatura (ciepłe światło, zimny cień) i różnica nasycenia (jeden mocny kolor wśród stonowanych).</p>
+    <p>Te dwie rzeczy łatwo pomylić, bo zwykły suwak Kontrast w RGB przy okazji podnosi też nasycenie. Dlatego w widgecie liczymy je osobno, w przestrzeni Lab: jasność L osobno, kolor (a, b) osobno.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: cztery kombinacje obok siebie</h2>
+    <div class="split">
+      <div class="view">
+        <div class="m22" id="m22"></div>
+        <p class="note" style="margin:0">Każdy panel to to samo zdjęcie. Wiersz ustala kontrast tonalny (krzywa na jasności L), kolumna ustala kontrast koloru (rozsunięcie barw w płaszczyźnie a, b i ciepło-zimno). Pod każdym panelem dwie liczby: <b>σL</b> to rozrzut jasności, <b>Δab</b> to średnia odległość kolorów od siebie. Przełącz widok na „tylko jasność”: kolumny przestają się różnić. Przełącz na „tylko kolor”: przestają się różnić wiersze.</p>
+      </div>
+      <div class="panel">
+        <h3>Zdjęcia</h3>
+        <div id="pick"></div>
+        <div class="row" id="which" hidden></div>
+        <h3>Kontrast tonalny (wiersze)</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Niski</span><input type="range" id="tLo" min="-100" max="0" step="1" value="-60"><output></output></label>
+          <label class="ctrl"><span>Wysoki</span><input type="range" id="tHi" min="0" max="100" step="1" value="60"><output></output></label>
+        </div>
+        <h3>Kontrast koloru (kolumny)</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Niski</span><input type="range" id="cLo" min="-100" max="0" step="1" value="-60"><output></output></label>
+          <label class="ctrl"><span>Wysoki</span><input type="range" id="cHi" min="0" max="100" step="1" value="60"><output></output></label>
+        </div>
+        <div class="row" id="modes">
+          <button class="btn on" data-m="img">Obraz</button>
+          <button class="btn" data-m="L">Tylko jasność</button>
+          <button class="btn" data-m="C">Tylko kolor</button>
+        </div>
+        <table class="tbl" id="tbl"></table>
+        <canvas class="chart" id="sc" aria-label="Wykres: kontrast tonalny w poziomie, kontrast koloru w pionie"></canvas>
+        <p class="note">Wykres: w prawo rośnie kontrast tonalny, w górę kontrast koloru. Zwróć uwagę, że krzywa przesuwa punkty głównie w poziomie, a zmiana kolorów głównie w pionie.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget wide" id="ysec">
+    <h2>Twoje zdjęcia na mapie dwóch kontrastów</h2>
+    <p class="note" style="margin-top:-4px">Wczytaj 2–3 zdjęcia przyciskami w panelu wyżej, np. swoje zdjęcie i referencję, której klimat lubisz. Duże kropki to zdjęcia bez zmian, małe to ich cztery wersje z siatki 2×2. Od razu widać, czy referencji brakuje do Twojego zdjęcia jasności, czy koloru.</p>
+    <div class="yrow">
+      <div class="cmp" id="pgrid"></div>
+      <div><canvas class="chart" id="sc2" aria-label="Wykres punktowy obu kontrastów dla wczytanych zdjęć"></canvas><div class="legend note" id="leg"></div></div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box">
+    <h2>Cztery ćwiartki, cztery klimaty</h2>
+    <ul>
+      <li><b>Niski tonalny, niski kolorowy</b>: mgła, poranek, pastelowy minimalizm. Spokojne, ale łatwo o nudę. Potrzebuje mocnej kompozycji.</li>
+      <li><b>Niski tonalny, wysoki kolorowy</b>: wiele looków filmowych i „kinowych”. Miękka czerń, ale wyraźne ciepło-zimno. Temat oddziela się od tła kolorem, nie cieniem.</li>
+      <li><b>Wysoki tonalny, niski kolorowy</b>: bleach bypass, ostre street foto, prawie czarno-białe. Twarde, dramatyczne.</li>
+      <li><b>Wysoki tonalny, wysoki kolorowy</b>: „pocztówka”, reklama, HDR z telefonu. Przyciąga wzrok, ale szybko męczy i najłatwiej w nim przesadzić.</li>
+    </ul>
+    <p>Telefony, w tym S23+, domyślnie celują raczej w prawą górną ćwiartkę: dużo lokalnego kontrastu i soczyste kolory. Pliki z a6300 w RAW startują zwykle niżej i bardziej na lewo, bo płaski obraz zostawia decyzję Tobie. To nie jest wada, tylko punkt startu.</p>
+  </section>
+
+  <section class="box wide howto">
+    <h2>Jak to zrobić: każdy kontrast osobnym narzędziem</h2>
+    <div class="cols">
+      <div>
+        <h3>Telefon</h3>
+        <ul>
+          <li><b>Snapseed</b>: tonalny to Kontrast i Krzywe w Dostrajaniu, kolorowy to Nasycenie i Balans bieli. „Ambiance” miesza oba naraz.</li>
+          <li><b>Lightroom mobile</b>: tonalny to Kontrast, Światła, Cienie i Krzywa. Kolorowy to Mix (odcienie i nasycenie poszczególnych barw) i Color Grading (zimne cienie, ciepłe światła).</li>
+          <li><b>VSCO</b>: Contrast osobno od Saturation, ciepło-zimno w Split Tone.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2 i Photoshop 2021</h3>
+        <ul>
+          <li>Tonalny: Contrast, Tone Curve, Highlights i Shadows, a lokalnie Clarity. Kolorowy: Vibrance, HSL / Color Mixer, Color Grading, Calibration.</li>
+          <li>W Photoshopie warstwa <b>Curves w trybie mieszania Luminosity</b> zmienia tylko jasność. Ta sama krzywa w trybie Normal podbije też nasycenie.</li>
+          <li>Odwrotnie: warstwa Hue/Saturation albo Color Balance w trybie <b>Color</b> zmienia tylko kolor.</li>
+          <li>Dla zaawansowanych: w trybie Lab Color krzywe na kanałach a i b, zrobione bardziej stromo przez środek, podnoszą kontrast koloru bez ruszania jasności.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Color.io</h3>
+        <ul>
+          <li>Tonalny: <b>Exposure Curve</b> i <b>Contrast Curve</b> ze suwakiem Smart Contrast.</li>
+          <li>Ciepło-zimno: koła <b>Scattering</b> (cienie i światła).</li>
+          <li>Przeciwne odcienie: <b>Refraction</b>. Różnica nasycenia i jego związek z jasnością: <b>Density</b>, <b>Chroma</b> i <b>Saturation Curve</b>.</li>
+          <li>Ustaw kontrast tonalny najpierw, potem kolor. Zmiana krzywej po ustawieniu kolorów potrafi przesunąć nasycenie.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Krzywa na jasności i dwie statystyki</h2>
+    <span class="op">op 4 · Krzywa</span><span class="op">op 9 · Statystyka</span><span class="op">op 3 · Mnożenie</span>
+    <p><b>Krzywa.</b> Kontrast tonalny w widgecie to S-krzywa (albo spłaszczenie) nałożona tylko na jasność L. Kolor zostaje nietknięty, jakbyś w Photoshopie dał Curves w trybie Luminosity. To kompresor i ekspander dla dynamiki zdjęcia.</p>
+    <p><b>Mnożenie.</b> Kontrast koloru to rozsunięcie barw od ich wspólnego środka: każdą odległość mnożę przez liczbę większą od 1 (więcej koloru) albo mniejszą (bliżej jednej dominanty). Do tego jasne partie dostają trochę ciepła, a ciemne trochę chłodu.</p>
+    <p><b>Statystyka, czyli analizator.</b> <b>σL</b> (odchylenie standardowe jasności) mówi, jak daleko przeciętny piksel leży od średniej jasności. Duża liczba to dużo bardzo jasnych i bardzo ciemnych miejsc, mała to wszystko w podobnym szarym tonie. To jak pomiar dynamiki nagrania. <b>Δab</b> to średnia odległość między kolorami dwóch losowych pikseli, liczona w płaszczyźnie barw bez jasności. Gdy wszystko jest beżowe, pary są podobne i liczba jest mała. Gdy obok siebie leżą turkus i pomarańcz, pary są daleko i liczba rośnie.</p>
+    <p class="note">Progi w opisach („płasko”, „dużo koloru”) są orientacyjne i dobrane na potrzeby tej lekcji. Nie ma jednej normy: liczby służą do porównywania zdjęć między sobą.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">RGB (liniowe) → XYZ → Lab (biel D65)
+L = jasność 0..100,  a = zieleń ↔ magenta,  b = niebieski ↔ żółty
+
+kontrast tonalny t > 0:  L' = 50 + 50 · tanh(g·(L/50 − 1)) / tanh(g),  g = 5t
+kontrast tonalny t < 0:  L' = 50 + (L − 50) · (1 + 0,75 t)
+
+kontrast koloru c:       a' = ā + (a − ā)·k,  b' = b̄ + (b − b̄)·k
+                         k = 1 + 0,9c (c > 0)  albo  1 + 0,85c (c < 0)
+ciepło-zimno (c > 0):    b' += 14c · (L/50 − 1),  a' += 4c · (L/50 − 1)
+
+σL  = √( średnia z (L − L̄)² )
+Δab = średnia z √( (a₁ − a₂)² + (b₁ − b₂)² )  po 6000 losowych parach pikseli</div>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł E, nić „Kontrast”</h2>
+    <p>Pierwsza decyzja gradingu. Łączy się z:</p>
+    <ul>
+      <li><a href="26-krzywe.html">26. Krzywe</a>: kontrast tonalny to nachylenie krzywej.</li>
+      <li><a href="29-separacja-gestosc.html">29. Separacja kolorów i gęstość</a>: najsilniejsze narzędzie kontrastu koloru, rozsunięcie odcieni na dwa bieguny.</li>
+      <li><a href="25-vectorscope.html">25. Vectorscope</a>: kontrast koloru widać jako rozłożenie chmury, a tonalny w ogóle tam nie występuje.</li>
+      <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a>: szeroki histogram to wysokie σL.</li>
+      <li><a href="17-rgb-hsl-lab.html">17. RGB, HSL, Lab, LCh</a>: skąd się bierze rozdzielenie jasności od koloru.</li>
+      <li><a href="27-korekcja-grading.html">27. Korekcja a grading</a>: zanim podbijesz kontrast koloru, usuń zafarb, bo on też jest „kolorem”.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Zdjęcie ma szarą, podniesioną czerń, ale wyraźne ciepłe światło na twarzy i chłodne tło. Jak je opisać?</p>
+      <div class="opts"><button>Wysoki kontrast tonalny, niski kolorowy</button><button>Niski kontrast tonalny, wysoki kolorowy</button><button>Niski w obu</button></div>
+      <p class="expl">Podniesiona czerń zmniejsza rozpiętość jasności, więc kontrast tonalny jest niski. Ciepło-zimno to kontrast koloru, i jest wysoki.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>W Photoshopie robisz S-krzywą na warstwie Curves i kolory robią się jaskrawe. Jak dodać sam kontrast tonalny?</p>
+      <div class="opts"><button>Zmniejszyć Opacity warstwy</button><button>Dodać warstwę Vibrance −100</button><button>Ustawić tryb mieszania warstwy Curves na Luminosity</button></div>
+      <p class="expl">Tryb Luminosity bierze z warstwy tylko jasność, a kolor zostaje z warstwy pod spodem. Krzywa w RGB rozsuwa kanały, więc przy okazji podnosi nasycenie.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Dwa zdjęcia mają podobne σL, ale Δab jednego jest dwa razy większe. Co to znaczy?</p>
+      <div class="opts"><button>Mają podobny rozrzut jasności, ale jedno ma dużo bardziej zróżnicowane kolory</button><button>Jedno jest dwa razy jaśniejsze</button><button>Jedno ma dwa razy więcej przepaleń</button></div>
+      <p class="expl">σL mierzy tylko jasność. Δab mierzy, jak daleko od siebie leżą barwy pikseli, niezależnie od jasności.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(28);
+
+// ==core==
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const fL = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+const fI = (t) => (t > 6 / 29 ? t * t * t : 3 * (6 / 29) * (6 / 29) * (t - 4 / 29));
+// liniowe sRGB (0..1) <-> Lab (D65)
+function lin2lab(r, g, b) {
+  const X = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047, Y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b, Z = (0.0193339 * r + 0.119192 * g + 0.9503041 * b) / 1.08883;
+  const fx = fL(X), fy = fL(Y), fz = fL(Z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+function lab2lin(L, a, b) {
+  const fy = (L + 16) / 116, X = 0.95047 * fI(fy + a / 500), Y = fI(fy), Z = 1.08883 * fI(fy - b / 200);
+  return [3.2404542 * X - 1.5371385 * Y - 0.4985314 * Z, -0.969266 * X + 1.8760108 * Y + 0.041556 * Z, 0.0556434 * X - 0.2040259 * Y + 1.0572252 * Z];
+}
+function toLab(P) {
+  const n = P.w * P.h, o = new Float32Array(n * 3);
+  let ma = 0, mb = 0;
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const q = lin2lab(Math.min(1, P.d[i]), Math.min(1, P.d[i + 1]), Math.min(1, P.d[i + 2]));
+    o[i] = q[0]; o[i + 1] = q[1]; o[i + 2] = q[2]; ma += q[1]; mb += q[2];
+  }
+  return { lab: o, ma: ma / n, mb: mb / n };
+}
+// krzywa na L: tablica 0..100 co 0,1
+function tonalLUT(t) {
+  const T = new Float32Array(1001);
+  for (let i = 0; i <= 1000; i++) {
+    const L = i / 10;
+    if (t > 0.001) { const g = 5 * t; T[i] = 50 + 50 * Math.tanh(g * (L / 50 - 1)) / Math.tanh(g); }
+    else T[i] = 50 + (L - 50) * (1 + 0.75 * t);
+  }
+  return T;
+}
+// jeden piksel: [L, a, b] po obu kontrastach
+function adjust(L, a, b, T, c, ma, mb) {
+  const L2 = T[Math.round(Math.max(0, Math.min(100, L)) * 10)];
+  const k = c >= 0 ? 1 + 0.9 * c : 1 + 0.85 * c;
+  let a2 = ma + (a - ma) * k, b2 = mb + (b - mb) * k;
+  if (c > 0) { const s = L2 / 50 - 1; b2 += 14 * c * s; a2 += 4 * c * s; }
+  return [L2, a2, b2];
+}
+// stały zestaw próbek i par (ziarno ustalone, żeby liczby nie skakały)
+function samplePlan(n, m = 4000, pairs = 6000) {
+  const step = Math.max(1, Math.floor(n / m)), idx = [];
+  for (let p = Math.floor(step / 2); p < n && idx.length < m; p += step) idx.push(p);
+  let s = 12345; const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
+  const A = new Uint16Array(pairs), B = new Uint16Array(pairs);
+  for (let k = 0; k < pairs; k++) { A[k] = Math.floor(rnd() * idx.length); B[k] = Math.floor(rnd() * idx.length); }
+  return { idx, A, B };
+}
+// σL i Δab z listy kolorów Lab (próbki): to, co naprawdę widać (po obcięciu do gamy sRGB)
+function stats(Ls, As, Bs, plan) {
+  const m = Ls.length; let s = 0, s2 = 0;
+  for (let k = 0; k < m; k++) { s += Ls[k]; s2 += Ls[k] * Ls[k]; }
+  const mean = s / m, sd = Math.sqrt(Math.max(0, s2 / m - mean * mean));
+  let d = 0; for (let k = 0; k < plan.A.length; k++) { const i = plan.A[k], j = plan.B[k]; d += Math.hypot(As[i] - As[j], Bs[i] - Bs[j]); }
+  return { sL: sd, dAB: d / plan.A.length, meanL: mean };
+}
+/* Przetwarza cały obraz (out = RGBA albo null) i liczy statystyki z próbek. mode: 'img' | 'L' | 'C' */
+function run(B, t, c, mode, out) {
+  const T = tonalLUT(t), lab = B.lab, n = B.n, plan = B.plan;
+  if (out) for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
+    let [L, a, b] = adjust(lab[i], lab[i + 1], lab[i + 2], T, c, B.ma, B.mb);
+    if (mode === 'L') { a = 0; b = 0; } else if (mode === 'C') L = 62;
+    const q = lab2lin(L, a, b);
+    out[j] = N.lin8(q[0]); out[j + 1] = N.lin8(q[1]); out[j + 2] = N.lin8(q[2]); out[j + 3] = 255;
+  }
+  const m = plan.idx.length, Ls = new Float32Array(m), As = new Float32Array(m), Bs = new Float32Array(m);
+  for (let k = 0; k < m; k++) {
+    const i = plan.idx[k] * 3, [L, a, b] = adjust(lab[i], lab[i + 1], lab[i + 2], T, c, B.ma, B.mb);
+    const q = lab2lin(L, a, b), r = lin2lab(clamp01(q[0]), clamp01(q[1]), clamp01(q[2]));
+    Ls[k] = r[0]; As[k] = r[1]; Bs[k] = r[2];
+  }
+  return stats(Ls, As, Bs, plan);
+}
+// ==/core==
+
+function shrinkLin(im, tw) {
+  if (im.w <= tw) return { w: im.w, h: im.h, d: im.d };
+  const th = Math.max(1, Math.round(im.h * tw / im.w)), d = new Float32Array(tw * th * 3), sx = im.w / tw, sy = im.h / th, s = im.d;
+  for (let y = 0; y < th; y++) {
+    const y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+    for (let x = 0; x < tw; x++) {
+      const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx));
+      let r = 0, g = 0, b = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += s[i]; g += s[i + 1]; b += s[i + 2]; }
+      const k = 1 / ((y1 - y0) * (x1 - x0)), j = (y * tw + x) * 3; d[j] = r * k; d[j + 1] = g * k; d[j + 2] = b * k;
+    }
+  }
+  return { w: tw, h: th, d };
+}
+const cache = new WeakMap();
+function base(im, tw) {   // Lab obrazu w danej szerokości + plan próbek, liczone raz
+  const c = cache.get(im) || {};
+  if (!c[tw]) {
+    const s = shrinkLin(im, tw), L = toLab(s);
+    c[tw] = { w: s.w, h: s.h, n: s.w * s.h, lab: L.lab, ma: L.ma, mb: L.mb, plan: samplePlan(s.w * s.h) };
+    cache.set(im, c);
+  }
+  return c[tw];
+}
+
+/* ---------- stan ---------- */
+const m22 = N.$('#m22');
+let list = [], sel = 0, mode = 'img', raf = 0, raf2 = 0;
+const K = { tLo: -0.6, tHi: 0.6, cLo: -0.6, cHi: 0.6 };
+const sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+for (const k in K) N.bind('#' + k, (v) => sgn(v) + Math.abs(v), (v) => { K[k] = v / 100; render(); render2(); });
+N.$$('#modes .btn').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.m; N.$$('#modes .btn').forEach((x) => x.classList.toggle('on', x === b)); render(); }));
+
+const CELLS = [
+  { id: 'll', t: 'tLo', c: 'cLo', q: 'płasko, spokojny kolor' }, { id: 'lh', t: 'tLo', c: 'cHi', q: 'miękko, wyraźny kolor' },
+  { id: 'hl', t: 'tHi', c: 'cLo', q: 'twardo, spokojny kolor' }, { id: 'hh', t: 'tHi', c: 'cHi', q: 'twardo i kolorowo' },
+];
+const CCOL = { orig: '--muted', ll: '--t5', lh: '--t2', hl: '--t3', hh: '--t1' };
+function build() {
+  if (m22._b) return; m22._b = true;
+  m22.innerHTML = '<span class="corner"></span><div class="hd">kolor: niski</div><div class="hd">kolor: wysoki</div>';
+  const fig = (cell) => {
+    const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+    f.dataset.cell = cell.id; cv.setAttribute('aria-label', cell.q);
+    cap.innerHTML = `<span class="q">${cell.q}</span><span>σL <b data-k="sl">–</b></span><span>Δab <b data-k="ab">–</b></span>`;
+    f.append(cv, cap); return f;
+  };
+  const row = (lab, a, b) => { const h = document.createElement('div'); h.className = 'hd vh'; h.textContent = lab; m22.append(h, fig(a), fig(b)); };
+  row('tonalny: niski', CELLS[0], CELLS[1]);
+  row('tonalny: wysoki', CELLS[2], CELLS[3]);
+}
+function panelW() {
+  const cw = (m22.parentElement && m22.parentElement.clientWidth) || 700;
+  return Math.round(N.clamp(cw / 2 * Math.min(1.5, window.devicePixelRatio || 1), 240, 520) / 20) * 20;
+}
+
+N.multiPicker(N.$('#pick'), (l) => {
+  list = l; if (sel >= l.length) sel = 0;
+  const w = N.$('#which');
+  w.hidden = l.length < 2;
+  w.innerHTML = l.length < 2 ? '' : '<span class="note">W siatce 2×2:</span>' + l.map((im, k) => `<button class="btn${k === sel ? ' on' : ''}" data-s="${k}" style="border-color:${N.cmpColor(k)}">${N.cmpLetter(k)}</button>`).join('');
+  N.$$('[data-s]', w).forEach((b) => b.addEventListener('click', () => { sel = +b.dataset.s; N.$$('[data-s]', w).forEach((x) => x.classList.toggle('on', x === b)); render(); }));
+  render(); render2();
+}, { max: 3, maxW: 900 });
+
+const fmt1 = (v) => N.fmt(v, 1);
+let last = null;
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(renderNow); }
+function renderNow() {
+  const im = list[sel]; if (!im) return;
+  build();
+  const B = base(im, panelW()), res = { orig: run(B, 0, 0, 'img', null) };
+  CELLS.forEach((cell) => {
+    const f = m22.querySelector(`[data-cell="${cell.id}"]`), cv = f.querySelector('canvas');
+    cv.width = B.w; cv.height = B.h;
+    const ctx = cv.getContext('2d'), id = ctx.createImageData(B.w, B.h);
+    const s = run(B, K[cell.t], K[cell.c], mode, id.data);
+    ctx.putImageData(id, 0, 0);
+    N.fit(cv, (window.innerWidth || 1024) < 900 ? 0.3 : 0.36);
+    f.querySelector('[data-k="sl"]').textContent = fmt1(s.sL);
+    f.querySelector('[data-k="ab"]').textContent = fmt1(s.dAB);
+    res[cell.id] = s;
+  });
+  last = res;
+  const row = (id, name) => `<tr><td><i style="background:var(${CCOL[id]})"></i>${name}</td><td>${fmt1(res[id].sL)}</td><td>${fmt1(res[id].dAB)}</td></tr>`;
+  N.$('#tbl').innerHTML = `<tr><th>${list.length > 1 ? 'Zdjęcie ' + N.cmpLetter(sel) : 'Wersja'}</th><th>σL</th><th>Δab</th></tr>` + row('orig', 'oryginał') + CELLS.map((c) => row(c.id, c.q)).join('');
+  drawScatter(N.$('#sc'), Object.keys(res).map((id) => ({ x: res[id].sL, y: res[id].dAB, col: N.css(CCOL[id]), big: id === 'orig', lab: id === 'orig' ? '' : '' })), 260);
+}
+
+/* ---------- wykres punktowy ---------- */
+function drawScatter(cv, pts, H, links) {
+  const W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 320, 220, 700));
+  const ctx = N.chart(cv, W, H), pl = 40, pb = 30, pt = 10, pr = 10;
+  const mx = Math.max(30, ...pts.map((p) => p.x)) * 1.08, my = Math.max(40, ...pts.map((p) => p.y)) * 1.08;
+  const X = (v) => pl + v / mx * (W - pl - pr), Y = (v) => H - pb - v / my * (H - pb - pt);
+  ctx.strokeStyle = N.css('--line'); ctx.fillStyle = N.css('--muted'); ctx.lineWidth = 1; ctx.font = '11px system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let v = 0; v <= mx; v += 10) { ctx.beginPath(); ctx.moveTo(X(v), pt); ctx.lineTo(X(v), H - pb); ctx.stroke(); ctx.fillText(String(v), X(v), H - pb + 3); }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let v = 0; v <= my; v += 10) { ctx.beginPath(); ctx.moveTo(pl, Y(v)); ctx.lineTo(W - pr, Y(v)); ctx.stroke(); ctx.fillText(String(v), pl - 4, Y(v)); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('kontrast tonalny σL →', (pl + W) / 2, H);
+  ctx.save(); ctx.translate(11, (pt + H - pb) / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle'; ctx.fillText('kontrast koloru Δab →', 0, 0); ctx.restore();
+  if (links) links.forEach(([a, b, col]) => { ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(X(a.x), Y(a.y)); ctx.lineTo(X(b.x), Y(b.y)); ctx.stroke(); ctx.globalAlpha = 1; });
+  pts.forEach((p) => {
+    ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), p.big ? 7 : 4.5, 0, 7); ctx.fillStyle = p.col; ctx.fill();
+    ctx.strokeStyle = N.css('--card'); ctx.lineWidth = 1.5; ctx.stroke();
+    if (p.lab) { ctx.fillStyle = N.css('--bg'); ctx.font = '700 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.lab, X(p.x), Y(p.y) + 0.5); }
+  });
+}
+
+/* ---------- Twoje zdjęcia: podglądy obok siebie + wykres ---------- */
+function render2() { cancelAnimationFrame(raf2); raf2 = requestAnimationFrame(render2Now); }
+function render2Now() {
+  if (!list.length) return;
+  const n = list.length, grid = N.$('#pgrid'), panels = N.compareGrid(grid, n, { extra: (fig) => { const d = document.createElement('div'); d.className = 'pr'; fig.appendChild(d); } });
+  const cw = grid.clientWidth || 800, tw = Math.round(N.clamp(cw / n * Math.min(1.5, window.devicePixelRatio || 1), 200, 560) / 20) * 20;
+  const pts = [], links = [];
+  list.forEach((im, k) => {
+    const B = base(im, tw), col = N.cmpColor(k), P = panels[k];
+    P.fig.style.setProperty('--c', col);
+    P.cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span>${N.esc(im.name || '')}</span>`;
+    P.canvas.width = B.w; P.canvas.height = B.h;
+    const ctx = P.canvas.getContext('2d'), id = ctx.createImageData(B.w, B.h), s0 = run(B, 0, 0, 'img', id.data);
+    ctx.putImageData(id, 0, 0); N.fit(P.canvas, 0.42);
+    const sm = base(im, 160), o = { x: s0.sL, y: s0.dAB, col, big: true, lab: N.cmpLetter(k) };
+    CELLS.forEach((c) => { const s = run(sm, K[c.t], K[c.c], 'img', null), p = { x: s.sL, y: s.dAB, col }; pts.push(p); links.push([o, p, col]); });
+    pts.push(o);
+    P.fig.querySelector('.pr').innerHTML = `<span>σL <b>${fmt1(s0.sL)}</b> (${word(s0.sL, 12, 22, ['płasko', 'średnio', 'mocno'])})</span><span>Δab <b>${fmt1(s0.dAB)}</b> (${word(s0.dAB, 14, 28, ['spokojnie', 'średnio', 'dużo koloru'])})</span>`;
+    im._k = s0;
+  });
+  drawScatter(N.$('#sc2'), pts, 320, links);
+  N.$('#leg').textContent = 'Duże kropki z literą: zdjęcia bez zmian. Małe kropki połączone kreską: te same zdjęcia w czterech wersjach z siatki 2×2 (suwaki wyżej).';
+  N.yourPhoto(N.$('#yours'), list, yourLines);
+  N.$('#yours').classList.toggle('wide', list.filter((x) => !x.isScene).length > 1);
+}
+const word = (v, a, b, w) => (v < a ? w[0] : v < b ? w[1] : w[2]);
+
+function yourLines(im, st, meta) {
+  const s = im._k; if (!s) return [];
+  const L = [];
+  L.push(`Kontrast tonalny σL = <b>${fmt1(s.sL)}</b>: ${s.sL < 12 ? 'jasności są blisko siebie, zdjęcie jest płaskie (mgła, miękkie światło albo płaski profil). S-krzywa ma tu dużo miejsca.' : s.sL < 22 ? 'umiarkowany rozrzut jasności. Krzywą możesz kształtować w obie strony.' : 'duży rozrzut jasności. Kolejna S-krzywa łatwo zatopi cienie i przepali światła; raczej spłaszczaj.'}`);
+  L.push(`Kontrast koloru Δab = <b>${fmt1(s.dAB)}</b>: ${s.dAB < 14 ? 'paleta jest wąska, prawie jednobarwna. Kolor dodasz ciepło-zimnem (Color Grading, Scattering) albo separacją odcieni.' : s.dAB < 28 ? 'kolory są zróżnicowane w umiarkowanym stopniu.' : 'dużo różnych, mocnych barw. Przy gradingu raczej porządkuj paletę (mniej odcieni), niż dodawaj nasycenia.'}`);
+  if (st.hues && st.hues.length) L.push(`Najwięcej koloru niosą tu: ${st.hues.map((h) => h.name).join(', ')}.` + (st.warmCool > 0.3 ? ' Przewaga ciepłych barw.' : st.warmCool < -0.3 ? ' Przewaga chłodnych barw.' : ' Ciepłe i chłodne są w równowadze, a to dobra baza pod kontrast ciepło-zimno.'));
+  const own = list.filter((x) => !x.isScene && x._k);
+  if (own.length > 1 && im === own[0]) {
+    L.push('Względem ' + N.cmpLetter(list.indexOf(im)) + ': ' + own.slice(1).map((o) => `${N.cmpLetter(list.indexOf(o))} ma σL ${o._k.sL >= s.sL ? '+' : '−'}${fmt1(Math.abs(o._k.sL - s.sL))} i Δab ${o._k.dAB >= s.dAB ? '+' : '−'}${fmt1(Math.abs(o._k.dAB - s.dAB))}`).join('; ') + '. Jeśli jedno z nich to referencja, ta różnica mówi, czy dopasowywać krzywą, czy kolor.');
+  }
+  if (meta && /P3/i.test(meta.icc || '')) L.push('Plik jest w Display P3; przeglądarka przelicza go do sRGB, więc najbardziej nasycone barwy mogą być tu trochę przycięte, a Δab lekko zaniżone.');
+  if (meta && (meta.kind === 'ARW' || meta.kind === 'DNG')) L.push(`Liczby pochodzą z podglądu JPEG w pliku ${meta.kind}. Po wywołaniu w Camera Raw z płaskim profilem oba kontrasty będą zwykle niższe.`);
+  return L;
+}
+
+let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { render(); render2(); }, 180); });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { render(); render2(); }); } catch (e) {}
+new MutationObserver(() => { render(); render2(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+render();
+</script>
+</body>
+</html>

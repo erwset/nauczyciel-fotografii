@@ -223,6 +223,13 @@ const HUES = (() => {
   });
   return L;
 })();
+// tablice po stopniach: do którego z 12 kierunków należy kąt i czy leży w pasie ±10° wokół linii skóry
+const HUE_BIN = new Uint8Array(360), SKIN_BAND = new Uint8Array(360);
+for (let g = 0; g < 360; g++) {
+  const a = g * DEG; let bi = 0, bd = 9;
+  for (let m = 0; m < 12; m++) { const dd = Math.abs(wrap(a - HUES[m][1])); if (dd < bd) { bd = dd; bi = m; } }
+  HUE_BIN[g] = bi; SKIN_BAND[g] = Math.abs(wrap(a - SKIN_H)) < 10 * DEG ? 1 : 0;
+}
 function hueName(a) { let best = HUES[0][0], bd = 9; for (const [n, h] of HUES) { const d = Math.abs(wrap(a - h)); if (d < bd) { bd = d; best = n; } } return best; }
 const degOf = (a) => Math.round(((a / DEG) % 360 + 360) % 360);
 // teal & orange: ściąga kąt do bliższego z dwóch biegunów (pole i pole + 180°)
@@ -272,9 +279,9 @@ function process(P, prm, out, neut) {
     const c = Math.hypot(cb, cr); sumC += c;
     if (c > 0.025) {
       colored++; const h = Math.atan2(cr, cb);
-      if (Math.abs(wrap(h - SKIN_H)) < 10 * DEG) skin++;
-      let bi = 0, bd = 9; for (let m = 0; m < 12; m++) { const dd = Math.abs(wrap(h - HUES[m][1])); if (dd < bd) { bd = dd; bi = m; } }
-      bins[bi] += c;
+      const deg = ((Math.round(h / DEG) % 360) + 360) % 360;
+      if (SKIN_BAND[deg]) skin++;
+      bins[HUE_BIN[deg]] += c;
     }
     if (neut && neut[p]) { nN++; nCb += cb; nCr += cr; }
   }
@@ -373,9 +380,9 @@ function renderNow() {
     fig.style.setProperty('--c', N.cmpColor(k));
     cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span>${N.esc(it.im.name || '')}</span>`;
     cv.width = P.w; cv.height = P.h;
-    const ctx = cv.getContext('2d'), id = ctx.createImageData(P.w, P.h);
-    const R = process(P, prm, id.data, P.neut);
-    it.R = R;
+    const ctx = cv.getContext('2d'), key = JSON.stringify(prm);
+    if (it.key !== key || !it.id) { it.id = ctx.createImageData(P.w, P.h); it.R = process(P, prm, it.id.data, P.neut); it.key = key; }
+    const R = it.R, id = new ImageData(new Uint8ClampedArray(it.id.data), P.w, P.h);
     // znacznik próbki na obrazie
     if (probe && probe.k === k) {
       const x = Math.floor(probe.fx * P.w), y = Math.floor(probe.fy * P.h);
