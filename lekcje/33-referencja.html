@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kradzież koloru z referencji</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  figure{margin:0;min-width:0}
+  .cq{container-type:inline-size;min-width:0}
+  .src{display:grid;gap:10px;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
+  .mx{display:grid;gap:10px 12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .src figure,.mx figure{display:grid;gap:4px;align-content:start}
+  .src figcaption,.mx figcaption{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px;min-width:0;justify-content:center}
+  .src figcaption b,.mx figcaption b{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c,var(--muted))}
+  .src figcaption span,.mx figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .src figure.ref canvas{outline:3px solid var(--cmp1);outline-offset:-3px}
+  .mx figure{cursor:pointer;border:2px solid transparent;border-radius:10px;padding:2px}
+  .mx figure.on{border-color:var(--accent)}
+  .mx .hd{font-size:.8rem;font-weight:650;text-align:center;color:var(--ink)}
+  @container (max-width:520px){ .mx{grid-template-columns:minmax(0,1fr)} .src{grid-template-columns:minmax(0,1fr)} }
+  .charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;align-items:start}
+  .charts figure{display:grid;gap:4px}
+  .charts figcaption{font-size:.8rem;color:var(--muted)}
+  #ab{aspect-ratio:1 / 1;max-width:min(100%,46vh);margin-inline:auto;background:transparent}
+  #lh{background:transparent}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted)}
+  .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:5px}
+  .legend i.d{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 8px)}
+  .srcbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;cursor:pointer;user-select:none}
+  .chk input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+  table.st{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+  table.st th,table.st td{border-bottom:1px solid var(--line);padding:3px 4px;text-align:right;white-space:nowrap}
+  table.st th:first-child,table.st td:first-child{text-align:left}
+  table.st th{color:var(--muted);font-weight:600}
+  .recipe{font-size:.88rem;margin:0;padding-left:18px}
+  .recipe li{margin:2px 0}
+  .howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 24px}
+  .howto h3{margin-top:6px}
+  .howto ul,.howto ol{margin:0;padding-left:20px}
+  .howto li{margin:3px 0}
+  .box.yours.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}
+  .box.yours.cols > h2,.box.yours.cols > p{grid-column:1 / -1}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.charts{grid-template-columns:minmax(0,1fr)}.box.yours.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kradzież koloru z referencji</h1>
+  <p class="lead">Podobają Ci się kolory z cudzego zdjęcia albo kadru z filmu. Program może je „pożyczyć”: zmierzyć, jakie kolory ma referencja, i przesunąć Twoje zdjęcie tak, żeby miało podobne liczby. Liczby się zgodzą, ale czy wygląd też, zależy od treści obu zdjęć.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby Color Match był punktem startu, a nie loterią</h2>
+    <p>Color Match AI w Color.io albo Match Color w Photoshopie dają wynik w sekundę. Czasem trafiony, czasem z zieloną twarzą i pomarańczowym niebem. Kiedy wiesz, co te narzędzia liczą, rozumiesz, dlaczego się mylą: <b>dopasowują statystykę</b> całego kadru, a nie „klimat”. Referencja z zachodem słońca ma dużo pomarańczu, bo ma dużo nieba. Twoje zdjęcie z twarzą nie ma tego nieba, a dostanie tyle samo pomarańczu.</p>
+    <p>Te same odczyty możesz też wykorzystać ręcznie: zmierzyć referencję i swoje zdjęcie, a różnicę przełożyć na suwaki Camera Raw.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Mastering pod utwór referencyjny</h2>
+    <p>Realizator przy masteringu często włącza „utwór referencyjny” i porównuje go ze swoim na analizatorze: średnią głośność, dynamikę, balans basu i góry. Potem kręci korektorem i kompresorem, aż wykresy się zbliżą. Do tego tak samo trzeba podchodzić ostrożnie: jeśli referencja to utwór z mocnym basem, a Twój to akustyczna gitara, ślepe skopiowanie basu zrobi z gitary buczenie.</p>
+    <p>Z kolorem jest identycznie. Najprostsza wersja przesuwa <b>średnią</b> (cały obraz cieplej albo chłodniej, jaśniej albo ciemniej). Lepsza dopasowuje też <b>rozrzut</b>, czyli kontrast i nasycenie (to metoda Reinharda). Najdokładniejsza dopasowuje cały <b>histogram</b>, czyli kształt rozkładu. Im dokładniej kopiujesz statystykę, tym bardziej liczy się to, czy oba zdjęcia przedstawiają podobne rzeczy.</p>
+    <p>W telefonie robiłeś to okiem: patrzysz na zdjęcie z Instagrama i dokładasz w Lightroom mobile ciepła, w VSCO fade i split tone, aż będzie „podobnie”. Tu zobaczysz, co z tego da się zmierzyć.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: referencja, cel i trzy metody obok siebie</h2>
+    <div class="split">
+      <div class="view">
+        <div class="srcbar" id="srcbar">
+          <span class="note">Referencja:</span>
+          <button class="btn on" type="button" data-ref="graded">ta sama scena po gradingu</button>
+          <button class="btn" type="button" data-ref="sunset">zachód słońca (inna treść)</button>
+          <button class="btn" type="button" data-ref="forest">mglisty las (inna treść)</button>
+          <label class="btn" id="refLbl">Wczytaj referencję<input type="file" id="refIn" hidden></label>
+        </div>
+        <div class="srcbar">
+          <span class="note">Cel:</span>
+          <button class="btn on" type="button" id="tgScene">Przykładowa scena</button>
+          <label class="btn" id="tgLbl">Wczytaj zdjęcia docelowe (1–2)<input type="file" id="tgIn" multiple hidden></label>
+          <span class="note" id="srcInfo">zdjęcia zostają na Twoim urządzeniu</span>
+        </div>
+        <div class="cq"><div class="src" id="src"></div></div>
+        <div class="cq"><div class="mx" id="mx"></div></div>
+        <div class="charts">
+          <figure><canvas id="ab" aria-label="Płaszczyzna a-b: elipsy średnia plus minus odchylenie dla referencji, celu i wyniku"></canvas>
+            <figcaption>Płaszczyzna kolorów a*/b* (Lab). Elipsa = średnia ± odchylenie. Środek elipsy to „dominujący kolor”, jej rozmiar to nasycenie i różnorodność kolorów.</figcaption></figure>
+          <figure><canvas id="lh" aria-label="Histogramy jasności L* referencji, celu i wyniku"></canvas>
+            <figcaption>Histogram jasności L*: referencja, cel A i wynik wybranej metody.</figcaption>
+            <div class="legend" id="legend"></div></figure>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Metoda (zaznaczona ramką)</h3>
+        <div class="row" id="methods">
+          <button class="btn" type="button" data-m="0">średnia</button>
+          <button class="btn on" type="button" data-m="1">średnia + odchylenie</button>
+          <button class="btn" type="button" data-m="2">histogram</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Siła transferu</span><input type="range" id="str" min="0" max="100" step="1" value="100"><output></output></label>
+        </div>
+        <div class="row"><label class="chk"><input type="checkbox" id="useL" checked> Przenoś też jasność (L*)</label></div>
+        <table class="st" id="stTab" aria-live="polite"></table>
+        <h3>Przepis do Camera Raw (kierunek)</h3>
+        <ul class="recipe" id="recipe"></ul>
+        <p class="note" style="margin:0">Przepis porównuje referencję z celem A, przed transferem. To wskazówka, w którą stronę i mniej więcej o ile kręcić, a nie dokładne wartości.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours" aria-live="polite"></section>
+
+  <section class="box">
+    <h2>Co tu widać i gdzie są granice</h2>
+    <ul>
+      <li><b>Ta sama scena po gradingu</b>: wszystkie trzy metody działają dobrze, bo treść jest identyczna. Statystyka różni się tylko przez look, więc jej skopiowanie odtwarza look.</li>
+      <li><b>Zachód słońca</b>: średnia przesuwa całą scenę w pomarańcz, z trawą i twarzą włącznie. Średnia z odchyleniem dodatkowo rozciąga kontrast do kontrastu sylwetki pod słońce. Histogram kopiuje nawet to, że referencja jest w większości ciemna. Liczby się zgadzają, wygląd nie.</li>
+      <li><b>Skóra</b>: referencja bez ludzi nie wie nic o skórze. Po transferze sprawdź twarz na wektorskopie (lekcja 30). Jeśli zjechała z linii, osłab transfer albo chroń skórę maską.</li>
+      <li><b>Siła i jasność</b>: często najlepiej działa transfer samego koloru (wyłącz „jasność”) z siłą 40–70%. Photoshop ma do tego osobne suwaki Luminance i Fade.</li>
+    </ul>
+  </section>
+
+  <section class="box wide">
+    <h2>Jak to zrobić</h2>
+    <div class="howto">
+      <div>
+        <h3>Color.io: Color Match AI</h3>
+        <ol>
+          <li>Ustaw najpierw właściwą przestrzeń wejściową. Match liczy się na końcu potoku i trzeba go wygenerować ponownie, gdy zmienisz input color space.</li>
+          <li>Wybierz referencję o <b>podobnej treści</b>: portret do portretu, ulica do ulicy. Wtedy statystyka przenosi look, a nie zawartość kadru.</li>
+          <li>Po dopasowaniu wróć do wcześniejszych paneli: Balance poprawi ogólny balans, Refraction przesunie odcienie (zostaw pomarańcz skóry), Density i Chroma Curve dociążą kolory. Match jest ostatni w potoku, więc działa na wynik tych poprawek.</li>
+          <li>Color.io nie publikuje dokładnego algorytmu Color Match, więc traktuj go jak „średnią + odchylenie z dodatkami” i oceniaj okiem oraz na wektorskopie.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Photoshop 2021: Match Color</h3>
+        <ol>
+          <li>Otwórz oba zdjęcia. Na zdjęciu docelowym zduplikuj warstwę (Ctrl+J): Match Color nie jest warstwą dopasowania i zmienia piksele.</li>
+          <li>Image → Adjustments → Match Color. W Image Statistics → Source wybierz plik referencji.</li>
+          <li><b>Luminance</b> to jasność wyniku, <b>Color Intensity</b> to nasycenie, <b>Fade</b> to siła odwrotnie (więcej Fade = bliżej oryginału), <b>Neutralize</b> usuwa dominantę.</li>
+          <li>Zaznacz na referencji obszar o podobnej treści (np. tylko twarz albo tylko niebo) i włącz „Use Selection in Source to Calculate Colors”. Statystyka będzie liczona z podobnych rzeczy, a to zmniejsza problem „innej treści”.</li>
+          <li>Na koniec obniż krycie warstwy, jeśli efekt jest za mocny.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2: ręcznie, z odczytów</h3>
+        <ol>
+          <li>Camera Raw nie ma dopasowania do referencji. Użyj odczytów z widgetu (wczytaj referencję i swoje zdjęcie).</li>
+          <li>Różnica średniej L* → <b>Exposure</b> (około 17 punktów L* w półtonach to 1 EV).</li>
+          <li>Różnica b* (żółty ↔ niebieski) → <b>Temperature</b>, różnica a* (magenta ↔ zielony) → <b>Tint</b>.</li>
+          <li>Odchylenie L* większe w referencji → <b>Contrast</b> w górę; odchylenie a*/b* większe → <b>Vibrance</b> lub <b>Saturation</b> w górę.</li>
+          <li>Gdy referencja ma inną barwę w cieniach niż w światłach, tego średnia nie pokaże: dołóż <b>Color Grading</b> na oko.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Telefon</h3>
+        <ul>
+          <li>Snapseed, VSCO i Lightroom mobile nie mają typowego narzędzia „dopasuj do referencji”. Robisz to okiem: zdjęcie referencji obok, a w aplikacji kolejno balans, kontrast, nasycenie, na końcu split tone.</li>
+          <li>Kolejność z widgetu się sprawdza: najpierw średnia (balans i jasność), potem rozrzut (kontrast i nasycenie), na końcu kształt (krzywa).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Analizator, gałka i tablica</h2>
+    <span class="op">op 9 · Statystyka</span><span class="op">op 3 · Mnożenie</span><span class="op">op 7 · Tablica + zgadywanie pomiędzy</span><span class="op">op 5 · Średnia ważona</span>
+    <p><b>Statystyka.</b> Zdjęcie przeliczone do Lab ma trzy kanały: L* (jasność), a* (zielony ↔ magenta) i b* (niebieski ↔ żółty). W każdym kanale liczymy dwie liczby: <b>średnią</b> (gdzie leży środek) i <b>odchylenie</b> (jak szeroko rozrzucone są wartości). To jak analizator, który podaje średnią głośność i dynamikę utworu. Lab wybiera się dlatego, że jego kanały są od siebie mało zależne: zmiana jasności nie rusza koloru i odwrotnie.</p>
+    <p><b>Mnożenie.</b> Metoda Reinharda w każdym kanale robi trzy kroki: odejmij średnią celu (sygnał wokół zera), pomnóż przez stosunek odchyleń (gałka głośności: rozkręć dynamikę do poziomu referencji), dodaj średnią referencji. Sama średnia to tylko pierwszy i ostatni krok, bez gałki.</p>
+    <p><b>Tablica.</b> Dopasowanie histogramu buduje tablicę: ton, który w celu jest „na 30% od dołu”, dostaje wartość, która w referencji jest na 30% od dołu. Tak działa kompresor wielopasmowy ustawiony „pod referencję”: każdy poziom dostaje swój przelicznik.</p>
+    <p><b>Średnia ważona.</b> Siła transferu to miks oryginału i wyniku, jak suwak Fade w Photoshopie albo krycie warstwy.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">dla każdego kanału k ∈ {L*, a*, b*}:
+μ = średnia,  σ = odchylenie standardowe
+
+średnia:               k′ = k − μ_cel + μ_ref
+średnia + odchylenie:  k′ = (k − μ_cel) · σ_ref / σ_cel + μ_ref      (Reinhard i in., 2001)
+histogram:             k′ = F_ref⁻¹( F_cel(k) )                       F = dystrybuanta (skumulowany histogram)
+
+siła s:                wynik = k + s · (k′ − k)
+bez jasności:          L*′ = L*
+
+przepis: ΔEV ≈ (μL_ref − μL_cel) / 17</div>
+      <p class="note">Reinhard użył przestrzeni lαβ, tu jest Lab (podobna idea: kanały prawie niezależne). Stosunek σ jest ograniczony do 0,25–4, żeby jednolite tło nie wybuchło kontrastem. Przelicznik 17 L* na 1 EV dotyczy półtonów (szarość 18% ma L* ≈ 50, a 36% ma L* ≈ 66).</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł E, ogniwo „Grading”</h2>
+    <p>Lekcja zbiera narzędzia pomiarowe z modułu D i pokazuje, jak zamienić je na przepis.</p>
+    <ul>
+      <li><a href="17-rgb-hsl-lab.html">17. RGB, HSL, Lab, LCh</a>: skąd się bierze Lab i co znaczą a* i b*.</li>
+      <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a>: histogram, który tu kopiujemy.</li>
+      <li><a href="30-skora.html">30. Skóra i kolory pamięciowe</a>: pierwsza ofiara transferu z referencji o innej treści.</li>
+      <li><a href="32-preset.html">32. Anatomia presetu</a>: odczyty z tej lekcji zamieniasz na warstwy presetu.</li>
+      <li><a href="29-separacja-gestosc.html">29. Separacja i gęstość</a>: jak sprawdzić, czy referencja ma dwie wyspy kolorów.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Czym metoda „średnia + odchylenie” różni się od samej średniej?</p>
+      <div class="opts"><button>Niczym, daje ten sam wynik</button><button>Dopasowuje też rozrzut wartości, czyli kontrast i nasycenie</button><button>Działa tylko na jasność</button></div>
+      <p class="expl">Średnia przesuwa cały rozkład. Odchylenie rozciąga go albo ściska, więc zmienia kontrast (kanał L*) i nasycenie (kanały a* i b*).</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Referencja to zachód słońca nad morzem, cel to portret w parku. Po Color Match twarz jest pomarańczowa. Dlaczego?</p>
+      <div class="opts"><button>Bo algorytm jest zepsuty</button><button>Bo portret był źle naświetlony</button><button>Bo statystyka referencji pochodzi głównie z nieba, a transfer przenosi ją na cały portret</button></div>
+      <p class="expl">Średni kolor zachodu to w dużej mierze kolor nieba. Transfer nie wie, co jest niebem, a co twarzą. Pomaga referencja o podobnej treści albo statystyka liczona z zaznaczenia (opcja w Match Color).</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Odczyt pokazuje: b* referencji jest średnio o 8 wyższe niż b* Twojego zdjęcia. Który suwak w Camera Raw?</p>
+      <div class="opts"><button>Temperature w stronę cieplejszą (żółć)</button><button>Tint w stronę magenty</button><button>Exposure w górę</button></div>
+      <p class="expl">b* to oś niebieski ↔ żółty. Wyższe b* oznacza cieplejszy obraz, więc Temperature w prawo. Tint odpowiada osi a* (zielony ↔ magenta).</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(33);
+
+/* ================= logika: Lab, statystyka, transfer (bez DOM) ================= */
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const XN = 0.95047, ZN = 1.08883, EPS = 216 / 24389, KAP = 24389 / 27;
+const fLab = (t) => (t > EPS ? Math.cbrt(t) : (KAP * t + 16) / 116);
+const fInv = (t) => { const t3 = t * t * t; return t3 > EPS ? t3 : (116 * t - 16) / KAP; };
+// obraz roboczy (liniowe sRGB) → trzy kanały Lab
+function toLab(im) {
+  const n = im.w * im.h, L = new Float32Array(n), A = new Float32Array(n), B = new Float32Array(n), d = im.d;
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const r = clamp01(d[i]), g = clamp01(d[i + 1]), b = clamp01(d[i + 2]);
+    const fx = fLab((0.4124 * r + 0.3576 * g + 0.1805 * b) / XN), fy = fLab(0.2126 * r + 0.7152 * g + 0.0722 * b), fz = fLab((0.0193 * r + 0.1192 * g + 0.9505 * b) / ZN);
+    L[p] = 116 * fy - 16; A[p] = 500 * (fx - fy); B[p] = 200 * (fy - fz);
+  }
+  return { w: im.w, h: im.h, n, ch: [L, A, B] };
+}
+function labToLin(L, a, b, out, o) {
+  const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
+  const X = XN * fInv(fx), Y = fInv(fy), Z = ZN * fInv(fz);
+  out[o] = 3.2406 * X - 1.5372 * Y - 0.4986 * Z; out[o + 1] = -0.9689 * X + 1.8758 * Y + 0.0415 * Z; out[o + 2] = 0.0557 * X - 0.204 * Y + 1.057 * Z;
+}
+function stats(lab) {
+  return lab.ch.map((c) => {
+    let s = 0, s2 = 0; for (let p = 0; p < c.length; p++) { s += c[p]; s2 += c[p] * c[p]; }
+    const m = s / c.length; return { m, s: Math.sqrt(Math.max(0, s2 / c.length - m * m)) };
+  });
+}
+const RANGE = [[0, 100], [-110, 110], [-110, 110]];
+// tablica dopasowania histogramu jednego kanału (bins przedziałów)
+function histLUT(src, ref, lo, hi, bins = 512) {
+  const hs = new Float64Array(bins), hr = new Float64Array(bins), k = (bins - 1) / (hi - lo);
+  for (let p = 0; p < src.length; p++) hs[Math.max(0, Math.min(bins - 1, Math.round((src[p] - lo) * k)))]++;
+  for (let p = 0; p < ref.length; p++) hr[Math.max(0, Math.min(bins - 1, Math.round((ref[p] - lo) * k)))]++;
+  for (let i = 1; i < bins; i++) { hs[i] += hs[i - 1]; hr[i] += hr[i - 1]; }
+  const ns = hs[bins - 1] || 1, nr = hr[bins - 1] || 1, lut = new Float32Array(bins);
+  let j = 0;
+  for (let i = 0; i < bins; i++) {
+    const q = (hs[i] - (i ? (hs[i] - hs[i - 1]) / 2 : hs[0] / 2)) / ns;   // środek przedziału w dystrybuancie
+    while (j < bins - 1 && hr[j] / nr < q) j++;
+    // zgadywanie pomiędzy sąsiednimi przedziałami referencji
+    const c0 = j ? hr[j - 1] / nr : 0, c1 = hr[j] / nr, t = c1 > c0 ? clamp01((q - c0) / (c1 - c0)) : 0.5;
+    lut[i] = lo + (j - 1 + t + 0.5) / k;
+  }
+  return lut;
+}
+/* transfer: method 0 = średnia, 1 = średnia + odchylenie, 2 = histogram. s = siła 0..1, useL = przenosić L*.
+   Zwraca {lab (nowe kanały), lin (Float32 RGB liniowe)} */
+function transfer(T, R, method, s, useL, cache) {
+  const sT = cache.sT || (cache.sT = stats(T)), sR = cache.sR || (cache.sR = stats(R));
+  let luts = null;
+  if (method === 2) luts = cache.luts || (cache.luts = [0, 1, 2].map((k) => histLUT(T.ch[k], R.ch[k], RANGE[k][0], RANGE[k][1])));
+  const n = T.n, out = [new Float32Array(n), new Float32Array(n), new Float32Array(n)], lin = new Float32Array(n * 3);
+  const gain = [0, 1, 2].map((k) => Math.max(0.25, Math.min(4, sR[k].s / Math.max(0.5, sT[k].s))));
+  for (let k = 0; k < 3; k++) {
+    const src = T.ch[k], dst = out[k];
+    if (k === 0 && !useL) { dst.set(src); continue; }
+    const lo = RANGE[k][0], kk = 511 / (RANGE[k][1] - lo), lut = luts && luts[k];
+    for (let p = 0; p < n; p++) {
+      const v = src[p];
+      let t = method === 0 ? v - sT[k].m + sR[k].m : method === 1 ? (v - sT[k].m) * gain[k] + sR[k].m : lut[Math.max(0, Math.min(511, Math.round((v - lo) * kk)))];
+      dst[p] = v + s * (t - v);
+    }
+  }
+  for (let p = 0; p < n; p++) { labToLin(Math.max(0, Math.min(100, out[0][p])), out[1][p], out[2][p], lin, p * 3); }
+  return { ch: out, lin, n, w: T.w, h: T.h };
+}
+// przepis do Camera Raw z różnicy statystyk (ref − cel)
+function recipe(sR, sT) {
+  const dL = sR[0].m - sT[0].m, da = sR[1].m - sT[1].m, db = sR[2].m - sT[2].m;
+  const kC = sR[0].s / Math.max(0.5, sT[0].s), kS = (sR[1].s + sR[2].s) / Math.max(0.5, sT[1].s + sT[2].s);
+  const out = [];
+  out.push(Math.abs(dL) < 2 ? ['Exposure', 'bez zmian (jasność podobna)'] : ['Exposure', `${dL > 0 ? '+' : '−'}${N.fmt(Math.abs(dL) / 17, 1)} EV (L* ${dL > 0 ? '+' : '−'}${N.fmt(Math.abs(dL), 0)})`]);
+  out.push(Math.abs(db) < 1.5 ? ['Temperature', 'bez zmian'] : ['Temperature', `${db > 0 ? 'cieplej, w stronę żółci' : 'chłodniej, w stronę błękitu'} (b* ${db > 0 ? '+' : '−'}${N.fmt(Math.abs(db), 0)})`]);
+  out.push(Math.abs(da) < 1.5 ? ['Tint', 'bez zmian'] : ['Tint', `${da > 0 ? 'w stronę magenty' : 'w stronę zieleni'} (a* ${da > 0 ? '+' : '−'}${N.fmt(Math.abs(da), 0)})`]);
+  out.push(Math.abs(kC - 1) < 0.08 ? ['Contrast', 'bez zmian'] : ['Contrast', `${kC > 1 ? 'więcej' : 'mniej'} (rozrzut L* ×${N.fmt(kC, 2)})`]);
+  out.push(Math.abs(kS - 1) < 0.08 ? ['Vibrance / Saturation', 'bez zmian'] : ['Vibrance / Saturation', `${kS > 1 ? 'w górę' : 'w dół'} (rozrzut a*/b* ×${N.fmt(kS, 2)})`]);
+  return out;
+}
+/* ================= koniec logiki ================= */
+
+const METHODS = ['średnia', 'średnia + odchylenie', 'histogram'];
+const rafs = {}; const schedule = (k, fn) => { cancelAnimationFrame(rafs[k]); rafs[k] = requestAnimationFrame(fn); };
+function shrink(im, w2) {
+  if (im.w <= w2) return im;
+  const h2 = Math.max(1, Math.round(im.h * w2 / im.w)), out = N.makeImage(w2, h2), s = im.d, o = out.d;
+  for (let y = 0; y < h2; y++) {
+    const y0 = Math.floor(y * im.h / h2), y1 = Math.max(y0 + 1, Math.floor((y + 1) * im.h / h2));
+    for (let x = 0; x < w2; x++) {
+      const x0 = Math.floor(x * im.w / w2), x1 = Math.max(x0 + 1, Math.floor((x + 1) * im.w / w2));
+      let r = 0, g = 0, b = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += s[i]; g += s[i + 1]; b += s[i + 2]; }
+      const k = 1 / ((y1 - y0) * (x1 - x0)), j = (y * w2 + x) * 3; o[j] = r * k; o[j + 1] = g * k; o[j + 2] = b * k;
+    }
+  }
+  return out;
+}
+/* wbudowane referencje */
+function gradedScene(w, h) {   // scena z lookiem: ciepłe światła, turkusowe cienie, więcej kontrastu
+  const im = N.scene(w, h), d = im.d;
+  for (let i = 0; i < d.length; i += 3) {
+    let r = N.linToSrgb(clamp01(d[i])), g = N.linToSrgb(clamp01(d[i + 1])), b = N.linToSrgb(clamp01(d[i + 2]));
+    const y = 0.2126 * r + 0.7152 * g + 0.0722 * b, sh = (1 - y) * (1 - y), hi = y * y;
+    r = r - 0.07 * sh + 0.06 * hi; g = g + 0.02 * sh + 0.015 * hi; b = b + 0.06 * sh - 0.07 * hi;
+    const c = (v) => clamp01(v - 0.1 * Math.sin(2 * Math.PI * clamp01(v)));
+    d[i] = N.srgbToLin(c(r)); d[i + 1] = N.srgbToLin(c(g)); d[i + 2] = N.srgbToLin(c(b));
+  }
+  return im;
+}
+function sunset(w, h) {
+  const im = N.makeImage(w, h), d = im.d;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x / w, v = y / h, i = (y * w + x) * 3; let r, g, b;
+    const land = 0.68 + 0.04 * Math.sin(u * 6) + 0.02 * Math.sin(u * 17);
+    if (v < land) {
+      const t = v / land; r = 0.55 + 0.4 * t; g = 0.18 + 0.32 * t * t; b = 0.32 - 0.25 * t;
+      const dx = u - 0.62, dy = v - 0.58, dd = Math.sqrt(dx * dx + dy * dy * 0.6), gl = Math.exp(-dd / 0.12);
+      r += gl * 0.6; g += gl * 0.45; b += gl * 0.15; if (dd < 0.035) { r = 1.1; g = 0.95; b = 0.6; }
+    } else { const t = (v - land) / (1 - land); r = 0.09 - 0.05 * t; g = 0.05 - 0.03 * t; b = 0.06 - 0.03 * t; if (Math.abs(v - land - 0.05) < 0.02) { r = 0.5; g = 0.25; b = 0.12; } }
+    d[i] = N.srgbToLin(clamp01(r)); d[i + 1] = N.srgbToLin(clamp01(g)); d[i + 2] = N.srgbToLin(clamp01(b));
+  }
+  return im;
+}
+function forest(w, h) {
+  const im = N.makeImage(w, h), d = im.d;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x / w, v = y / h, i = (y * w + x) * 3;
+    const trunk = Math.abs(Math.sin(u * 23 + Math.sin(u * 5) * 2)) > 0.93, depth = 0.5 + 0.5 * Math.sin(u * 7 + 1.3);
+    const fog = 0.55 * (1 - v) * depth;
+    let r = 0.16, g = 0.3, b = 0.16;
+    if (trunk) { r = 0.12; g = 0.1; b = 0.07; }
+    if (v > 0.75) { const n = Math.sin(x * 1.3 + y * 2.1) * Math.sin(x * 0.4 - y * 0.7); r = 0.22 + 0.06 * n; g = 0.34 + 0.08 * n; b = 0.12; }
+    r = r * (1 - fog) + 0.72 * fog; g = g * (1 - fog) + 0.78 * fog; b = b * (1 - fog) + 0.72 * fog;
+    d[i] = N.srgbToLin(r); d[i + 1] = N.srgbToLin(g); d[i + 2] = N.srgbToLin(b);
+  }
+  return im;
+}
+const REFS = { graded: ['ta sama scena po gradingu', gradedScene], sunset: ['zachód słońca', sunset], forest: ['mglisty las', forest] };
+
+/* ---------- stan ---------- */
+const WW = () => N.clamp(N.workW(N.$('#src'), 520, 300), 300, 520);
+let ref = null, targets = [], method = 1, cacheKey = new WeakMap();
+const strIn = N.$('#str'), useL = N.$('#useL');
+function mkScene() { const s = N.scene(WW(), Math.round(WW() * 0.625)); s.name = 'Przykładowa scena'; s.isScene = true; return s; }
+function setRef(key) {
+  if (!REFS[key]) return;
+  const W = WW(), [nm, fn] = REFS[key], im = fn(W, Math.round(W * 0.625));
+  im.name = 'Referencja: ' + nm; im.isScene = true; ref = prepare(im);
+  N.$$('#srcbar [data-ref]').forEach((b) => b.classList.toggle('on', b.dataset.ref === key)); N.$('#refLbl').classList.remove('on');
+  render();
+}
+function prepare(im) { const s = shrink(im, WW()); const lab = toLab(s); lab.src = im; lab.name = im.name || ''; lab.isScene = !!im.isScene; lab.st = stats(lab); return lab; }
+function cacheFor(T) { let c = cacheKey.get(T); if (!c || c.ref !== ref) { c = { ref }; cacheKey.set(T, c); } return c; }
+function linCanvas(cv, w, h, lin) {
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(w, h), o = img.data;
+  for (let p = 0, i = 0, j = 0; p < w * h; p++, i += 3, j += 4) { o[j] = N.lin8(lin[i]); o[j + 1] = N.lin8(lin[i + 1]); o[j + 2] = N.lin8(lin[i + 2]); o[j + 3] = 255; }
+  ctx.putImageData(img, 0, 0);
+}
+function labLin(T) { if (T.lin0) return T.lin0; const lin = new Float32Array(T.n * 3); for (let p = 0; p < T.n; p++) labToLin(T.ch[0][p], T.ch[1][p], T.ch[2][p], lin, p * 3); return (T.lin0 = lin); }
+function fig(box, i, extra) {
+  const f = document.createElement('figure'), c = document.createElement('canvas'), cap = document.createElement('figcaption');
+  if (extra) f.appendChild(extra); f.append(c, cap); box.appendChild(f); return { f, c, cap };
+}
+function caption(cap, letter, col, text) {
+  cap.textContent = '';
+  if (letter) { const b = document.createElement('b'); b.textContent = letter; b.style.setProperty('--c', col); cap.appendChild(b); }
+  const s = document.createElement('span'); s.textContent = text; cap.appendChild(s);
+}
+
+function render() {
+  if (!ref || !targets.length) return;
+  schedule('r', () => {
+    const s = +strIn.value / 100, L = useL.checked, nT = targets.length, vh = nT === 1 ? 0.34 : 0.24;
+    // rząd źródeł: referencja | cel A | cel B
+    const src = N.$('#src'); src.style.setProperty('--cols', 1 + nT);
+    if (src._k !== nT) { src.innerHTML = ''; src._f = Array.from({ length: 1 + nT }, (_, i) => fig(src, i)); src._k = nT; }
+    src._f[0].f.className = 'ref'; linCanvas(src._f[0].c, ref.w, ref.h, labLin(ref)); caption(src._f[0].cap, 'R', N.cmpColor(0), ref.name); N.fit(src._f[0].c, vh);
+    src._f[0].c.setAttribute('aria-label', 'Referencja');
+    targets.forEach((T, k) => { const F = src._f[k + 1]; linCanvas(F.c, T.w, T.h, labLin(T)); caption(F.cap, N.cmpLetter(k), N.cmpColor(k + 1), 'cel: ' + (T.isScene ? 'przykładowa scena' : T.name)); N.fit(F.c, vh); F.c.setAttribute('aria-label', 'Zdjęcie docelowe ' + N.cmpLetter(k)); });
+    // macierz: wiersz = cel, kolumny = metody
+    const mx = N.$('#mx');
+    if (mx._k !== nT) {
+      mx.innerHTML = ''; mx._f = [];
+      for (let k = 0; k < nT; k++) for (let m = 0; m < 3; m++) {
+        const hd = document.createElement('div'); hd.className = 'hd'; hd.textContent = METHODS[m];
+        const F = fig(mx, m, hd); F.f.dataset.m = m; F.f.onclick = () => setMethod(m); mx._f.push(F);
+      }
+      mx._k = nT;
+    }
+    const res = [];
+    targets.forEach((T, k) => {
+      const c = cacheFor(T); res[k] = [];
+      for (let m = 0; m < 3; m++) {
+        const R = transfer(T, ref, m, s, L, c), F = mx._f[k * 3 + m]; res[k][m] = R;
+        linCanvas(F.c, T.w, T.h, R.lin); N.fit(F.c, vh);
+        caption(F.cap, nT > 1 ? N.cmpLetter(k) : '', N.cmpColor(k + 1), nT > 1 ? (T.isScene ? 'scena' : T.name) : 'wynik');
+        F.f.classList.toggle('on', m === method); F.c.setAttribute('aria-label', `Wynik metodą ${METHODS[m]}${nT > 1 ? ', zdjęcie ' + N.cmpLetter(k) : ''}`);
+      }
+      T.res = res[k];
+    });
+    const R0 = res[0][method], sOut = stats(R0);
+    drawAB(sOut); drawLH(R0);
+    tableStats(sOut);
+    N.$('#recipe').innerHTML = recipe(ref.st, targets[0].st).map(([k, v]) => `<li><b>${k}</b>: ${v}</li>`).join('');
+    showYours();
+  });
+}
+function setMethod(m) { method = m; N.$$('#methods [data-m]').forEach((b) => b.classList.toggle('on', +b.dataset.m === m)); render(); }
+N.$$('#methods [data-m]').forEach((b) => (b.onclick = () => setMethod(+b.dataset.m)));
+
+function tableStats(sOut) {
+  const T = targets[0].st, R = ref.st, f = (x) => `${N.fmt(x.m, 0)} ± ${N.fmt(x.s, 0)}`;
+  N.$('#stTab').innerHTML = '<tr><th>μ ± σ</th><th>ref</th><th>cel A</th><th>wynik</th></tr>' +
+    ['L*', 'a*', 'b*'].map((nm, k) => `<tr><td>${nm}</td><td>${f(R[k])}</td><td>${f(T[k])}</td><td><b>${f(sOut[k])}</b></td></tr>`).join('');
+}
+// płaszczyzna a*b*: chmury punktów + elipsy μ ± σ
+function drawAB(sOut) {
+  const cv = N.$('#ab'), S = Math.round(N.clamp((cv.clientWidth || 300), 200, 520)), ctx = N.chart(cv, S, S), c0 = S / 2, R = 60, sc = (S * 0.46) / R;
+  ctx.fillStyle = '#141416'; ctx.fillRect(0, 0, S, S);
+  // tło: kolory płaszczyzny przy L* = 65
+  const step = Math.max(4, Math.round(S / 60)), tmp = new Float32Array(3);
+  for (let y = 0; y < S; y += step) for (let x = 0; x < S; x += step) {
+    const a = (x - c0) / sc, b = -(y - c0) / sc; labToLin(65, a, b, tmp, 0);
+    if (tmp[0] < 0 || tmp[1] < 0 || tmp[2] < 0 || tmp[0] > 1 || tmp[1] > 1 || tmp[2] > 1) continue;
+    ctx.fillStyle = `rgba(${N.lin8(tmp[0])},${N.lin8(tmp[1])},${N.lin8(tmp[2])},0.18)`; ctx.fillRect(x, y, step, step);
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, c0); ctx.lineTo(S, c0); ctx.moveTo(c0, 0); ctx.lineTo(c0, S); ctx.stroke();
+  for (const r of [20, 40, 60]) { ctx.beginPath(); ctx.arc(c0, c0, r * sc, 0, 7); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = `600 ${Math.round(S / 30)}px system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('+a* magenta', S - S * 0.13, c0 - S * 0.03); ctx.fillText('−a* zieleń', S * 0.11, c0 - S * 0.03); ctx.fillText('+b* żółć', c0, S * 0.04); ctx.fillText('−b* błękit', c0, S * 0.96);
+  const ell = (st, col, dash) => {
+    ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.setLineDash(dash ? [6, 5] : []);
+    const x = c0 + st[1].m * sc, y = c0 - st[2].m * sc;
+    ctx.beginPath(); ctx.ellipse(x, y, Math.max(2, st[1].s * sc), Math.max(2, st[2].s * sc), 0, 0, 7); ctx.stroke();
+    ctx.setLineDash([]); ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); ctx.restore();
+  };
+  ell(ref.st, N.cmpColor(0), false); ell(targets[0].st, N.cmpColor(1), true); ell(sOut, N.cmpColor(2), false);
+}
+function drawLH(R0) {
+  const cv = N.$('#lh'), W = Math.round(N.clamp(cv.clientWidth || 420, 240, 900)), H = Math.round(W * 0.42), ctx = N.chart(cv, W, H);
+  ctx.fillStyle = N.css('--soft'); ctx.fillRect(0, 0, W, H);
+  const hist = (c) => { const h = new Float32Array(101); for (let p = 0; p < c.length; p++) h[Math.max(0, Math.min(100, Math.round(c[p])))]++; let mx = 0; for (const v of h) mx = Math.max(mx, v / c.length); return { h, n: c.length, mx }; };
+  const hs = [hist(ref.ch[0]), hist(targets[0].ch[0]), hist(R0.ch[0])], mx = Math.max(...hs.map((x) => x.mx)) || 1;
+  ctx.strokeStyle = N.css('--line'); ctx.lineWidth = 1;
+  for (let q = 0; q <= 4; q++) { const x = q / 4 * W; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  hs.forEach((o, k) => {
+    ctx.strokeStyle = N.cmpColor(k); ctx.lineWidth = 2; ctx.setLineDash(k === 1 ? [6, 4] : []); ctx.beginPath();
+    for (let v = 0; v <= 100; v++) { let s = 0, c = 0; for (let d = -1; d <= 1; d++) { const u = v + d; if (u >= 0 && u <= 100) { s += o.h[u]; c++; } } const y = H - 4 - Math.sqrt(s / c / o.n / mx) * (H - 10), x = v / 100 * W; v ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  N.$('#legend').innerHTML = `<span><i style="--c:${N.cmpColor(0)}"></i>referencja</span><span><i class="d" style="--c:${N.cmpColor(1)}"></i>cel A</span><span><i style="--c:${N.cmpColor(2)}"></i>wynik: ${METHODS[method]}</span><span>L* od 0 (czerń) do 100 (biel)</span>`;
+}
+
+/* ---------- Na Twoim zdjęciu ---------- */
+function showYours() {
+  const el = N.$('#yours'), list = targets.map((t) => Object.assign(t.src, { isScene: t.isScene }));
+  N.yourPhoto(el, list, (im, st) => {
+    const T = targets.find((t) => t.src === im); if (!T || !T.res) return [];
+    const L = [], R = ref.st, S = T.st, sRef = ref.src._stats || (ref.src._stats = N.photoStats(ref.src));
+    const dL = R[0].m - S[0].m, dAB = Math.hypot(R[1].m - S[1].m, R[2].m - S[2].m);
+    L.push(`Różnica z referencją: jasność L* ${dL >= 0 ? '+' : '−'}${N.fmt(Math.abs(dL), 0)}, odległość średnich kolorów ${N.fmt(dAB, 0)} jednostek a*b*. ${dAB < 5 ? 'Kolory są już bliskie, transfer niewiele zmieni.' : dAB > 20 ? 'To duża różnica: wynik będzie mocno odbiegał od oryginału.' : 'Umiarkowana różnica.'}`);
+    const hr = sRef.hues.map((h) => h.name), ht = st.hues.map((h) => h.name), common = hr.filter((h) => ht.includes(h));
+    if (hr.length && ht.length) L.push(common.length ? `Wspólne dominujące barwy z referencją: ${common.join(', ')}. To dobry znak: treść jest podobna, więc statystyka przenosi raczej look niż zawartość.` : `Referencja jest zdominowana przez ${hr.join(', ')}, a to zdjęcie przez ${ht.join(', ')}. Inna treść: średnia i histogram „przemalują” Twoje barwy na barwy referencji. Osłab transfer albo wyłącz jasność.`);
+    if (st.skin > 0.02) {
+      const sk = skinShift(T); if (sk) L.push(`W kadrze jest ok. ${N.fmt(st.skin * 100, 0)}% pikseli w odcieniu skóry. Metoda „${METHODS[method]}” przesuwa ich średni odcień o ${sk.d}° ${sk.dir} i zmienia nasycenie ×${N.fmt(sk.k, 2)}. ${Math.abs(sk.d) > 8 ? 'To już widać na twarzy: chroń skórę albo zmniejsz siłę.' : 'To jeszcze mieści się w normie.'}`);
+    }
+    const sp = Math.max(...[0, 1, 2].map((k) => R[k].s / Math.max(0.5, S[k].s)));
+    if (method === 1 && sp > 2) L.push(`Odchylenie referencji jest ponad ${N.fmt(sp, 1)} raza większe niż tu. Metoda z odchyleniem mocno rozciągnie kontrast albo nasycenie; sprawdź, czy nie wychodzą przepalenia i neon.`);
+    if (im.meta && im.meta.icc && /p3/i.test(im.meta.icc)) L.push('Plik ma profil Display P3. Lab liczony jest tu z wartości po dekodowaniu przez przeglądarkę, więc liczby mogą się nieco różnić od pomiaru w Photoshopie.');
+    return L;
+  });
+  const own = targets.filter((t) => !t.isScene).length;
+  el.classList.toggle('wide', own > 1); el.classList.toggle('cols', own > 1); el.style.setProperty('--n', Math.max(1, own));
+}
+// przesunięcie odcienia „skóry” (kryterium jak w N.photoStats) dla wybranej metody
+function skinShift(T) {
+  const R = T.res[method]; let a0 = 0, b0 = 0, a1 = 0, b1 = 0, n = 0;
+  for (let p = 0; p < T.n; p++) {
+    const a = T.ch[1][p], b = T.ch[2][p], h = Math.atan2(b, a) * 180 / Math.PI, c = Math.hypot(a, b);
+    if (h < 20 || h > 80 || c < 8 || c > 50 || T.ch[0][p] < 20) continue;   // ciepłe, umiarkowanie nasycone: odcień skóry w Lab
+    a0 += a; b0 += b; a1 += R.ch[1][p]; b1 += R.ch[2][p]; n++;
+  }
+  if (n < 50) return null;
+  const h0 = Math.atan2(b0, a0), h1 = Math.atan2(b1, a1); let d = (h1 - h0) * 180 / Math.PI; d = ((d + 540) % 360) - 180;
+  return { d: Math.round(Math.abs(d)), dir: d > 0 ? 'w stronę żółci' : 'w stronę czerwieni i magenty', k: Math.hypot(a1, b1) / Math.max(1e-6, Math.hypot(a0, b0)) };
+}
+
+/* ---------- wczytywanie ---------- */
+const info = N.$('#srcInfo');
+N.$('#refIn').setAttribute('accept', N.ACCEPT); N.$('#tgIn').setAttribute('accept', N.ACCEPT);
+N.$$('#srcbar [data-ref]').forEach((b) => (b.onclick = () => setRef(b.dataset.ref)));
+N.$('#refIn').addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const im = await N.readPhotoFile(f, WW()); ref = prepare(im); ref.name = 'Referencja: ' + im.name; N.$$('#srcbar [data-ref]').forEach((b) => b.classList.remove('on')); N.$('#refLbl').classList.add('on'); render(); }
+  catch (err) { info.textContent = err.message; }
+});
+N.$('#tgIn').addEventListener('change', async (e) => {
+  const files = [...(e.target.files || [])]; e.target.value = ''; if (!files.length) return;
+  try {
+    const ims = await Promise.all(files.slice(0, 2).map((f) => N.readPhotoFile(f, WW())));
+    targets = ims.map(prepare); N.$('#tgScene').classList.remove('on'); N.$('#tgLbl').classList.add('on');
+    info.textContent = `${targets.length} z 2${files.length > 2 ? ` · pominięto ${files.length - 2}` : ''} · zdjęcia zostają na Twoim urządzeniu`;
+    render();
+  } catch (err) { info.textContent = err.message; }
+});
+N.$('#tgScene').onclick = () => { targets = [prepare(mkScene())]; N.$('#tgScene').classList.add('on'); N.$('#tgLbl').classList.remove('on'); info.textContent = 'zdjęcia zostają na Twoim urządzeniu'; render(); };
+N.bind(strIn, (v) => v + '%', render);
+useL.addEventListener('change', render);
+targets = [prepare(mkScene())];
+setRef('graded');
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(render, 150); });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
+</script>
+</body>
+</html>

@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Migawka i poruszenie</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .presets .btn{padding:3px 10px;font-size:.85rem}
+  .chk{display:flex;gap:8px;align-items:center;font-size:.9rem}
+  .split > .panel .readout{display:grid;gap:3px;margin-top:0}
+  .readout .warn{color:var(--warn);font-weight:600}
+  .readout .okc{color:var(--ok);font-weight:600}
+  .cmp figcaption span{white-space:normal}
+  #tRow figure.mid canvas{outline:3px solid var(--accent);outline-offset:2px}
+  .sugg{font-size:.9rem;background:var(--soft);border-radius:10px;padding:8px 12px}
+  .sugg p{margin:0 0 4px}.sugg p:last-child{margin:0}
+  .ysIn{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.82rem;color:var(--muted)}
+  .ysIn .btn{padding:1px 8px;font-size:.8rem}
+  #ysBox.box{margin:0}
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
+    .howto .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
+  }
+  .howto h3{margin-top:6px}
+  .howto ul{margin:0;padding-left:20px}
+  .howto li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Migawka i poruszenie</h1>
+  <p class="lead">Migawka decyduje, jak długo matryca zbiera światło. Wszystko, co w tym czasie przesunie się po matrycy, zostawia smugę: jadący rower, ale też Twoje ręce. A sposób, w jaki migawka się otwiera, potrafi wygiąć śmigło.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, czy zdjęcie wyjdzie ostre, zanim naciśniesz spust</h2>
+    <p>W telefonie czasu prawie nie widzisz: aparat sam go dobiera, a stabilizacja i składanie klatek ratują resztę. W trybie Pro S23+ i w trybie S na a6300 czas ustawiasz sam. Musisz wtedy wiedzieć trzy rzeczy: jaki czas zamrozi ruch, jaki utrzymasz z ręki z Minoltą bez stabilizacji i kiedy cicha migawka elektroniczna wykrzywi to, co szybko się rusza.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Długość nuty i pogłos</h2>
+    <p>Czas naświetlania to długość nuty. Krótka nuta (1/2000 s) zamraża wszystko: kroplę, skok, szprychy. Długa nuta (1/15 s) „rozmazuje” każdy ruch w smugę. <b>Każde podwojenie czasu to jeden stopień światła więcej i dwa razy dłuższa smuga</b>, tak jak każda oktawa to podwojenie częstotliwości.</p>
+    <p>Migawka w a6300 to dwie kurtyny, jak dwa zamykające się kolejno pokrywy. Pierwsza odsłania matrycę, druga ją zasłania. Przy krótkich czasach druga rusza, zanim pierwsza dojedzie do końca, więc przez matrycę przesuwa się wąska szczelina. Migawka elektroniczna nie ma kurtyn: odczytuje matrycę wiersz po wierszu, z góry na dół, a to trwa. Dolne wiersze widzą świat chwilę później niż górne, jak echo, które dochodzi z opóźnieniem.</p>
+  </section>
+
+  <section class="widget" id="w1">
+    <h2>Pokręć: rowerzysta przy trzech czasach obok siebie</h2>
+    <div class="split">
+      <div class="view">
+        <div id="tRow"></div>
+        <p class="note" style="margin:0">Środkowy podgląd to Twój czas, boczne są o 3 stopnie krótsze i dłuższe (8 razy). Jasność jest wyrównana: w prawdziwym zdjęciu dłuższy czas oddajesz przysłoną albo ISO. Każdy podgląd to cały kadr a6300 zmniejszony do ok. <span id="vw">400</span> px, więc 1 px podglądu to ok. <span id="vk">15</span> px zdjęcia. Odczyty po prawej podają smugę przy 100% w Camera Raw.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Czas</span><input type="range" id="ts" min="0" max="12" step="1" value="4"><output></output></label>
+          <label class="ctrl"><span>Prędkość</span><input type="range" id="sp" min="0" max="80" step="1" value="20"><output></output></label>
+          <label class="ctrl"><span>Odległość</span><input type="range" id="di" min="2" max="25" step="0.5" value="6"><output></output></label>
+          <label class="ctrl"><span>Ogniskowa</span><input type="range" id="fl" min="16" max="200" step="1" value="28"><output></output></label>
+        </div>
+        <div class="presets" role="group" aria-label="Prędkość">
+          <span class="note">Jak:</span>
+          <button class="btn" data-v="5">pieszy</button><button class="btn" data-v="20">rower</button><button class="btn" data-v="50">auto 50 km/h</button>
+        </div>
+        <div class="presets" role="group" aria-label="Obiektywy Minolta">
+          <span class="note">Minolta:</span>
+          <button class="btn" data-f="28">28 mm</button><button class="btn" data-f="50">50 mm</button><button class="btn" data-f="135">135 mm</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="shake" checked> z ręki (drżenie, bez stabilizacji)</label>
+        <canvas id="ladder" class="plain" aria-label="Długość smugi dla kolejnych czasów"></canvas>
+        <div class="readout" id="rd"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="w2">
+    <h2>Rolling shutter: migawka elektroniczna obok mechanicznej</h2>
+    <div class="split">
+      <div class="view">
+        <div id="rsRow"></div>
+        <p class="note" style="margin:0">Po lewej śmigło, po prawej słupki ogrodzenia, które przesuwają się w kadrze (szybki obrót aparatu albo przejeżdżające auto). Każdy wiersz obrazu jest naświetlany bardzo krótko, ale wiersze startują po kolei z góry na dół. Ostatni wiersz rusza po czasie „odczytu”.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Śmigło</span><input type="range" id="rpm" min="0" max="3000" step="50" value="900"><output></output></label>
+          <label class="ctrl"><span>Ruch w kadrze</span><input type="range" id="pan" min="0" max="3" step="0.1" value="1"><output></output></label>
+          <label class="ctrl"><span>Odczyt el.</span><input type="range" id="ro" min="5" max="100" step="1" value="40"><output></output></label>
+        </div>
+        <p class="note" style="margin:0">Czasu odczytu matrycy Sony nie podaje. Pomiary dla a6300 w trybie cichym wskazują rząd kilkudziesięciu milisekund, więc 40 ms to rozsądny szacunek, a nie dane producenta. Kurtyny migawki mechanicznej przejeżdżają przez matrycę w kilka milisekund: synchronizacja z lampą do 1/160 s oznacza mniej niż ok. 6 ms.</p>
+        <div class="readout" id="rsRd"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="w3">
+    <h2>Kurtyny i lampa: błysk na 1. albo na 2. kurtynę</h2>
+    <div class="split">
+      <div class="view">
+        <canvas id="curt" class="plain" aria-label="Wykres ruchu kurtyn migawki w czasie"></canvas>
+        <div id="flRow"></div>
+        <p class="note" style="margin:0">Ciemna ulica, rowerzysta z lampką. Światło zastane rysuje smugę przez cały czas naświetlania, a błysk lampy zamraża postać w jednej chwili: na początku (1. kurtyna) albo na końcu (2. kurtyna). Przy czasie krótszym niż czas synchronizacji błysk trafia tylko w pas matrycy odsłonięty przez szczelinę.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Czas</span><input type="range" id="ft" min="0" max="12" step="1" value="10"><output></output></label>
+          <label class="ctrl"><span>Prędkość</span><input type="range" id="fsp" min="2" max="30" step="1" value="12"><output></output></label>
+        </div>
+        <div class="readout" id="flRd"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="box wide howto">
+    <h2 data-k="Jak to zrobić">Jak to zrobić</h2>
+    <div class="cols">
+      <div>
+        <h3>Sony a6300</h3>
+        <ul>
+          <li><b>Tryb S</b> na pokrętle: Ty wybierasz czas, aparat przysłonę. Z Minoltą na adapterze aparat przysłony nie zmieni, więc w praktyce używasz <b>M</b> z Auto ISO albo trybu A z <b>ISO AUTO Min. SS</b> (np. 1/250 s na ulicę, jak w Twoich notatkach).</li>
+          <li><b>Reguła z ręki</b>: czas krótszy niż 1 / (ogniskowa × 1,5). 28 mm → 1/50 s, 50 mm → 1/80 s, 135 mm → 1/200 s. Na 24 Mpx przy 100% bezpieczniej o stopień krócej. a6300 nie ma stabilizacji matrycy, a Minolty nie mają jej w obiektywie.</li>
+          <li><b>Silent Shooting</b> (cicha migawka) w menu ustawień aparatu włącza migawkę elektroniczną. Nic nie klika, ale szybki ruch i świetlówki/LED-y mogą dać krzywe linie i pasy. Do ruchu zostań przy mechanicznej.</li>
+          <li><b>e-Front Curtain Shutter</b> (elektroniczna pierwsza kurtyna) skraca opóźnienie i drgania. Sony zaleca wyłączać ją przy krótkich czasach z jasnymi obiektywami innych firm, bo bokeh może się przyciąć. Z Minoltą wide open przy 1/2000 s i krócej warto spróbować z OFF.</li>
+          <li><b>Lampa na 2. kurtynę</b>: Flash Mode → Rear Sync. Najkrótszy czas z błyskiem to 1/160 s.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Galaxy S23+ (Pro, Expert RAW)</h3>
+        <ul>
+          <li>W trybie <b>Pro</b> stuknij <b>S</b> (szybkość migawki) i wybierz czas. Telefon ma tylko migawkę elektroniczną, więc rolling shutter jest zawsze.</li>
+          <li>Obiektyw główny i tele mają stabilizację optyczną, więc z ręki utrzymasz zwykle 2–3 stopnie dłużej niż reguła. Stabilizacja nie zatrzyma jednak ruchu obiektu.</li>
+          <li>Zwykły tryb Zdjęcie i Expert RAW same skracają czas i składają klatki. Gdy chcesz smugi (woda, światła aut), przełącz na Pro albo na tryb długiego naświetlania.</li>
+        </ul>
+        <h3>W terenie</h3>
+        <ul>
+          <li>Zamrożenie: pieszy 1/250 s, rower 1/500 s, auto z boku 1/1000 s i krócej.</li>
+          <li>Smuga za obiektem: <a href="35-panning.html">lekcja 35, panning</a>. Rozmyty tłum i woda: <a href="36-duchy-dlugi-czas.html">lekcja 36, długi czas</a>. Lampa z długim czasem: <a href="39-lampa-dlugi-czas.html">lekcja 39</a>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Na Twoich zdjęciach: czas, ręka i ruch</h2>
+    <p class="note">Wczytaj 1–3 zdjęcia (JPG, ARW, DNG). Z EXIF odczytam czas i ogniskową, porównam z regułą z ręki i policzę smugę dla wybranego ruchu. a6300 z Minoltą nie zapisuje ogniskowej, więc wybierzesz ją pod miniaturą. Pliki nie opuszczają Twojego urządzenia.</p>
+    <div id="ysPick"></div>
+    <div class="split" style="margin-top:12px">
+      <div class="view"><div id="ysGrid"></div></div>
+      <div class="panel">
+        <div class="presets" role="group" aria-label="Ruch do policzenia">
+          <span class="note">Ruch:</span>
+          <button class="btn" data-yv="5">pieszy</button><button class="btn on" data-yv="20">rower</button><button class="btn" data-yv="50">auto</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Odległość</span><input type="range" id="ysD" min="2" max="25" step="0.5" value="5"><output></output></label>
+        </div>
+        <div id="ysBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Podwajanie i proporcja</h2>
+    <span class="op">op 1 · Podwajanie</span><span class="op">op 3 · Mnożenie</span>
+    <p><b>Podwajanie.</b> Kolejne czasy na pokrętle: 1/1000, 1/500, 1/250, 1/125… Każdy krok to dwa razy dłużej, czyli jeden stopień światła i dwa razy dłuższa smuga. Trzy kroki to 2 × 2 × 2 = 8 razy. To ta sama drabina co oktawy: 110, 220, 440, 880 Hz.</p>
+    <p><b>Mnożenie.</b> Smuga na matrycy to droga obiektu razy skala obrazu. Droga to prędkość razy czas. Skala to ogniskowa podzielona przez odległość: 50 mm z 5 m to 1 do 100. Rower 20 km/h (5,6 m/s) przez 1/250 s przejedzie 2,2 cm, a na matrycy zrobi z tego 0,22 mm, czyli ok. 57 pikseli a6300. Drżenie rąk działa podobnie, tylko zamiast drogi obiektu jest mały obrót aparatu: im dłuższa ogniskowa, tym bardziej ten obrót się powiększa. Stąd reguła „1 przez ogniskową”.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">smuga na matrycy [mm] = v [m/s] · t [s] · f [mm] / D [m]
+smuga w pikselach a6300 = smuga [mm] / 0,0039 mm
+
+przykład: 5,6 m/s · 1/250 s · 50 mm / 5 m = 0,224 mm ≈ 57 px
+
+reguła z ręki:  t ≤ 1 / (f · crop)       crop a6300 = 1,5
+w modelu drżenie to obrót ok. 0,03 rad/s (ok. 1,7°/s),
+co przy t = 1/(f·1,5) daje smugę ok. 0,02 mm ≈ 5 px
+
+rolling shutter: wiersz y startuje o (y / wysokość) · czas odczytu później</div>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł A, nić „Ilość światła” i „Ruch”</h2>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: czas to jedno z trzech pokręteł, każdy stopień to podwojenie.</li>
+      <li><a href="07-glebia-ostrosci.html">7. Głębia ostrości</a>: krótki czas często wymaga otwartej przysłony, a ta skraca strefę ostrości.</li>
+      <li><a href="35-panning.html">35. Panning</a>: ten sam rachunek smugi, tylko rozmywa się tło.</li>
+      <li><a href="36-duchy-dlugi-czas.html">36. Duchy w tłumie i długi czas</a> oraz <a href="38-ruch-aparatu.html">38. ICM</a>: smuga jako cel, a nie błąd.</li>
+      <li><a href="39-lampa-dlugi-czas.html">39. Lampa + długi czas</a>: błysk na 2. kurtynę w praktyce.</li>
+      <li><a href="40-gwiazdy.html">40. Gwiazdy</a>: reguła 500/NPF to ta sama myśl co reguła z ręki, tylko rusza się niebo.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>a6300 z Minoltą 50 mm, z ręki. Jaki najdłuższy czas daje reguła z ręki?</p>
+      <div class="opts"><button>1/50 s</button><button>ok. 1/80 s, bo 50 mm na APS-C działa jak 75 mm</button><button>1/15 s</button></div>
+      <p class="expl">1 / (50 × 1,5) = 1/75 s, najbliższy czas na pokrętle to 1/80 s. Przy oglądaniu w 100% na 24 Mpx bezpieczniej o stopień krócej, czyli 1/160 s.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Rower przy 1/250 s zostawia smugę 60 px. Ile zostawi przy 1/1000 s?</p>
+      <div class="opts"><button>15 px, bo to dwa stopnie, czyli 4 razy krócej</button><button>30 px</button><button>Zero, bo 1/1000 zawsze zamraża</button></div>
+      <p class="expl">1/250 → 1/500 → 1/1000 to dwa podwojenia. Czas 4 razy krótszy, smuga 4 razy krótsza: 60 / 4 = 15 px. Przy 100% wciąż ją zobaczysz.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Fotografujesz śmigło drona w trybie Silent Shooting i łopaty wychodzą wygięte jak bumerangi. Dlaczego?</p>
+      <div class="opts"><button>Za długi czas naświetlania</button><button>Drgania od kurtyn migawki</button><button>Migawka elektroniczna czyta wiersze po kolei, a śmigło zdąży się obrócić, zanim odczyt dojdzie do dołu</button></div>
+      <p class="expl">Każdy wiersz może mieć bardzo krótki czas, a i tak dolne wiersze widzą śmigło później niż górne. To rolling shutter. Migawka mechaniczna przejeżdża przez matrycę wielokrotnie szybciej, więc wygięcie jest dużo mniejsze.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(6);
+
+/* ================= stałe ================= */
+const SENSOR_W = 23.5, PIX = 23.5 / 6000;     // a6300: szerokość matrycy (mm), piksel (mm)
+const TIMES = [1/4000, 1/2000, 1/1000, 1/500, 1/250, 1/125, 1/60, 1/30, 1/15, 1/8, 1/4, 1/2, 1];
+const TLAB = ['1/4000', '1/2000', '1/1000', '1/500', '1/250', '1/125', '1/60', '1/30', '1/15', '1/8', '1/4', '1/2', '1'];
+const tLab = (t) => { const k = TIMES.findIndex((x) => Math.abs(Math.log2(x / t)) < 0.05); return k >= 0 ? TLAB[k] + ' s' : N.fmtTime(t); };
+const SHAKE_W = 0.03;   // obrót z ręki w rad/s (dobrany tak, by odtworzyć regułę 1/ogniskową)
+
+/* ================= rowerzysta (współrzędne w metrach, (0,0) = ziemia pod środkiem roweru, y w górę) ================= */
+const SEG = (ax, ay, bx, by, r, c) => ({ ax, ay, bx, by, r, c });
+const C_FRAME = [0.05, 0.05, 0.06], C_JACK = [0.42, 0.035, 0.03], C_LEG = [0.03, 0.05, 0.12], C_SKIN = [0.5, 0.28, 0.19], C_TYRE = [0.015, 0.015, 0.015];
+const PARTS = [
+  SEG(-0.52, 0.34, 0, 0.3, 0.025, C_FRAME), SEG(0, 0.3, -0.15, 0.92, 0.025, C_FRAME), SEG(-0.52, 0.34, -0.15, 0.92, 0.02, C_FRAME),
+  SEG(-0.15, 0.92, 0.4, 0.95, 0.025, C_FRAME), SEG(0, 0.3, 0.4, 0.95, 0.025, C_FRAME), SEG(0.4, 0.95, 0.52, 0.34, 0.025, C_FRAME),
+  SEG(0.4, 0.95, 0.38, 1.08, 0.02, C_FRAME), SEG(0.3, 1.08, 0.48, 1.08, 0.02, C_FRAME),
+  SEG(-0.1, 0.98, 0.07, 0.32, 0.06, C_LEG), SEG(-0.12, 1.0, 0.12, 1.48, 0.12, C_JACK), SEG(0.12, 1.42, 0.4, 1.08, 0.045, C_JACK),
+];
+function cyclistAt(x, y) {   // -> [r,g,b] albo null
+  if (x < -0.95 || x > 0.95 || y < 0 || y > 1.82) return null;
+  for (const wx of [-0.52, 0.52]) {   // koła: opona + szprychy
+    const dx = x - wx, dy = y - 0.34, r = Math.sqrt(dx * dx + dy * dy);
+    if (r > 0.3 && r < 0.345) return C_TYRE;
+    if (r <= 0.3 && r > 0.04) { const a = Math.atan2(dy, dx) * 16 / Math.PI; if (Math.abs(a - Math.round(a)) < 0.04 * 0.3 / r) return [0.3, 0.3, 0.32]; }
+    if (r <= 0.04) return C_FRAME;
+  }
+  const hx = x - 0.2, hy = y - 1.62; if (hx * hx + hy * hy < 0.11 * 0.11) return y > 1.66 ? [0.04, 0.03, 0.02] : C_SKIN;
+  for (const s of PARTS) {
+    const vx = s.bx - s.ax, vy = s.by - s.ay, t = N.clamp(((x - s.ax) * vx + (y - s.ay) * vy) / (vx * vx + vy * vy));
+    const ex = x - s.ax - t * vx, ey = y - s.ay - t * vy;
+    if (ex * ex + ey * ey < s.r * s.r) return s.c;
+  }
+  return null;
+}
+/* sprite: rowerzysta zrastrowany raz w skali ppm (px na metr), z limitem rozmiaru */
+const spriteCache = new Map();
+function sprite(ppm, lamp) {
+  const key = Math.round(ppm * 10) + (lamp ? 'L' : '');
+  if (spriteCache.has(key)) return spriteCache.get(key);
+  const s = Math.min(1, 900 / (1.9 * ppm)), sp = ppm * s, w = Math.ceil(1.9 * sp) + 2, h = Math.ceil(1.85 * sp) + 2;
+  const a = new Uint8Array(w * h), c = new Float32Array(w * h * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const mx = (x + 0.5) / sp - 0.95, my = (h - y - 0.5) / sp;
+    let col = cyclistAt(mx, my);
+    if (lamp) { const lx = mx - 0.5, ly = my - 0.98; if (lx * lx + ly * ly < 0.05 * 0.05) col = [60, 55, 40]; }
+    if (col) { const p = y * w + x; a[p] = 1; c[p * 3] = col[0]; c[p * 3 + 1] = col[1]; c[p * 3 + 2] = col[2]; }
+  }
+  const S = { w, h, a, c, s, ppm };
+  if (spriteCache.size > 24) spriteCache.clear();
+  spriteCache.set(key, S); return S;
+}
+
+/* ================= tło ulicy (płaszczyzna D + 10 m), cache ================= */
+const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+function streetBg(W, H, ppmS, ppmB, camH, dark) {
+  const d = new Float32Array(W * H * 3), gS = H / 2 + camH * ppmS, gB = H / 2 + camH * ppmB;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 3; let r, g, b, head = false;
+    if (y > gS) { const t = (y - gS) / Math.max(1, H - gS); r = 0.09 - 0.03 * t; g = 0.085 - 0.03 * t; b = 0.08 - 0.03 * t; if (((x / ppmS + 50) % 1.2) < 0.03) { r *= 0.6; g *= 0.6; b *= 0.6; } }
+    else if (y > gB) { r = 0.16; g = 0.15; b = 0.14; }
+    else {
+      const X = (x - W / 2) / ppmB + 37, Y = camH + (H / 2 - y) / ppmB, bi = Math.floor(X / 8), bx = X - bi * 8, hgt = 9 + 7 * hash(bi);
+      if (Y > hgt) { const t = N.clamp((Y - hgt) / 10); r = 0.35 + 0.2 * t; g = 0.5 + 0.15 * t; b = 0.75; }
+      else {
+        const tone = 0.15 + 0.35 * hash(bi + 0.37), warm = hash(bi + 0.71);
+        r = tone * (1 + 0.4 * warm); g = tone * (0.95 + 0.1 * warm); b = tone * (0.85 - 0.2 * warm);
+        const wx = (bx % 2.6), wy = ((Y - 0.6) % 3.1);
+        if (bx > 0.6 && bx < 7.4 && wx > 0.6 && wx < 1.9 && wy > 0.8 && wy < 2.4 && Y > 0.6) { const lit = hash(bi * 13 + Math.floor(bx / 2.6) * 7 + Math.floor(Y / 3.1)) > 0.6; r = lit ? 0.6 : 0.03; g = lit ? 0.45 : 0.05; b = lit ? 0.2 : 0.08; if (lit && dark) { head = true; r = 0.25; g = 0.17; b = 0.06; } }
+        if (bx < 0.25) { r *= 0.5; g *= 0.5; b *= 0.5; }
+      }
+      const lp = ((X + 3) % 12 + 12) % 12; if (lp < 0.14 && Y < 5) { r = 0.03; g = 0.03; b = 0.035; }   // latarnia
+      if (Math.abs(lp - 0.6) < 0.5 && Math.abs(Y - 5) < 0.15) { head = true; r = dark ? 9 : 0.9; g = dark ? 7 : 0.8; b = dark ? 3.5 : 0.6; }
+    }
+    if (dark && !head) { r *= 0.06; g *= 0.06; b *= 0.08; }
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
+  }
+  return d;
+}
+
+/* ================= render: rozmycie ruchu (próbki w czasie) ================= */
+// shake(τ): obrót aparatu w radianach (dwie składowe, dwa wolne sinusy jak drżenie dłoni)
+function shakeAngle(tau, ph) {
+  const a1 = SHAKE_W / (2 * Math.PI * 2) * 0.85, a2 = SHAKE_W / (2 * Math.PI * 5) * 0.55;
+  return [a1 * Math.sin(2 * Math.PI * 2 * tau + ph) + a2 * Math.sin(2 * Math.PI * 5 * tau + ph * 1.7),
+          0.6 * (a1 * Math.sin(2 * Math.PI * 2 * tau + ph + 1.3) + a2 * Math.sin(2 * Math.PI * 5 * tau + ph * 0.6 + 2))];
+}
+function renderMotion(o) {
+  // o: {W,H,t,v,D,f,shake,ph, bg (Float32), spr, objX0 (px na środku czasu), flash:null|{at:'start'|'end', Tc}}
+  const { W, H, t, bg, spr } = o, out = new Float32Array(W * H * 3);
+  const ppmS = W / (SENSOR_W * o.D / o.f), dx = o.v * t * ppmS;                    // droga obiektu w px podglądu
+  const shPx = (tau) => { if (!o.shake) return [0, 0]; const a = shakeAngle(tau, o.ph), k = o.f / SENSOR_W * W; return [a[0] * k, a[1] * k]; };
+  const s0 = shPx(0), s1 = shPx(t), shLen = Math.hypot(s1[0] - s0[0], s1[1] - s0[1]);
+  const K = Math.max(1, Math.min(o.maxK || 64, Math.ceil(Math.max(Math.abs(dx), shLen) * 1.3) + 1));
+  const gY = H / 2 + o.camH * ppmS, sx0 = o.objX0 - 0.95 * ppmS, sy0 = gY - spr.h / spr.s + 0;
+  const amb = o.ambient ?? 1, si = 1 / spr.s;
+  for (let k = 0; k < K; k++) {
+    const tau = K === 1 ? t / 2 : (k + 0.5) / K * t, [sx, sy] = shPx(tau), ox = sx0 + (tau / t - 0.5) * dx + sx, oy = sy0 + sy;
+    const bxs = Math.round(sx), bys = Math.round(sy);
+    for (let y = 0; y < H; y++) {
+      const by = N.clamp(y - bys, 0, H - 1), ly = Math.floor((y - oy) * spr.s);
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 3; let r, g, b;
+        const lx = Math.floor((x - ox) * spr.s);
+        if (ly >= 0 && ly < spr.h && lx >= 0 && lx < spr.w && spr.a[ly * spr.w + lx]) { const j = (ly * spr.w + lx) * 3; r = spr.c[j] * amb; g = spr.c[j + 1] * amb; b = spr.c[j + 2] * amb; }
+        else { const j = (by * W + N.clamp(x - bxs, 0, W - 1)) * 3; r = bg[j]; g = bg[j + 1]; b = bg[j + 2]; }
+        out[i] += r; out[i + 1] += g; out[i + 2] += b;
+      }
+    }
+  }
+  for (let i = 0; i < out.length; i++) out[i] /= K;
+  if (o.flash) {   // błysk: obiekt zamrożony w jednej chwili, tylko w wierszach odsłoniętych w tej chwili
+    const tf = o.flash.at === 'start' ? 0 : t, ox = sx0 + (tf / t - 0.5) * dx;
+    for (let y = 0; y < H; y++) {
+      if (!o.flash.rows(y / H)) continue;
+      const ly = Math.floor((y - sy0) * spr.s);
+      if (ly < 0 || ly >= spr.h) continue;
+      for (let x = 0; x < W; x++) {
+        const lx = Math.floor((x - ox) * spr.s);
+        if (lx < 0 || lx >= spr.w || !spr.a[ly * spr.w + lx]) continue;
+        const i = (y * W + x) * 3, j = (ly * spr.w + lx) * 3;
+        out[i] += Math.min(1.2, spr.c[j]) * 0.9; out[i + 1] += Math.min(1.2, spr.c[j + 1]) * 0.9; out[i + 2] += Math.min(1.2, spr.c[j + 2]) * 0.9;
+      }
+    }
+  }
+  return { out, dx, shLen, K };
+}
+function paintLin(cv, buf, W, H) {
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), id = ctx.createImageData(W, H), o = id.data;
+  for (let p = 0, i = 0, j = 0; p < W * H; p++, i += 3, j += 4) { o[j] = N.lin8(buf[i]); o[j + 1] = N.lin8(buf[i + 1]); o[j + 2] = N.lin8(buf[i + 2]); o[j + 3] = 255; }
+  ctx.putImageData(id, 0, 0);
+}
+
+/* ================= widget 1 ================= */
+const ts = N.$('#ts'), sp = N.$('#sp'), di = N.$('#di'), fl = N.$('#fl'), shake = N.$('#shake'), tRow = N.$('#tRow');
+let tI = 4, v = 20, D = 6, f = 28, raf = 0;
+const bgCache = new Map();
+function bgFor(W, H, D, f, dark) {
+  const key = [W, H, D, f, dark].join('|');
+  if (!bgCache.has(key)) { if (bgCache.size > 12) bgCache.clear(); bgCache.set(key, streetBg(W, H, W / (SENSOR_W * D / f), W / (SENSOR_W * (D + 10) / f), 1.1, dark)); }
+  return bgCache.get(key);
+}
+const blurPx = (vkmh, t, f, D) => vkmh / 3.6 * t * f / D / PIX;                  // smuga obiektu w px a6300
+const shakePx = (t, f) => SHAKE_W * t * f / PIX;                                  // smuga z drżenia w px a6300 (przybliżenie liniowe)
+const pxTxt = (p) => (p < 0.5 ? '&lt; 1 px' : N.fmt(p, p < 10 ? 1 : 0) + ' px');
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const W = Math.round(N.clamp((tRow.clientWidth || 900) / 3 * Math.min(1.5, window.devicePixelRatio || 1), 200, 440) / 2) * 2, H = Math.round(W * 2 / 3);
+    const bg = bgFor(W, H, D, f, false), ppmS = W / (SENSOR_W * D / f), spr = sprite(ppmS, false);
+    const panels = N.compareGrid(tRow, 3);
+    [tI - 3, tI, tI + 3].forEach((ti, k) => {
+      const P = panels[k], valid = ti >= 0 && ti < TIMES.length, t = valid ? TIMES[ti] : TIMES[tI] * Math.pow(2, ti - tI);
+      const r = renderMotion({ W, H, t, v: v / 3.6, D, f, shake: shake.checked, ph: 1.1 + k * 2.3, bg, spr, objX0: W / 2, camH: 1.1 });
+      paintLin(P.canvas, r.out, W, H);
+      P.canvas.dataset.fitvh = '0.42'; N.fit(P.canvas, 0.42);
+      P.fig.classList.toggle('mid', k === 1); P.fig.style.setProperty('--c', N.cmpColor(k));
+      const bp = blurPx(v, t, f, D), sh = shake.checked ? shakePx(t, f) : 0;
+      P.cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span><strong style="color:var(--ink)">${tLab(t)}</strong>${k === 1 ? ' (Twój czas)' : k === 0 ? ' (3 stopnie krócej)' : ' (3 stopnie dłużej)'} · rower ${pxTxt(bp)}${shake.checked ? ', ręka ' + pxTxt(sh) : ''}</span>`;
+      P.canvas.setAttribute('aria-label', `Rowerzysta przy czasie ${tLab(t)}`);
+    });
+    N.$('#vw').textContent = W; N.$('#vk').textContent = N.fmt(6000 / W, 0);
+    drawLadder(); readout();
+  });
+}
+function drawLadder() {
+  const cv = N.$('#ladder'), Wc = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 340, 260, 460)), Hc = Math.round(Wc * 0.62);
+  const ctx = N.chart(cv, Wc, Hc), muted = N.css('--muted'), line = N.css('--line'), acc = N.css('--accent'), warn = N.css('--warn'), okc = N.css('--ok');
+  const x0 = 34, x1 = Wc - 6, y0 = 8, y1 = Hc - 32, n = TIMES.length, bw = (x1 - x0) / n;
+  const Y = (px) => y1 - (Math.log10(Math.max(px, 0.1)) + 1) / 5 * (y1 - y0);   // 0,1 … 10 000 px
+  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = line; ctx.fillStyle = muted; ctx.lineWidth = 1;
+  [0.1, 1, 10, 100, 1000, 10000].forEach((p) => { ctx.beginPath(); ctx.moveTo(x0, Y(p)); ctx.lineTo(x1, Y(p)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(p >= 1000 ? p / 1000 + 'k' : String(p).replace('.', ','), x0 - 3, Y(p) + 3); });
+  ctx.strokeStyle = okc; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(x0, Y(2)); ctx.lineTo(x1, Y(2)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = okc; ctx.textAlign = 'left'; ctx.fillText('ok. 2 px: ostre przy 100%', x0 + 3, Y(2) - 3);
+  TIMES.forEach((t, k) => {
+    const bp = blurPx(v, t, f, D), sh = shake.checked ? shakePx(t, f) : 0, x = x0 + k * bw;
+    ctx.fillStyle = k === tI ? acc : muted; ctx.globalAlpha = k === tI ? 1 : 0.55;
+    ctx.fillRect(x + 2, Y(bp), bw * 0.42 - 1, y1 - Y(bp));
+    if (shake.checked) { ctx.fillStyle = warn; ctx.fillRect(x + 2 + bw * 0.42, Y(sh), bw * 0.42 - 1, y1 - Y(sh)); }
+    ctx.globalAlpha = 1;
+    if (k % 2 === 0 || k === tI) { ctx.fillStyle = k === tI ? acc : muted; ctx.textAlign = 'center'; ctx.save(); ctx.translate(x + bw / 2, y1 + 6); ctx.rotate(-0.6); ctx.textAlign = 'right'; ctx.fillText(TLAB[k], 0, 6); ctx.restore(); }
+  });
+  ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText(shake.checked ? 'smuga roweru (szary) i ręki (pomarańcz), px przy 100%' : 'smuga roweru, px przy 100%', x0, Hc - 2);
+}
+function readout() {
+  const t = TIMES[tI], bp = blurPx(v, t, f, D), sh = shake.checked ? shakePx(t, f) : 0, feq = f * 1.5;
+  const safe = 1 / feq, strict = 1 / (2 * feq), freeze = (v / 3.6) * f / D / PIX / 2;   // czas, przy którym smuga = 2 px
+  const stops = Math.log2(t / safe);
+  const L = [];
+  L.push(`<span>Rower przejeżdża: <b>${N.fmt(v / 3.6 * t * 100, v / 3.6 * t < 0.1 ? 1 : 0)} cm</b>, na matrycy <b>${pxTxt(bp)}</b></span>`);
+  if (shake.checked) L.push(`<span>Drżenie rąk: <b>${pxTxt(sh)}</b> (${N.fmt(f, 0)} mm, ekw. ${Math.round(feq)} mm)</span>`);
+  L.push(`<span>Reguła z ręki: <b>${N.fmtTime(safe)}</b>, przy 100% lepiej <b>${N.fmtTime(strict)}</b></span>`);
+  L.push(v > 0 ? `<span>Zamrożenie roweru (≤ 2 px): <b>${freeze > 0 ? N.fmtTime(1 / freeze) : '—'}</b> albo krócej</span>` : '<span>Obiekt stoi: liczy się tylko ręka.</span>');
+  L.push(stops > 0.2 ? `<span class="warn">Twój czas jest ${N.fmt(stops, 1)} stopnia dłuższy niż reguła: z ręki ryzykowne.</span>`
+    : `<span class="okc">Czas mieści się w regule z ręki${stops > -0.8 ? ' (na styk)' : ''}.</span>`);
+  N.$('#rd').innerHTML = L.join('');
+}
+N.bind(ts, (i) => TLAB[i] + ' s', (i) => { tI = i; render(); });
+N.bind(sp, (x) => x + ' km/h', (x) => { v = x; render(); });
+N.bind(di, (x) => N.fmt(x, 1) + ' m', (x) => { D = x; render(); });
+N.bind(fl, (x) => x + ' mm', (x) => { f = x; render(); });
+shake.addEventListener('change', render);
+N.$$('[data-v]').forEach((b) => (b.onclick = () => { sp.value = b.dataset.v; sp.dispatchEvent(new Event('input')); }));
+N.$$('[data-f]').forEach((b) => (b.onclick = () => { fl.value = b.dataset.f; fl.dispatchEvent(new Event('input')); }));
+
+/* ================= widget 2: rolling shutter ================= */
+const rpmS = N.$('#rpm'), panS = N.$('#pan'), roS = N.$('#ro'), rsRow = N.$('#rsRow');
+let rpm = 900, pan = 1, ro = 40, raf2 = 0;
+function renderRS(W, H, Tr) {
+  const out = new Float32Array(W * H * 3), cx = W * 0.27, cy = H * 0.5, R = Math.min(W * 0.24, H * 0.42), om = rpm / 60 * 2 * Math.PI, nb = 3;
+  for (let y = 0; y < H; y++) {
+    const tau = y / H * Tr, ang = om * tau, shift = pan * W * tau;
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 3; let r = 0.55 - 0.25 * y / H, g = 0.65 - 0.2 * y / H, b = 0.85 - 0.1 * y / H;
+      if (x < W * 0.54) {
+        const dx = x - cx, dy = y - cy, rr = Math.sqrt(dx * dx + dy * dy);
+        if (rr < R) {
+          let a = Math.atan2(dy, dx) - ang; const half = 0.11 + 0.1 * (1 - rr / R) * 0;
+          for (let k = 0; k < nb; k++) { let dA = a - k * 2 * Math.PI / nb; dA = Math.atan2(Math.sin(dA), Math.cos(dA)); if (Math.abs(dA) < half * (rr > R * 0.15 ? 1 : 3)) { r = 0.05; g = 0.05; b = 0.06; } }
+        }
+        if (rr < R * 0.08) { r = 0.4; g = 0.4; b = 0.42; }
+      } else {
+        const X = x + shift, sp = W * 0.07, m = ((X % sp) + sp) % sp;
+        if (m < W * 0.018) { r = 0.08; g = 0.06; b = 0.04; }
+        if (Math.abs(y - H * 0.3) < H * 0.012 || Math.abs(y - H * 0.7) < H * 0.012) { r = 0.1; g = 0.08; b = 0.05; }
+        if (y > H * 0.85) { r = 0.12; g = 0.2; b = 0.05; }
+      }
+      out[i] = r; out[i + 1] = g; out[i + 2] = b;
+    }
+  }
+  return out;
+}
+function renderRSAll() {
+  cancelAnimationFrame(raf2);
+  raf2 = requestAnimationFrame(() => {
+    const W = Math.round(N.clamp((rsRow.clientWidth || 900) / 3 * Math.min(1.5, window.devicePixelRatio || 1), 200, 480) / 2) * 2, H = Math.round(W * 0.62);
+    const P = N.compareGrid(rsRow, 3), modes = [[ro / 1000, 'Elektroniczna (cicha)', `odczyt ${ro} ms`], [0.005, 'Mechaniczna', 'kurtyny ok. 5 ms'], [0, 'Idealna globalna', 'wszystkie wiersze naraz']];
+    modes.forEach(([Tr, name, sub], k) => {
+      paintLin(P[k].canvas, renderRS(W, H, Tr), W, H);
+      P[k].canvas.dataset.fitvh = '0.4'; N.fit(P[k].canvas, 0.4);
+      P[k].fig.style.setProperty('--c', N.cmpColor(k));
+      P[k].cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span><strong style="color:var(--ink)">${name}</strong>: ${sub}</span>`;
+      P[k].canvas.setAttribute('aria-label', 'Śmigło i słupki: ' + name);
+    });
+    const turnsE = rpm / 60 * ro / 1000, turnsM = rpm / 60 * 0.005, skewE = pan * ro / 1000, skewM = pan * 0.005;
+    N.$('#rsRd').innerHTML = `<span>W czasie odczytu śmigło obraca się o <b>${N.fmt(turnsE * 360, 0)}°</b> (elektroniczna) i o <b>${N.fmt(turnsM * 360, 0)}°</b> (mechaniczna).</span>` +
+      `<span>Słupki przesuwają się między górą a dołem kadru o <b>${N.fmt(skewE * 100, 0)}%</b> szerokości kadru, przy mechanicznej o ${N.fmt(skewM * 100, 1)}%.</span>` +
+      `<span>Wentylator ma ok. 1000–1500 obr./min, śmigło drona kilka tysięcy. Przy ${rpm} obr./min elektroniczna widzi ${turnsE > 0.3 ? 'zupełnie inne śmigło niż w rzeczywistości' : turnsE > 0.08 ? 'mocno wygięte łopaty' : 'prawie prawdziwy kształt'}.</span>`;
+  });
+}
+N.bind(rpmS, (x) => x + ' obr./min', (x) => { rpm = x; renderRSAll(); });
+N.bind(panS, (x) => N.fmt(x, 1) + ' kadru/s', (x) => { pan = x; renderRSAll(); });
+N.bind(roS, (x) => x + ' ms', (x) => { ro = x; renderRSAll(); });
+
+/* ================= widget 3: kurtyny i lampa ================= */
+const ftS = N.$('#ft'), fspS = N.$('#fsp'), flRow = N.$('#flRow'), TC = 0.0055, SYNC = 1 / 160;
+let ftI = 10, fsp = 12, raf3 = 0;
+function drawCurtains(t) {
+  const cv = N.$('#curt'), Wc = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 600, 300, 900)), Hc = 150;
+  const ctx = N.chart(cv, Wc, Hc), muted = N.css('--muted'), line = N.css('--line'), ok = N.css('--ok'), c1 = N.cmpColor(0), c2 = N.cmpColor(1);
+  const x0 = 70, x1 = Wc - 10, y0 = 16, y1 = Hc - 26, T = (t + TC) * 1.08, X = (s) => x0 + s / T * (x1 - x0), Y = (u) => y0 + u * (y1 - y0);
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.fillStyle = ok; ctx.globalAlpha = 0.22;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(TC), Y(1)); ctx.lineTo(X(t + TC), Y(1)); ctx.lineTo(X(t), Y(0)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = N.css('--ink'); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(TC), Y(1)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(t), Y(0)); ctx.lineTo(X(t + TC), Y(1)); ctx.stroke();
+  ctx.fillStyle = muted; ctx.textAlign = 'right';
+  ctx.fillText('góra kadru', x0 - 6, Y(0) + 4); ctx.fillText('dół kadru', x0 - 6, Y(1) + 4);
+  ctx.textAlign = 'left'; ctx.fillText('1. kurtyna odsłania', X(TC) + 4, Y(0.85));
+  ctx.fillText('2. kurtyna zasłania', Math.min(X(t) + 4, x1 - 110), Y(0.15));
+  // błyski
+  [[TC, c1, '1.'], [t, c2, '2.']].forEach(([tf, c, lab]) => {
+    ctx.strokeStyle = c; ctx.lineWidth = 2.5; ctx.setLineDash([5, 3]); ctx.beginPath(); ctx.moveTo(X(tf), y0 - 4); ctx.lineTo(X(tf), y1 + 4); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = c; ctx.textAlign = 'center'; ctx.fillText('błysk ' + lab, X(tf), y1 + 16);
+  });
+  ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y1 + 4); ctx.lineTo(x1, y1 + 4); ctx.stroke();
+  ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.fillText('czas → ' + (T >= 0.1 ? N.fmt(T, 2) + ' s' : N.fmt(T * 1000, 1) + ' ms'), x1, Hc - 2);
+}
+function renderFlash() {
+  cancelAnimationFrame(raf3);
+  raf3 = requestAnimationFrame(() => {
+    const t = TIMES[ftI];
+    drawCurtains(t);
+    const W = Math.round(N.clamp((flRow.clientWidth || 900) / 2 * Math.min(1.5, window.devicePixelRatio || 1), 220, 520) / 2) * 2, H = Math.round(W * 0.56);
+    const Df = 5, ff = 28, bg = bgFor(W, H, Df, ff, true), ppmS = W / (SENSOR_W * Df / ff), spr = sprite(ppmS, true);
+    const amb = Math.min(1, t / 0.25) * 0.12;   // otoczenie: dłuższy czas = jaśniej
+    const bgA = new Float32Array(bg.length); for (let i = 0; i < bg.length; i++) bgA[i] = bg[i] * Math.min(1.5, t / 0.25);
+    const P = N.compareGrid(flRow, 2), vms = fsp / 3.6, dxPx = vms * t * ppmS;
+    [['start', '1. kurtyna'], ['end', '2. kurtyna (Rear Sync)']].forEach(([at, name], k) => {
+      const lo = at === 'start' ? (TC - t) / TC : 0, hi = at === 'start' ? 1 : t / TC;
+      const r = renderMotion({ W, H, t, v: vms, D: Df, f: ff, shake: false, bg: bgA, spr, objX0: W / 2, camH: 1.1, ambient: amb, maxK: 80,
+        flash: { at, rows: (u) => u >= lo && u <= hi } });
+      paintLin(P[k].canvas, r.out, W, H);
+      P[k].canvas.dataset.fitvh = '0.38'; N.fit(P[k].canvas, 0.38);
+      P[k].fig.style.setProperty('--c', N.cmpColor(k));
+      P[k].cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span><strong style="color:var(--ink)">Błysk na ${name}</strong>: ${at === 'start' ? 'postać na początku ruchu, smuga lampki przed nią' : 'smuga lampki za postacią, ostra postać na końcu ruchu'}</span>`;
+    });
+    const short = t < SYNC;
+    N.$('#flRd').innerHTML = `<span>Czas: <b>${TLAB[ftI]} s</b>, rower przejeżdża ${N.fmt(vms * t, vms * t < 1 ? 2 : 1)} m (${Math.round(dxPx)} px podglądu).</span>` +
+      (short ? `<span class="warn">Czas krótszy niż 1/160 s: kurtyny nie odsłaniają całej matrycy naraz, więc błysk oświetla tylko pas. a6300 w zwykłym trybie nie pozwoli Ci tego ustawić, chyba że lampa ma tryb HSS.</span>`
+        : `<span>Matryca jest w całości odsłonięta przez ${N.fmt((t - TC) * 1000 >= 1000 ? (t - TC) : (t - TC) * 1000, (t - TC) >= 1 ? 2 : 1)} ${t - TC >= 1 ? 's' : 'ms'}. Błysk trwa ułamek milisekundy, więc zamraża ruch niezależnie od czasu.</span>`) +
+      `<span>Rear Sync wygląda naturalnie: smuga ciągnie się za tym, co jedzie. Więcej w <a href="39-lampa-dlugi-czas.html">lekcji 39</a>.</span>`;
+  });
+}
+N.bind(ftS, (i) => TLAB[i] + ' s', (i) => { ftI = i; renderFlash(); });
+N.bind(fspS, (x) => x + ' km/h', (x) => { fsp = x; renderFlash(); });
+
+/* ================= Na Twoich zdjęciach ================= */
+const ysGrid = N.$('#ysGrid'), ysD = N.$('#ysD');
+let ysList = [], ysV = 20, ysDist = 5;
+const OBJ = { 5: 'pieszy (5 km/h)', 20: 'rower (20 km/h)', 50: 'auto (50 km/h)' };
+function eff(im) {
+  const m = im.meta || { make: 'Sony', model: 'ILCE-6300', t: 1 / 125, iso: 400 }, u = im._u || (im._u = {});
+  const phone = m.focal && m.focal35 && m.focal35 / m.focal > 3;
+  const feq = m.focal35 || (m.focal ? m.focal * 1.5 : u.feq || null);
+  return { m, u, demo: !im.meta, phone, feq, t: m.t || null, wpx: m.w && m.w > 1000 ? m.w : 6000, a6300: /6300/.test(m.model || '') || !im.meta };
+}
+function ysLines(im) {
+  const e = eff(im), L2 = [];
+  if (e.demo) L2.push('Scena nie ma EXIF, więc to przykład: a6300 z Minoltą, 1/125 s. Wybierz ogniskową pod miniaturą albo wczytaj swoje zdjęcie.');
+  if (!e.t) return ['W pliku nie ma czasu naświetlania w EXIF (eksport bez metadanych albo zrzut ekranu).'];
+  if (!e.feq) { L2.push(`Czas: <b>${N.fmtTime(e.t)}</b>. Ogniskowej EXIF nie zna (Minolta na adapterze). Wybierz ją pod miniaturą, a policzę resztę.`); return L2; }
+  const safe = 1 / e.feq, stops = Math.log2(e.t * e.feq), oisBonus = e.phone ? 2 : 0;
+  L2.push(`Czas <b>${N.fmtTime(e.t)}</b>, ogniskowa ekw. <b>${Math.round(e.feq)} mm</b>. Reguła z ręki: ${N.fmtTime(safe)}${e.phone ? ', a ze stabilizacją telefonu ok. 2 stopnie dłużej' : ''}.`);
+  const sh = SHAKE_W * e.t * e.feq / 36 * e.wpx;   // smuga z drżenia w px tego pliku (kadr pełnej klatki 36 mm)
+  if (stops - oisBonus > 0.3) L2.push(`Czas jest o ${N.fmt(stops - oisBonus, 1)} stopnia dłuższy niż bezpieczny. Drżenie mogło dać ok. ${N.fmt(sh / Math.pow(2, oisBonus), 0)} px smugi przy 100%. Jeśli zdjęcie wygląda miękko w całości, to najpewniej ręka.`);
+  else L2.push(`Z ręki w porządku${stops - oisBonus > -1 ? ', ale na styk: przy 100% możesz zobaczyć lekkie zmiękczenie' : ''} (zapas ${N.fmt(-(stops - oisBonus), 1)} stopnia).`);
+  const frac = ysV / 3.6 * e.t * e.feq / (36 * ysDist), mpx = frac * e.wpx;
+  L2.push(`${OBJ[ysV]} ${N.fmt(ysDist, 1)} m od Ciebie, jadący w poprzek kadru: smuga ok. <b>${N.fmt(mpx, mpx < 10 ? 1 : 0)} px</b> (${N.fmt(frac * 100, 1)}% szerokości kadru). ${mpx < 2 ? 'Zamrożony.' : mpx < 8 ? 'Lekko miękki przy 100%, na ekranie ostry.' : mpx < 40 ? 'Widoczne poruszenie.' : 'Wyraźna smuga: to już efekt, jak w panningu czy długim czasie.'}`);
+  if (e.t >= 1 / 30) L2.push(`Przy ${N.fmtTime(e.t)} ruch zamienia się w smugi. Jeśli to zamierzone, zajrzyj do lekcji <a href="35-panning.html">35</a> i <a href="36-duchy-dlugi-czas.html">36</a>.`);
+  return L2;
+}
+function drawYs() {
+  if (!ysList.length) return;
+  const n = ysList.length, P = N.compareGrid(ysGrid, n, { extra: (fig) => { const d = document.createElement('div'); d.className = 'ysIn'; fig.appendChild(d); } });
+  ysList.forEach((im, k) => {
+    const e = eff(im), box = P[k].fig.querySelector('.ysIn');
+    P[k].fig.style.setProperty('--c', N.cmpColor(k));
+    N.show(P[k].canvas, im); P[k].canvas.dataset.fitvh = n > 1 ? '0.34' : '0.46'; N.fit(P[k].canvas, +P[k].canvas.dataset.fitvh);
+    P[k].cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span></span>`; P[k].cap.lastChild.textContent = im.isScene ? 'Przykładowa scena' : im.name;
+    const need = !(im.meta && (im.meta.focal35 || im.meta.focal));
+    box.innerHTML = need ? '<span>Ogniskowa:</span>' + [28, 50, 135].map((x) => `<button type="button" class="btn${e.u.feq === x * 1.5 ? ' on' : ''}" data-yf="${x}">${x} mm</button>`).join('') : '';
+    box.onclick = (ev) => { const b = ev.target.closest && ev.target.closest('button'); if (!b || !b.dataset.yf) return; e.u.feq = +b.dataset.yf * 1.5; drawYs(); };
+  });
+  N.yourPhoto(N.$('#ysBox'), ysList, ysLines);
+  const own = ysList.filter((im) => !im.isScene && eff(im).t && eff(im).feq);
+  if (own.length > 1) {
+    const worst = own.reduce((a, b) => (eff(b).t * eff(b).feq > eff(a).t * eff(a).feq ? b : a));
+    N.$('#ysBox').insertAdjacentHTML('beforeend', `<p class="note">Najbardziej narażone na poruszenie z ręki jest zdjęcie ${N.cmpLetter(ysList.indexOf(worst))}: iloczyn czasu i ogniskowej jest tam największy. Porównaj je w Camera Raw przy 100%: smuga z ręki ma jeden kierunek na całym kadrze, smuga obiektu tylko na nim.</p>`);
+  }
+}
+N.multiPicker(N.$('#ysPick'), (list) => { ysList = list; drawYs(); }, { max: 3 });
+N.$$('[data-yv]').forEach((b) => (b.onclick = () => { ysV = +b.dataset.yv; N.$$('[data-yv]').forEach((x) => x.classList.toggle('on', x === b)); drawYs(); }));
+N.bind(ysD, (x) => N.fmt(x, 1) + ' m', (x) => { ysDist = x; drawYs(); });
+
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { render(); renderFlash(); }); } catch (e) {}
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); renderRSAll(); renderFlash(); drawYs(); }, 150); });
+render(); renderRSAll(); renderFlash();
+</script>
+</body>
+</html>

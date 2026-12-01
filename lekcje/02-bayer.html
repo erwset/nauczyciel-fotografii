@@ -195,6 +195,18 @@ próbkowanie: R i B co 2 px → najdrobniejszy zapisany okres = 4 px
 <script>
 N.initLesson(2);
 
+// statystyki do opisu liczone na pomniejszonej kopii (szybciej, wynik praktycznie ten sam)
+function shrinkIm(im, tw = 480) {
+  if (im.w <= tw) return im;
+  const th = Math.max(1, Math.round(im.h * tw / im.w)), o = N.makeImage(tw, th), sx = im.w / tw, sy = im.h / th;
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+    const X = Math.min(im.w - 1, Math.floor((x + 0.5) * sx)), Y = Math.min(im.h - 1, Math.floor((y + 0.5) * sy)), i = (Y * im.w + X) * 3, j = (y * tw + x) * 3;
+    o.d[j] = im.d[i]; o.d[j + 1] = im.d[i + 1]; o.d[j + 2] = im.d[i + 2]; o.m[y * tw + x] = im.m[Y * im.w + X];
+  }
+  return o;
+}
+const prepStats = (list) => list.forEach((im) => { if (!im._stats) im._stats = N.photoStats(shrinkIm(im)); });
+
 /* ================= rdzeń: mozaika i demozaikowanie (układ RGGB) ================= */
 // który kolor ma filtr nad pikselem (x, y): 0 = R, 1 = G, 2 = B
 const cfa = (x, y) => ((y & 1) === 0 ? ((x & 1) === 0 ? 0 : 1) : ((x & 1) === 0 ? 1 : 2));
@@ -412,6 +424,7 @@ function draw() {
     const f = 0.03 + (FMAX - 0.03) * mx / (W / 2), per = 1 / f;
     txt += `<span>Okres pasków tutaj: <b>${N.fmt(per, 1)} px</b>. ${per < 2 ? 'Za gęste nawet dla zieleni: każda metoda tworzy fałszywy wzór.' : per < 4 ? 'Za gęste dla R i B (próbka co 2 px, czyli zapis od 4 px w górę): stąd mora i kolor.' : 'Dość szerokie, by R i B je zapisały: metody się zgadzają.'}</span>`;
   }
+  if (SRC === 'chart' && my >= H / 2 && mx < W / 2) txt += '<span>Kolorowe krawędzie: dwuliniowe robi obwódki, a sprytne bywa tu gorsze na styku dwóch czystych kolorów, bo zakłada, że kolor zmienia się wolniej niż jasność.</span>';
   if (AA > 0) txt += `<span>Filtr AA rozmywa o ±${N.fmt(AA, 2)} px: mniej fałszywego koloru, ale i mniej ostrości.</span>`;
   N.$('#miniTxt').innerHTML = txt;
 }
@@ -456,7 +469,7 @@ N.$$('#srcBtns [data-src]').forEach((b) => (b.onclick = () => {
 N.$$('[data-go]').forEach((b) => (b.onclick = () => {
   if (SRC !== 'chart') N.$('#srcBtns [data-src="chart"]').click();
   const g = b.dataset.go;
-  if (g === 'moire') { cx = 80; cy = 36; } else if (g === 'edge') { cx = 64; cy = 96; } else { cx = 0.75 * W + 26; cy = 0.25 * H + 14; }
+  if (g === 'moire') { cx = 80; cy = 36; } else if (g === 'edge') { cx = 38; cy = 104; } else { cx = 0.75 * W + 26; cy = 0.25 * H + 14; }
   render();
 }));
 N.bind('#fmax', (v) => 'okres ' + N.fmt(1 / v, 1) + ' px', (v) => { FMAX = v; render(); });
@@ -470,14 +483,12 @@ let ysList = [], ysMode = 'auto', yx = 0.5, yy = 0.5, ycs = 28, ysRaf = 0;
 const info = new WeakMap();
 // miejsce z najdrobniejszym wzorem: największa energia różnic sąsiednich pikseli w blokach 24×24
 function findDetail(im) {
-  const w = im.w, h = im.h, d = im.d, B = 24;
+  const w = im.w, h = im.h, d = im.d, B = 24, L = new Float32Array(w * h);
+  for (let p = 0; p < w * h; p++) L[p] = Math.sqrt(Math.max(0, d[p * 3] + d[p * 3 + 1] + d[p * 3 + 2]));   // jasność „dla oka” (pierwiastek)
   let best = { e: -1, x: w / 2, y: h / 2 };
   for (let by = B; by + B < h; by += B / 2) for (let bx = B; bx + B < w; bx += B / 2) {
     let e = 0;
-    for (let y = by; y < by + B; y += 1) for (let x = bx; x < bx + B; x += 1) {
-      const i = (y * w + x) * 3, l = d[i] + d[i + 1] + d[i + 2], r = d[i + 3] + d[i + 4] + d[i + 5], b2 = d[i + w * 3] + d[i + w * 3 + 1] + d[i + w * 3 + 2];
-      e += Math.abs(Math.sqrt(Math.max(0, l)) - Math.sqrt(Math.max(0, r))) + Math.abs(Math.sqrt(Math.max(0, l)) - Math.sqrt(Math.max(0, b2)));
-    }
+    for (let y = by; y < by + B; y++) for (let x = bx; x < bx + B; x++) { const p = y * w + x; e += Math.abs(L[p] - L[p + 1]) + Math.abs(L[p] - L[p + w]); }
     if (e > best.e) best = { e, x: bx + B / 2, y: by + B / 2 };
   }
   return best;
@@ -552,7 +563,8 @@ function yourLines(im, st, m) {
   L.push(`Gdyby ta scena padła na matrycę z filtrem Bayera, wyraźny fałszywy kolor pojawiłby się w <b>${fp(mt.nn.fc)}</b> pikseli przy najbliższym sąsiedzie, <b>${fp(mt.bil.fc)}</b> przy dwuliniowym i <b>${fp(mt.smart.fc)}</b> przy sprytnym. Średni błąd: ${N.fmt(mt.nn.err, 1)} → ${N.fmt(mt.bil.err, 1)} → ${N.fmt(mt.smart.err, 1)}.`);
   const gain = mt.bil.fc > 0 ? 1 - mt.smart.fc / mt.bil.fc : 0;
   if (mt.bil.fc < 0.004) L.push('Mało drobnego, kontrastowego wzoru: każda metoda poradzi sobie dobrze. Różnice zobaczysz dopiero przy 100% w Camera Raw na krawędziach.');
-  else L.push(`Sprytna metoda usuwa tu ok. ${Math.round(gain * 100)}% fałszywego koloru dwuliniowej. Najtrudniejsze miejsce leży w ok. ${Math.round(A.det.x / im.w * 100)}% szerokości i ${Math.round(A.det.y / im.h * 100)}% wysokości kadru.`);
+  else if (gain > 0.05) L.push(`Sprytna metoda usuwa tu ok. ${Math.round(gain * 100)}% fałszywego koloru dwuliniowej. Najtrudniejsze miejsce leży w ok. ${Math.round(A.det.x / im.w * 100)}% szerokości i ${Math.round(A.det.y / im.h * 100)}% wysokości kadru.`);
+  else L.push(`Tu sprytna metoda nie wygrywa z dwuliniową. Tak bywa, gdy w zdjęciu dużo jest ostrych przejść między dwoma czystymi kolorami (czerwień przy zieleni) albo kolorowego szumu: zgadywanie „przez zieleń” zakłada, że kolor zmienia się wolniej niż jasność, a tu to nie działa. Dlatego Camera Raw używa jeszcze sprytniejszych metod.`);
   if (m && m.kind === 'ARW') L.push('ARW z a6300: mozaika z 24 Mpix czeka w pliku, a demozaikowanie zrobi Camera Raw przy otwarciu. Jeśli w powiększeniu 100% zobaczysz tęcze, spróbuj Enhance → Raw Details. Podgląd 1616×1080, który tu widzisz, aparat już zdemozaikował sam.');
   else if (m && m.kind === 'DNG') L.push('DNG z telefonu: jeśli w Camera Raw opcja Enhance → Raw Details jest nieaktywna, plik nie ma już mozaiki (telefon złożył i zdemozaikował go sam, tak bywa przy Expert RAW).');
   else if (m && /samsung/i.test(m.make || '')) L.push('JPG z S23+: demozaikowanie, odszumianie i ostrzenie zrobił telefon. Tego kroku nie cofniesz, więc mora albo „akwarelowy” drobny detal zostaną w pliku.');
@@ -561,7 +573,7 @@ function yourLines(im, st, m) {
 }
 function drawYours() {
   const el = N.$('#yours');
-  N.yourPhoto(el, ysList, yourLines);
+  prepStats(ysList); N.yourPhoto(el, ysList, yourLines);
   el.classList.toggle('wide', ysList.filter((im) => !im.isScene).length > 1);
 }
 N.multiPicker(N.$('#ysPick'), (list) => { ysList = list; renderYs(); }, { max: 3 });

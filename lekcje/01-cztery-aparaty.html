@@ -200,6 +200,18 @@ szum po uśrednieniu n równych klatek = szum jednej klatki / √n
 <script>
 N.initLesson(1);
 
+// statystyki do opisu liczone na pomniejszonej kopii (szybciej, wynik praktycznie ten sam)
+function shrinkIm(im, tw = 480) {
+  if (im.w <= tw) return im;
+  const th = Math.max(1, Math.round(im.h * tw / im.w)), o = N.makeImage(tw, th), sx = im.w / tw, sy = im.h / th;
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+    const X = Math.min(im.w - 1, Math.floor((x + 0.5) * sx)), Y = Math.min(im.h - 1, Math.floor((y + 0.5) * sy)), i = (Y * im.w + X) * 3, j = (y * tw + x) * 3;
+    o.d[j] = im.d[i]; o.d[j + 1] = im.d[i + 1]; o.d[j + 2] = im.d[i + 2]; o.m[y * tw + x] = im.m[Y * im.w + X];
+  }
+  return o;
+}
+const prepStats = (list) => list.forEach((im) => { if (!im._stats) im._stats = N.photoStats(shrinkIm(im)); });
+
 /* ================= model czasu: co robi każdy aparat w chwili t (0..1) ================= */
 const CAMS = [
   { k: 'film', name: 'Lustrzanka analogowa', sub: 'lustro, pryzmat, film 35 mm', col: '--t1' },
@@ -645,9 +657,9 @@ N.multiPicker(N.$('#ysPick'), (list) => {
   ysList = list;
   renderYs();
   const el = N.$('#yours');
-  N.yourPhoto(el, list, yourLines);
+  prepStats(list); N.yourPhoto(el, list, yourLines);
   el.classList.toggle('wide', list.filter((im) => !im.isScene).length > 1);
-}, { max: 3, maxW: Math.max(N.defaultW(), 1400) });
+}, { max: 3 });
 
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
 new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

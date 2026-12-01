@@ -178,10 +178,10 @@
       <summary>Pokaż wzór</summary>
       <div class="formula">liniowe = zdejmij krzywą sRGB (P3 ma tę samą krzywą)
 
-liniowe sRGB = M · liniowe P3, gdzie (P3 → XYZ → sRGB w jednym):
-R = 1,2249·R₃ − 0,2247·G₃ + 0,0000·B₃
-G = −0,0420·R₃ + 1,0419·G₃ + 0,0000·B₃
-B = −0,0197·R₃ − 0,0786·G₃ + 1,0979·B₃
+liniowe sRGB = M · liniowe P3, gdzie (P3 → XYZ → sRGB w jednym, w zaokrągleniu):
+R =  1,225·R₃ − 0,225·G₃
+G = −0,042·R₃ + 1,042·G₃
+B = −0,020·R₃ − 0,079·G₃ + 1,098·B₃
 
 Relative Colorimetric:  każdy kanał przytnij do 0..1
 Perceptual (w widgecie): d = jak daleko do krawędzi (1 = na krawędzi),
@@ -350,7 +350,7 @@ function render() {
     const e = [enc[p * 3], enc[p * 3 + 1], enc[p * 3 + 2]], v = variants(e, 'p3', knee); V[p] = v;
     if (v.d > 1.001) out++;
     if (p % 3 === 0) {
-      const t = labOfLin(v.truthLin.map((x) => Math.max(0, x))), tl = labOfP3(e);
+      const tl = labOfP3(e);
       const a = dE(labOfSrgb(v.assign), tl), r = dE(labOfSrgb(v.rel), tl), q = dE(labOfSrgb(v.per), tl);
       sA += a; sR += r; sP += q; mxA = Math.max(mxA, a); mxR = Math.max(mxR, r); cnt++;
     }

@@ -302,7 +302,13 @@ function hfRms(rgb, w, h, x0, y0, cw, ch) {
   for (let y = y0; y < y0 + ch; y++) for (let x = x0; x < x0 + cw; x++) { const d = (Y[y * w + x] - b[y * w + x]) * 255; s += d * d; c++; }
   return Math.sqrt(s / Math.max(1, c));
 }
-function rmsDiff(a, b) { let s = 0; for (let i = 0; i < a.length; i++) { const d = (N.clamp(a[i]) - N.clamp(b[i])) * 255; s += d * d; } return Math.sqrt(s / a.length); }
+// detal: ile drobnych szczegółów czystej wersji jest w wyniku (rzut wysokich częstotliwości na czyste; szum się nie liczy)
+function detailKept(out, ref, w, h, r) {
+  const hp = (rgb) => { const n = w * h, Y = new Float32Array(n); for (let p = 0, i = 0; p < n; p++, i += 3) Y[p] = 0.299 * rgb[i] + 0.587 * rgb[i + 1] + 0.114 * rgb[i + 2]; const b = blur1(Y, w, h, 2); for (let p = 0; p < n; p++) Y[p] -= b[p]; return Y; };
+  const a = hp(out), b = hp(ref); let num = 0, den = 0;
+  for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { const p = y * w + x; num += a[p] * b[p]; den += b[p] * b[p]; }
+  return den > 0 ? num / den : 0;
+}
 
 /* rysowanie */
 function putRGB(cv, w, h, rgb8, rect) {
@@ -342,7 +348,10 @@ const scene = (() => {
   return im;
 })();
 const CROP = { x: Math.round(SW * 0.03), y: Math.round(SH * 0.5), w: Math.round(SW * 0.25), h: Math.round(SW * 0.25 * 0.66) };
-const SKY = { x: Math.round(SW * 0.03), y: Math.round(SH * 0.05), w: Math.round(SW * 0.25), h: Math.round(SH * 0.18) };
+// gładkie pola do pomiaru szumu: wnętrze szarej i czarnej karty; detal: napis na tabliczce
+const CARDS = [{ x: Math.round(SW * 0.665), y: Math.round(SH * 0.82), w: Math.round(SW * 0.045), h: Math.round(SH * 0.08) }, { x: Math.round(SW * 0.735), y: Math.round(SH * 0.82), w: Math.round(SW * 0.045), h: Math.round(SH * 0.08) }];
+const SIGN = { x: Math.round(SW * 0.08), y: Math.round(SH * 0.615), w: Math.round(SW * 0.1), h: Math.round(SH * 0.09) };
+const cardNoise = (out) => CARDS.reduce((a, r) => a + hfRms(out, SW, SH, r.x, r.y, r.w, r.h), 0) / CARDS.length;
 const fieldS = noiseField(SW * SH * 3, 777);
 
 /* ================= widget: trzy kolejności ================= */
@@ -372,17 +381,16 @@ function render() {
     if (rk !== refKey) { cleanRef = runChain(encode(scene.d), w, h, 'sc', S); refKey = rk; }
     const res = cols.map((c) => {
       const out = runChain(noisy, w, h, c.order, S);
-      return { c, out, noise: hfRms(out, w, h, SKY.x, SKY.y, SKY.w, SKY.h), err: rmsDiff(out, cleanRef) };
+      return { c, out, noise: cardNoise(out), det: detailKept(out, cleanRef, w, h, SIGN) };
     });
-    const best = Math.min(...res.map((r) => r.err));
-    res.forEach(({ c, out, noise, err }) => {
+    res.forEach(({ c, out, noise, det }) => {
       const b8 = to8(out);
       putRGB(c.cv, w, h, b8, CROP); N.fit(c.cv, 0.24);
       putCrop(c.crop, w, b8, CROP, 3); N.fit(c.crop, 0.42);
-      c.fig.classList.toggle('best', err === best);
+      c.fig.classList.toggle('best', c.order === 'nsc');
       c.cv.setAttribute('aria-label', 'Cały kadr: ' + [...c.order].map((k) => LONG[k]).join(', '));
       c.crop.setAttribute('aria-label', 'Fragment ×3: ' + [...c.order].map((k) => LONG[k]).join(', '));
-      c.cap.innerHTML = `Szum w niebie: <b>${N.fmt(noise, 1)}</b> kodu · odchylenie od czystej wersji: <b>${N.fmt(err, 1)}</b>${err === best ? ' · <b style="color:var(--ok)">najbliżej czystej</b>' : ''}<br>${comment(c.order)}`;
+      c.cap.innerHTML = `Szum na kartach: <b>${N.fmt(noise, 1)}</b> kodu · detal napisu: <b>${Math.round(det * 100)}%</b>${c.order === 'nsc' ? ' · <b style="color:var(--ok)">zalecana</b>' : ''}<br>${comment(c.order)}`;
     });
     drawEq();
   });

@@ -189,6 +189,18 @@ kąt widzenia (poziomy) = 2 · arctg( szerokość / (2 · ogniskowa) )
 <script>
 N.initLesson(3);
 
+// statystyki do opisu liczone na pomniejszonej kopii (szybciej, wynik praktycznie ten sam)
+function shrinkIm(im, tw = 480) {
+  if (im.w <= tw) return im;
+  const th = Math.max(1, Math.round(im.h * tw / im.w)), o = N.makeImage(tw, th), sx = im.w / tw, sy = im.h / th;
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+    const X = Math.min(im.w - 1, Math.floor((x + 0.5) * sx)), Y = Math.min(im.h - 1, Math.floor((y + 0.5) * sy)), i = (Y * im.w + X) * 3, j = (y * tw + x) * 3;
+    o.d[j] = im.d[i]; o.d[j + 1] = im.d[i + 1]; o.d[j + 2] = im.d[i + 2]; o.m[y * tw + x] = im.m[Y * im.w + X];
+  }
+  return o;
+}
+const prepStats = (list) => list.forEach((im) => { if (!im._stats) im._stats = N.photoStats(shrinkIm(im)); });
+
 /* ================= dane matryc (mm) ================= */
 const FF_DIAG = Math.hypot(36, 24);
 const SENS = [
@@ -437,7 +449,7 @@ function renderYs() {
       });
     });
     N.$('#ysRead').innerHTML = '<span>Ramka <b style="color:var(--cmp2)">niebieska</b>: 1,5×, <b style="color:var(--cmp1)">pomarańczowa</b>: 2×.</span><span>Środek wycinka: suwaki powyżej, wspólne dla wszystkich zdjęć.</span>';
-    const el = N.$('#yours'); N.yourPhoto(el, ysList, yourLines);
+    const el = N.$('#yours'); prepStats(ysList); N.yourPhoto(el, ysList, yourLines);
     el.classList.toggle('wide', ysList.filter((im) => !im.isScene).length > 1);
   });
 }

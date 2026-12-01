@@ -8,6 +8,7 @@
 <style>
   /* siatka wariantów: 4 kolumny (źródło + 3 jakości), rząd na format, blok na zdjęcie */
   .enc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+  @media (max-width:700px){.enc{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .enc .rowlab{grid-column:1/-1;font-size:.82rem;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:4px}
   .enc .rowlab i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c)}
   .enc figure{margin:0;min-width:0;display:grid;gap:4px;align-content:start}
@@ -477,8 +478,8 @@ function yourLines(im, st, meta) {
     else if (!meta.icc && meta.kind !== 'ARW' && meta.kind !== 'DNG') L.push('Brak osadzonego profilu: jeśli plik był w sRGB, nic się nie stanie; jeśli w P3 albo Adobe RGB, kolory zbledną.');
   }
   if (r && r.jpg.length) {
-    const j = r.jpg, best = j.reduce((a, b) => (b.err < 1.5 && b.size < a.size ? b : a), j[0]);
-    L.push(`W kadrze ${r.W}×${r.H}: PNG ${fmtKB(r.png || 0)}, JPEG ${j.map((x) => `${x.q}% ${fmtKB(x.size)}`).join(', ')}.${best ? ` Najmniejszy wariant ze średnim błędem poniżej 1,5 kodu to <b>${best.q}%</b>.` : ''}`);
+    const j = r.jpg.filter(Boolean), ok = j.filter((x) => x.err < 1.5), best = ok.length ? ok.reduce((a, b) => (b.size < a.size ? b : a)) : null;
+    L.push(`W kadrze ${r.W}×${r.H}: PNG ${fmtKB(r.png || 0)}, JPEG ${j.map((x) => `${x.q}% ${fmtKB(x.size)}`).join(', ')}.${best ? ` Najmniejszy wariant ze średnim błędem poniżej 1,5 kodu to <b>${best.q}%</b> (${fmtKB(best.size)}).` : ' Żaden wariant nie schodzi poniżej 1,5 kodu średniego błędu: to zdjęcie ma dużo drobnego detalu albo szumu, więc potrzebuje wyższej jakości.'}`);
     if (st.meanSat > 0.35) L.push('Zdjęcie ma dużo nasyconego koloru: przy niskiej jakości szukaj brudnych krawędzi na czerwieniach i błękitach (zobacz sekcję 4:2:0).');
     if (st.rangeStops > 0 && st.clipHi < 0.02 && st.medianLin > 0.1) L.push('Duże gładkie, jasne płaszczyzny (niebo, ściana) najszybciej pokazują kostki 8×8. Ustaw tam wycinek kliknięciem i włącz siatkę 8×8.');
   }
