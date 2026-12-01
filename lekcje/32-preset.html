@@ -130,7 +130,7 @@
         <h3>Telefon</h3>
         <ul>
           <li><b>Lightroom mobile</b>: po kliknięciu presetu przejrzyj panele Światło, Kolor, Efekty. Wszystko, co preset ustawił, stoi na suwakach. Zmień jeden składnik i zapisz jako własny preset.</li>
-          <li><b>VSCO</b>: filtr ma tylko siłę. Żeby zbudować podobny look „na piechotę”, dołóż narzędzia: temperatura, kontrast, fade, split tone, HSL, ziarno, winieta. Ta lista to dokładnie warstwy z widgetu.</li>
+          <li><b>VSCO</b>: filtr ma zwykle tylko siłę. Żeby zbudować podobny look „na piechotę”, dołóż narzędzia: temperatura, kontrast, fade, split tone, HSL, ziarno, winieta. Ta lista to dokładnie warstwy z widgetu.</li>
           <li><b>Snapseed</b>: „Wygląd” to gotowe filtry. Własny przepis zapiszesz w stosie edycji jako „Wygląd” i nałożysz na kolejne zdjęcia.</li>
         </ul>
       </div>
@@ -139,7 +139,8 @@
         <ul>
           <li><b>Presety</b> (ikona w prawym panelu, skrót Shift+P): kliknięcie presetu ustawia suwaki. Potem w panelach Basic, Curve, HSL/Color, Color Grading, Effects widzisz każdą wartość.</li>
           <li><b>Rozbieranie</b>: w panelu wyłącz oko (podgląd panelu), żeby zobaczyć zdjęcie bez danej warstwy. To ten sam ruch co pole wyboru w widgecie.</li>
-          <li><b>Zapis własnego</b>: w panelu Presets ikona „Create Preset”. Zaznacz tylko te grupy, które mają wejść do przepisu. Odznacz ekspozycję i balans, jeśli preset ma działać na różnych zdjęciach.</li>
+          <li><b>Siła presetu</b>: suwak Amount przy presetach pojawił się w późniejszych wersjach Camera Raw; w 13.2 raczej go nie znajdziesz. Wtedy „intensywność” zmieniasz, poprawiając pojedyncze suwaki, jak w widgecie wyżej.</li>
+          <li><b>Zapis własnego</b>: w panelu Presets polecenie „Create Preset”. Zaznacz tylko te grupy, które mają wejść do przepisu. Odznacz ekspozycję i balans, jeśli preset ma działać na różnych zdjęciach.</li>
           <li><b>Plik</b>: presety XMP leżą w folderze Settings Camera Raw (Windows: %AppData%\Adobe\CameraRaw\Settings). To zwykły tekst, który możesz otworzyć w Notatniku.</li>
         </ul>
       </div>
@@ -537,6 +538,7 @@ function buildSlots() {
     b.onclick = () => { active = i; buildSlots(); render(); };
     box.appendChild(b);
   });
+  buildLayers();
 }
 function buildLayers() {
   const box = N.$('#layers'), P = slots[active].params; box.innerHTML = '';
@@ -553,7 +555,6 @@ function buildLayers() {
 function render() {
   if (!srcs.length) return;
   schedule('r', () => {
-    buildLayers();
     const a = +amtIn.value / 100, S = slots[active], pipe = makePipe(S.params, a), A = srcs[0];
     // duży podgląd
     const st = draw(big, A.big, pipe, layerOn); N.fit(big, 0.58);

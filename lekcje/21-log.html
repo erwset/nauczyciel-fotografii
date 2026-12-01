@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log i LUT konwersji</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .tri figure{margin:0;min-width:0;display:grid;gap:4px;align-content:start}
+  .tri figcaption{font-size:.8rem;color:var(--muted);line-height:1.35}
+  .tri figcaption b{color:var(--ink)}
+  .tri canvas.crop,.strips canvas,#mine canvas{image-rendering:pixelated}
+  .strips{display:grid;gap:6px}
+  .strips .s{display:grid;grid-template-columns:minmax(150px,220px) 1fr minmax(70px,auto);gap:10px;align-items:center;font-size:.84rem}
+  .strips .s canvas{height:38px;width:100%;border-radius:6px}
+  .strips .s output{font-variant-numeric:tabular-nums;font-weight:650;text-align:right}
+  .panel canvas.plain{background:transparent}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;color:var(--muted)}
+  .legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--c)}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.tri{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.tri{grid-template-columns:1fr}.strips .s{grid-template-columns:1fr auto}.strips .s canvas{grid-column:1/-1}}
+  #mine .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #mine .pair span{font-size:.75rem;color:var(--muted)}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #yours.wide > h2,#yours.wide > p{grid-column:1/-1}
+  .how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ol,.how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+  table.ladder td.l{text-align:left}
+</style>
+</head>
+<body>
+<main>
+  <h1>Log a obraz gotowy do wyświetlenia</h1>
+  <p class="lead">Krzywa log daje każdemu stopniowi światła podobną porcję kodów, także kilku stopniom ponad bielą. Płaci za to wyglądem: obraz jest szary i blady, dopóki transformacja wyświetlania (LUT) nie zrobi z niego obrazu dla oka.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby nie poprawiać log-a na oko</h2>
+    <p>W VSCO i Lightroomie mobile każde zdjęcie z telefonu jest już <b>gotowe do wyświetlenia</b>: ma krzywą, kontrast i kolory. Filtr dokłada tylko styl. Plik log, np. film albo JPEG z profilem <b>S-Log2</b> z a6300, takim obrazem jeszcze nie jest. To opakowanie na dane. Jeśli potraktujesz go jak zwykłe zdjęcie i podkręcisz kontrast suwakiem, dostaniesz złe tony, przesunięte kolory i często pasy na niebie.</p>
+    <p>Color.io ma na to osobny wybór <i>input color space</i>, a w Photoshopie robi to LUT w warstwie Color Lookup. Ta lekcja pokazuje, co dokładnie się wtedy dzieje.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Dolby na kasecie</h2>
+    <p>Kaseta magnetofonowa ma mało miejsca między szumem taśmy a przesterem. System <b>Dolby</b> (albo dbx) przy nagrywaniu ściska dynamikę: ciche dźwięki podgłaśnia, głośne przycisza. Na taśmie wszystko mieści się w środku. Przy odtwarzaniu dekoder robi odwrotną operację i dynamika wraca.</p>
+    <p>Kasetę z Dolby odtworzoną bez dekodera słychać od razu: brzmi płasko i zbyt jasno. <b>Log bez LUT-a wygląda tak samo</b>: szaro, bez kontrastu. LUT konwersji to dekoder Dolby. Jest też druga strona: jeśli taśma była słaba, po rozprężeniu słychać jej szum. Log zapisany w 8 bitach po „rozprężeniu” pokazuje schodki, czyli banding.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Zobacz: log, log z LUT-em i zwykłe Rec.709 obok siebie</h2>
+    <div class="split">
+      <div class="view">
+        <div class="tri" id="tri"></div>
+        <h3 style="margin:4px 0 0">Gładkie niebo po gradingu: schodki</h3>
+        <div class="strips" id="strips"></div>
+        <p class="note" style="margin:0">Paski to wycinek nieba (ok. 1,5 stopnia jasności) po tej samej drodze co podglądy wyżej, z kontrastem gradingu z panelu. Po prawej: ile różnych tonów zostało w pasku. Mniej tonów na tej samej szerokości to szersze schodki.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Ekspozycja</span><input type="range" id="ev" min="-3" max="3" step="0.25" value="0"><output></output></label>
+          <label class="ctrl"><span>Kontrast gradingu</span><input type="range" id="gk" min="0" max="100" step="1" value="40"><output></output></label>
+        </div>
+        <div class="row">
+          <span class="note">Zapis log:</span>
+          <button class="btn on" id="b8">8 bitów (a6300)</button>
+          <button class="btn" id="b10">10 bitów</button>
+        </div>
+        <div class="readout" id="read" style="margin-top:0"></div>
+        <h3>Krzywe: stopnie → kod</h3>
+        <canvas id="curves" class="plain" aria-label="Wykres krzywych S-Log2, Rec.709 i sRGB"></canvas>
+        <div class="legend"><span><i style="--c:var(--t2)"></i>S-Log2</span><span><i style="--c:var(--t3)"></i>Rec.709</span><span><i style="--c:var(--t4)"></i>sRGB</span><span>● szara karta 18%</span></div>
+        <h3>Kody na stopień</h3>
+        <canvas id="bars" class="plain" aria-label="Słupki: ile kodów przypada na każdy stopień"></canvas>
+        <p class="note" style="margin:0" id="barNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="box wide">
+    <h2>Liczby, które warto znać</h2>
+    <div class="scroll">
+      <table class="ladder">
+        <tr><th></th><th>szara karta 18%</th><th>biała karta 90%</th><th>czerń</th><th>stopni nad szarością</th><th>kodów na stopień w średnich tonach (8 bit)</th></tr>
+        <tr><td class="l">S-Log2 (10 bit)</td><td>347 (ok. 32%)</td><td>582 (ok. 59%)</td><td>90 (ok. 3%)</td><td>ok. 6</td><td>ok. 22–28</td></tr>
+        <tr><td class="l">Rec.709 (8 bit, zakres 16–235)</td><td>ok. 105</td><td>ok. 224</td><td>16</td><td>ok. 2,5</td><td>ok. 30–60</td></tr>
+        <tr><td class="l">sRGB (8 bit, zakres 0–255)</td><td>118</td><td>243</td><td>0</td><td>ok. 2,5</td><td>ok. 35–67</td></tr>
+      </table>
+    </div>
+    <p class="note" style="margin:6px 0 0">Wartości S-Log2 z dokumentacji Sony („S-Log2 Technical Summary”). Rec.709 i sRGB nie mają miejsca nad bielą: wszystko powyżej 100% to jeden kod. S-Log2 sięga ok. 1300% bieli, ale w każdym stopniu ma mniej kodów niż Rec.709 w jasnych tonach.</p>
+  </section>
+
+  <section class="widget" id="mine">
+    <h2>Na Twoim zdjęciu: co zrobiłby z nim log w 8 i 10 bitach</h2>
+    <p>Wczytaj 1–3 zdjęcia, najlepiej z gładkim niebem albo ścianą. Apka zapisuje je w S-Log2 (płaski obraz po lewej), a potem rozpakowuje LUT-em z powrotem i dokłada kontrast gradingu z panelu powyżej (po prawej).</p>
+    <div id="picker"></div>
+    <div id="mineGrid"></div>
+    <div class="readout" id="mineRead"></div>
+    <p class="note" style="margin:0">Uczciwie: Twoje zdjęcie ma już krzywą aparatu, więc apka najpierw odkodowuje je do światła liniowego i udaje, że to scena. Prawdziwy log z a6300 zapisałby także światła ponad bielą, których w JPEG-u już nie ma.</p>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Praca z plikiem log</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300</h3>
+        <ul>
+          <li>S-Log2 włączasz w <b>Picture Profile</b> (domyślnie PP7). W PP8 i PP9 jest też S-Log3. Profil zmienia film i JPEG. Surowe dane ARW zostają takie same (<a href="12-raw.html">lekcja 12</a>).</li>
+          <li>Z S-Log2 aparat podnosi najniższe dostępne ISO. Film zapisuje w 8 bitach, więc log naświetlaj raczej jaśniej (ok. +1 do +2 EV, <a href="09-pomiar-ettr-slog.html">lekcja 9</a>): cienie dostaną więcej kodów, a LUT je potem ściągnie.</li>
+          <li>Do zdjęć lepszy jest RAW. Ma 12 bitów, a krzywą wybierasz dopiero w Camera Raw.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Color.io</h3>
+        <ol>
+          <li>Wczytaj plik i w <b>input color space</b> wybierz krzywą Sony S-Log, zgodną z tym, co nagrał aparat (S-Log2 albo S-Log3, z właściwym gamutem). To jest transformacja wejściowa: Color.io rozpakowuje log do swojej przestrzeni roboczej.</li>
+          <li><b>Output</b>: Rec709 dla filmu, sRGB dla sieci. Transformację wyświetlania robi program, nie Twój kontrast.</li>
+          <li>Dopiero potem grading. Po zmianie input color space wygeneruj Color Match od nowa.</li>
+          <li>Eksport LUT-a: zaznacz, dla jakiego wejścia jest. LUT pod S-Log2 na zwykłym JPEG-u da przesadę (<a href="22-lut.html">lekcja 22</a>).</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Camera Raw i Photoshop 2021</h3>
+        <ul>
+          <li>Camera Raw 13.2 nie ma listy „input color space” dla log-a. JPEG albo klatkę z S-Log2 rozpakowujesz <b>LUT-em konwersji</b>.</li>
+          <li>W Photoshopie: <b>Layer → New Adjustment Layer → Color Lookup → 3DLUT File</b> i LUT log → Rec.709 (od Sony albo wyeksportowany z Color.io). Warstwa z gradingiem idzie <b>nad</b> nią.</li>
+          <li>Color.io umie też wyeksportować profil do Camera Raw (XMP). Profil z LUT-em konwersji wybierasz wtedy w ACR w panelu Profile, przed resztą suwaków.</li>
+          <li>Pracuj w 16 bitach (Image → Mode → 16 Bits/Channel), żeby rozpakowanie nie dołożyło własnych schodków (<a href="14-bity-banding.html">lekcja 14</a>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Logarytm i tablica</h2>
+    <span class="op">op 2 · Logarytm</span><span class="op">op 10 · Schodki</span><span class="op">op 7 · Tablica + zgadywanie</span>
+    <p><b>Krzywa log</b> (op 2) zamienia każde podwojenie światła na ten sam przyrost kodu. Działa jak skala decybeli: od szeptu do rozmowy i od rozmowy do krzyku jest tyle samo „kroków”, choć różnica w watach jest gigantyczna. Dlatego słupki S-Log2 na wykresie są prawie równe, a słupki Rec.709 rosną w jasnych tonach i znikają nad bielą.</p>
+    <p><b>Schodki</b> (op 10): 8 bitów to 256 kodów na wszystko. S-Log2 rozkłada je na ok. 13 stopni, więc stopień dostaje 20–28 kodów. Rec.709 w jasnych stopniach daje 50–60. Kiedy LUT rozciąga log do kontrastu Rec.709, każdy schodek log-a robi się ok. dwa razy wyższy. Na gładkim niebie widać to jako pasy. W 10 bitach schodków jest cztery razy więcej i problem znika.</p>
+    <p><b>LUT</b> (op 7) to tablica: dla wybranych kodów wejścia zapisano gotowy wynik, a wartości pomiędzy program zgaduje. Jak sampler, który ma nagrane co kilka klawiszy i resztę dostraja.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">S-Log2 (x = odbicie, 0,18 = szara karta):
+y = 0,432699 · log10(x · 155/219 / 0,9 + 0,037584) + 0,616596 + 0,03
+kod 10-bit = 64 + 876 · y          → x = 0,18: kod ≈ 347;  x = 0,9: kod ≈ 582
+
+Rec.709 (V = kod 0..1, L = światło 0..1):
+V = 4,5 · L                 gdy L < 0,018
+V = 1,099 · L^0,45 − 0,099  gdy L większe;  kod 8-bit = 16 + 219 · V
+
+kody na stopień = kod(2 · L) − kod(L)</div>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł C, nić „Ton”</h2>
+    <p>Ogniwa: <b>Plik</b> i <b>Wyświetlanie</b>. Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="13-gamma.html">13. Gamma</a>: log to mocniejsza wersja tego samego pomysłu na rozdawanie kodów.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: dlaczego 8-bitowy log pęka na niebie.</li>
+      <li><a href="22-lut.html">22. LUT od środka</a>: jak zbudowana jest tablica, która rozpakowuje log.</li>
+      <li><a href="09-pomiar-ettr-slog.html">9. Pomiar, ETTR, S-Log2</a>: jak naświetlać, kiedy nagrywasz w log.</li>
+      <li><a href="12-raw.html">12. RAW</a>: RAW jest liniowy, log jest logarytmiczny. Oba nie są gotowe do oglądania.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Dlaczego obraz w S-Log2 wygląda szaro i płasko?</p>
+      <div class="opts"><button>Bo aparat obniża nasycenie, żeby oszczędzić miejsce</button><button>Bo krzywa log ściska wiele stopni w środek skali kodów i nie jest przeznaczona do oglądania bez transformacji wyświetlania</button><button>Bo jest niedoświetlony</button></div>
+      <p class="expl">Czerń trafia na ok. 3%, a biała karta na ok. 59% skali. Kontrast jest więc mały z założenia. LUT konwersji rozciąga go z powrotem.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Ile mniej więcej kodów na stopień ma S-Log2 w 8 bitach w średnich tonach?</p>
+      <div class="opts"><button>Około 20–28</button><button>Około 128</button><button>Tyle samo co Rec.709 w światłach, ok. 60</button></div>
+      <p class="expl">Ok. 13 stopni dzieli się na mniej niż 256 kodów. Rec.709 ma mniej stopni, więc każdy jasny stopień dostaje więcej kodów.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Masz klatkę z S-Log2 w Photoshopie. Co robisz najpierw?</p>
+      <div class="opts"><button>Podbijam Contrast i Vibrance, aż wygląda dobrze</button><button>Konwertuję do 8 bitów, żeby LUT działał szybciej</button><button>Dodaję Color Lookup z LUT-em S-Log2 → Rec.709, a grading robię na warstwach nad nim</button></div>
+      <p class="expl">Najpierw transformacja wyświetlania, potem styl. Ręczny kontrast nie odtworzy krzywej Sony i przesunie kolory.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(21);
+
+/* ================= krzywe ================= */
+// S-Log2 wg Sony: x = odbicie (0,18 szara karta) -> kod 0..1 (pełna skala 10-bit, z zakresem 64–940 jak w filmie)
+function slog2(x) {
+  const t = x * 155 / 219 / 0.9;
+  const y = t >= 0 ? 0.432699 * Math.log10(t + 0.037584) + 0.616596 + 0.03 : t * 5 + 0.030001222851889303;
+  return N.clamp((64 + 876 * y) / 1023);
+}
+function slog2Inv(v) {
+  const y = (v * 1023 - 64) / 876;
+  const t = y >= 0.030001222851889303 ? Math.pow(10, (y - 0.616596 - 0.03) / 0.432699) - 0.037584 : (y - 0.030001222851889303) / 5;
+  return t * 0.9 * 219 / 155;
+}
+const XMAX = slog2Inv(1);   // ok. 13,8 = 1380% bieli
+// Rec.709: światło 0..1 -> V; w 8 bitach zakres 16–235
+const oetf709 = (L) => { L = N.clamp(L); return L < 0.018 ? 4.5 * L : 1.099 * Math.pow(L, 0.45) - 0.099; };
+const code709 = (L) => (16 + 219 * oetf709(L)) / 255;
+const codeSRGB = (L) => N.linToSrgb(N.clamp(L));
+// transformacja wyświetlania („LUT konwersji”): łagodne ramię do ok. 800% bieli, potem sRGB
+const WH = 8;
+const odt = (x) => { if (x <= 0) return 0; const t = x * (1 + x / (WH * WH)) / (1 + x) * 1.12; return N.linToSrgb(N.clamp(t)); };
+// kontrast gradingu: S-krzywa wokół środka
+const grade = (v, k) => { v = N.clamp(v); return v + k * (v * v * (3 - 2 * v) - v); };
+const curveCam709 = (L) => oetf709(L);   // „709 z aparatu” pokazane wprost (pełna skala, bez kolana)
+
+/* tablice dla szybkości: log zakodowany w N bitach -> wynik na ekranie (0..255), z kontrastem gradingu */
+function lutLog(bits, k) {
+  const M = 2 ** bits - 1, t = new Uint8ClampedArray(M + 1);
+  for (let c = 0; c <= M; c++) t[c] = Math.round(255 * grade(odt(slog2Inv(c / M)), k));
+  return t;
+}
+function lut709(k) {   // kod 709 (8 bit) -> ekran z kontrastem
+  const t = new Uint8ClampedArray(256);
+  for (let c = 0; c < 256; c++) t[c] = Math.round(255 * grade(c / 255, k));
+  return t;
+}
+
+/* ================= pomocnicze ================= */
+function thumb(im, tw) {
+  if (im.w <= tw) return im;
+  im._th = im._th || {};
+  if (im._th[tw]) return im._th[tw];
+  const th = Math.max(1, Math.round(im.h * tw / im.w)), t = N.makeImage(tw, th), sx = im.w / tw, sy = im.h / th;
+  for (let y = 0; y < th; y++) {
+    const y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+    for (let x = 0; x < tw; x++) {
+      const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx));
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += im.d[i]; g += im.d[i + 1]; b += im.d[i + 2]; n++; }
+      const o = (y * tw + x) * 3; t.d[o] = r / n; t.d[o + 1] = g / n; t.d[o + 2] = b / n;
+    }
+  }
+  return (im._th[tw] = t);
+}
+function putRGB(cv, w, h, rgb, rect) {
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
+  for (let p = 0, i = 0, j = 0; p < w * h; p++, i += 3, j += 4) { o[j] = rgb[i]; o[j + 1] = rgb[i + 1]; o[j + 2] = rgb[i + 2]; o[j + 3] = 255; }
+  ctx.putImageData(out, 0, 0);
+  if (rect) { ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = Math.max(1.5, w / 300); ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, rect.w, rect.h); }
+}
+function putCrop(cv, w, rgb, r, z) {
+  const W = r.w * z, H = r.h * z, big = new Uint8ClampedArray(W * H * 3);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const s = ((r.y + ((y / z) | 0)) * w + r.x + ((x / z) | 0)) * 3, o = (y * W + x) * 3;
+    big[o] = rgb[s]; big[o + 1] = rgb[s + 1]; big[o + 2] = rgb[s + 2];
+  }
+  putRGB(cv, W, H, big);
+}
+const distinct = (rgb, w, r) => { const s = new Set(); for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { const i = (y * w + x) * 3; s.add((rgb[i] << 16) | (rgb[i + 1] << 8) | rgb[i + 2]); } return s.size; };
+const evTxt = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + N.fmt(Math.abs(v), 2) + ' EV';
+
+/* trzy drogi tego samego światła sceny (liniowo, odbicie: 0,18 = szara karta) */
+function render3(lin, n, S) {
+  const M = 2 ** S.bits - 1, tl = lutLog(S.bits, S.k), t7 = lut709(S.k), mul = Math.pow(2, S.ev);
+  const log = new Uint8ClampedArray(n * 3), dec = new Uint8ClampedArray(n * 3), r709 = new Uint8ClampedArray(n * 3);
+  for (let i = 0; i < n * 3; i++) {
+    const x = lin[i] * mul, v = slog2(x), c = Math.round(v * M);
+    log[i] = Math.round(v * 255);              // log pokazany wprost (tak wygląda na ekranie aparatu)
+    dec[i] = tl[c];                            // log w N bitach -> LUT konwersji -> grading
+    r709[i] = t7[Math.round(255 * curveCam709(x))];   // 709 z aparatu (8 bit) -> grading
+  }
+  return { log, dec, r709 };
+}
+
+/* ================= widget ================= */
+const S = { ev: 0, k: 0.4, bits: 8 };
+const SW = (window.innerWidth || 1366) >= 1200 ? 600 : 440, SH = Math.round(SW * 0.625);
+const scene = N.scene(SW, SH);
+const SKY = { x: Math.round(SW * 0.04), y: Math.round(SH * 0.04), w: Math.round(SW * 0.16), h: Math.round(SH * 0.26) };
+const VIEWS = [
+  { k: 'log', name: 'S-Log2 bez LUT-a', sub: 'tak wygląda plik i ekran aparatu' },
+  { k: 'dec', name: 'S-Log2 + LUT konwersji', sub: 'transformacja wyświetlania, potem grading' },
+  { k: 'r709', name: 'Rec.709 z aparatu', sub: 'zwykła krzywa 8-bit, potem grading' },
+];
+const figs = VIEWS.map((v) => {
+  const fig = document.createElement('figure'), cv = document.createElement('canvas'), crop = document.createElement('canvas'), cap = document.createElement('figcaption');
+  crop.className = 'crop'; cv.setAttribute('aria-label', v.name); crop.setAttribute('aria-label', 'Wycinek nieba ×3: ' + v.name);
+  fig.append(cv, crop, cap); N.$('#tri').appendChild(fig); return { v, cv, crop, cap };
+});
+const STRIPS = [
+  { k: 'l8', name: 'S-Log2 8 bit → LUT', bits: 8 },
+  { k: 'l10', name: 'S-Log2 10 bit → LUT', bits: 10 },
+  { k: 'r', name: 'Rec.709 8 bit', bits: 0 },
+];
+const strips = STRIPS.map((s) => {
+  const row = document.createElement('div'), lab = document.createElement('span'), cv = document.createElement('canvas'), out = document.createElement('output');
+  row.className = 's'; lab.textContent = s.name; cv.setAttribute('aria-label', 'Pasek nieba: ' + s.name);
+  row.append(lab, cv, out); N.$('#strips').appendChild(row); return Object.assign({ cv, out }, s);
+});
+let raf = 0;
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const n = SW * SH, R = render3(scene.d, n, S);
+    const mul = Math.pow(2, S.ev), g = 0.18 * mul;
+    const grey = { log: Math.round(255 * slog2(g)), dec: lutLog(S.bits, S.k)[Math.round(slog2(g) * (2 ** S.bits - 1))], r709: lut709(S.k)[Math.round(255 * curveCam709(g))] };
+    figs.forEach(({ v, cv, crop, cap }) => {
+      const rgb = R[v.k];
+      putRGB(cv, SW, SH, rgb, SKY); N.fit(cv, 0.3);
+      putCrop(crop, SW, rgb, SKY, 2); N.fit(crop, 0.26);
+      cap.innerHTML = `<b>${v.name}</b> · ${v.sub}<br>szara karta → kod ${grey[v.k]} · tonów w wycinku nieba: <b>${distinct(rgb, SW, SKY)}</b>`;
+    });
+    drawStrips(); drawCurves(); drawBars();
+    const clipLin = (() => { let c = 0; for (let i = 1; i < n * 3; i += 3) if (scene.d[i] * mul >= 1) c++; return c / n; })();
+    const clipLog = (() => { let c = 0; for (let i = 1; i < n * 3; i += 3) if (scene.d[i] * mul >= XMAX) c++; return c / n; })();
+    N.$('#read').innerHTML = `<span>Ponad bielą Rec.709 (ucięte): <b>${N.fmt(clipLin * 100, 1)}%</b> pikseli</span><span>Ponad sufitem S-Log2: <b>${N.fmt(clipLog * 100, 1)}%</b></span>` +
+      `<span>S-Log2 mieści ok. <b>${N.fmt(Math.log2(XMAX / 0.18), 1)}</b> stopnia nad szarością, Rec.709 ok. <b>${N.fmt(Math.log2(1 / 0.18), 1)}</b></span>`;
+  });
+}
+// pasek nieba: płynny gradient jasności z okolic słońca (ok. 1,5 stopnia), te same drogi co podglądy
+function drawStrips() {
+  const W = 480, H = 1, mul = Math.pow(2, S.ev);
+  const base = [0.33, 0.36, 0.5];   // odcień nieba (liniowo)
+  strips.forEach((s) => {
+    const rgb = new Uint8ClampedArray(W * 3), M = s.bits ? 2 ** s.bits - 1 : 0, tl = s.bits ? lutLog(s.bits, S.k) : null, t7 = lut709(S.k);
+    for (let x = 0; x < W; x++) {
+      const f = Math.pow(2, 1.5 * x / (W - 1));
+      for (let c = 0; c < 3; c++) { const L = base[c] * f * mul; rgb[x * 3 + c] = s.bits ? tl[Math.round(slog2(L) * M)] : t7[Math.round(255 * curveCam709(L))]; }
+    }
+    putRGB(s.cv, W, H, rgb);
+    s.out.textContent = distinct(rgb, W, { x: 0, y: 0, w: W, h: 1 }) + ' tonów';
+  });
+}
+function drawCurves() {
+  const cv = N.$('#curves'), W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 360, 240, 520)), H = Math.round(W * 0.66);
+  const ctx = N.chart(cv, W, H), PL = 32, PR = 8, PT = 8, PB = 30, pw = W - PL - PR, ph = H - PT - PB;
+  const E0 = -8, E1 = 7, X = (e) => PL + pw * (e - E0) / (E1 - E0), Y = (v) => PT + ph * (1 - v);
+  ctx.font = '11px system-ui, sans-serif'; ctx.strokeStyle = N.css('--line'); ctx.fillStyle = N.css('--muted'); ctx.lineWidth = 1; ctx.textAlign = 'center';
+  for (let e = E0; e <= E1; e += 2) { ctx.beginPath(); ctx.moveTo(X(e), PT); ctx.lineTo(X(e), PT + ph); ctx.stroke(); ctx.fillText(e > 0 ? '+' + e : e < 0 ? '−' + -e : '0', X(e), PT + ph + 13); }
+  ctx.fillText('stopnie od szarej karty', PL + pw / 2, H - 3);
+  ctx.textAlign = 'right';
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) { ctx.beginPath(); ctx.moveTo(PL, Y(v)); ctx.lineTo(PL + pw, Y(v)); ctx.stroke(); ctx.fillText(Math.round(v * 255), PL - 4, Y(v) + 4); }
+  // biel (100%)
+  ctx.strokeStyle = N.css('--muted'); ctx.setLineDash([3, 3]); const xw = X(Math.log2(1 / 0.18)); ctx.beginPath(); ctx.moveTo(xw, PT); ctx.lineTo(xw, PT + ph); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = N.css('--muted'); ctx.textAlign = 'left'; ctx.fillText('biel 100%', xw + 3, PT + 10);
+  const plot = (fn, col) => { ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath(); for (let px = 0; px <= pw; px++) { const e = E0 + (E1 - E0) * px / pw, y = Y(fn(0.18 * Math.pow(2, e))); px ? ctx.lineTo(PL + px, y) : ctx.moveTo(PL + px, y); } ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(0), Y(fn(0.18)), 3.5, 0, 7); ctx.fill(); };
+  plot(slog2, N.css('--t2')); plot(code709, N.css('--t3')); plot(codeSRGB, N.css('--t4'));
+}
+// kody na stopień: ile kodów 8-bit (albo N-bit dla log) dostaje stopień od e do e+1 wokół szarej karty
+function codesPerStop(fn, e, scale) { const lo = 0.18 * Math.pow(2, e), hi = lo * 2; return Math.max(0, Math.round(fn(hi) * scale) - Math.round(fn(lo) * scale)); }
+function drawBars() {
+  const cv = N.$('#bars'), W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 360, 240, 520)), H = Math.round(W * 0.6);
+  const ctx = N.chart(cv, W, H), PL = 28, PR = 6, PT = 8, PB = 30, pw = W - PL - PR, ph = H - PT - PB;
+  const E = []; for (let e = -7; e <= 6; e++) E.push(e);
+  const logScale = 2 ** S.bits - 1;
+  const ser = [
+    { fn: slog2, col: N.css('--t2'), sc: logScale },
+    { fn: code709, col: N.css('--t3'), sc: 255 },
+    { fn: codeSRGB, col: N.css('--t4'), sc: 255 },
+  ];
+  const vals = ser.map((s) => E.map((e) => codesPerStop(s.fn, e, s.sc)));
+  const mx = Math.max(...vals.flat(), 1);
+  ctx.font = '11px system-ui, sans-serif'; ctx.strokeStyle = N.css('--line'); ctx.fillStyle = N.css('--muted'); ctx.textAlign = 'right'; ctx.lineWidth = 1;
+  for (const f of [0, 0.5, 1]) { const y = PT + ph * (1 - f); ctx.beginPath(); ctx.moveTo(PL, y); ctx.lineTo(PL + pw, y); ctx.stroke(); ctx.fillText(Math.round(mx * f), PL - 3, y + 4); }
+  const gw = pw / E.length, bw = gw / 4;
+  E.forEach((e, k) => {
+    ser.forEach((s, j) => { const v = vals[j][k], hh = v / mx * ph; ctx.fillStyle = s.col; ctx.fillRect(PL + k * gw + bw * (j + 0.5), PT + ph - hh, bw - 1, hh); });
+    if (e % 2 === 0 || E.length < 10) { ctx.fillStyle = N.css('--muted'); ctx.textAlign = 'center'; ctx.fillText(e > 0 ? '+' + e : e < 0 ? '−' + -e : '0', PL + k * gw + gw / 2, PT + ph + 13); }
+  });
+  ctx.textAlign = 'center'; ctx.fillStyle = N.css('--muted'); ctx.fillText('stopień od szarej karty (słupek = od e do e+1)', PL + pw / 2, H - 3);
+  const at = (j, e) => vals[j][E.indexOf(e)];
+  N.$('#barNote').innerHTML = `S-Log2 w ${S.bits} bitach: ok. <b>${at(0, 0)}</b> kodów na stopień nad szarością i <b>${at(0, 4)}</b> cztery stopnie wyżej, gdzie Rec.709 i sRGB mają już <b>0</b> (biel). Za to w stopniu tuż pod bielą Rec.709 ma <b>${at(1, 1)}</b>, a sRGB <b>${at(2, 1)}</b>${S.bits === 8 ? ', czyli ok. dwa razy więcej niż 8-bitowy log' : ''}. ${S.bits === 8 ? 'Przełącz na 10 bitów: słupki log rosną cztery razy.' : 'W 10 bitach log ma zapas w każdym stopniu.'}`;
+}
+N.bind('#ev', evTxt, (v) => { S.ev = v; render(); renderMine(); });
+N.bind('#gk', (v) => String(v), (v) => { S.k = v / 100 * 1.4; render(); renderMine(); });
+const setBits = (b) => { S.bits = b; N.$('#b8').classList.toggle('on', b === 8); N.$('#b10').classList.toggle('on', b === 10); render(); renderMine(); };
+N.$('#b8').onclick = () => setBits(8);
+N.$('#b10').onclick = () => setBits(10);
+
+/* ================= Twoje zdjęcia ================= */
+let mineList = [], rafM = 0;
+function renderMine() {
+  cancelAnimationFrame(rafM);
+  rafM = requestAnimationFrame(() => {
+    const list = mineList; if (!list.length) return;
+    const panels = N.compareGrid(N.$('#mineGrid'), list.length, { extra: (fig) => {
+      const pair = document.createElement('div'); pair.className = 'pair';
+      pair.innerHTML = '<div><canvas class="lg"></canvas><span>zapis S-Log2 (bez LUT-a)</span></div><div><canvas class="dc"></canvas><span>log → LUT → grading</span></div>';
+      const capEl = fig.querySelector('figcaption');
+      if (capEl && fig.insertBefore) fig.insertBefore(pair, capEl); else fig.appendChild(pair);
+    } });
+    const reads = [];
+    list.forEach((im, i) => {
+      const { fig, canvas, cap } = panels[i], t = thumb(im, 420), n = t.w * t.h;
+      N.show(canvas, t, { fn: (r, g, b) => [grade(N.linToSrgb(N.clamp(r)), S.k) ** 2.2, grade(N.linToSrgb(N.clamp(g)), S.k) ** 2.2, grade(N.linToSrgb(N.clamp(b)), S.k) ** 2.2] });
+      canvas.setAttribute('aria-label', 'Oryginał z tym samym kontrastem gradingu');
+      // „scena” = zdjęcie odkodowane do światła; szara karta ok. tam, gdzie mediana
+      const R = render3(t.d, n, S), cl = fig.querySelector('canvas.lg'), cd = fig.querySelector('canvas.dc');
+      if (cl) putRGB(cl, t.w, t.h, R.log);
+      if (cd) putRGB(cd, t.w, t.h, R.dec);
+      const all = { x: 0, y: 0, w: t.w, h: t.h };
+      const orig = new Uint8ClampedArray(n * 3); for (let k = 0; k < n * 3; k++) orig[k] = Math.round(255 * grade(N.linToSrgb(N.clamp(t.d[k] * Math.pow(2, S.ev))), S.k));
+      const dO = distinct(orig, t.w, all), dL = distinct(R.dec, t.w, all);
+      cap.innerHTML = `<b style="--c:${N.cmpColor(i)}">${N.cmpLetter(i)}</b><span>${im.isScene ? 'Przykładowa scena' : N.shortName(im.name, 34)} · u góry: oryginał z tym samym gradingiem</span>`;
+      reads.push(`${N.cmpLetter(i)}: różnych kolorów po gradingu: oryginał <b>${dO.toLocaleString('pl-PL')}</b>, przez log ${S.bits}-bit <b>${dL.toLocaleString('pl-PL')}</b> (${Math.round(dL / Math.max(1, dO) * 100)}%)`);
+    });
+    N.$('#mineRead').innerHTML = reads.map((r) => `<span>${r}</span>`).join('');
+  });
+}
+function yourLines(im, st, meta) {
+  const L = [];
+  if (im.isScene) { L.push('Scena ma słońce ok. 6 stopni nad bielą. Rec.709 ucina je od razu, S-Log2 zapisuje jeszcze rysunek wokół tarczy. Wczytaj własne zdjęcie, a zobaczysz, czy wygląda jak log.'); return L; }
+  const p02 = N.lin8(st.p02), p98 = N.lin8(st.p98);
+  const flat = p02 > 40 && p98 < 215 && st.meanSat < 0.25;
+  L.push(`Tony od kodu <b>${p02}</b> do <b>${p98}</b> (2% i 98% pikseli), średnie nasycenie ${Math.round(st.meanSat * 100)}%. ${flat ? 'To wygląda na obraz płaski, jak log albo eksport „flat”: czerń podniesiona, biel nisko, kolory blade. Zanim zaczniesz grading, ustaw w Color.io właściwy input color space albo nałóż LUT konwersji.' : 'To zwykły obraz gotowy do wyświetlenia: czerń i biel są blisko krańców skali. LUT do log-a by go zepsuł (za mocny kontrast i nasycenie).'}`);
+  if (im._sky === undefined) {   // gładkie, jasne fragmenty (niebo, ściana): na nich banding widać najpierw
+    const d = im.d, w = im.w; let c = 0, n = 0;
+    for (let y = 1; y < im.h - 1; y += 3) for (let x = 1; x < w - 1; x += 3) { const i = (y * w + x) * 3, l = N.luma(d[i], d[i + 1], d[i + 2]), l2 = N.luma(d[i + 3], d[i + 4], d[i + 5]); n++; if (l > 0.15 && Math.abs(l - l2) < 0.004) c++; }
+    im._sky = c / Math.max(1, n);
+  }
+  L.push(`Ok. <b>${Math.round(im._sky * 100)}%</b> kadru to gładkie, jasne płaszczyzny (niebo, ściana). ${im._sky > 0.2 ? 'Na takim zdjęciu 8-bitowy log po mocnym gradingu najpewniej pokaże pasy. Do filmu z a6300 w S-Log2: mniej gradingu na niebie albo jaśniejsza ekspozycja.' : 'Mało gładkich płaszczyzn, więc banding byłby tu mało widoczny nawet w 8 bitach.'}`);
+  if (meta && /P3/i.test(meta.icc || '')) L.push('Profil Display P3: krzywa jak sRGB, czyli obraz gotowy do wyświetlenia, a nie log. W Color.io wybierz Display P3 jako wejście.');
+  if (meta && (meta.kind === 'ARW' || meta.kind === 'DNG')) L.push(`To ${meta.kind}. Surowe dane nie mają ani krzywej log, ani gammy, są liniowe. Nawet jeśli w aparacie był włączony S-Log2, wpłynął tylko na podgląd, który tu widzisz.`);
+  return L;
+}
+N.multiPicker(N.$('#picker'), (list) => {
+  mineList = list; renderMine();
+  const y = N.$('#yours'); N.yourPhoto(y, list, yourLines);
+  y.classList.toggle('wide', list.filter((im) => !im.isScene).length > 1);
+}, { max: 3 });
+
+render();
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); renderMine(); }, 150); });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
+new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+</body>
+</html>

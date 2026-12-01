@@ -496,9 +496,9 @@ function findDetail(im) {
 // liczone raz na zdjęcie: miejsce detalu i bilans błędów na całym obrazie
 function analyse(im) {
   if (info.has(im)) return info.get(im);
-  const det = findDetail(im), M = mosaic(im.d, im.w, im.h), met = {};
-  const step = im.w * im.h > 300000 ? 2 : 1;
-  for (const m of METHODS) met[m.k] = metrics(m.fn(M, im.w, im.h), im.d, im.w, 0, 0, im.w, im.h, step);
+  // bilans liczony na kopii ok. 420 px szerokości (co n-ty piksel, bez uśredniania, więc drobny wzór zostaje)
+  const det = findDetail(im), sm = shrinkIm(im, 420), M = mosaic(sm.d, sm.w, sm.h), met = {};
+  for (const m of METHODS) met[m.k] = metrics(m.fn(M, sm.w, sm.h), sm.d, sm.w);
   const it = { det, met };
   info.set(im, it); return it;
 }

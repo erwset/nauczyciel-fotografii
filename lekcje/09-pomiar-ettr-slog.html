@@ -85,7 +85,7 @@
       </div>
       <div class="panel">
         <div class="ctrls">
-          <label class="ctrl"><span>ETTR (B)</span><input type="range" id="ettr" min="0" max="3" step="0.3333333" value="1"><output></output></label>
+          <label class="ctrl"><span>ETTR (B)</span><input type="range" id="ettr" min="0" max="3" step="0.3333333" value="0.6666667"><output></output></label>
           <label class="ctrl"><span>S-Log2 (C)</span><input type="range" id="over" min="0" max="2.6666667" step="0.3333333" value="0"><output></output></label>
           <label class="ctrl"><span>Zebra</span><select id="zeb"><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="95">95%</option><option value="100" selected>100%</option><option value="101">100+</option></select></label>
           <label class="ctrl"><span>Bity wideo</span><select id="bits"><option value="8" selected>8 bitów (a6300, XAVC S)</option><option value="10">10 bitów (dla porównania)</option></select></label>
@@ -475,11 +475,11 @@ N.$('#fixM').onclick = () => {
 function duskPx(u, v, x, y, o, w, h) {
   const bi = Math.floor(u * 14), top = 0.3 + 0.2 * hash(bi * 3.7 + 1);
   let r, g, b;
-  if (v < top) { const t = v / 0.52; r = 0.09 + 0.21 * t * t; g = 0.09 + 0.13 * t * t; b = 0.2 - 0.01 * t; }
+  if (v < top) { const t = v / 0.52; r = 0.04 + 0.1 * t * t; g = 0.04 + 0.06 * t * t; b = 0.09 - 0.005 * t; }
   else if (v < 0.76) {
     const base = 0.8 + 0.4 * hash(bi + 5); r = 0.1 * base; g = 0.095 * base; b = 0.09 * base;
     const wu = (u * 70) % 1, wv = ((v - top) * 40) % 1, cell = Math.floor(u * 70) * 31 + Math.floor((v - top) * 40) * 7;
-    if (v > top + 0.02 && wu > 0.3 && wu < 0.8 && wv > 0.3 && wv < 0.8) { if (hash(cell) > 0.55) { r = 0.42; g = 0.3; b = 0.15; } else { r = 0.035; g = 0.035; b = 0.04; } }
+    if (v > top + 0.02 && wu > 0.3 && wu < 0.8 && wv > 0.3 && wv < 0.8) { if (hash(cell) > 0.55) { r = 0.2; g = 0.14; b = 0.07; } else { r = 0.035; g = 0.035; b = 0.04; } }
   } else {
     const br = ((Math.floor(v * 60) % 2 ? u * 40 + 0.5 : u * 40) % 1) < 0.08 || (v * 60) % 1 < 0.12;
     if (u < 0.24) { const t = 0.7 + 0.6 * hash(x * 5 + y * 911); r = 0.016 * t; g = 0.015 * t; b = 0.016 * t; if (br) { r *= 0.5; g *= 0.5; b *= 0.5; } }
@@ -517,11 +517,11 @@ function getDusk(W) {
   if (dusk && dusk.W === W) return dusk;
   const im = paint(W, Math.round(W * 0.625), duskPx);
   const kA = meterMatrix(im).k;
-  // zapas: najjaśniejsze miejsca poza latarniami (percentyl 99,5% kanału max)
+  // zapas: najjaśniejsze miejsca poza latarniami (percentyl 99,8% kanału max)
   const n = im.w * im.h, mx = new Float32Array(n);
   for (let p = 0, i = 0; p < n; p++, i += 3) mx[p] = Math.max(im.d[i], im.d[i + 1], im.d[i + 2]) * kA;
   const s = Float32Array.from(mx).sort();
-  return (dusk = { W, im, kA, p995: s[Math.floor(0.995 * (n - 1))] });
+  return (dusk = { W, im, kA, p995: s[Math.floor(0.998 * (n - 1))] });
 }
 // przechwycenie: sygnał na matrycy = scena × mnożnik, + szum, sufit 1. seed = przesunięcie w puli szumu
 function capture(im, mul, seed, noisy) {
@@ -535,7 +535,7 @@ function capture(im, mul, seed, noisy) {
 function slogPipe(s, w, h, over, bits, codec) {   // matryca → S-Log2 → (kodek) → bity → z powrotem liniowo
   let y = new Float32Array(s.length);
   for (let i = 0; i < s.length; i++) y[i] = slog(8 * s[i]);
-  if (codec) { const bl = boxBlur3(y, w, h, 2); for (let i = 0; i < y.length; i++) y[i] = 0.25 * y[i] + 0.75 * bl[i]; }
+  if (codec) { const bl = boxBlur3(y, w, h, 1); for (let i = 0; i < y.length; i++) y[i] = 0.5 * y[i] + 0.5 * bl[i]; }
   const lo = bits === 10 ? 64 : 16, rng = bits === 10 ? 876 : 219, top = bits === 10 ? 1023 : 255;
   const codes = new Float32Array(s.length), fin = new Float32Array(s.length), back = Math.pow(2, -over);
   for (let i = 0; i < y.length; i++) {
@@ -648,11 +648,11 @@ function render2() {
       st.map((s, i) => `<tr style="--c:${N.cmpColor(i)}"><td><i>${N.cmpLetter(i)}</i></td><td><b>${N.fmt(s.sh.noise * 100, 0)}%</b> <span class="note">(${rel(s.sh.noise)} A)</span></td><td><b>${pct([0, clB, clC][i])}</b></td><td><b>${s.sky.levels}</b></td></tr>`).join('');
     const notes = [];
     notes.push(`Przy zwykłej ekspozycji do przepalenia nieba zostało ok. <b>${evTxt(lastRoom)}</b> (latarnie przepalają się zawsze; to małe punkty, ETTR je pomija).`);
-    if (e > lastRoom + 0.2) notes.push(`ETTR ${evTxt(e)} to za dużo: niebo nad dachami dobija do sufitu i tego Camera Raw już nie odzyska.`);
+    if (clB > 0.002) notes.push(`ETTR ${evTxt(e)} to za dużo: ${pct(clB)} kadru (niebo nad dachami) dobija do sufitu i tego Camera Raw już nie odzyska.`);
     else if (e > 0) notes.push(`ETTR ${evTxt(e)}: szum w cieniu spadł do ${rel(st[1].sh.noise)} poziomu A, a światła są całe.`);
     notes.push(over < 0.9 ? 'S-Log2 bez prześwietlenia: przy ISO 800 matryca dostaje 3 stopnie mniej światła niż A, więc cienie toną w szumie.'
-      : over > 2.2 ? 'S-Log2 mocno prześwietlony: cienie czyste, ale niebo zaczyna się przepalać.'
-      : 'S-Log2 z prześwietleniem ok. +1 do +2 EV: cienie wyraźnie czystsze niż bez prześwietlenia.');
+      : clC > 0.002 ? `S-Log2 za mocno prześwietlony: ${pct(clC)} kadru dobija do sufitu.`
+      : `S-Log2 ${evTxt(over)}: cienie wyraźnie czystsze niż bez prześwietlenia, a krzywa log wciąż ma zapas w światłach.`);
     if (bits === 8 && st[2].sky.levels < st[0].sky.levels * 0.7) notes.push(`8 bitów: w lupie nieba C ma tylko ${st[2].sky.levels} odcieni zamiast ${st[0].sky.levels}. Schodki to banding (lekcja 14).`);
     N.$('#eNote').innerHTML = notes.join(' ');
   });
