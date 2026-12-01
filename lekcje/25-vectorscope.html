@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vectorscope i linia skóry</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  canvas.vs{aspect-ratio:1 / 1;width:100%;max-width:min(100%,62vh);margin-inline:auto;background:#0e0e10;touch-action:pan-y}
+  canvas.img{cursor:crosshair;touch-action:pan-y}
+  .scopehead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;margin:6px 0 2px;font-size:.88rem;font-weight:650}
+  .scopehead .note{font-weight:400;font-size:.78rem}
+  .pread{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.86rem;color:var(--muted)}
+  .pread b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .cmp figcaption{font-size:.88rem}
+  /* jedno zdjęcie: obraz po lewej, vectorscope obok po prawej */
+  #grid.one figure{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"img sc" "cap sc" "rd sc";grid-template-rows:auto auto 1fr;column-gap:18px}
+  #grid.one figure > canvas.img{grid-area:img}
+  #grid.one figcaption{grid-area:cap}
+  #grid.one .pread{grid-area:rd;align-self:start}
+  #grid.one .scb{grid-area:sc}
+  #grid.one .scopehead{margin-top:0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+    #grid.one figure{grid-template-columns:minmax(0,1fr);grid-template-areas:"img" "cap" "rd" "sc";grid-template-rows:none}
+  }
+  #demo .btn{flex:1 1 auto}
+  #probe{min-height:3em;margin-top:0}
+  .moves{margin:0;padding-left:18px;font-size:.86rem;color:var(--muted)}
+  .moves li{margin:3px 0}
+  .moves b{color:var(--ink)}
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;cursor:pointer;user-select:none}
+  .chk input{accent-color:var(--accent);width:17px;height:17px;margin:0}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:24px}
+  #yours.wide > :not(.yp){grid-column:1/-1}
+  .howto .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px}
+  .howto h3{margin-top:6px}
+  .howto ul{margin:0;padding-left:20px}
+  .howto li{margin:4px 0}
+  table.ladder td{text-align:left}
+</style>
+</head>
+<body>
+<main>
+  <h1>Vectorscope i linia skóry</h1>
+  <p class="lead">Vectorscope pokazuje każdy piksel jako kropkę na tarczy: kierunek to odcień, odległość od środka to nasycenie. Jasności na nim nie ma. Dlatego od razu widać zafarb, przesadzone nasycenie i to, czy skóra siedzi tam, gdzie powinna.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Bo oko kłamie po pięciu minutach gradingu</h2>
+    <p>Po kilku minutach patrzenia na ciepłe zdjęcie oko się przyzwyczaja i przestaje widzieć zafarb. Tak samo z nasyceniem: każde podbicie wygląda dobrze, aż porównasz z oryginałem. Vectorscope się nie męczy i nie przyzwyczaja. Szarość na nim to kropka w środku, więc zafarb widać jako przesuniętą chmurę, nawet jeśli oko mówi, że jest dobrze.</p>
+    <p>W Snapseedzie, Lightroom mobile i VSCO nie było takiego miernika, był co najwyżej histogram. Camera Raw i Photoshop 2021 też nie mają vectorscope'u. Ma go Color.io (obok innych scope'ów) i programy wideo, np. DaVinci Resolve. Warto umieć go czytać, bo poradniki gradingu ciągle się na niego powołują, zwłaszcza na „linię skóry”.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Koło kwintowe dla kolorów</h2>
+    <p>Muzycy układają tonacje na kole kwintowym. Tonacje obok siebie są spokrewnione i brzmią podobnie, a te naprzeciwko są najdalej od siebie. Vectorscope to takie koło dla odcieni: czerwień sąsiaduje z pomarańczem i magentą, a naprzeciw czerwieni leży cyjan. Kolory naprzeciw siebie są dopełniające, czyli zmieszane w równych porcjach dają szarość.</p>
+    <p>Druga współrzędna to <b>odległość od środka</b>, czyli nasycenie. Środek to szarość, biel i czerń, coś jak szum bez żadnej tonacji. Im dalej od środka, tym kolor czystszy i „głośniejszy”.</p>
+    <p>Każda operacja kolorystyczna ma swój ruch na tej tarczy. Saturacja odsuwa kropki od środka albo je przyciąga. Zmiana odcienia obraca chmurę. Balans bieli przesuwa całą chmurę w bok, razem z szarościami. Teal &amp; orange ściąga kropki do dwóch przeciwległych kierunków. Spróbuj każdego w widgecie.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: obraz i vectorscope obok siebie</h2>
+    <div class="split">
+      <div class="view">
+        <div id="grid"></div>
+        <p class="note" style="margin:0">Na vectorscopie: kwadraciki to pola barw R, Yl (żółty), G, Cy (cyjan), B i Mg (magenta) przy 75% sygnału, jak na wzorcowym obrazie testowym. Okręgi to 25, 50, 75 i 100% odległości do brzegu. Jasna kreska to linia skóry. Szary ślad pod spodem to chmura przed zmianami, a biała kropka ze strzałką pokazuje, gdzie wylądowały piksele, które w oryginale były szare.</p>
+      </div>
+      <div class="panel">
+        <h3>Zdjęcia</h3>
+        <div id="pick"></div>
+        <p class="note">Wczytaj 2–3 zdjęcia, np. portret z telefonu, z a6300 i referencję, którą lubisz. Każde dostanie własny vectorscope, a suwaki działają na wszystkie naraz.</p>
+        <h3>Operacje</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Saturacja</span><input type="range" id="sat" min="0" max="200" step="1" value="100"><output></output></label>
+          <label class="ctrl"><span>Obrót odcienia</span><input type="range" id="hue" min="-90" max="90" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Teal &amp; orange</span><input type="range" id="to" min="0" max="100" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Temperatura</span><input type="range" id="temp" min="-100" max="100" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Tint</span><input type="range" id="tint" min="-100" max="100" step="1" value="0"><output></output></label>
+        </div>
+        <div class="row" id="demo">
+          <button class="btn" data-d="sat">Saturacja +60%</button>
+          <button class="btn" data-d="hue">Obrót +30°</button>
+          <button class="btn" data-d="to">Teal &amp; orange</button>
+          <button class="btn" data-d="warm">Za ciepło</button>
+          <button class="btn" data-d="green">Zielony zafarb</button>
+          <button class="btn" data-d="reset">Zeruj</button>
+        </div>
+        <h3>Vectorscope</h3>
+        <div class="row">
+          <button class="btn on" data-z="1">Zoom ×1</button><button class="btn" data-z="2">×2</button><button class="btn" data-z="4">×4</button>
+          <label class="chk"><input type="checkbox" id="ghost" checked> ślad „przed”</label>
+        </div>
+        <div class="readout" id="probe"><span>Kliknij albo tapnij w zdjęcie (np. w twarz), a jego punkt pojawi się na vectorscopie z odczytem kąta i nasycenia.</span></div>
+        <ul class="moves">
+          <li><b>Saturacja</b>: chmura rośnie albo kurczy się wokół środka. Szarości stoją.</li>
+          <li><b>Obrót odcienia</b>: cała chmura obraca się wokół środka, skóra zjeżdża z linii.</li>
+          <li><b>Teal &amp; orange</b>: kropki zbierają się w dwa języki, w stronę pomarańczu i turkusu.</li>
+          <li><b>Temperatura, Tint</b>: chmura przesuwa się w bok razem z szarościami. To jedyny ruch, który wyprowadza szarość ze środka.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box">
+    <h2>Gdzie co leży i co to jest linia skóry</h2>
+    <p>Na typowym vectorscopie (konwencja wideo Rec.709, a tak rysuje go też ten widget) czerwień leży trochę na lewo od godziny 12, żółty przy godzinie 9, zieleń około 7, cyjan między 5 a 6, niebieski przy godzinie 3, magenta około 1. Pary naprzeciw siebie to kolory dopełniające: czerwień i cyjan, żółty i niebieski, zieleń i magenta.</p>
+    <p><b>Linia skóry</b> (ang. skin tone line, w wideo zwana też linią I) biegnie mniej więcej pod kątem 123°, czyli około godziny 11, między czerwienią a żółcią, bliżej czerwieni. Skóra ludzi o bardzo różnym kolorze ląduje w podobnym kierunku. Różni się głównie jasnością, której vectorscope nie pokazuje, i trochę nasyceniem. Ten kąt to wartość przybliżona i zależy od konwencji rysowania; ważniejsze jest to, że na każdym scope'ie linia leży w tej ćwiartce.</p>
+    <p><b>Niespodzianka</b>: skóra leży dużo bliżej środka, niż się wydaje. Twarz, która wygląda na „ciepłą i kolorową”, często nie dochodzi nawet do jednej trzeciej drogi do pola R. Kliknij w twarz na przykładowej scenie i sprawdź. Kiedy przy gradingu skóra zjedzie daleko od środka albo z linii w stronę magenty lub żółci, prawie zawsze wygląda to sztucznie, nawet jeśli w danej chwili oko tego nie wyłapie.</p>
+    <p>Vectorscope nie wie, co jest skórą. Piasek, drewno, cegła i jesienne liście też leżą przy tej linii. Patrz więc na chmurę z konkretnego miejsca, np. klikając w twarz, albo maskuj resztę kadru.</p>
+  </section>
+
+  <section class="box wide howto">
+    <h2>Jak to zrobić u siebie</h2>
+    <div class="cols">
+      <div>
+        <h3>Telefon: Snapseed, Lightroom mobile, VSCO</h3>
+        <ul>
+          <li>Żadna z tych aplikacji nie ma vectorscope'u. Lightroom mobile pokazuje histogram.</li>
+          <li>Odpowiedniki ruchów: <b>Saturacja</b> (Snapseed Dostrajanie, LR Kolor, VSCO Saturation), <b>Temperatura i Tint</b> (Snapseed Balans bieli, LR Kolor, VSCO White Balance), <b>obrót odcienia jednej barwy</b> (LR Mix, VSCO HSL).</li>
+          <li>Na telefonie skórę oceniasz okiem, więc porównuj ze zdjęciem przed edycją (przytrzymanie palcem w LR i Snapseedzie).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2 i Photoshop 2021</h3>
+        <ul>
+          <li>Vectorscope'u brak. Zastępstwo: <b>Color Sampler</b> (narzędzie w PS) i panel <b>Info</b> ustawiony na Lab. Skóra ma zwykle a* i b* dodatnie, o podobnej wielkości. Gdy a* wyraźnie przeważa, skóra idzie w róż; gdy b* bardzo przeważa, w żółć.</li>
+          <li>Szarość sprawdzisz tak samo: w Lab ma a* i b* blisko zera. Pipeta White Balance w Camera Raw (klawisz I) robi z klikniętego miejsca szarość, czyli przesuwa chmurę do środka.</li>
+          <li>Skórę poprawiasz w HSL / Color Mixer, kanał <b>Orange</b> (Hue, Saturation, Luminance), a cały kierunek chmury Temperature i Tint w Basic.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Color.io i inne</h3>
+        <ul>
+          <li><b>Color.io</b> ma wbudowane scope'y. Sprawdź w swojej wersji, które są dostępne, i ustaw je obok podglądu, kiedy kręcisz Balance, Refraction albo Color Match.</li>
+          <li><b>DaVinci Resolve</b> (darmowa wersja) ma vectorscope z opcją pokazania linii skóry. Możesz w nim otworzyć eksport z Photoshopa tylko po to, żeby go zmierzyć.</li>
+          <li>Sony a6300 i Galaxy S23+ nie mają vectorscope'u w aparacie. Przy zdjęciu ważniejsze jest ustawienie balansu bieli albo zdjęcie szarej karty, które w Camera Raw zamienisz kliknięciem pipety w punkt środka tarczy.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Kąt i odległość, czyli kolor we współrzędnych koła</h2>
+    <span class="op">op 8 · Kąt i odległość</span><span class="op">op 3 · Mnożenie</span><span class="op">op 5 · Średnia ważona</span>
+    <p><b>Kąt i odległość.</b> Najpierw z R, G, B liczy się jasność (luma) jako średnią ważoną: zieleń waży najwięcej, niebieski najmniej (op 5). Potem zostają dwie różnice: „ile niebieskiego ponad jasność” i „ile czerwonego ponad jasność”. To dwie osie tarczy. Kąt punktu mówi, która różnica przeważa, czyli jaki to odcień. Odległość od środka mówi, jak duże są te różnice, czyli jak bardzo kolor odstaje od szarości. Tak jak na kole kwintowym: kierunek to tonacja, a odległość to jak wyraźnie ją słychać.</p>
+    <p><b>Mnożenie.</b> Saturacja mnoży odległość od środka (gałka głośności dla „koloru”, przy zerze zostaje sama szarość). Balans bieli mnoży kanały R i B przez różne liczby, więc szarość przestaje mieć R = G = B i wyjeżdża ze środka. Obrót odcienia nie zmienia odległości, tylko dodaje stały kąt, jak transpozycja utworu o kilka tonów.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">na wartościach z gammą (R', G', B' od 0 do 1), wagi Rec.709:
+Y'  = 0,2126·R' + 0,7152·G' + 0,0722·B'
+Cb  = (B' − Y') / 1,8556          (oś pozioma)
+Cr  = (R' − Y') / 1,5748          (oś pionowa)
+
+odcień (kąt)      = atan2(Cr, Cb)
+nasycenie (odl.)  = √(Cb² + Cr²)
+
+saturacja ×k:      Cb·k, Cr·k
+obrót o φ:         kąt + φ
+balans bieli:      R·a, G·g, B·b  (w świetle liniowym), potem od nowa Cb, Cr
+
+pole R (75%): kąt ≈ 103°, pole Yl ≈ 167°, linia skóry ≈ 123°</div>
+      <p class="note">Wektorskopy w różnych programach mogą mieć trochę inną skalę i konwencję (Rec.601 albo Rec.709), więc dokładne stopnie się różnią. Kierunki i kolejność barw na tarczy są wszędzie takie same.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł D, nić „Kolor”</h2>
+    <p>Druga lekcja o miernikach. Łączy się z:</p>
+    <ul>
+      <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a>: tamte mierzą jasność, ten mierzy kolor bez jasności. Razem dają pełny obraz.</li>
+      <li><a href="30-skora.html">30. Skóra i kolory pamięciowe</a>: linia skóry w praktyce, czyli jak grać lookiem, nie psując twarzy.</li>
+      <li><a href="29-separacja-gestosc.html">29. Separacja kolorów i gęstość</a>: teal &amp; orange na vectorscopie i ochrona skóry.</li>
+      <li><a href="11-kelvin-tint.html">11. Kelvin i tint</a>: suwaki balansu bieli, które przesuwają całą chmurę.</li>
+      <li><a href="17-rgb-hsl-lab.html">17. RGB, HSL, Lab, LCh</a>: ta sama idea kąta i odległości w innych przestrzeniach.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Szara karta na zdjęciu nie leży w środku vectorscope'u, tylko jest przesunięta w stronę żółto-pomarańczową. Co to znaczy?</p>
+      <div class="opts"><button>Zdjęcie jest za mało nasycone</button><button>Zdjęcie ma ciepły zafarb; trzeba poprawić balans bieli</button><button>Skóra jest poprawna</button></div>
+      <p class="expl">Szarość nie ma odcienia, więc powinna być w środku tarczy. Przesunięcie szarości to zafarb, który poprawia Temperature i Tint albo pipeta balansu bieli.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Podnosisz suwak Saturation o 50%. Jak zmienia się chmura na vectorscopie?</p>
+      <div class="opts"><button>Obraca się w prawo</button><button>Przesuwa się w bok razem z szarościami</button><button>Rozciąga się od środka na zewnątrz, a szarości zostają w środku</button></div>
+      <p class="expl">Saturacja mnoży odległość od środka. Kierunek (odcień) zostaje, a punkt w samym środku pomnożony przez cokolwiek dalej jest w środku.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Chmura z twarzy leży około godziny 11, ale bardzo blisko środka. Czy to błąd?</p>
+      <div class="opts"><button>Zwykle nie: skóra ma umiarkowane nasycenie i naturalnie siedzi bliżej środka, niż się wydaje</button><button>Tak, skóra powinna sięgać pola R</button><button>Tak, skóra powinna leżeć przy żółtym</button></div>
+      <p class="expl">Kierunek się zgadza z linią skóry, a niewielka odległość od środka to norma. Mocne odsunięcie skóry od środka to typowy objaw przesadzonego looku.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(25);
+
+// ==core==
+const KR = 0.2126, KB = 0.0722, KG = 1 - KR - KB, TAU = 2 * Math.PI, DEG = Math.PI / 180;
+const wrap = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+// R'G'B' (z gammą, 0..1) <-> Y', Cb, Cr (Rec.709)
+function toYCC(r, g, b) { const y = KR * r + KG * g + KB * b; return [y, (b - y) / (2 * (1 - KB)), (r - y) / (2 * (1 - KR))]; }
+function fromYCC(y, cb, cr) { const r = y + 2 * (1 - KR) * cr, b = y + 2 * (1 - KB) * cb; return [r, (y - KR * r - KB * b) / KG, b]; }
+const angOf = (c) => { const q = toYCC(c[0], c[1], c[2]); return Math.atan2(q[2], q[1]); };
+const SKIN_H = 123 * DEG;                    // linia skóry (przybliżenie, konwencja Rec.709)
+const ORANGE = angOf([1, 0.55, 0.15]);       // biegun „orange” dla teal & orange
+const TARGETS = [['R', [0.75, 0, 0]], ['Yl', [0.75, 0.75, 0]], ['G', [0, 0.75, 0]], ['Cy', [0, 0.75, 0.75]], ['B', [0, 0, 0.75]], ['Mg', [0.75, 0, 0.75]]]
+  .map(([t, c]) => { const q = toYCC(c[0], c[1], c[2]); return { t, a: Math.atan2(q[2], q[1]), r: Math.hypot(q[1], q[2]) }; });
+const R75 = TARGETS[0].r;                    // promień pola R (75%) = skala „100” w odczytach
+// nazwy 12 kierunków: 6 pól + 6 kierunków pośrodku
+const HUES = (() => {
+  const prim = ['czerwień', 'żółć', 'zieleń', 'cyjan', 'niebieski', 'magenta'], mid = ['pomarańcz', 'żółtozielony', 'zielonoturkusowy', 'błękit', 'fiolet', 'róż'];
+  const L = [];
+  TARGETS.forEach((t, i) => {
+    const n = TARGETS[(i + 1) % 6];
+    L.push([prim[i], t.a]);
+    L.push([mid[i], t.a + wrap(n.a - t.a) / 2]);
+  });
+  return L;
+})();
+function hueName(a) { let best = HUES[0][0], bd = 9; for (const [n, h] of HUES) { const d = Math.abs(wrap(a - h)); if (d < bd) { bd = d; best = n; } } return best; }
+const degOf = (a) => Math.round(((a / DEG) % 360 + 360) % 360);
+// teal & orange: ściąga kąt do bliższego z dwóch biegunów (pole i pole + 180°)
+function sepAngle(h, pole, s) {
+  let d = wrap(h - pole), base = pole;
+  if (d > Math.PI / 2) { d -= Math.PI; base += Math.PI; } else if (d < -Math.PI / 2) { d += Math.PI; base -= Math.PI; }
+  return wrap(base + d - s * 0.5 * Math.sin(2 * d));
+}
+// zmniejszenie obrazu liniowego (średnia z bloków)
+function shrinkLin(im, tw) {
+  if (im.w <= tw) return { w: im.w, h: im.h, d: im.d };
+  const th = Math.max(1, Math.round(im.h * tw / im.w)), d = new Float32Array(tw * th * 3), sx = im.w / tw, sy = im.h / th, s = im.d;
+  for (let y = 0; y < th; y++) {
+    const y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+    for (let x = 0; x < tw; x++) {
+      const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx));
+      let r = 0, g = 0, b = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += s[i]; g += s[i + 1]; b += s[i + 2]; }
+      const k = 1 / ((y1 - y0) * (x1 - x0)), j = (y * tw + x) * 3; d[j] = r * k; d[j + 1] = g * k; d[j + 2] = b * k;
+    }
+  }
+  return { w: tw, h: th, d };
+}
+const ID = { sat: 1, hue: 0, to: 0, temp: 0, tint: 0 };
+/* Jedna operacja na całym obrazie. P = {w,h,d (liniowe)}. prm = {sat, hue (°), to (0..1), temp, tint (stopnie)}.
+   Zapisuje RGBA do out (jeśli podane) i zwraca Cb, Cr wyniku oraz statystyki. */
+function process(P, prm, out, neut) {
+  const n = P.w * P.h, d = P.d, cbA = new Float32Array(n), crA = new Float32Array(n);
+  const gR = Math.pow(2, prm.temp / 2), gB = Math.pow(2, -prm.temp / 2), gG = Math.pow(2, -prm.tint / 2);
+  const k = 1 / (KR * gR + KG * gG + KB * gB);          // biel zostaje tak samo jasna
+  const rot = prm.hue * DEG, cs = Math.cos(rot), sn = Math.sin(rot), to = prm.to, sat = prm.sat;
+  const bins = new Float32Array(12);
+  let sumC = 0, colored = 0, skin = 0, nN = 0, nCb = 0, nCr = 0;
+  for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
+    const r0 = N.lin8(d[i] * gR * k) / 255, g0 = N.lin8(d[i + 1] * gG * k) / 255, b0 = N.lin8(d[i + 2] * gB * k) / 255;
+    let [y, cb, cr] = toYCC(r0, g0, b0);
+    if (to > 0) {
+      const c = Math.hypot(cb, cr);
+      if (c > 1e-4) { const h2 = sepAngle(Math.atan2(cr, cb), ORANGE, to), c2 = c * (1 + 0.35 * to); cb = c2 * Math.cos(h2); cr = c2 * Math.sin(h2); }
+    }
+    if (rot) { const a = cb * cs - cr * sn; cr = cb * sn + cr * cs; cb = a; }
+    cb *= sat; cr *= sat;
+    const q = fromYCC(y, cb, cr), R = clamp01(q[0]), G = clamp01(q[1]), B = clamp01(q[2]);
+    // scope mierzy to, co naprawdę wychodzi (po obcięciu do 0..1)
+    const o = toYCC(R, G, B); cb = o[1]; cr = o[2]; cbA[p] = cb; crA[p] = cr;
+    if (out) { out[j] = Math.round(R * 255); out[j + 1] = Math.round(G * 255); out[j + 2] = Math.round(B * 255); out[j + 3] = 255; }
+    const c = Math.hypot(cb, cr); sumC += c;
+    if (c > 0.025) {
+      colored++; const h = Math.atan2(cr, cb);
+      if (Math.abs(wrap(h - SKIN_H)) < 10 * DEG) skin++;
+      let bi = 0, bd = 9; for (let m = 0; m < 12; m++) { const dd = Math.abs(wrap(h - HUES[m][1])); if (dd < bd) { bd = dd; bi = m; } }
+      bins[bi] += c;
+    }
+    if (neut && neut[p]) { nN++; nCb += cb; nCr += cr; }
+  }
+  const tot = bins.reduce((a, b) => a + b, 0) || 1;
+  const top = [...bins.keys()].sort((a, b) => bins[b] - bins[a]).slice(0, 3).filter((m) => bins[m] / tot > 0.1).map((m) => ({ name: HUES[m][0], share: bins[m] / tot }));
+  return {
+    cb: cbA, cr: crA,
+    st: { meanC: sumC / n, colored: colored / n, skin: colored ? skin / colored : 0, top, neutral: nN > n * 0.01 ? { cb: nCb / nN, cr: nCr / nN, share: nN / n } : null },
+  };
+}
+// maska „było szare”: małe nasycenie i średnia jasność w oryginale
+function neutralMask(P) {
+  const n = P.w * P.h, m = new Uint8Array(n), d = P.d;
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const r = N.lin8(d[i]) / 255, g = N.lin8(d[i + 1]) / 255, b = N.lin8(d[i + 2]) / 255, q = toYCC(r, g, b);
+    if (Math.hypot(q[1], q[2]) < 0.03 && q[0] > 0.15 && q[0] < 0.95) m[p] = 1;
+  }
+  return m;
+}
+// ==/core==
+
+/* ---------- stan ---------- */
+const grid = N.$('#grid');
+let items = [], prm = Object.assign({}, ID), zoom = 1, ghost = true, raf = 0, probe = null;   // probe: {k (zdjęcie), fx, fy}
+const sl = { sat: N.$('#sat'), hue: N.$('#hue'), to: N.$('#to'), temp: N.$('#temp'), tint: N.$('#tint') };
+const sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+const fmtS = { sat: (v) => v + '%', hue: (v) => sgn(v) + Math.abs(v) + '°', to: (v) => v + '%', temp: (v) => sgn(v) + Math.abs(v), tint: (v) => sgn(v) + Math.abs(v) };
+const cache = new WeakMap();
+function prep(im, tw) {
+  const key = tw, c = cache.get(im) || {};
+  if (!c[key]) {
+    const s = shrinkLin(im, tw), P = { w: s.w, h: s.h, d: s.d };
+    P.neut = neutralMask(P);
+    const base = process(P, ID, null, P.neut);
+    P.cb0 = base.cb; P.cr0 = base.cr; P.st0 = base.st;
+    c[key] = P; cache.set(im, c);
+  }
+  return c[key];
+}
+const isId = () => prm.sat === 1 && !prm.hue && !prm.to && !prm.temp && !prm.tint;
+
+N.multiPicker(N.$('#pick'), (list) => {
+  const tw = list.length === 1 ? 640 : 420;
+  items = list.map((im) => ({ im, P: prep(im, tw) }));
+  grid.classList.toggle('one', list.length === 1);
+  if (probe && probe.k >= items.length) probe = null;
+  render();
+}, { max: 3, maxW: 720 });
+
+for (const k in sl) N.bind(sl[k], fmtS[k], (v) => {
+  prm[k] = k === 'sat' ? v / 100 : k === 'to' ? v / 100 : k === 'temp' ? v / 100 * 1.2 : k === 'tint' ? v / 100 * 0.8 : v;
+  render();
+});
+function setSliders(o) {
+  for (const k in sl) { sl[k].value = o[k] ?? sl[k].defaultValue ?? 0; sl[k].dispatchEvent(new Event('input')); }
+}
+const DEMO = {
+  sat: { sat: 160, hue: 0, to: 0, temp: 0, tint: 0 }, hue: { sat: 100, hue: 30, to: 0, temp: 0, tint: 0 },
+  to: { sat: 100, hue: 0, to: 80, temp: 0, tint: 0 }, warm: { sat: 100, hue: 0, to: 0, temp: 55, tint: 0 },
+  green: { sat: 100, hue: 0, to: 0, temp: 0, tint: -55 }, reset: { sat: 100, hue: 0, to: 0, temp: 0, tint: 0 },
+};
+N.$$('#demo .btn').forEach((b) => b.addEventListener('click', () => {
+  setSliders(DEMO[b.dataset.d]);
+  N.$$('#demo .btn').forEach((x) => x.classList.toggle('on', x === b && b.dataset.d !== 'reset'));
+}));
+N.$$('[data-z]').forEach((b) => b.addEventListener('click', () => {
+  zoom = +b.dataset.z; N.$$('[data-z]').forEach((x) => x.classList.toggle('on', x === b)); render();
+}));
+N.$('#ghost').addEventListener('change', (e) => { ghost = e.target.checked; render(); });
+
+/* ---------- panel: obraz + vectorscope + odczyt ---------- */
+function addScope(fig, k) {
+  const img = fig.querySelector('canvas');
+  img.classList.add('img');
+  fig.insertAdjacentHTML('beforeend',
+    '<div class="pread"><span>Nasycenie średnio <b data-k="c">–</b></span><span>Przy linii skóry <b data-k="s">–</b></span><span>Szarości <b data-k="n">–</b></span></div>' +
+    '<div class="scb"><div class="scopehead"><span>Vectorscope</span><span class="note">kąt = odcień · odległość = nasycenie</span></div><canvas class="vs" aria-label="Vectorscope"></canvas></div>');
+  const pick = (e) => {
+    const r = img.getBoundingClientRect(); if (!r.width) return;
+    probe = { k, fx: N.clamp((e.clientX - r.left) / r.width, 0, 0.999), fy: N.clamp((e.clientY - r.top) / r.height, 0, 0.999) };
+    render();
+  };
+  let down = false;
+  img.addEventListener('pointerdown', (e) => { down = true; pick(e); });
+  img.addEventListener('pointermove', (e) => { if (down) pick(e); });
+  img.addEventListener('pointerup', () => (down = false));
+  img.addEventListener('pointercancel', () => (down = false));
+}
+
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(renderNow); }
+function renderNow() {
+  if (!items.length) return;
+  const n = items.length, panels = N.compareGrid(grid, n, { extra: addScope });
+  items.forEach((it, k) => {
+    const { fig, canvas: cv, cap } = panels[k], P = it.P;
+    fig.style.setProperty('--c', N.cmpColor(k));
+    cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span>${N.esc(it.im.name || '')}</span>`;
+    cv.width = P.w; cv.height = P.h;
+    const ctx = cv.getContext('2d'), id = ctx.createImageData(P.w, P.h);
+    const R = process(P, prm, id.data, P.neut);
+    it.R = R;
+    // znacznik próbki na obrazie
+    if (probe && probe.k === k) {
+      const x = Math.floor(probe.fx * P.w), y = Math.floor(probe.fy * P.h);
+      for (let dx = -6; dx <= 6; dx++) for (const [xx, yy] of [[x + dx, y], [x, y + dx]]) {
+        if (xx < 0 || yy < 0 || xx >= P.w || yy >= P.h || (Math.abs(dx) < 2)) continue;
+        const j = (yy * P.w + xx) * 4; id.data[j] = id.data[j + 1] = id.data[j + 2] = 255;
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+    N.fit(cv, n === 1 ? 0.62 : 0.4);
+    const q = (s) => fig.querySelector(`[data-k="${s}"]`);
+    const st = R.st, c = q('c'), s = q('s'), nn = q('n');
+    if (c) c.textContent = Math.round(st.meanC / R75 * 100) + '';
+    if (s) s.textContent = Math.round(st.skin * 100) + '%';
+    if (nn) nn.textContent = st.neutral ? neutralWord(st.neutral) : 'brak';
+    drawScope(fig.querySelector('canvas.vs'), it, n);
+  });
+  drawProbe();
+  N.yourPhoto(N.$('#yours'), items.map((it) => it.im), yourLines);
+  N.$('#yours').classList.toggle('wide', items.filter((it) => !it.im.isScene).length > 1);
+}
+function neutralWord(nt) {
+  const d = Math.hypot(nt.cb, nt.cr), pc = Math.round(d / R75 * 100);
+  return pc < 3 ? 'w środku' : `${pc} w stronę: ${hueName(Math.atan2(nt.cr, nt.cb))}`;
+}
+
+/* ---------- rysowanie vectorscope'u ---------- */
+function drawScope(cv, it, n) {
+  if (!cv) return;
+  const css = cv.clientWidth || (n === 1 ? 420 : 300);
+  const S = Math.round(N.clamp(css * Math.min(2, window.devicePixelRatio || 1), 200, 900));
+  if (cv.width !== S) { cv.width = S; cv.height = S; }
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(S, S), o = img.data;
+  const c0 = S / 2, rad = S * 0.47, Rm = 0.5 / zoom, P = it.P, R = it.R, np = P.w * P.h;
+  const cnt = new Float32Array(S * S), sr = new Float32Array(S * S), sg = new Float32Array(S * S), sb = new Float32Array(S * S), g0 = ghost && !isId() ? new Float32Array(S * S) : null;
+  const pos = (cb, cr) => { const x = Math.round(c0 + cb / Rm * rad), y = Math.round(c0 - cr / Rm * rad); return x < 0 || y < 0 || x >= S || y >= S ? -1 : y * S + x; };
+  // kolor kropki = kolor piksela (z gammą, bajty) liczony ponownie z Y' Cb Cr: wystarczy przybliżenie
+  for (let p = 0; p < np; p++) {
+    const k = pos(R.cb[p], R.cr[p]);
+    if (k >= 0) {
+      const q = fromYCC(0.6, R.cb[p], R.cr[p]);
+      cnt[k]++; sr[k] += clamp01(q[0]); sg[k] += clamp01(q[1]); sb[k] += clamp01(q[2]);
+    }
+    if (g0) { const k0 = pos(P.cb0[p], P.cr0[p]); if (k0 >= 0) g0[k0]++; }
+  }
+  let nz = 0, sum = 0; for (let k = 0; k < cnt.length; k++) if (cnt[k]) { nz++; sum += cnt[k]; }
+  const avg = nz ? sum / nz : 1;
+  let nz0 = 0, sum0 = 0; if (g0) for (let k = 0; k < g0.length; k++) if (g0[k]) { nz0++; sum0 += g0[k]; }
+  const avg0 = nz0 ? sum0 / nz0 : 1;
+  for (let k = 0, j = 0; k < cnt.length; k++, j += 4) {
+    let r = 14, g = 14, b = 16;
+    if (g0 && g0[k]) { const v = 40 + 60 * Math.min(1, Math.sqrt(g0[k] / avg0)); r = g = b = v; }
+    if (cnt[k]) {
+      const br = Math.min(1, 0.35 + 0.65 * Math.sqrt(cnt[k] / avg)), cr = sr[k] / cnt[k], cg = sg[k] / cnt[k], cb = sb[k] / cnt[k];
+      const m = Math.max(cr, cg, cb, 0.05), w = 0.35;     // rozjaśnij i trochę wybiel, żeby ciemne odcienie były widoczne
+      r = 255 * br * ((1 - w) * cr / m + w); g = 255 * br * ((1 - w) * cg / m + w); b = 255 * br * ((1 - w) * cb / m + w);
+    }
+    o[j] = r; o[j + 1] = g; o[j + 2] = b; o[j + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const fs = Math.round(S / 26), lw = Math.max(1, S / 420);
+  ctx.font = `600 ${fs}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = lw;
+  const at = (a, rr) => [c0 + Math.cos(a) * rr, c0 - Math.sin(a) * rr];
+  ctx.strokeStyle = 'rgba(255,255,255,.15)';
+  for (let q = 1; q <= 4; q++) { ctx.beginPath(); ctx.arc(c0, c0, rad * q / 4, 0, TAU); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(c0 - rad, c0); ctx.lineTo(c0 + rad, c0); ctx.moveTo(c0, c0 - rad); ctx.lineTo(c0, c0 + rad); ctx.stroke();
+  // pola barw (75%)
+  TARGETS.forEach((t) => {
+    const rr = t.r / Rm * rad, b = S / 44;
+    if (rr > rad * 1.02) { // poza zasięgiem przy zoomie: znacznik kierunku na brzegu
+      const [x, y] = at(t.a, rad + S * 0.012); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillText(t.t, x, y); return;
+    }
+    const [x, y] = at(t.a, rr);
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.strokeRect(x - b, y - b, 2 * b, 2 * b);
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; const [tx, ty] = at(t.a, rr + b * 2.6); ctx.fillText(t.t, tx, ty);
+  });
+  // linia skóry
+  ctx.strokeStyle = 'rgba(255,205,170,.75)'; ctx.lineWidth = Math.max(1.5, S / 300);
+  let [x, y] = at(SKIN_H, rad); ctx.beginPath(); ctx.moveTo(c0, c0); ctx.lineTo(x, y); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,205,170,.95)'; [x, y] = at(SKIN_H + 7 * DEG, rad * 0.72); ctx.fillText('skóra', x, y);
+  // szarości: gdzie wylądowały
+  const nt = R.st.neutral;
+  if (nt) {
+    const [nx, ny] = [c0 + nt.cb / Rm * rad, c0 - nt.cr / Rm * rad];
+    if (Math.hypot(nx - c0, ny - c0) > S * 0.02) {
+      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = Math.max(1.5, S / 280);
+      ctx.beginPath(); ctx.moveTo(c0, c0); ctx.lineTo(nx, ny); ctx.stroke();
+    }
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = Math.max(1, S / 400);
+    ctx.beginPath(); ctx.arc(nx, ny, S / 70, 0, TAU); ctx.fill(); ctx.stroke();
+  }
+  // próbka z obrazu
+  if (probe && probe.k === items.indexOf(it)) {
+    const p = Math.floor(probe.fy * P.h) * P.w + Math.floor(probe.fx * P.w), cb = R.cb[p], cr = R.cr[p];
+    const px = c0 + cb / Rm * rad, py = c0 - cr / Rm * rad;
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, S / 220);
+    ctx.beginPath(); ctx.arc(px, py, S / 34, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px - S / 22, py); ctx.lineTo(px - S / 60, py); ctx.moveTo(px + S / 60, py); ctx.lineTo(px + S / 22, py);
+    ctx.moveTo(px, py - S / 22); ctx.lineTo(px, py - S / 60); ctx.moveTo(px, py + S / 60); ctx.lineTo(px, py + S / 22); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.textAlign = 'left'; ctx.font = `${Math.round(fs * 0.85)}px system-ui, sans-serif`;
+  ctx.fillText(`zoom ×${zoom}`, S * 0.02, S * 0.035);
+}
+function drawProbe() {
+  const el = N.$('#probe');
+  if (!probe || !items[probe.k] || !items[probe.k].R) return;
+  const it = items[probe.k], P = it.P, p = Math.floor(probe.fy * P.h) * P.w + Math.floor(probe.fx * P.w);
+  const cb = it.R.cb[p], cr = it.R.cr[p], c = Math.hypot(cb, cr), a = Math.atan2(cr, cb), pc = Math.round(c / R75 * 100);
+  const off = Math.round(wrap(a - SKIN_H) / DEG);
+  const where = c < 0.02 ? 'prawie szarość (środek tarczy)' : `${hueName(a)}; od linii skóry ${off === 0 ? '0°' : (off > 0 ? off + '° w stronę żółci' : -off + '° w stronę magenty')}`;
+  el.innerHTML = `<span>${items.length > 1 ? `Zdjęcie <b>${N.cmpLetter(probe.k)}</b> · ` : ''}kąt <b>${degOf(a)}°</b></span><span>nasycenie <b>${pc}</b> <small>(pole R 75% = 100)</small></span><span>${where}</span>`;
+}
+
+/* ---------- „Na Twoim zdjęciu” ---------- */
+function yourLines(im, st, meta) {
+  const it = items.find((x) => x.im === im); if (!it || !it.R) return [];
+  const P = it.P, S0 = P.st0, S1 = it.R.st, L = [];
+  const pc = (v) => Math.round(v * 100) + '%';
+  L.push(`Nasycenie średnio <b>${Math.round(S0.meanC / R75 * 100)}</b> w skali, w której pole R przy 75% to 100. Kolorowych pikseli (wyraźnie poza środkiem) jest ${pc(S0.colored)}.` +
+    (S0.top.length ? ` Chmura ciągnie najmocniej w stronę: <b>${S0.top.map((t) => t.name).join(', ')}</b>.` : ' Chmura jest prawie cała w środku: zdjęcie jest bardzo stonowane.'));
+  if (S0.neutral) {
+    const d = Math.hypot(S0.neutral.cb, S0.neutral.cr) / R75 * 100, a = Math.atan2(S0.neutral.cr, S0.neutral.cb);
+    L.push(d < 3 ? `Szare miejsca (${pc(S0.neutral.share)} kadru) leżą w środku tarczy: balans bieli jest neutralny.`
+      : `Miejsca, które wyglądają na prawie szare (${pc(S0.neutral.share)} kadru), są przesunięte o ${Math.round(d)} w stronę: <b>${hueName(a)}</b>. To może być zafarb albo zamierzony klimat (np. złota godzina). Jeśli to błąd, popraw Temperature/Tint w Camera Raw albo kliknij pipetą WB coś szarego.`);
+  } else L.push('Prawie nie ma tu szarych powierzchni, więc trudno ocenić balans bieli z samego vectorscope\'u. Szukaj w kadrze czegoś, co na pewno było szare albo białe.');
+  if (S0.skin > 0.05) L.push(`${pc(S0.skin)} kolorowych pikseli leży w pasie ±10° wokół linii skóry. To może być skóra, ale też drewno, piasek albo cegła. Kliknij w twarz, żeby sprawdzić konkretne miejsce.`);
+  if (!isId()) {
+    const dC = S1.meanC / Math.max(1e-4, S0.meanC);
+    let t = `Po Twoich suwakach: nasycenie ×${N.fmt(dC, 2)}, przy linii skóry ${pc(S0.skin)} → <b>${pc(S1.skin)}</b>`;
+    if (S1.neutral) t += `, szarości: ${neutralWord(S1.neutral)}`;
+    L.push(t + '.');
+  }
+  if (meta && /P3/i.test(meta.icc || '')) L.push('Plik ma profil Display P3 (typowe dla S23+). Przeglądarka pokazuje go przeliczonego do sRGB, więc najbardziej nasycone kolory mogą być tu przycięte do brzegu gamy sRGB.');
+  if (meta && (meta.kind === 'ARW' || meta.kind === 'DNG')) L.push(`Mierzony jest wbudowany podgląd JPEG z pliku ${meta.kind}, czyli kolory po ustawieniach aparatu. W Camera Raw z innym profilem i balansem bieli chmura będzie wyglądać inaczej.`);
+  return L;
+}
+
+let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(render, 160); });
+render();
+</script>
+</body>
+</html>
