@@ -3,3 +3,6 @@ _test/
 *.bak
 .DS_Store
 Thumbs.db
+
+# notatka dla sesji Claude: zawiera ścieżki i dane ucznia, nie publikować
+HANDOFF.md
