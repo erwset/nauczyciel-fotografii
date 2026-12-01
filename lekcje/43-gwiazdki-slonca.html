@@ -66,6 +66,123 @@
     <p>Przysłona z sześciu listków ma sześć krawędzi, ale co dwie są równoległe (leżą naprzeciw siebie). Ich promienie biegną w tych samych kierunkach i nakładają się: 6 krawędzi × 2 promienie ÷ 2 = <b>6 ramion</b>. Przy siedmiu listkach żadne dwie krawędzie nie są równoległe, więc nic się nie nakłada: 7 × 2 = <b>14 ramion</b>.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Jak krawędź listka rysuje promień</h2>
+
+    <div class="part"><h3>Na czym polega efekt i skąd się wziął</h3>
+      <div class="prose">
+        <p>Gwiazdka przy słońcu wygląda jak ozdobnik dodany w programie, a jest skutkiem ubocznym czegoś, z czym optycy walczą od zawsze: <b>dyfrakcji</b>. Światło to fala. Gdy fala przechodzi przez otwór, jego brzegi lekko ją zaginają. Nie da się zrobić otworu, który tego nie robi, da się tylko wybrać jego kształt.</p>
+        <p>W zwykłej scenie tego nie widać. Ugięte światło to drobny ułamek całości i ginie w normalnym obrazie. Widać je dopiero wtedy, gdy w kadrze jest punkt tysiące razy jaśniejszy od otoczenia: słońce, latarnia, odbicie w chromie. Wtedy nawet ten ułamek wystarcza, żeby narysować na ciemniejszym tle wyraźne smugi.</p>
+        <p>Astronomowie znają to od dawna. W teleskopach z lustrem trzymanym na cienkich wspornikach każda jasna gwiazda ma krzyż z promieni i dokładnie z tego samego powodu: proste krawędzie w torze światła. Fotografowie zrobili z tej wady efekt. Kiedyś pomagali sobie filtrem gwiazdkowym, czyli szkłem z wyrytą siatką rys. Dziś najczęściej używa się przysłony obiektywu, bo jej listki są gotowym zestawem prostych krawędzi.</p>
+        <p>Dlatego każdy obiektyw ma własny „podpis”. Liczba listków decyduje o liczbie ramion, a ich kształt i domknięcie o tym, czy ramiona są cienkie i ostre, czy miękkie i krótkie.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Fizyka krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Daleki punkt światła wysyła równoległe fronty fali w stronę obiektywu">
+          <circle cx="22" cy="70" r="9" style="fill:var(--warn)"/>
+          <path d="M70 25 L70 115 M95 25 L95 115 M120 25 L120 115 M145 25 L145 115" fill="none" stroke="currentColor" stroke-width="1.2" style="stroke:var(--accent)"/>
+          <path d="M36 70 L200 70 M192 64 L200 70 L192 76" fill="none" stroke="currentColor" stroke-width="1"/>
+          <ellipse cx="210" cy="70" rx="6" ry="38" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text x="60" y="132" font-size="10" fill="currentColor">fronty fali</text>
+          <text x="180" y="20" font-size="10" fill="currentColor">obiektyw</text>
+        </svg></figure>
+          <b>Przychodzi fala z jednego punktu</b><p>Słońce albo latarnia są tak daleko, że ich światło dociera jako równe, płaskie fronty fali, jak równe zmarszczki na wodzie. Obiektyw ma je zebrać z powrotem w jeden punkt na matrycy.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Duży otwór daje małą plamkę, mały otwór dużą plamkę">
+          <rect x="30" y="20" width="8" height="30" fill="currentColor"/><rect x="30" y="90" width="8" height="30" fill="currentColor"/>
+          <path d="M38 50 L110 66 M38 90 L110 74" fill="none" style="stroke:var(--accent)" stroke-width="1.2"/>
+          <circle cx="112" cy="70" r="3" style="fill:var(--accent)"/>
+          <rect x="140" y="20" width="8" height="45" fill="currentColor"/><rect x="140" y="75" width="8" height="45" fill="currentColor"/>
+          <path d="M148 65 L220 60 M148 75 L220 80" fill="none" style="stroke:var(--accent)" stroke-width="1.2"/>
+          <circle cx="222" cy="70" r="9" style="fill:var(--accent)" opacity="0.5"/>
+          <text x="20" y="134" font-size="10" fill="currentColor">f/4: plamka mała</text>
+          <text x="140" y="134" font-size="10" fill="currentColor">f/16: plamka większa</text>
+        </svg></figure>
+          <b>Otwór nie pozwala skupić fali w idealny punkt</b><p>Nawet doskonały obiektyw robi z punktu małą plamkę. Im mniejszy otwór, tym bardziej fala się rozlewa i tym większa plamka. To ta sama dyfrakcja, która przy f/16 zmiękcza całe zdjęcie na a6300.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Prosta krawędź rozprasza światło prostopadle do siebie, w dwie przeciwne strony">
+          <line x1="60" y1="70" x2="180" y2="70" stroke="currentColor" stroke-width="3"/>
+          <path d="M120 64 L120 14 M114 22 L120 14 L126 22 M120 76 L120 126 M114 118 L120 126 L126 118" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/>
+          <text x="30" y="62" font-size="10" fill="currentColor">krawędź listka</text>
+          <text x="128" y="28" font-size="10" fill="currentColor">promień</text>
+          <text x="128" y="120" font-size="10" fill="currentColor">promień</text>
+        </svg></figure>
+          <b>Prosta krawędź świeci w poprzek siebie</b><p>Dookoła okrągłego otworu ugięte światło rozkłada się równo we wszystkie strony i robi miękką poświatę. Prosta krawędź zbiera je w jeden kierunek, prostopadły do siebie. Tak powstaje para przeciwnych promieni.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Przy otwartej przysłonie otwór jest okrągły, przy przymkniętej staje się wielokątem">
+          <circle cx="60" cy="65" r="38" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="60" cy="65" r="30" style="fill:var(--soft)" stroke="currentColor" stroke-width="1"/>
+          <circle cx="175" cy="65" r="38" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <polygon points="175,52 186,58 186,72 175,78 164,72 164,58" style="fill:var(--soft)" stroke="currentColor" stroke-width="1.2"/>
+          <text x="30" y="125" font-size="10" fill="currentColor">f/1.7: okrąg</text>
+          <text x="138" y="125" font-size="10" fill="currentColor">f/16: sześciokąt</text>
+        </svg></figure>
+          <b>Domknięcie przysłony prostuje krawędzie</b><p>Przy otwartej przysłonie listki chowają się w obudowie i otwór jest prawie okrągły: ramion nie ma. Przymykanie wysuwa listki i otwór staje się wielokątem o prostych bokach. Dlatego gwiazdka pojawia się dopiero przy f/8 i dalej, a przy f/16 jest wyraźna.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Wykres jasności wzdłuż ramienia, widoczna tylko część powyżej poziomu tła">
+          <line x1="20" y1="118" x2="225" y2="118" stroke="currentColor" stroke-width="1"/>
+          <line x1="20" y1="118" x2="20" y2="15" stroke="currentColor" stroke-width="1"/>
+          <path d="M22 18 Q40 80 80 98 Q140 112 222 116" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/>
+          <line x1="20" y1="100" x2="225" y2="100" style="stroke:var(--muted)" stroke-dasharray="3 3"/>
+          <text x="150" y="95" font-size="10" fill="currentColor">jasność tła</text>
+          <text x="28" y="30" font-size="10" fill="currentColor">źródło: przepalone</text>
+          <text x="120" y="134" font-size="10" fill="currentColor">odległość od środka</text>
+        </svg></figure>
+          <b>Długość ramion zależy od tła</b><p>Ramię słabnie z odległością od środka. Widzisz je tylko tam, gdzie jest jaśniejsze od tła. Na ciemnym niebie przy latarni ramiona są długie, na jasnym niebie w dzień krótsze. Samo źródło jest na zdjęciu przepalone o wiele stopni, i właśnie dlatego ramiona w ogóle widać.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Warianty i decyzje</h3>
+        <ul>
+          <li><b>Który obiektyw.</b> Parzysta liczba listków daje tyle samo ramion, grubszych i jaśniejszych. Nieparzysta daje dwa razy więcej, cieńszych. Zanim wyjdziesz, policz listki w każdej Minolcie i zapisz to na kartce w torbie.</li>
+          <li><b>Która przysłona.</b> f/11 to kompromis: wyraźna gwiazdka i jeszcze ostre zdjęcie. f/16 daje dłuższe ramiona kosztem ogólnej miękkości. Zrób obie i porównaj na 100%.</li>
+          <li><b>Wielkość źródła.</b> Gwiazdka jest ostra, gdy źródło jest małe. Pełna tarcza słońca daje dużą przepaloną plamę z krótkimi ramionami, a słońce schowane w trzech czwartych za krawędzią daje cienką, długą gwiazdkę.</li>
+          <li><b>Ekspozycja.</b> Ramiona są wyraźniejsze przy ciemniejszym tle. Lepiej niedoświetlić całość o stopień i podnieść cienie w Camera Raw niż rozjaśnić niebo, na którym gwiazdka się rozmyje.</li>
+          <li><b>W edycji nie zabij efektu.</b> Ujemna Klarowność i ujemne Usuwanie zamglenia w Camera Raw oraz Halation i Diffusion w Color.io rozlewają światło wokół jasnych punktów i zjadają cienkie ramiona. Jeśli chcesz takiego looku, nakładaj go z maską albo słabo.</li>
+          <li><b>Filtr gwiazdkowy zamiast przysłony.</b> Daje ramiona przy każdej przysłonie, także na telefonie, ale są jednakowe i „sklepowe”. Przysłona daje gwiazdkę związaną z konkretnym obiektywem.</li>
+          <li><b>Nocą wiele gwiazdek naraz.</b> Ulica z latarniami przy f/11–16 robi gwiazdkę z każdej lampy. Ładnie wygląda, gdy lamp jest kilka; przy kilkudziesięciu kadr robi się nerwowy i lepiej trochę otworzyć przysłonę.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Gwiazdkę robi brudna soczewka albo filtr.</span><span class="real">Czysty obiektyw przy f/16 też ją zrobi. Brud dodaje smugi i mgłę, które zwykle psują gwiazdkę.</span></li>
+          <li><span class="myth">Więcej listków to zawsze więcej ramion.</span><span class="real">7 listków daje 14 ramion, a 8 listków tylko 8. Liczy się też to, czy liczba jest parzysta.</span></li>
+          <li><span class="myth">Najmniejsza przysłona daje najlepszą gwiazdkę.</span><span class="real">f/22 daje najdłuższe ramiona, ale całe zdjęcie robi się miękkie, a kurz na matrycy wychodzi jako ostre kropki.</span></li>
+          <li><span class="myth">Zaokrąglone listki nigdy nie dadzą gwiazdki.</span><span class="real">Zaokrąglenie zwykle projektuje się pod jasne przysłony. Mocno domknięta przysłona często i tak tworzy wielokąt, tylko ramiona są słabsze.</span></li>
+          <li><span class="myth">Gwiazdka zależy od matrycy albo filmu.</span><span class="real">Kształt ramion robi otwór przysłony. Nośnik decyduje tylko o tym, jak dużo przepalenia wokół źródła zniesie.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Nazwy</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Gwiazdka od przysłony</td><td>—</td><td>—</td><td>—</td><td>sunstar, starburst, diffraction spikes</td></tr>
+        <tr><td>Listki przysłony</td><td>—</td><td>—</td><td>—</td><td>aperture blades, diaphragm</td></tr>
+        <tr><td>Plamka dyfrakcyjna</td><td>—</td><td>—</td><td>—</td><td>Airy disk</td></tr>
+        <tr><td>Filtr gwiazdkowy</td><td>—</td><td>—</td><td>—</td><td>star filter, cross screen filter</td></tr>
+        <tr><td>Rozlanie światła wokół jasnych punktów</td><td>Snapseed: Glamour Glow, (sprawdź)</td><td>Klarowność i Usuwanie zamglenia na minus (Clarity, Dehaze)</td><td>Halation, Diffusion</td><td>bloom, halation, glow</td></tr>
+        <tr><td>Odblaski od soczewek</td><td>—</td><td>—</td><td>—</td><td>lens flare, ghosting</td></tr>
+        <tr><td>Przepalone światła</td><td>LR mobile: ostrzeżenie o przycięciu, (sprawdź)</td><td>Światła, Białe (Highlights, Whites); ostrzeżenie o przycięciu na histogramie</td><td>Shadows &amp; Highlights</td><td>clipped highlights</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Gwiazdka jako „widmo” otworu</h3>
+          <p>Obraz punktu, który robi obiektyw, to matematycznie widmo kształtu otworu, ta sama operacja, która rozkłada dźwięk na częstotliwości. Okrągły otwór daje okrągłą plamkę z pierścieniami. Wielokąt daje plamkę z promieniami. To dlatego można przewidzieć gwiazdkę z samego kształtu przysłony, zanim zrobisz zdjęcie.</p>
+        </div>
+        <div class="part"><h3>Teleskopy i krzyże na gwiazdach</h3>
+          <p>W teleskopach zwierciadlanych mniejsze lustro wisi na cienkich wspornikach. Każdy wspornik to prosta krawędź, więc jasne gwiazdy mają na zdjęciach krzyże. Kosmiczny teleskop Jamesa Webba ma lustro z sześciokątnych segmentów i dlatego jego gwiazdy mają charakterystyczne ramiona w kilku kierunkach.</p>
+        </div>
+        <div class="part"><h3>Stare Minolty i odblaski</h3>
+          <p>Starsze obiektywy mają słabsze powłoki przeciwodblaskowe niż nowe. Gdy słońce jest w kadrze, światło odbija się między soczewkami i robi kolorowe „duszki”, często w linii przechodzącej przez środek kadru. To inne zjawisko niż gwiazdka: duszki zależą od soczewek i powłok, gwiazdka od przysłony.</p>
+        </div>
+        <div class="part"><h3>Powiązane lekcje</h3>
+          <p><a href="07-glebia-ostrosci.html">7. Głębia ostrości</a> i <a href="08-obiektywy.html">8. Obiektywy</a> pokazują dyfrakcję jako ograniczenie ostrości. <a href="44-pinhole.html">44. Pinhole</a> to dyfrakcja w skrajnej postaci. <a href="40-gwiazdy.html">40. Gwiazdy</a> mówi o fotografowaniu prawdziwych gwiazd.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget" id="w1">
     <h2>Pokręć: przysłona i gwiazdka</h2>
     <div class="split">

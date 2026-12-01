@@ -57,6 +57,133 @@
     <p>Błysk lampy na końcu albo na początku dokłada do tej średniej jedną ostrą klatkę. Dlatego na zdjęciach z błyskiem widać jednocześnie smugę i ostry kontur.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Smuga to droga, jaką obraz przejechał po matrycy</h2>
+
+    <div class="part"><h3>Na czym polega efekt i skąd się wziął</h3>
+      <div class="prose">
+        <p>Przez większość historii fotografii poruszenie było wrogiem. Statyw, szybsza migawka, jaśniejszy obiektyw, a w końcu stabilizacja: wszystko po to, żeby obraz stał w miejscu, kiedy migawka jest otwarta. Smuga oznaczała zepsutą klatkę.</p>
+        <p>Część fotografów zauważyła jednak, że poruszone zdjęcie nie jest po prostu „gorsze”. Zmienia rodzaj informacji: zamiast kształtów pokazuje kierunek, rytm i kolor. Las przy pionowym ruchu traci liście, ale zostają mu pionowe pasy pni. Nocna ulica traci budynki, ale zostają linie świateł. Fotografia zaczyna przypominać malarstwo, w którym liczy się gest pędzla.</p>
+        <p>Z tej obserwacji wyrosły trzy techniki. <b>ICM</b> to celowe przesunięcie aparatu. <b>Zoom burst</b> stał się możliwy, kiedy upowszechniły się obiektywy zmiennoogniskowe: wystarczy obrócić pierścień w trakcie naświetlania. <b>Obrót</b> wokół osi obiektywu jest najrzadszy, bo wymaga wprawy albo statywu.</p>
+        <p>Bez zrozumienia mechanizmu robisz sto zdjęć i liczysz, że któreś się uda. Z nim wiesz, że długość smugi to prędkość ruchu razy czas razy ogniskowa, a kształt smugi zależy wyłącznie od rodzaju ruchu. Widget pozwala to sprawdzić na trzech ruchach naraz.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Fizyka krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Obrót aparatu o mały kąt przesuwa obraz na matrycy; przy dłuższej ogniskowej o więcej">
+          <ellipse cx="80" cy="70" rx="6" ry="38" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <line x1="10" y1="70" x2="200" y2="70" style="stroke:var(--line)" stroke-dasharray="3 3"/>
+          <line x1="10" y1="52" x2="200" y2="88" style="stroke:var(--accent)"/>
+          <line x1="140" y1="30" x2="140" y2="110" style="stroke:currentColor" stroke-width="2"/>
+          <line x1="200" y1="30" x2="200" y2="110" style="stroke:currentColor" stroke-width="2"/>
+          <path d="M140 70V81.4M200 70V88" style="stroke:var(--bad)" stroke-width="3"/>
+          <text x="140" y="124" font-size="10" fill="currentColor" text-anchor="middle">krótka ogn.</text>
+          <text x="200" y="124" font-size="10" fill="currentColor" text-anchor="middle">długa ogn.</text>
+          <text x="12" y="44" font-size="10" fill="currentColor">ten sam kąt</text>
+          <text x="148" y="24" font-size="10" fill="currentColor">droga na matrycy</text>
+        </svg></figure>
+          <b>Kąt zamienia się w drogę</b><p>Obiektyw zamienia kierunek, z którego przychodzi światło, na miejsce na matrycy. Obrócisz aparat o kilka stopni, a obraz przesunie się po matrycy o tyle, ile ten kąt znaczy przy danej ogniskowej. Dłuższy obiektyw działa jak dłuższa dźwignia: ten sam ruch ręki, dłuższa droga.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Punkt światła przejeżdża przez rząd pikseli; każdy dostaje równą, małą porcję">
+          <g style="stroke:var(--line)" fill="none">
+            <rect x="20" y="50" width="25" height="25"/><rect x="45" y="50" width="25" height="25"/><rect x="70" y="50" width="25" height="25"/><rect x="95" y="50" width="25" height="25"/><rect x="120" y="50" width="25" height="25"/><rect x="145" y="50" width="25" height="25"/><rect x="170" y="50" width="25" height="25"/><rect x="195" y="50" width="25" height="25"/>
+          </g>
+          <rect x="45" y="50" width="125" height="25" style="fill:var(--accent)" opacity=".35"/>
+          <circle cx="57" cy="34" r="6" style="fill:var(--accent)"/>
+          <path d="M66 34H156" style="stroke:var(--accent)" stroke-width="2"/><path d="M152 30L158 34L152 38" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
+          <text x="120" y="96" font-size="10" fill="currentColor" text-anchor="middle">5 pikseli, każdy dostał 1/5 światła punktu</text>
+          <text x="120" y="112" font-size="10" fill="currentColor" text-anchor="middle">bez ruchu: 1 piksel dostałby całość</text>
+        </svg></figure>
+          <b>Piksel zbiera wszystko po drodze</b><p>Migawka jest otwarta, a obraz punktu jedzie po matrycy. Każdy piksel na trasie dostaje tylko tę porcję światła, która padła, kiedy punkt był nad nim. Światło nie znika, tylko rozkłada się na całą drogę, więc smuga jest dłuższa i słabsza od punktu.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Na ciemnym tle smuga jasnej latarni jest wyraźna, a smuga ciemnego przedmiotu prawie niewidoczna">
+          <rect x="15" y="15" width="210" height="85" rx="3" fill="#1d1f24"/>
+          <rect x="40" y="35" width="150" height="10" rx="5" fill="#ffd27a" opacity=".75"/>
+          <circle cx="40" cy="40" r="6" fill="#ffd27a"/>
+          <rect x="40" y="70" width="150" height="10" rx="5" fill="#2a2d33"/>
+          <circle cx="40" cy="75" r="6" fill="#30343b"/>
+          <text x="120" y="116" font-size="10" fill="currentColor" text-anchor="middle">u góry latarnia, u dołu ciemny słupek</text>
+          <text x="120" y="130" font-size="10" fill="currentColor" text-anchor="middle">ta sama droga, inna widoczność</text>
+        </svg></figure>
+          <b>Jasne zostawia ślad, ciemne znika</b><p>Matryca sumuje światło, a nie „zasłania”. Latarnia przesunięta po ciemnym tle dokłada światła wszędzie, gdzie przejechała, więc smuga jest wyraźna. Ciemny słupek niczego nie dokłada, więc jego smuga rozpuszcza się w tle. Stąd świetlne linie na nocnych zdjęciach ICM.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy geometrie: równoległe strzałki dla ICM, promieniste dla zoomu, łuki dla obrotu">
+          <g fill="none" style="stroke:var(--how)" stroke-width="2">
+            <path d="M14 34H62M14 54H62M14 74H62M14 94H62"/>
+            <path d="M58 30L64 34L58 38M58 50L64 54L58 58M58 70L64 74L58 78M58 90L64 94L58 98"/>
+            <path d="M120 64L102 46M120 64L138 46M120 64L102 82M120 64L138 82M120 64V38M120 64V90"/>
+            <path d="M200 40A24 24 0 0 1 224 64M200 88A24 24 0 0 1 176 64M188 52A12 12 0 0 1 212 64"/>
+          </g>
+          <circle cx="120" cy="64" r="3" style="fill:var(--bad)"/><circle cx="200" cy="64" r="3" style="fill:var(--bad)"/>
+          <text x="38" y="120" font-size="11" fill="currentColor" text-anchor="middle">ICM</text>
+          <text x="120" y="120" font-size="11" fill="currentColor" text-anchor="middle">zoom</text>
+          <text x="200" y="120" font-size="11" fill="currentColor" text-anchor="middle">obrót</text>
+        </svg></figure>
+          <b>Rodzaj ruchu ustala kształt</b><p>Przy ICM cały obraz przesuwa się o tyle samo, więc smugi są równoległe i jednakowo długie. Przy zoomie obraz rośnie od środka: środek stoi, brzegi uciekają najdalej. Przy obrocie środek też stoi, a reszta jedzie po łukach. Czerwona kropka to punkt, który się nie rusza.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Smuga zakończona ostrym konturem z błysku">
+          <circle cx="50" cy="60" r="16" style="fill:var(--accent)" opacity=".12"/>
+          <circle cx="80" cy="60" r="16" style="fill:var(--accent)" opacity=".12"/>
+          <circle cx="110" cy="60" r="16" style="fill:var(--accent)" opacity=".12"/>
+          <circle cx="140" cy="60" r="16" style="fill:var(--accent)" opacity=".12"/>
+          <circle cx="175" cy="60" r="16" style="fill:var(--accent)"/>
+          <circle cx="175" cy="60" r="16" fill="none" style="stroke:currentColor" stroke-width="1.5"/>
+          <text x="95" y="100" font-size="10" fill="currentColor" text-anchor="middle">wiele słabych kopii = smuga</text>
+          <text x="175" y="100" font-size="10" fill="currentColor" text-anchor="middle">błysk</text>
+          <text x="120" y="120" font-size="10" fill="currentColor" text-anchor="middle">jedna mocna, ostra kopia na końcu</text>
+        </svg></figure>
+          <b>Błysk dokłada jedną ostrą kopię</b><p>Lampa świeci przez ułamek tysięcznej sekundy, więc w tym czasie nic się nie przesuwa. Do tysięcy rozmytych kopii dochodzi jedna mocna i ostra. Przy błysku na końcu leży ona tam, gdzie ruch się skończył.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Warianty i decyzje</h3>
+        <ul>
+          <li><b>Kierunek ruchu wzdłuż linii sceny.</b> Pnie drzew i ruch pionowy, horyzont i ruch poziomy: smuga wzmacnia linie, które już są. Ruch w poprzek rozmazuje wszystko w jednolitą plamę.</li>
+          <li><b>Krótki czas i szybki ruch czy długi i wolny.</b> Długość smugi wyjdzie ta sama, ale szybki ruch ręki jest mniej równy, więc smuga drga. Długi czas daje gładsze pasy, za to w dzień potrzebuje więcej ND.</li>
+          <li><b>Chwila bezruchu.</b> Przytrzymaj aparat nieruchomo przez część naświetlania, a potem rusz. Dostaniesz ostry, półprzezroczysty obraz nałożony na smugi, czyli coś jak błysk, tylko bez lampy.</li>
+          <li><b>Ostrość przed ruchem.</b> Ustaw ją ręcznie na główny motyw, zanim zaczniesz ruszać aparatem. W trakcie ruchu autofokus by się gubił, a ostry punkt wyjścia sprawia, że smugi mają wyraźne krawędzie, a nie wyglądają jak mydło.</li>
+          <li><b>Ogniskowa jako dźwignia.</b> Minolta 135 mm zrobi z drżenia ręki dużą smugę, 28 mm wybaczy dużo. Do pierwszych prób weź 28 lub 50 mm.</li>
+          <li><b>W aparacie czy w Photoshopie.</b> Path Blur, Spin Blur i Radial Blur dają geometrycznie czyste smugi, ale bez fizyki: nie wiedzą, co było jasne, bo pracują na przyciętym, gotowym obrazie. Prawdziwe smugi świateł wychodzą tylko z aparatu.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">ICM to po prostu nieostre zdjęcie.</span><span class="real">Nieostrość rozlewa punkt w krążek we wszystkie strony. Ruch rozciąga go tylko wzdłuż drogi, więc w poprzek smugi zostaje ostra krawędź. Dlatego ostrość i tak ustawiasz starannie.</span></li>
+          <li><span class="myth">Im dłuższy czas, tym lepszy efekt.</span><span class="real">Po pewnym czasie smugi z różnych miejsc zaczynają na siebie nachodzić i wszystko zlewa się w szarą papkę. Najlepsze efekty są zwykle wtedy, gdy smuga ma kilka do kilkunastu procent szerokości kadru.</span></li>
+          <li><span class="myth">Stabilizacja pomoże zrobić równą smugę.</span><span class="real">Stabilizacja próbuje cofnąć ruch, więc z celowym ruchem walczy. a6300 jej w korpusie nie ma, a jeśli założysz obiektyw z OSS, zwykle lepiej ją wyłączyć.</span></li>
+          <li><span class="myth">Rozmycie ruchu w Photoshopie to to samo.</span><span class="real">Filtr rozmywa gotowe piksele. Przepalona latarnia ma w pliku wartość „biel”, a w rzeczywistości była kilka razy jaśniejsza, więc jej smuga z filtra wychodzi blada i szara.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Nazwy</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Celowy ruch aparatu</td><td>—</td><td>po fakcie: Filter → Blur Gallery → Path Blur</td><td>—</td><td>intentional camera movement (ICM)</td></tr>
+        <tr><td>Zmiana ogniskowej w trakcie</td><td>—</td><td>po fakcie: Filter → Blur → Radial Blur (Zoom)</td><td>—</td><td>zoom burst</td></tr>
+        <tr><td>Obrót wokół osi obiektywu</td><td>—</td><td>po fakcie: Blur Gallery → Spin Blur</td><td>—</td><td>camera rotation, spin</td></tr>
+        <tr><td>Rozmycie ruchu wzdłuż prostej</td><td>—</td><td>Filter → Blur → Motion Blur</td><td>—</td><td>motion blur</td></tr>
+        <tr><td>Błysk na końcu naświetlania</td><td>—</td><td>— (ustawienie aparatu: Rear Sync)</td><td>—</td><td>rear-curtain sync</td></tr>
+        <tr><td>Filtr szary na obiektyw</td><td>—</td><td>—</td><td>—</td><td>ND filter (neutral density)</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd ten pomysł</h3>
+          <p>Ruch na zdjęciu jako środek wyrazu pojawia się w fotografii artystycznej od dawna, ale prawdziwie popularny stał się z kolorowym filmem i małym obrazkiem. Ernst Haas w latach 50. fotografował w kolorze z długim czasem i ruchem, między innymi korridę, i jego poruszone kadry stały się wzorem. Zoom burst należy do epoki obiektywów zmiennoogniskowych w lustrzankach, a nazwa ICM rozpowszechniła się dopiero w czasach cyfrowych, kiedy próba nic nie kosztuje.</p>
+        </div>
+        <div class="part"><h3>Migawka i ograniczenia nośnika</h3>
+          <p>Przy czasach rzędu 1/4 s migawka szczelinowa jest w pełni otwarta przez prawie cały czas, więc każdy fragment kadru widzi ten sam ruch. Inaczej jest z migawką elektroniczną, którą a6300 ma jako tryb cichy: matryca czytana jest wiersz po wierszu, więc szybki ruch aparatu może dodatkowo pochylić pionowe linie. Do ICM bezpieczniej używać zwykłej migawki mechanicznej. Druga granica to sama matryca: smuga jasnej latarni łatwo dobija do bieli, a przepalonej smugi nie uratujesz w Camera Raw. Lepiej trochę niedoświetlić niż przepalić.</p>
+        </div>
+        <div class="part"><h3>Gdzie to wraca</h3>
+          <p>Ten sam ruch, tylko za obiektem, to <a href="35-panning.html">panning</a>. Długi czas jako średnia chwil i kalkulator ND są w <a href="36-duchy-dlugi-czas.html">lekcji 36</a>. Ostry kontur z błysku wyjaśnia <a href="39-lampa-dlugi-czas.html">lekcja 39</a>, a kąt widzenia ogniskowych Minolt <a href="08-obiektywy.html">lekcja 8</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: ten sam ruch na 1–3 zdjęciach</h2>
     <div id="pick"></div>

@@ -61,6 +61,123 @@
     <p>Postać, która idzie w trakcie długiego czasu, zostawia półprzezroczystą smugę (pad), a błysk dokłada jej ostry kontur (akord). <b>Pierwsza kurtyna</b> błyska na początku, więc smuga leci przed postacią. <b>Druga kurtyna</b> (Rear Sync) błyska na końcu, więc smuga ciągnie się za nią, jak ślad ruchu.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Dwa światła o różnej naturze na jednej klatce</h2>
+
+    <div class="part"><h3>Na czym polega efekt i skąd się wziął</h3>
+      <div class="prose">
+        <p>Lampa błyskowa narodziła się z kłopotu: dawne materiały były tak mało czułe, że we wnętrzu albo nocą nie dało się zrobić zdjęcia. Najpierw zapalano proszek magnezowy, potem jednorazowe żarówki błyskowe, w końcu przyszła lampa elektronowa, którą można błyskać tysiące razy. Przez długi czas cel był jeden: dużo światła naraz, żeby w ogóle coś było widać.</p>
+        <p>Kłopot w tym, że lampa oświetla tylko to, co blisko. Klasyczne zdjęcie z błyskiem nocą to jasna twarz na smolistym tle, bo do ściany za postacią dociera ułamek światła. Fotografowie reporterscy zaczęli więc zostawiać migawkę otwartą dłużej, niż wymagała lampa. Błysk naświetlał postać, a długi czas dobierał tło. Tak powstał slow sync, czyli błysk z długim czasem.</p>
+        <p>Przy okazji wyszło na jaw coś dziwnego. Jeśli postać się ruszała, na zdjęciu pojawiała się smuga, która wyglądała, jakby szła „do tyłu”. Rozwiązaniem okazało się przesunięcie błysku na koniec naświetlania: tak powstał rear sync. Żeby świadomie z tego korzystać, trzeba zrozumieć, że w jednym naciśnięciu spustu rządzą dwa zupełnie różne światła, a każde słucha innych pokręteł. Widget pozwala ruszać każdym osobno.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Fizyka krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Oś czasu: pierwsza kurtyna odsłania matrycę, przez cały czas matryca jest odkryta, druga kurtyna ją zasłania">
+          <line x1="20" y1="100" x2="225" y2="100" style="stroke:var(--line)"/>
+          <path d="M30 100L50 40H190L210 100Z" style="fill:var(--soft);stroke:var(--how)" stroke-width="2"/>
+          <text x="40" y="116" font-size="10" fill="currentColor" text-anchor="middle">1. kurtyna</text>
+          <text x="200" y="116" font-size="10" fill="currentColor" text-anchor="middle">2. kurtyna</text>
+          <text x="120" y="72" font-size="11" fill="currentColor" text-anchor="middle">matryca odkryta</text>
+          <text x="120" y="32" font-size="10" fill="currentColor" text-anchor="middle">np. 1/4 s</text>
+          <text x="222" y="130" font-size="10" fill="currentColor" text-anchor="end">czas →</text>
+        </svg></figure>
+          <b>Dwie kurtyny migawki</b><p>Migawka w a6300 to dwie zasłonki. Pierwsza odsłania matrycę, druga zasłania. Przy długich czasach jest między nimi długa przerwa, w której cała matryca jest odkryta. Błysk musi trafić w tę przerwę, a to, czy trafi na jej początek, czy koniec, decyduje o wyglądzie zdjęcia.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Światło zastane płynie równo przez cały czas; dwa razy dłuższy czas to dwa razy większe pole">
+          <line x1="20" y1="100" x2="225" y2="100" style="stroke:var(--line)"/>
+          <rect x="30" y="70" width="80" height="30" style="fill:var(--cmp3)" opacity=".8"/>
+          <rect x="30" y="70" width="180" height="30" fill="none" style="stroke:var(--cmp3)" stroke-dasharray="4 3"/>
+          <text x="70" y="62" font-size="10" fill="currentColor" text-anchor="middle">czas t</text>
+          <text x="160" y="62" font-size="10" fill="currentColor" text-anchor="middle">czas 2t = 2× światła</text>
+          <text x="120" y="120" font-size="10" fill="currentColor" text-anchor="middle">tło miasta: stały strumień</text>
+        </svg></figure>
+          <b>Światło zastane płynie przez cały czas</b><p>Latarnie i okna świecą równo, jak kran odkręcony na stałe. Ile wody naleci do wiadra, zależy od tego, jak długo jest odkręcony. Dlatego czas otwarcia migawki ustala jasność tła i tylko tła.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Błysk to wąski, wysoki impuls, który mieści się w każdym czasie migawki">
+          <line x1="20" y1="100" x2="225" y2="100" style="stroke:var(--line)"/>
+          <rect x="30" y="85" width="180" height="15" style="fill:var(--cmp3)" opacity=".5"/>
+          <rect x="198" y="18" width="5" height="82" style="fill:var(--cmp1)"/>
+          <text x="190" y="30" font-size="10" fill="currentColor" text-anchor="end">błysk ok. 1/1000 s</text>
+          <text x="120" y="120" font-size="10" fill="currentColor" text-anchor="middle">krótszy czas migawki? błysk wciąż się mieści</text>
+        </svg></figure>
+          <b>Błysk to jeden krótki impuls</b><p>Lampa wylewa całe swoje światło w ułamku tysięcznej sekundy, czyli wiele razy krócej niż trwa naświetlanie. Wydłużenie czasu nic jej nie doda, bo i tak zmieściła się w całości. O jej udziale decydują moc, odległość oraz przysłona i ISO.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Lampa: na dwa razy większej odległości to samo światło pada na cztery razy większą powierzchnię">
+          <circle cx="22" cy="70" r="7" style="fill:var(--cmp1)"/>
+          <path d="M28 66L200 20M28 74L200 120" fill="none" style="stroke:var(--line)"/>
+          <rect x="105" y="47" width="14" height="46" style="fill:var(--cmp1)" opacity=".7"/>
+          <rect x="190" y="24" width="14" height="92" style="fill:var(--cmp1)" opacity=".25"/>
+          <text x="112" y="110" font-size="10" fill="currentColor" text-anchor="middle">1 m</text>
+          <text x="197" y="132" font-size="10" fill="currentColor" text-anchor="middle">2 m</text>
+          <text x="112" y="38" font-size="10" fill="currentColor" text-anchor="middle">1 kafelek</text>
+          <text x="160" y="14" font-size="10" fill="currentColor">4 kafelki: −2 EV</text>
+        </svg></figure>
+          <b>Odległość zjada błysk w kwadracie</b><p>Światło lampy rozchodzi się stożkiem. Dwa razy dalej ta sama porcja pada na cztery razy większą powierzchnię, więc postać dostaje cztery razy mniej. Tło 25 m dalej praktycznie nie dostaje nic, dlatego oświetla je tylko czas.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Idąca postać: przy pierwszej kurtynie ostry kontur na początku drogi, przy drugiej na końcu, smuga za nim">
+          <text x="10" y="30" font-size="10" fill="currentColor">1. kurtyna</text>
+          <rect x="70" y="20" width="140" height="16" rx="8" style="fill:var(--accent)" opacity=".25"/>
+          <circle cx="78" cy="28" r="10" style="fill:var(--accent)"/>
+          <text x="10" y="80" font-size="10" fill="currentColor">2. kurtyna</text>
+          <rect x="70" y="70" width="140" height="16" rx="8" style="fill:var(--accent)" opacity=".25"/>
+          <circle cx="202" cy="78" r="10" style="fill:var(--accent)"/>
+          <path d="M70 112H206" style="stroke:var(--muted)" stroke-width="1.5"/><path d="M200 108L207 112L200 116" fill="none" style="stroke:var(--muted)" stroke-width="1.5"/>
+          <text x="138" y="130" font-size="10" fill="currentColor" text-anchor="middle">kierunek ruchu postaci</text>
+        </svg></figure>
+          <b>Na pikselu wszystko się sumuje</b><p>Piksel nie odróżnia światła lampy od latarni: dodaje oba. Idąca postać zostawia z czasu półprzezroczystą smugę, a z błysku jedną ostrą kopię. Przy 1. kurtynie kopia stoi na początku drogi i smuga wybiega przed nią. Przy 2. kurtynie kopia stoi na końcu, a smuga ciągnie się za nią.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Warianty i decyzje</h3>
+        <ul>
+          <li><b>Najpierw tło, potem lampa.</b> W trybie M ustaw czas, przysłonę i ISO tak, żeby tło było dobre bez lampy. Dopiero potem dobierz moc błysku do postaci. Dwa kroki, dwa niezależne światła.</li>
+          <li><b>Proporcja lampa / tło.</b> Tło o 1 EV ciemniejsze od postaci wygląda naturalnie, o 2–3 EV ciemniejsze dramatycznie. Tło jaśniejsze od postaci sprawia, że lampa wygląda jak delikatne wypełnienie.</li>
+          <li><b>Kolor dwóch świateł.</b> Błysk ma barwę zbliżoną do światła dziennego, a latarnie są zwykle dużo cieplejsze. Jeden balans bieli nie pogodzi obu. Możesz przyjąć pomarańczowe tło jako klimat albo założyć na lampę pomarańczowy filtr CTO, żeby obie barwy się zbliżyły. W Camera Raw różnicę zmniejszysz lokalnie pędzlem z suwakiem Temp.</li>
+          <li><b>Rear Sync czy Slow Sync.</b> Ruch w kadrze: Rear Sync, bo smuga wygląda naturalnie. Postać stoi nieruchomo: oba dają to samo, więc nie ma znaczenia.</li>
+          <li><b>Statyw albo z ręki.</b> Ze statywu tło jest ostre, a smużą tylko rzeczy w ruchu. Z ręki przy 1/2 s całe tło dostaje smugi, a postać i tak jest ostra dzięki błyskowi. To dwa różne style, oba poprawne: pierwszy wygląda spokojnie, drugi jak kadr z imprezy w biegu.</li>
+          <li><b>Telefon.</b> S23+ ma diodę, nie lampę błyskową, więc tego efektu nie zrobisz jednym zdjęciem. Dwie klatki złożone w trybie Lighten dadzą bardzo podobny wynik.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Lampa ustala ekspozycję całego zdjęcia.</span><span class="real">Ustala tylko to, co blisko. Tło dalej niż kilka metrów oświetla wyłącznie czas, przysłona i ISO.</span></li>
+          <li><span class="myth">Mocniejszy błysk lepiej zamraża ruch.</span><span class="real">Jest odwrotnie. Lampa zmniejsza moc, skracając błysk, więc słabszy błysk jest krótszy. Za to im jaśniejsze tło z czasu, tym wyraźniejsza smuga obok ostrego konturu.</span></li>
+          <li><span class="myth">Czas synchronizacji 1/160 s ogranicza długie czasy.</span><span class="real">To granica tylko w stronę krótszych czasów. Przy 1/4 s albo 2 s kurtyny są otwarte bardzo długo i błysk zawsze trafi.</span></li>
+          <li><span class="myth">Lampa błyska raz.</span><span class="real">W trybie automatycznym (TTL) lampa najpierw wysyła słaby przedbłysk, z którego aparat mierzy moc. Ludzie często mrugają właśnie na niego, więc główny błysk łapie zamknięte oczy.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Nazwy</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Błysk na początku z długim czasem</td><td>—</td><td>— (ustawienie aparatu: Slow Sync)</td><td>—</td><td>slow sync, front-curtain sync</td></tr>
+        <tr><td>Błysk na końcu naświetlania</td><td>—</td><td>— (ustawienie aparatu: Rear Sync)</td><td>—</td><td>rear-curtain sync, second-curtain sync</td></tr>
+        <tr><td>Korekta mocy błysku</td><td>—</td><td>— (ustawienie aparatu: Flash Comp.)</td><td>—</td><td>flash exposure compensation</td></tr>
+        <tr><td>Liczba przewodnia</td><td>—</td><td>—</td><td>—</td><td>guide number (GN)</td></tr>
+        <tr><td>Lokalne ochłodzenie lub ocieplenie</td><td>Snapseed: Pędzel (sprawdź); LR mobile: maska z suwakiem Temp (sprawdź)</td><td>Adjustment Brush → Temp</td><td>—</td><td>local white balance</td></tr>
+        <tr><td>Złożenie dwóch klatek</td><td>Snapseed: Podwójna ekspozycja, Jaśniej</td><td>tryb warstwy Lighten</td><td>—</td><td>blend, lighten</td></tr>
+        <tr><td>Filtr ocieplający na lampę</td><td>—</td><td>—</td><td>Balance: emulacja CTO/CTB na osi temperatury</td><td>CTO gel</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Od magnezu do lampy elektronowej</h3>
+          <p>Proszek magnezowy dawał oślepiający błysk, dym i realne ryzyko poparzenia. Żarówki błyskowe zamknęły to samo spalanie w szklanej bańce, na jeden raz. Lampa elektronowa błyska wyładowaniem w rurce z ksenonem, zasilanym z naładowanego kondensatora, więc może błyskać wielokrotnie. Jej rozwój wiąże się z Haroldem Edgertonem z MIT, który w latach 30. XX wieku używał krótkich błysków do zamrażania kropli, kul i skrzydeł kolibrów. To ta sama krótkość, która w tej lekcji daje ostry kontur postaci.</p>
+        </div>
+        <div class="part"><h3>Dlaczego jest czas synchronizacji</h3>
+          <p>Przy krótkich czasach druga kurtyna rusza, zanim pierwsza dojedzie do końca. Matrycę przejeżdża wtedy tylko wąska szczelina i nigdy nie jest odkryta w całości. Błysk trwający tysięczną część sekundy oświetliłby tylko pasek kadru. Najkrótszy czas, przy którym matryca jest jeszcze cała odkryta, to czas synchronizacji. Lampy z trybem HSS obchodzą to, świecąc serią szybkich impulsów przez cały przejazd szczeliny, ale tracą przy tym dużo mocy.</p>
+        </div>
+        <div class="part"><h3>Gdzie to wraca</h3>
+          <p>Dwie ekspozycje zsumowane na jednej klatce to <a href="37-podwojna-ekspozycja.html">lekcja 37</a>. Ostry kontur na końcu ruchu aparatu to <a href="38-ruch-aparatu.html">lekcja 38</a>. Półprzezroczysta smuga postaci działa jak duch z <a href="36-duchy-dlugi-czas.html">lekcji 36</a>. O barwie światła lampy i latarni mówi <a href="11-kelvin-tint.html">lekcja 11 o kelwinach</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: nocna ulica, idąca postać i wbudowana lampa a6300</h2>
     <div class="row" id="src" style="margin:0">

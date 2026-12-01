@@ -68,6 +68,143 @@
     <p>Muzycznie: film działa jak bramka szumów (noise gate). Głośne dźwięki przechodzą w całości, a ciche, rozciągnięte w czasie, bramka częściowo wycina. Matryca cyfrowa bramki nie ma: każdy foton jest liczony.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Dlaczego film nie liczy fotonów tak jak matryca</h2>
+
+    <div class="part"><h3>Na czym polega efekt i skąd się wziął</h3>
+      <div class="prose">
+        <p>Całe liczenie ekspozycji stoi na jednej umowie: liczy się tylko iloczyn jasności i czasu. Dwa razy ciemniej i dwa razy dłużej daje to samo zdjęcie. Dzięki tej umowie możesz zamienić f/8 i 1/125 s na f/5.6 i 1/250 s i nic się nie zmienia. W chemii nazywa się ją <b>prawem wzajemności</b> (prawo Bunsena i Roscoe).</p>
+        <p>Dla matrycy to prawo działa zawsze, bo fotodioda po prostu zbiera elektrony jak wiadro wodę. Dla filmu działa tylko w środku zakresu, czyli przy czasach, którymi robi się większość zdjęć: mniej więcej od 1/1000 s do 1 s. Poza nim film robi się mniej czuły, niż obiecuje jego ISO.</p>
+        <p>Pierwsi zauważyli to astronomowie. Naświetlali szklane płyty godzinami, a słabe gwiazdy wychodziły dużo słabiej, niż wynikało z rachunku. Niemiecki astronom Karl Schwarzschild zmierzył to dokładnie i opisał wzorem, którego producenci filmów w uproszczonej postaci używają do dziś. Stąd nazwa: efekt Schwarzschilda. Po angielsku mówi się po prostu <i>reciprocity failure</i>, czyli „zawodzenie prawa wzajemności”.</p>
+        <p>Bez tej wiedzy nocne zdjęcia na filmie wychodzą za ciemne mimo poprawnego pomiaru i wygląda to tak, jakby światłomierz kłamał. A światłomierz mówi prawdę o świetle. Mylił się tylko film.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Fizyka krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Foton trafia w kryształ halogenku srebra i uwalnia elektron, który wędruje do pułapki">
+          <polygon points="120,15 185,45 185,105 120,130 55,105 55,45" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 20 L40 35 L30 38 L70 58" fill="none" style="stroke:var(--warn)" stroke-width="2"/>
+          <circle cx="90" cy="70" r="4" style="fill:var(--accent)"/>
+          <path d="M95 72 Q120 85 140 92" fill="none" style="stroke:var(--accent)" stroke-dasharray="3 3"/>
+          <circle cx="146" cy="95" r="7" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <text x="8" y="14" font-size="10" fill="currentColor">foton</text>
+          <text x="72" y="64" font-size="10" fill="currentColor">e⁻</text>
+          <text x="156" y="122" font-size="10" fill="currentColor">pułapka</text>
+        </svg></figure>
+          <b>Foton wybija elektron</b><p>Kryształek halogenku srebra pochłania foton i uwalnia jeden elektron. Elektron błąka się po krysztale, aż utknie w „pułapce”, czyli w drobnym defekcie na powierzchni kryształu.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Elektron w pułapce przyciąga jon srebra i powstaje atom srebra">
+          <polygon points="120,15 185,45 185,105 120,130 55,105 55,45" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="146" cy="95" r="7" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="146" cy="95" r="3" style="fill:var(--accent)"/>
+          <circle cx="95" cy="60" r="5" fill="none" stroke="currentColor"/>
+          <text x="89" y="63" font-size="9" fill="currentColor">+</text>
+          <path d="M101 64 L138 90 M132 82 L138 90 L128 89" fill="none" stroke="currentColor"/>
+          <text x="66" y="44" font-size="10" fill="currentColor">jon Ag⁺</text>
+          <text x="150" y="122" font-size="10" fill="currentColor">atom Ag</text>
+        </svg></figure>
+          <b>Powstaje jeden atom srebra</b><p>Ujemny elektron w pułapce przyciąga dodatni jon srebra, który swobodnie wędruje po krysztale. Łączą się w obojętny atom metalicznego srebra. To pierwszy ślad światła.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Pojedynczy atom srebra rozpada się po chwili, jeśli nie dołączy do niego następny">
+          <circle cx="50" cy="65" r="6" style="fill:var(--accent)"/>
+          <circle cx="120" cy="65" r="6" style="fill:var(--accent)" opacity="0.5"/>
+          <circle cx="190" cy="65" r="6" fill="none" stroke="currentColor" stroke-dasharray="2 2"/>
+          <path d="M62 65 L104 65 M132 65 L174 65" fill="none" stroke="currentColor"/>
+          <path d="M98 60 L104 65 L98 70 M168 60 L174 65 L168 70" fill="none" stroke="currentColor"/>
+          <text x="30" y="95" font-size="10" fill="currentColor">teraz</text>
+          <text x="100" y="95" font-size="10" fill="currentColor">po chwili</text>
+          <text x="166" y="95" font-size="10" fill="currentColor">zniknął</text>
+          <text x="30" y="122" font-size="10" fill="currentColor">jeśli nie przyszedł drugi foton</text>
+        </svg></figure>
+          <b>Samotny atom jest nietrwały</b><p>Jeden atom srebra łatwo oddaje elektron i rozpada się z powrotem w jon. Jeśli w tym czasie kolejny foton nie dorzuci drugiego atomu, ślad znika. Dwa atomy obok siebie są już dużo trwalsze.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Grupka kilku atomów srebra przekracza próg i staje się obrazem utajonym">
+          <line x1="20" y1="110" x2="225" y2="110" stroke="currentColor"/>
+          <rect x="30" y="98" width="25" height="12" style="fill:var(--accent)" opacity="0.5"/>
+          <rect x="75" y="86" width="25" height="24" style="fill:var(--accent)" opacity="0.65"/>
+          <rect x="120" y="74" width="25" height="36" style="fill:var(--accent)" opacity="0.8"/>
+          <rect x="165" y="62" width="25" height="48" style="fill:var(--accent)"/>
+          <line x1="20" y1="66" x2="225" y2="66" style="stroke:var(--ok)" stroke-dasharray="4 3"/>
+          <text x="22" y="58" font-size="10" fill="currentColor">próg wywołania: ok. 4 atomy</text>
+          <text x="34" y="126" font-size="10" fill="currentColor">1</text><text x="80" y="126" font-size="10" fill="currentColor">2</text><text x="126" y="126" font-size="10" fill="currentColor">3</text><text x="172" y="126" font-size="10" fill="currentColor">4</text>
+        </svg></figure>
+          <b>Grupka kilku atomów to obraz utajony</b><p>Gdy w jednym miejscu zbierze się kilka atomów, grupka jest trwała i działa jak zarodek. Na oko nic nie widać, ale wywoływacz rozpozna taki kryształek i zamieni w srebro cały, czyli miliardy atomów. To ogromne wzmocnienie, dlatego film jest tak czuły w zwykłych warunkach.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Przy słabym świetle fotony przychodzą rzadko i część atomów znika, zanim powstanie grupka">
+          <line x1="20" y1="40" x2="225" y2="40" stroke="currentColor"/>
+          <line x1="20" y1="100" x2="225" y2="100" stroke="currentColor"/>
+          <path d="M30 40 V28 M45 40 V28 M58 40 V28 M70 40 V28" style="stroke:var(--warn)" stroke-width="2"/>
+          <path d="M30 100 V88 M95 100 V88 M160 100 V88 M215 100 V88" style="stroke:var(--warn)" stroke-width="2"/>
+          <text x="90" y="34" font-size="10" fill="currentColor">mocno: 4 fotony szybko → grupka</text>
+          <text x="40" y="120" font-size="10" fill="currentColor">słabo: te same 4 fotony, rozłożone w czasie</text>
+          <text x="40" y="133" font-size="10" fill="currentColor">→ atomy znikają po drodze</text>
+          <text x="22" y="60" font-size="10" fill="currentColor">czas →</text>
+        </svg></figure>
+          <b>Przy słabym świetle część pracy idzie na marne</b><p>Ta sama liczba fotonów rozłożona na dłuższy czas przychodzi w większych odstępach. Więcej pierwszych atomów zdąży się rozpaść, zanim przyjdzie kolejny. Film potrzebuje wtedy więcej fotonów na ten sam efekt.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Cienie tracą przy długim czasie więcej niż światła, więc kontrast negatywu rośnie">
+          <line x1="20" y1="120" x2="225" y2="120" stroke="currentColor"/>
+          <line x1="20" y1="120" x2="20" y2="15" stroke="currentColor"/>
+          <path d="M25 115 L215 25" fill="none" style="stroke:var(--muted)" stroke-dasharray="4 3"/>
+          <path d="M25 118 Q100 100 215 25" fill="none" style="stroke:var(--accent)" stroke-width="1.8"/>
+          <text x="28" y="134" font-size="10" fill="currentColor">cienie</text>
+          <text x="180" y="134" font-size="10" fill="currentColor">światła</text>
+          <text x="110" y="50" font-size="10" fill="currentColor">bez strat</text>
+          <text x="120" y="98" font-size="10" fill="currentColor">długi czas</text>
+        </svg></figure>
+          <b>Cienie tracą najwięcej, więc rośnie kontrast</b><p>W jednej klatce jasne miejsca sceny dostają światło gęściej niż ciemne. Przy długim czasie cienie wypadają więc z prawa wzajemności mocniej niż światła. Negatyw wychodzi bardziej kontrastowy, z pustymi cieniami. Dlatego Kodak przy długich czasach zaleca krótsze wywołanie.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Warianty i decyzje</h3>
+        <ul>
+          <li><b>Wybór filmu.</b> Jeśli wiesz, że będziesz robić długie czasy, weź film z małą poprawką. Fujifilm Acros II prawie nie traci czułości do 2 minut, a Delta 400 traci szybciej niż HP5+.</li>
+          <li><b>Szersza przysłona daje więcej, niż się wydaje.</b> W strefie Schwarzschilda skrócenie zmierzonego czasu o połowę skraca czas skorygowany o więcej niż połowę. Na HP5+ przy pomiarze 4 min f/5.6 zamiast f/8 to ok. 9 min naświetlania zamiast ok. 22 min.</li>
+          <li><b>Szybszy film zamiast dłuższego czasu.</b> ISO 400 zamiast 100 to dwa stopnie krótszy czas, a przez to także mniejsza poprawka. Ziarno będzie większe, ale cienie pełniejsze.</li>
+          <li><b>Zapas w górę.</b> Negatyw lepiej znosi prześwietlenie niż niedoświetlenie. Przy niepewnej poprawce zaokrąglaj czas w górę.</li>
+          <li><b>Po skanie.</b> Jeśli cienie i tak wyszły puste, w Camera Raw i Color.io niewiele wyciągniesz: tam po prostu nie powstał obraz. Możesz najwyżej złagodzić kontrast krzywą, żeby przejście do czerni było miększe.</li>
+          <li><b>Kolor.</b> Na kolorowym negatywie kolejne warstwy tracą czułość różnie. Przesunięcie barw w cieniach i światłach poprawisz w Color.io kołami Scattering osobno dla cieni i świateł, ale lepiej nie dopuścić do dużego.</li>
+          <li><b>Cyfra jako ściąga.</b> a6300 nie ma tego efektu, więc zrób nią próbne ujęcie tej samej sceny: zobaczysz, jak ma wyglądać ekspozycja, i sprawdzisz kadr.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Poprawkę dodaje się do każdego czasu.</span><span class="real">Dla większości filmów do ok. 1 s poprawki nie ma albo jest pomijalna. Liczy się dopiero przy długich czasach.</span></li>
+          <li><span class="myth">Dłuższe wywołanie naprawi niedoświetlone cienie.</span><span class="real">Wywoływacz wzmacnia tylko to, co już jest obrazem utajonym. Tam, gdzie grupki atomów nie powstały, nie ma czego wzmacniać, a światła zrobią się jeszcze gęstsze.</span></li>
+          <li><span class="myth">To wada starych filmów, nowe jej nie mają.</span><span class="real">Każdy film srebrowy ją ma. Nowoczesne emulsje mają po prostu mniejszą, a różnice między filmami są duże.</span></li>
+          <li><span class="myth">Matryca cyfrowa też traci czułość przy długim czasie.</span><span class="real">Nie traci. Przy długim czasie rośnie za to szum termiczny, a z nim gorące piksele, i to jest zupełnie inny problem.</span></li>
+          <li><span class="myth">Jedna liczba z internetu pasuje do wszystkich filmów.</span><span class="real">Poprawka zależy od filmu i bywa aktualizowana przez producenta. Sprawdzaj kartę konkretnego filmu.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Nazwy</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Prawo wzajemności</td><td>—</td><td>—</td><td>—</td><td>reciprocity law, Bunsen–Roscoe law</td></tr>
+        <tr><td>Efekt Schwarzschilda</td><td>—</td><td>—</td><td>—</td><td>reciprocity failure, Schwarzschild effect</td></tr>
+        <tr><td>Obraz utajony</td><td>—</td><td>—</td><td>—</td><td>latent image</td></tr>
+        <tr><td>Czas B</td><td>—</td><td>—</td><td>—</td><td>bulb (na a6300 tryb BULB)</td></tr>
+        <tr><td>Odejmowanie ciemnej klatki</td><td>—</td><td>— (robi to aparat: Long Exposure NR)</td><td>—</td><td>dark frame subtraction, long exposure noise reduction</td></tr>
+        <tr><td>Złagodzenie kontrastu po skanie</td><td>Snapseed: Krzywe (Curves); LR mobile: Krzywa (sprawdź); VSCO: Contrast</td><td>Krzywa tonalna (Tone Curve)</td><td>Contrast Curve</td><td>tone curve</td></tr>
+        <tr><td>Korekta koloru cieni i świateł</td><td>LR mobile: Gradacja kolorów (sprawdź); VSCO: Split Tone</td><td>Color Grading (w Camera Raw 13)</td><td>Scattering</td><td>color grading, split toning</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Historia: od chemii do astronomii</h3>
+          <p>Prawo wzajemności sformułowali chemicy Robert Bunsen i Henry Roscoe przy badaniu reakcji wywoływanych światłem. Odstępstwa przy słabym świetle opisał na przełomie XIX i XX wieku Karl Schwarzschild, astronom, który mierzył jasność gwiazd na płytach fotograficznych. Ten sam Schwarzschild jest dziś bardziej znany z rozwiązania równań Einsteina, które opisuje czarne dziury.</p>
+        </div>
+        <div class="part"><h3>Jak astronomowie oszukiwali film</h3>
+          <p>Zanim przyszły matryce, astronomowie walczyli z tym efektem na różne sposoby. Chłodzili płyty podczas naświetlania i stosowali hipersensybilizację, czyli specjalne wygrzewanie emulsji w gazie przed zdjęciem. Celem było to samo: żeby samotne atomy srebra wolniej się rozpadały.</p>
+        </div>
+        <div class="part"><h3>Ograniczenia nośnika: drugi koniec skali</h3>
+          <p>Przy bardzo krótkich czasach, np. błysku lampy z bliska, film też traci czułość, tylko z innego powodu. Elektronów jest tyle naraz, że zamiast jednej dużej grupki powstaje wiele małych, z których żadna nie przekracza progu. Wielokrotne krótkie błyski też nie dają tego samego co jeden długi o tej samej sumie światła.</p>
+        </div>
+        <div class="part"><h3>Powiązane lekcje</h3>
+          <p><a href="44-pinhole.html">44. Pinhole</a> i <a href="40-gwiazdy.html">40. Gwiazdy</a> to sytuacje, w których poprawka jest prawie zawsze potrzebna. <a href="12-raw.html">12. RAW</a> wyjaśnia, dlaczego matryca liczy światło liniowo. <a href="04-ekspozycja.html">4. Ekspozycja w EV</a> przypomina stopnie i podwajanie.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget" id="w1">
     <h2>Pokręć: zmierzony czas → czas dla filmu</h2>
     <div class="split">

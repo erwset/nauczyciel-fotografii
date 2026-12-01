@@ -65,6 +65,109 @@
     <p>Muzycznie: to jak wokal nagrany na sucho na tle długiego pogłosu. Głos, za którym „idziesz”, jest wyraźny, a akompaniament dostaje ogon. Dłuższy czas naświetlania to dłuższy ogon pogłosu.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Obrót, który zatrzymuje obiekt i rozciąga świat</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Zdjęcie jadącego auta zrobione w 1/2000 s wygląda jak zdjęcie auta zaparkowanego. Koła stoją, tło jest ostre, nic nie mówi o prędkości. Fotografia zamroziła ruch tak dobrze, że go ukryła.</p>
+        <p>Odwrotna skrajność też nie działa: przy aparacie na statywie i długim czasie auto zamienia się w kolorową smugę, a widz nie wie, co jechało. Fotografowie sportowi, zwłaszcza od wyścigów samochodowych i kolarskich, szukali więc trzeciej drogi: obiekt ostry, a ruch pokazany przez tło.</p>
+        <p>Rozwiązaniem jest panning, czyli prowadzenie aparatu za obiektem w trakcie naświetlania. Nie trzeba do tego żadnej elektroniki, tylko ciała i dobrze dobranego czasu. Dlatego to jedna z najstarszych technik reporterskich i jedna z najlepszych do ulicy: rowerzysta, biegnące dziecko, tramwaj.</p>
+        <p>Trudność polega na tym, że to technika z niską skutecznością. Nawet zawodowcy wyrzucają większość klatek. Kiedy rozumiesz, skąd biorą się nieudane zdjęcia, wyrzucasz ich mniej.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Widok z góry: obiekt jedzie wzdłuż drogi, aparat obraca się za nim">
+          <line x1="20" y1="30" x2="220" y2="30" stroke="var(--line)" stroke-width="10"/>
+          <rect x="96" y="22" width="30" height="16" rx="3" fill="var(--cmp1)"/>
+          <path d="M132 30 H160" stroke="var(--cmp1)" stroke-width="2"/><path d="M156 25 L164 30 L156 35" fill="none" stroke="var(--cmp1)" stroke-width="2"/>
+          <circle cx="110" cy="118" r="7" fill="currentColor"/>
+          <path d="M110 118 L80 34 M110 118 L140 34" stroke="var(--muted)" stroke-dasharray="4 3"/>
+          <path d="M90 92 A30 30 0 0 1 130 92" fill="none" stroke="var(--accent)" stroke-width="2"/>
+          <text x="150" y="100" font-size="10" fill="currentColor">kąt obrotu</text><text x="150" y="112" font-size="10" fill="currentColor">w czasie naświetlania</text>
+        </svg></figure>
+          <b>Ruch to kąt</b><p>Z punktu widzenia aparatu jadący obiekt nie przesuwa się „o metry”, tylko o kąt. Ten sam rower blisko przelatuje przez kadr szybko, a daleko powoli. Dlatego w widgecie liczy się nie tylko prędkość, ale też odległość i ogniskowa.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Aparat obraca się z tą samą prędkością kątową co obiekt, obraz obiektu stoi na matrycy">
+          <rect x="70" y="30" width="100" height="70" rx="4" fill="var(--card)" stroke="var(--line)"/>
+          <rect x="104" y="54" width="32" height="22" rx="3" fill="var(--cmp1)"/>
+          <g stroke="var(--muted)" stroke-width="2"><line x1="78" y1="40" x2="100" y2="40"/><line x1="140" y1="88" x2="162" y2="88"/><line x1="80" y1="88" x2="96" y2="88"/><line x1="146" y1="42" x2="164" y2="42"/></g>
+          <text x="120" y="118" font-size="10" fill="currentColor" text-anchor="middle">obiekt stoi na matrycy, tło jedzie</text>
+        </svg></figure>
+          <b>Dogoń kąt, a obiekt stanie</b><p>Jeśli obracasz aparat dokładnie tak szybko, jak zmienia się kąt do obiektu, jego obraz stoi w miejscu na matrycy. Ruch nie znika, tylko przechodzi na wszystko inne. Tło przesuwa się po matrycy o tyle, o ile przesunąłby się obiekt przy nieruchomym aparacie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Przy czystym obrocie bliskie i dalekie tło rozmywa się o tę samą długość">
+          <g stroke="var(--accent)" stroke-width="3" stroke-linecap="round"><line x1="40" y1="40" x2="150" y2="40"/><line x1="40" y1="80" x2="150" y2="80"/></g>
+          <g font-size="10" fill="currentColor"><text x="160" y="44">daleki dom</text><text x="160" y="84">bliski słupek</text></g>
+          <text x="120" y="118" font-size="10" fill="var(--muted)" text-anchor="middle">obrót: ta sama długość smugi</text>
+        </svg></figure>
+          <b>Odległość tła nie zmienia długości smugi</b><p>Kiedy aparat tylko się obraca, cały obraz przesuwa się o ten sam kąt, bez względu na to, jak daleko leży dany element. Bliski słupek i daleki dom dostają smugę tej samej długości. Odległość tła zmienia tylko to, jak duże są jego szczegóły, a więc ile ich zleje się w smugę.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Prędkość kątowa obiektu jest największa, gdy przejeżdża najbliżej">
+          <line x1="20" y1="120" x2="220" y2="120" stroke="var(--line)"/>
+          <path d="M20 112 C80 110 95 30 120 28 C145 30 160 110 220 112" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+          <line x1="120" y1="28" x2="120" y2="120" stroke="var(--muted)" stroke-dasharray="3 3"/>
+          <g font-size="10" fill="currentColor"><text x="126" y="44">na wprost: najszybciej</text><text x="22" y="134">nadjeżdża</text><text x="180" y="134">odjeżdża</text></g>
+        </svg></figure>
+          <b>Obiekt nie jedzie równo w kącie</b><p>Gdy rower nadjeżdża z daleka, kąt zmienia się powoli. Na wprost Ciebie najszybciej, potem znowu wolniej. Twój obrót musi więc przyspieszyć i zwolnić. Najłatwiej trafić, gdy naciskasz spust w środku ruchu i prowadzisz dalej po wyzwoleniu migawki.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Nogi i koła poruszają się inaczej niż tułów, pionowe drżenie dodaje rozmycie">
+          <circle cx="80" cy="96" r="20" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="160" cy="96" r="20" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M80 96 L112 62 L160 96 M112 62 L104 46" stroke="var(--cmp1)" stroke-width="3" fill="none"/>
+          <path d="M72 76 A20 20 0 0 1 96 78" fill="none" stroke="var(--warn)" stroke-width="2"/>
+          <g stroke="var(--bad)" stroke-width="2"><path d="M206 30 V70"/><path d="M201 36 L206 28 L211 36"/><path d="M201 64 L206 72 L211 64"/></g>
+          <g font-size="10" fill="currentColor"><text x="20" y="20">koła i nogi kręcą się własnym ruchem</text><text x="190" y="88">drżenie</text><text x="190" y="100">w pionie</text></g>
+        </svg></figure>
+          <b>Co zostaje rozmyte mimo wszystko</b><p>Tułów rowerzysty możesz zatrzymać, ale nogi i koła mają własny ruch. To akurat pomaga: kręcące się szprychy mówią „jedzie”. Gorzej z drżeniem w pionie. Obrót w poziomie go nie usuwa, więc przy dłuższych czasach i dłuższych ogniskowych to ono najczęściej psuje ostrość.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Ostrość ustaw zawczasu.</b> Minolty na adapterze ostrzysz ręcznie, więc nie gonisz obiektu pierścieniem. Ustaw ostrość na punkt na jezdni, w który obiekt wjedzie, i włącz focus peaking, żeby szybko to sprawdzić.</li>
+          <li><b>Zacznij od smugi, nie od czasu.</b> Ustal w widgecie, jak długą smugę chcesz w pikselach dla tej sceny i tej ogniskowej, i dopiero wtedy wybierz czas. Pieszy przy 28 mm potrzebuje dużo dłuższego czasu niż auto przy 135 mm.</li>
+          <li><b>Krótsza ogniskowa wybacza.</b> 28 mm z dużej odległości to mniej drżenia w pionie i łagodniejsza zmiana kąta niż 135 mm z bliska. Pierwsze próby rób szerokim obiektywem.</li>
+          <li><b>Seria, a potem selekcja.</b> Zrób kilka klatek w jednym przejeździe. Zwykle jedna ma ostrą twarz albo napis na aucie.</li>
+          <li><b>Rozgrzewka na ruchu przewidywalnym.</b> Pierwsze próby rób przy ulicy z równym ruchem: tramwaje, auta na prostej. Rowerzyści i biegacze kołyszą się na boki i trudniej ich prowadzić.</li>
+          <li><b>Telefon.</b> Na S23+ czas ustawisz w trybie Pro. Telefon ma stabilizację, ale nie wiadomo, czy rozpozna ruch prowadzenia, a tryby nocne potrafią składać kilka klatek i dawać dziwne smugi. Do panningu lepszy jest a6300.</li>
+          <li><b>Panning w Photoshopie to ostateczność.</b> Filter → Blur → Motion Blur na tle z maską daje podobny efekt, ale smuga jest idealnie równa i bez tego, co w prawdziwym zdjęciu daje życie: kręcących się kół i lekkiego rozmycia brzegów.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Im dłuższy czas, tym lepszy panning.</span><span class="real">Dłuższy czas to dłuższa smuga, ale też więcej czasu na każdy błąd prowadzenia. Obiekt rozmywa się razem z tłem.</span></li>
+          <li><span class="myth">Dalsze tło rozmyje się mocniej.</span><span class="real">Przy obrocie długość smugi nie zależy od odległości tła. Daleki las ma tylko drobniejsze szczegóły, więc smuga może wyglądać spokojniej.</span></li>
+          <li><span class="myth">Stabilizacja zawsze pomaga.</span><span class="real">Starsze systemy stabilizacji potrafią walczyć z ruchem prowadzenia. Obiektywy z trybem do panningu stabilizują tylko pion. Twój zestaw z a6300 i Minoltami nie ma stabilizacji wcale.</span></li>
+          <li><span class="myth">Wystarczy machnąć aparatem w chwili zdjęcia.</span><span class="real">Ruch musi już trwać, gdy migawka się otwiera, i trwać po jej zamknięciu. Start i stop ruchu w czasie naświetlania dają poszarpaną smugę.</span></li>
+          <li><span class="myth">Panning to technika tylko do aut i motocykli.</span><span class="real">Pieszy też da ładną smugę, tylko przy dłuższym czasie, np. 1/8–1/15 s. Ruch rąk i nóg robi wtedy dużą część klimatu.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Prowadzenie aparatu za obiektem</td><td>—</td><td>—</td><td>—</td><td>panning, pan shot</td></tr>
+        <tr><td>Ręczny czas w aparacie</td><td>LR mobile: tryb Profesjonalny w aparacie (sprawdź); S23+: tryb Pro</td><td>—</td><td>—</td><td>shutter priority (S / Tv), manual</td></tr>
+        <tr><td>Rozmycie ruchu w obróbce</td><td>—</td><td>PS: Motion Blur, Path Blur (Blur Gallery)</td><td>—</td><td>motion blur</td></tr>
+        <tr><td>Podświetlenie ostrych krawędzi</td><td>—</td><td>—</td><td>—</td><td>focus peaking (a6300: Peaking Level)</td></tr>
+        <tr><td>Zdjęcia seryjne</td><td>—</td><td>—</td><td>—</td><td>continuous shooting, burst (a6300: Hi / Mid / Lo)</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Słynne „pochylone” auto</h3><p>Jacques Henri Lartigue sfotografował w 1912 roku wyścigowe auto podczas Grand Prix. Prowadził aparat za autem, a migawka szczelinowa przesuwała się w pionie przez kadr. Górna i dolna część kadru zostały naświetlone w trochę innych chwilach, więc koło wyszło owalne, a widzowie w tle pochyleni. Zdjęcie stało się ikoną prędkości właśnie dzięki tej „usterce”.</p></div>
+        <div class="part"><h3>Migawka elektroniczna</h3><p>Ten sam efekt możesz dostać dziś. Tryb cichy w a6300 używa migawki elektronicznej, która odczytuje matrycę linia po linii dość powoli. Przy szybkim obrocie pionowe linie tła mogą się przechylić. Do panningu zostań przy migawce mechanicznej.</p></div>
+        <div class="part"><h3>Gdzie leży oś obrotu</h3><p>Rachunek z widgetu zakłada czysty obrót. W praktyce obracasz się w biodrach, więc aparat lekko się przesuwa. Przy odległościach ulicznych ten przesuw jest mały w porównaniu z drogą obiektu i można go pominąć.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Czas i poruszenie: <a href="06-migawka.html">lekcja 6</a>. Strefa ostrości: <a href="07-glebia-ostrosci.html">lekcja 7</a>. Duchy, czyli rozmyty obiekt i ostre tło: <a href="36-duchy-dlugi-czas.html">lekcja 36</a>. Ruch aparatu jako cel sam w sobie: <a href="38-ruch-aparatu.html">lekcja 38</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: rowerzysta na tle ulicy</h2>
     <div class="split">

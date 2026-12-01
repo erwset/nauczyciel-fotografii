@@ -63,6 +63,125 @@
     <p>Muzycznie: to jak strojenie pogłosu w małym pomieszczeniu. Za mało tłumienia i dźwięk się rozmazuje, za dużo i brzmi głucho. Gdzieś pomiędzy jest najczyściej, a obok tego punktu dużo się nie zmienia.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Obraz bez szkła: co robi sama dziurka</h2>
+
+    <div class="part"><h3>Na czym polega efekt i skąd się wziął</h3>
+      <div class="prose">
+        <p>Pinhole jest starszy od fotografii o wiele stuleci. Gdy w ścianie ciemnego pokoju jest mała dziura, na przeciwległej ścianie pojawia się odwrócony obraz ulicy. Takie urządzenie nazwano <i>camera obscura</i>, czyli „ciemny pokój”. Od niego pochodzi słowo „kamera”. Uczeni opisywali je już w starożytności i średniowieczu, a malarze używali go potem do rysowania z natury.</p>
+        <p>Kłopot był jeden: obraz z dziurki jest bardzo ciemny. Większa dziura daje jaśniej, ale rozmazuje. Rozwiązaniem okazała się soczewka w otworze. Zbiera dużo światła i mimo to skupia je w ostry obraz. Każdy obiektyw, także Twoja Minolta, jest więc ulepszoną dziurką. Kosztem tego ulepszenia jest to, że soczewka ostrzy tylko na jedną odległość, a do tego wnosi własne wady: dystorsję, winietę, aberracje.</p>
+        <p>Pinhole wraca do punktu wyjścia i rezygnuje z ulepszenia. Dostajesz obraz bez dystorsji, z tą samą miękkością od 10 cm do horyzontu i bez żadnego „charakteru” szkła. Płacisz za to światłem: zamiast f/2–f/16 pracujesz przy f/100–f/300, a czasy liczy się w sekundach albo minutach. Dlatego pinhole to dziś technika artystyczna: miękkie, ponadczasowe obrazy, ruch rozmyty w smugi i perspektywa, która nie zależy od żadnego obiektywu.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Fizyka krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Promienie z czubka i podstawy drzewa przechodzą przez otwór i tworzą odwrócony obraz">
+          <path d="M30 30 L30 110" stroke="currentColor" stroke-width="3"/>
+          <circle cx="30" cy="30" r="10" style="fill:var(--ok)"/>
+          <rect x="118" y="15" width="5" height="52" fill="currentColor"/><rect x="118" y="73" width="5" height="52" fill="currentColor"/>
+          <path d="M30 30 L210 115 M30 110 L210 30" fill="none" style="stroke:var(--accent)" stroke-width="1.2"/>
+          <line x1="210" y1="15" x2="210" y2="125" stroke="currentColor" stroke-width="2"/>
+          <path d="M218 32 L218 110" stroke="currentColor" stroke-width="2"/>
+          <circle cx="218" cy="110" r="5" style="fill:var(--ok)"/>
+          <text x="96" y="136" font-size="10" fill="currentColor">otwór</text>
+          <text x="160" y="12" font-size="10" fill="currentColor">matryca</text>
+        </svg></figure>
+          <b>Każdy punkt sceny wysyła przez dziurkę jedną wąską wiązkę</b><p>Światło biegnie po prostych. Z czubka drzewa przez otwór przechodzi tylko wiązka skierowana w dół, z podstawy tylko ta skierowana w górę. Na matrycy powstaje obraz odwrócony do góry nogami, tak jak w każdym obiektywie.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Większy otwór przepuszcza szerszą wiązkę i robi większą plamkę">
+          <rect x="50" y="15" width="5" height="45" fill="currentColor"/><rect x="50" y="80" width="5" height="45" fill="currentColor"/>
+          <path d="M10 60 L200 60 M10 80 L200 80" fill="none" style="stroke:var(--accent)" stroke-width="1"/>
+          <rect x="196" y="58" width="8" height="24" style="fill:var(--accent)" opacity="0.6"/>
+          <line x1="205" y1="15" x2="205" y2="125" stroke="currentColor" stroke-width="2"/>
+          <text x="62" y="52" font-size="10" fill="currentColor">szeroki otwór</text>
+          <text x="118" y="100" font-size="10" fill="currentColor">plamka ≈ otwór</text>
+        </svg></figure>
+          <b>Dziurka wielkości 0,2 mm robi plamkę wielkości 0,2 mm</b><p>Wiązka ma szerokość otworu, więc punkt sceny staje się na matrycy plamką tej samej wielkości. Nie da się jej „zogniskować”, bo nie ma soczewki. To rozmycie geometryczne i jest takie samo dla bliskich i dalekich przedmiotów.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Przez bardzo mały otwór fala rozchodzi się szerokim wachlarzem">
+          <rect x="70" y="15" width="5" height="52" fill="currentColor"/><rect x="70" y="73" width="5" height="52" fill="currentColor"/>
+          <path d="M20 40 L20 100 M40 40 L40 100 M60 40 L60 100" fill="none" style="stroke:var(--accent)" stroke-width="1.2"/>
+          <path d="M95 52 A22 22 0 0 1 95 88 M115 38 A40 40 0 0 1 115 102 M135 28 A55 55 0 0 1 135 112" fill="none" style="stroke:var(--accent)" stroke-width="1.2"/>
+          <line x1="205" y1="15" x2="205" y2="125" stroke="currentColor" stroke-width="2"/>
+          <rect x="200" y="40" width="8" height="60" style="fill:var(--accent)" opacity="0.35"/>
+          <text x="84" y="136" font-size="10" fill="currentColor">za mały otwór: fala się rozlewa</text>
+        </svg></figure>
+          <b>Za mała dziurka rozlewa światło</b><p>Fala przeciśnięta przez bardzo mały otwór rozchodzi się za nim wachlarzem. Plamka robi się większa, choć dziurka jest mniejsza. To ta sama dyfrakcja co przy gwiazdkach i przy f/16, tylko tu jest głównym aktorem.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krótka odległość otworu daje szeroki kąt, długa wąski">
+          <circle cx="30" cy="40" r="3" fill="currentColor"/>
+          <path d="M30 40 L80 15 M30 40 L80 65" fill="none" style="stroke:var(--accent)"/>
+          <line x1="80" y1="12" x2="80" y2="68" stroke="currentColor" stroke-width="2"/>
+          <text x="92" y="44" font-size="10" fill="currentColor">blisko: szeroki kąt, jaśniej</text>
+          <circle cx="30" cy="105" r="3" fill="currentColor"/>
+          <path d="M30 105 L180 85 M30 105 L180 125" fill="none" style="stroke:var(--accent)"/>
+          <line x1="180" y1="82" x2="180" y2="128" stroke="currentColor" stroke-width="2"/>
+          <text x="60" y="80" font-size="10" fill="currentColor">daleko: wąski kąt, ciemniej</text>
+        </svg></figure>
+          <b>Odległość od matrycy jest ogniskową</b><p>Rolę ogniskowej gra odległość dziurki od nośnika. Krótka daje szeroki kąt, długa wąski. Przysłona to ta odległość podzielona przez średnicę, dokładnie jak w obiektywie. Zaślepka na a6300 leży ok. 19–20 mm od matrycy, więc kąt jest jak z obiektywu ok. 30 mm na pełnej klatce.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Do rogu nośnika światło ma dalej i pada ukośnie, więc rogi są ciemniejsze">
+          <rect x="40" y="15" width="5" height="52" fill="currentColor"/><rect x="40" y="73" width="5" height="52" fill="currentColor"/>
+          <path d="M45 70 L200 70 M45 70 L200 20" fill="none" style="stroke:var(--accent)" stroke-width="1.2"/>
+          <line x1="200" y1="15" x2="200" y2="125" stroke="currentColor" stroke-width="2"/>
+          <rect x="203" y="15" width="10" height="110" style="fill:var(--muted)" opacity="0.25"/>
+          <rect x="203" y="55" width="10" height="30" style="fill:var(--soft)"/>
+          <text x="110" y="84" font-size="10" fill="currentColor">środek</text>
+          <text x="98" y="34" font-size="10" fill="currentColor">róg: dalej i ukośnie</text>
+        </svg></figure>
+          <b>Rogi dostają mniej światła</b><p>Do rogu światło ma dalej, pada ukośnie i widzi dziurkę „z boku”, czyli jako węższą szczelinę. Trzy powody naraz, więc winieta jest wyraźna, zwłaszcza w pudełku z szerokim kątem. Gruba blaszka dokłada czwarty: otwór robi się tunelem, który przy brzegach przycina wiązkę.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Warianty i decyzje</h3>
+        <ul>
+          <li><b>a6300 z zaślepką czy film?</b> Cyfra daje natychmiastowy podgląd i liczenie czasu z histogramu. Film na Minolcie SR ma większą klatkę, więc ten sam kąt dostajesz przy dłuższej odległości, a więc z większą dziurką i mniejszym udziałem dyfrakcji.</li>
+          <li><b>Pudełko z papierem.</b> Najtańsza droga do dużego negatywu. Papier jest mało czuły, więc w słońcu czasy idą w minuty, a do tego papier prawie nie widzi czerwieni: czerwone rzeczy wyjdą ciemne.</li>
+          <li><b>Średnica.</b> Bierz optymalną z kalkulatora i nie przejmuj się dokładnością co do setnej milimetra. Ważniejsze, żeby otwór był okrągły, z gładką krawędzią i w możliwie cienkiej blaszce.</li>
+          <li><b>Ruch jako temat.</b> Przy czasach kilku sekund ludzie znikają albo zostawiają ślady, woda robi się mleczna, chmury się rozmywają. Planuj kadr pod to.</li>
+          <li><b>Obróbka.</b> W Camera Raw nie dociągaj ostrości na siłę: Sharpening wyciąga głównie szum i kurz. Lepiej popracuj kontrastem i krzywą. W Color.io dobrze pasuje grain z panelu Texture, a winietę z otworu raczej zostaw, bo jest częścią wyglądu.</li>
+          <li><b>Telefon.</b> S23+ przerobić się nie da, ale posłuży jako światłomierz i do podglądu kadru: obiektyw 13 mm ekw. pokaże mniej więcej, co zobaczy pudełko z szerokim kątem.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Im mniejsza dziurka, tym ostrzej.</span><span class="real">Tylko do pewnej średnicy. Poniżej niej dyfrakcja rozmywa bardziej, niż zyskujesz na geometrii.</span></li>
+          <li><span class="myth">Pinhole ma nieskończoną głębię ostrości, więc wszystko jest ostre.</span><span class="real">Wszystko jest jednakowo nieostre. Nie ma płaszczyzny ostrości, ale nie ma też ostrego szczegółu.</span></li>
+          <li><span class="myth">Pinhole zniekształca jak rybie oko.</span><span class="real">Na płaskim nośniku obraz jest idealnie prostoliniowy, bez dystorsji. Wygięte linie dają dopiero puszki, w których papier leży na zakrzywionej ściance.</span></li>
+          <li><span class="myth">Wystarczy przebić igłą zaślepkę.</span><span class="real">Gruby plastik robi z otworu tunel: winieta, węższy kąt i postrzępiona krawędź. Otwór musi być w cienkiej blaszce.</span></li>
+          <li><span class="myth">Na filmie czas wystarczy przeliczyć z f/16.</span><span class="real">Przy czasach powyżej sekundy dochodzi poprawka Schwarzschilda i często jest większa niż sam przelicznik.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Nazwy</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Aparat otworkowy</td><td>—</td><td>—</td><td>—</td><td>pinhole camera</td></tr>
+        <tr><td>Ciemnia optyczna</td><td>—</td><td>—</td><td>—</td><td>camera obscura</td></tr>
+        <tr><td>Zaślepka korpusu</td><td>—</td><td>—</td><td>—</td><td>body cap</td></tr>
+        <tr><td>Winieta</td><td>Snapseed: Winieta (Vignette); LR mobile: Efekty → Winieta, (sprawdź); VSCO: Vignette</td><td>Korekcje obiektywu → Winietowanie; Efekty → Winieta po kadrowaniu (Post Crop Vignetting)</td><td>Spotlight (podobne działanie, sprawdź)</td><td>vignetting</td></tr>
+        <tr><td>Ziarno</td><td>LR mobile: Efekty → Ziarno, (sprawdź); VSCO: Grain; Snapseed: Grainy Film, (sprawdź polską nazwę)</td><td>Efekty → Ziarno (Grain)</td><td>Texture: grain amount</td><td>grain</td></tr>
+        <tr><td>Wyostrzanie</td><td>Snapseed: Szczegóły (Details); LR mobile: Szczegóły → Wyostrzanie, (sprawdź); VSCO: Sharpen</td><td>Szczegóły → Wyostrzanie (Detail → Sharpening)</td><td>Texture: acutance</td><td>sharpening, acutance</td></tr>
+        <tr><td>Dyfrakcja</td><td>—</td><td>—</td><td>—</td><td>diffraction, Airy disk</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Od ciemnego pokoju do aparatu</h3>
+          <p>Camera obscura opisywali uczeni w różnych kulturach, a w średniowieczu dokładnie badał ją arabski uczony Ibn al-Hajsam. Soczewkę w otworze zaczęto stosować w XVI wieku. Gdy w XIX wieku powstały materiały światłoczułe, wystarczyło włożyć je w miejsce ściany z obrazem. Fotografie z samej dziurki robiono niemal od początku fotografii, ale długo uchodziły za ciekawostkę.</p>
+        </div>
+        <div class="part"><h3>Solarygrafia</h3>
+          <p>Skrajny przypadek pinhole: puszka z papierem fotograficznym przymocowana na zewnątrz na tygodnie albo miesiące. Papier ciemnieje od samego światła, bez wywoływania, a słońce rysuje na nim łuki, po jednym na każdy dzień. Obraz skanuje się bez utrwalania, bo światło by go zniszczyło.</p>
+        </div>
+        <div class="part"><h3>Płytka strefowa zamiast dziurki</h3>
+          <p>Zamiast jednego otworu można użyć płytki z koncentrycznymi przezroczystymi pierścieniami (płytka Fresnela). Przepuszcza dużo więcej światła i też tworzy obraz, ale z wyraźną poświatą wokół jasnych miejsc. Czasy są krótsze, wygląd bardziej „senny”.</p>
+        </div>
+        <div class="part"><h3>Ograniczenia nośnika i powiązania</h3>
+          <p>Matryca a6300 ma przed pikselami mikrosoczewki i szybkę filtra, zaprojektowane pod światło z obiektywów. Przy ukośnych promieniach z bliskiej dziurki rogi mogą wyjść ciemniejsze lub lekko zabarwione. Na filmie tego nie ma, za to jest <a href="45-schwarzschild.html">efekt Schwarzschilda</a>. Zobacz też <a href="43-gwiazdki-slonca.html">43. Gwiazdki</a>, <a href="07-glebia-ostrosci.html">7. Głębia ostrości</a> i <a href="04-ekspozycja.html">4. Ekspozycja w EV</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget" id="w1">
     <h2>Pokręć: kalkulator otworkowy</h2>
     <div class="split">

@@ -63,6 +63,131 @@
     <p>Muzycznie: to jak nagranie orkiestry pojedynczymi mikrofonami przy każdej sekcji zamiast jednego mikrofonu z daleka. Każdy ślad jest „bliski” i intymny, a po zmiksowaniu masz całą scenę.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Mozaika, która udaje wielką matrycę</h2>
+
+    <div class="part"><h3>Na czym polega efekt i skąd się wziął</h3>
+      <div class="prose">
+        <p>Fotografowie od zawsze lubili jeden wygląd: szeroki kadr, w którym widać osobę razem z miejscem, a mimo to tło rozpływa się w miękką plamę. Taki obraz dawały aparaty wielkoformatowe z kliszami wielkości pocztówki. Obiektyw, który na takiej kliszy był „zwykłym” szerokim kątem, miał już tak długą ogniskową, że przy otwartej przysłonie głębia była płytka jak w portrecie z tele.</p>
+        <p>Na małej matrycy tego połączenia nie da się kupić. Żeby na a6300 dostać kadr jak z 32 mm przy f/1.1 na pełnej klatce, potrzebny byłby obiektyw ok. 21 mm f/0.7. Takiego nie ma. Szeroki obiektyw ma krótką ogniskową, a krótka ogniskowa robi małe krążki rozmycia, więc tło zostaje czytelne.</p>
+        <p>Rozwiązanie podpatrzono u panoramistów. Skoro jedna klatka nie obejmie całej sceny, robi się ich kilkanaście i skleja. Różnica jest jedna: zamiast szerokiego obiektywu przy f/8 bierzesz jasną, długą stałkę i otwierasz ją do końca. Każda klatka ma płytką głębię „długiego” obiektywu, a cała mozaika ma kąt widzenia szerokiego. Metodę spopularyzował amerykański fotograf ślubny Ryan Brenizer i dlatego nosi jego nazwisko. Po angielsku mówi się też <i>bokeh panorama</i> albo <i>bokehrama</i>.</p>
+        <p>Bez tej sztuczki zostają dwa wyjścia: kupić większy aparat albo udawać rozmycie programowo, jak tryb Portret w telefonie. Brenizer daje prawdziwą optykę ze sprzętu, który już masz.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Fizyka krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Obiektyw skupia światło z punktu tła przed matrycą, na matrycy powstaje krążek">
+          <line x1="10" y1="70" x2="230" y2="70" stroke="currentColor" stroke-width="0.6" stroke-dasharray="3 3" style="stroke:var(--line)"/>
+          <ellipse cx="90" cy="70" rx="7" ry="40" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 30 L90 30 L170 70 M10 110 L90 110 L170 70" fill="none" style="stroke:var(--accent)" stroke-width="1.3"/>
+          <path d="M170 70 L195 82 M170 70 L195 58" fill="none" style="stroke:var(--accent)" stroke-width="1.3" stroke-dasharray="2 2"/>
+          <line x1="195" y1="25" x2="195" y2="115" stroke="currentColor" stroke-width="2.5"/>
+          <line x1="199" y1="58" x2="199" y2="82" style="stroke:var(--accent)" stroke-width="4"/>
+          <text x="12" y="22" font-size="10" fill="currentColor">z dalekiego tła</text>
+          <text x="78" y="128" font-size="10" fill="currentColor">50 mm f/1.7</text>
+          <text x="150" y="128" font-size="10" fill="currentColor">matryca</text>
+          <text x="204" y="73" font-size="10" fill="currentColor">krążek</text>
+        </svg></figure>
+          <b>Krążek tła robi obiektyw, nie matryca</b><p>Ostrzysz na oczy, więc punkt z dalekiego tła skupia się trochę przed matrycą i dociera do niej jako krążek. Jego średnica w milimetrach zależy od ogniskowej, otworu przysłony i odległości. Wielkość matrycy nie ma tu nic do rzeczy: 50 mm przy f/1.7 robi taki sam krążek na APS-C i na pełnej klatce.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Aparat obraca się w miejscu, kolejne kadry obejmują kolejne wycinki sceny">
+          <circle cx="40" cy="70" r="6" fill="currentColor"/>
+          <path d="M40 70 L215 18 M40 70 L215 58 M40 70 L215 82 M40 70 L215 122" fill="none" stroke="currentColor" stroke-width="0.8" style="stroke:var(--muted)"/>
+          <path d="M150 37 Q160 70 150 103" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+          <rect x="200" y="14" width="30" height="48" fill="none" style="stroke:var(--cmp1)" stroke-width="1.5"/>
+          <rect x="200" y="50" width="30" height="40" fill="none" style="stroke:var(--cmp2)" stroke-width="1.5"/>
+          <rect x="200" y="78" width="30" height="48" fill="none" style="stroke:var(--cmp3)" stroke-width="1.5"/>
+          <text x="20" y="96" font-size="10" fill="currentColor">jedno miejsce</text>
+          <text x="112" y="28" font-size="10" fill="currentColor">obrót</text>
+        </svg></figure>
+          <b>Obracasz aparat, a nie przesuwasz się</b><p>Stoisz w jednym miejscu i obracasz aparat. Każda klatka widzi inny wycinek sceny, ale z tej samej perspektywy. Krążki tła w każdej klatce są identyczne, bo obiektyw, przysłona i ostrość się nie zmieniają.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Dwa kadry nachodzą na siebie, we wspólnym pasie są te same punkty charakterystyczne">
+          <rect x="30" y="25" width="110" height="80" fill="none" style="stroke:var(--cmp1)" stroke-width="1.5"/>
+          <rect x="105" y="35" width="110" height="80" fill="none" style="stroke:var(--cmp2)" stroke-width="1.5"/>
+          <rect x="105" y="35" width="35" height="70" style="fill:var(--soft)"/>
+          <circle cx="115" cy="55" r="3" style="fill:var(--accent)"/><circle cx="128" cy="78" r="3" style="fill:var(--accent)"/><circle cx="118" cy="95" r="3" style="fill:var(--accent)"/>
+          <text x="102" y="130" font-size="10" fill="currentColor">nakładka 30–40%</text>
+          <text x="38" y="20" font-size="10" fill="currentColor">kadr 1</text>
+          <text x="180" y="30" font-size="10" fill="currentColor">kadr 2</text>
+        </svg></figure>
+          <b>Nakładka to klej</b><p>Sąsiednie kadry muszą mieć wspólny pas. Program szuka w nim tych samych szczegółów, np. rogu okna albo gałęzi, i po nich ustawia klatki względem siebie. Przy samym rozmyciu tła punktów zaczepienia jest mało, dlatego nakładkę daje się tu większą niż w zwykłej panoramie.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Płaskie kadry zostają rzutowane na wspólną zakrzywioną powierzchnię i zszyte">
+          <path d="M20 100 Q120 40 220 100" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+          <rect x="30" y="82" width="50" height="24" fill="none" stroke="currentColor" stroke-width="1.2" transform="rotate(-18 55 94)"/>
+          <rect x="95" y="62" width="50" height="24" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <rect x="160" y="82" width="50" height="24" fill="none" stroke="currentColor" stroke-width="1.2" transform="rotate(18 185 94)"/>
+          <path d="M120 62 L120 20" fill="none" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 3"/>
+          <text x="126" y="28" font-size="10" fill="currentColor">jeden rzut, jeden obraz</text>
+          <text x="20" y="128" font-size="10" fill="currentColor">szwy wtapiane maskami</text>
+        </svg></figure>
+          <b>Program zszywa kadry w jeden obraz</b><p>Photomerge albo Scal do panoramy oblicza, pod jakim kątem była każda klatka, rzutuje wszystkie na wspólną powierzchnię (płaską, walcową albo kulistą) i wtapia szwy miękkimi maskami. Wyrównuje przy tym drobne różnice jasności i winietę.</p></li>
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Duża mozaika zmniejszona do rozmiaru zwykłego zdjęcia, krążek zajmuje większą część kadru">
+          <rect x="10" y="20" width="120" height="80" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="40" cy="45" r="6" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+          <rect x="165" y="45" width="60" height="40" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <rect x="179" y="56" width="32" height="21" fill="none" style="stroke:var(--muted)" stroke-dasharray="2 2"/>
+          <circle cx="180" cy="57" r="3" fill="none" style="stroke:var(--accent)" stroke-width="1.5"/>
+          <path d="M135 60 L158 60 M152 55 L158 60 L152 65" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <text x="10" y="118" font-size="10" fill="currentColor">mozaika: krążek mały wobec kadru?</text>
+          <text x="10" y="131" font-size="10" fill="currentColor">nie: kadr urósł, krążek został</text>
+          <text x="150" y="104" font-size="10" fill="currentColor">ten sam wydruk</text>
+        </svg></figure>
+          <b>Pokazujesz całość w zwykłym rozmiarze</b><p>Mozaikę oglądasz na tym samym ekranie co zwykłe zdjęcie. Wszystko się zmniejsza, krążki też, ale w porównaniu z pojedynczym kadrem szerokiego obiektywu zostają wielkie. Tak wygląda zdjęcie z matrycy kilka razy większej niż Twoja.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Warianty i decyzje</h3>
+        <ul>
+          <li><b>50 czy 135 mm?</b> 135 mm daje w każdej klatce dużo większe krążki, ale na ten sam kadr potrzebuje kilka razy więcej zdjęć. Na początek Minolta 50 mm przy f/1.4–2 i siatka 3×3 albo 4×3: kilkanaście klatek da się zrobić, zanim osoba zmieni minę.</li>
+          <li><b>Kadry pionowo czy poziomo?</b> Pionowe klatki szybciej przykrywają wysokość, więc portret całej postaci często wymaga mniej zdjęć. Widget policzy to za Ciebie.</li>
+          <li><b>Odległość od osoby.</b> Bliżej to mocniejsze rozmycie tła, ale trudniejsze sklejanie, bo bliskie przedmioty przesuwają się względem dalekich przy każdym obrocie. 3–6 m z 50 mm to bezpieczny zakres.</li>
+          <li><b>Kiedy nie warto.</b> Gdy tło się rusza (liście na wietrze, ludzie, woda), gdy światło szybko się zmienia albo gdy tło jest płaską ścianą bez szczegółów, której program nie zszyje.</li>
+          <li><b>Projekcja w Photoshopie.</b> Dla siatek do ok. 3×3 zwykle wystarcza układ Auto albo walcowy. Przy szerszych mozaikach rzut kulisty mniej rozciąga brzegi, a za to zakrzywia proste linie.</li>
+          <li><b>Kolor zostaw na koniec.</b> Najpierw w Camera Raw zsynchronizuj ustawienia wszystkich RAW-ów i złóż mozaikę. Dopiero gotowy plik eksportuj do Color.io: jeden look na całość zamiast kilkunastu prawie takich samych.</li>
+          <li><b>Telefon i film.</b> Na S23+ efekt prawie znika, bo każda klatka ma ogromną głębię. Na pełnej klatce 35 mm ta sama siatka daje mocniejszy wynik niż na a6300, ale kosztuje kilkanaście klatek filmu.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Brenizer to zwykła panorama.</span><span class="real">Panorama ma poszerzyć widok. Tu szeroki widok jest środkiem, a celem jest proporcja między krążkiem rozmycia a całym kadrem. Dlatego jasna długa stałka i otwarta przysłona.</span></li>
+          <li><span class="myth">Mozaika zmienia perspektywę jak szeroki obiektyw.</span><span class="real">Perspektywa zależy tylko od miejsca, w którym stoisz. Mozaika z 4 m wygląda jak szeroki obiektyw z 4 m. Zmienia się głębia ostrości, a proporcje twarzy zostają te same.</span></li>
+          <li><span class="myth">Można się obracać jak popadnie, program i tak sklei.</span><span class="real">Jeśli przy obrocie przesuwasz obiektyw na boki, bliskie przedmioty przeskakują względem dalekich (paralaksa) i powstają błędy na szwach. Obracaj aparat wokół obiektywu, a nie wokół własnego ciała.</span></li>
+          <li><span class="myth">Więcej klatek to zawsze lepszy efekt.</span><span class="real">Każda kolejna klatka dodaje mniej rozmycia, a więcej ryzyka: ruch, zmiana chmur, błąd na szwie. Od pewnego rozmiaru zysk jest mały, a kłopotów przybywa.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Nazwy</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Metoda Brenizera</td><td>—</td><td>— (robisz ją narzędziami do panoram)</td><td>—</td><td>Brenizer method, bokeh panorama, bokehrama</td></tr>
+        <tr><td>Sklejanie klatek</td><td>Snapseed i VSCO: —; LR mobile: (sprawdź)</td><td>Scal do panoramy (Merge to Panorama) w Camera Raw; Plik → Automatyzuj → Photomerge</td><td>—</td><td>panorama stitching</td></tr>
+        <tr><td>Rodzaj rzutu</td><td>—</td><td>Photomerge: m.in. Auto, Perspective, Cylindrical, Spherical; Camera Raw: Spherical, Cylindrical, Perspective</td><td>—</td><td>projection</td></tr>
+        <tr><td>Wtapianie szwów</td><td>—</td><td>Mieszaj obrazy (Blend Images Together)</td><td>—</td><td>blending</td></tr>
+        <tr><td>Uzupełnianie brzegów</td><td>Snapseed: Rozszerz (Expand), (sprawdź)</td><td>Camera Raw: Fill Edges; Photoshop: Wypełnienie z uwzględnieniem zawartości (Content-Aware Fill)</td><td>—</td><td>content-aware fill</td></tr>
+        <tr><td>Rozmycie tła programowo</td><td>Snapseed: Rozmycie obiektywu (Lens Blur), (sprawdź)</td><td>Photoshop: Filtr → Rozmycie obiektywu (Lens Blur)</td><td>—</td><td>synthetic bokeh, portrait mode</td></tr>
+        <tr><td>Ekwiwalent na pełną klatkę</td><td>—</td><td>—</td><td>—</td><td>full-frame equivalent focal length and aperture</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd ta nazwa i co było wcześniej</h3>
+          <p>Sklejanie widoku z wielu zdjęć jest prawie tak stare jak fotografia: już w XIX wieku składano panoramy miast z kilku płyt. Nowe w metodzie Brenizera było tylko połączenie panoramy z otwartą przysłoną, a popularność dało jej oprogramowanie, które skleja kilkanaście klatek bez ręcznego dopasowywania. Jako sztuka znane są też kolaże z wielu odbitek, w których szwy są celowo widoczne.</p>
+        </div>
+        <div class="part"><h3>Wokół czego właściwie obracać?</h3>
+          <p>Punkt, wokół którego obrót nie daje paralaksy, leży w źrenicy wejściowej obiektywu: w miejscu, w którym widzisz otwór przysłony, patrząc od przodu. W poradnikach bywa nazywany „punktem nodalnym”, choć to nieścisłe. Panoramiści mają do tego specjalne głowice. Przy portrecie z ręki i dalekim tle zwykle wystarczy obracać aparat jak najbliżej obiektywu.</p>
+        </div>
+        <div class="part"><h3>Ograniczenia nośnika</h3>
+          <p>Mozaika łączy klatki zrobione w różnych chwilach. Wszystko, co się rusza, może wyjść podwójnie albo urwane na szwie. Na filmie dochodzi skanowanie: każda klatka musi mieć identyczne ustawienia skanera, bo automat koryguje każdą osobno. Do tego ziarno filmu w różnych klatkach nie pasuje do siebie dokładnie, ale po zmniejszeniu tego nie widać.</p>
+        </div>
+        <div class="part"><h3>Powiązane lekcje</h3>
+          <p><a href="03-matryca-crop.html">3. Wielkość matrycy i crop</a> wyjaśnia, dlaczego mozaika działa jak „crop w drugą stronę”. <a href="07-glebia-ostrosci.html">7. Głębia ostrości</a> i <a href="08-obiektywy.html">8. Obiektywy</a> mówią, skąd się bierze krążek i perspektywa. <a href="41-hdr-bracketing.html">41. HDR i bracketing</a> to druga technika, która składa jeden obraz z wielu klatek.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget" id="w1">
     <h2>Pokręć: siatka kadrów i wirtualny obiektyw</h2>
     <div class="split">

@@ -63,6 +63,115 @@
     <p>W telefonie robiłeś to okiem: patrzysz na zdjęcie z Instagrama i dokładasz w Lightroom mobile ciepła, w VSCO fade i split tone, aż będzie „podobnie”. Tu zobaczysz, co z tego da się zmierzyć.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Jak program „patrzy” na referencję i co z niej przenosi</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>W kinie każda scena składa się z wielu ujęć, kręconych o różnych godzinach, czasem różnymi kamerami. Widz nie może zauważyć, że słońce w kolejnych ujęciach ma trochę inny kolor. Koloryści spędzają więc dużo czasu na dopasowywaniu ujęć do siebie: biorą jeden kadr za wzór i „ciągną” do niego resztę.</p>
+        <p>Fotograf ma podobny kłopot, tylko w innej skali. Chcesz, żeby seria zdjęć wyglądała spójnie. Albo widzisz cudze zdjęcie i chcesz „to samo”. W telefonie robiłeś to na oko, suwak po suwaku. Działa, ale trwa, a oko szybko przyzwyczaja się do dominanty i przestaje ją widzieć.</p>
+        <p>Komputer nie widzi „klimatu”. Widzi miliony pikseli. Pomysł na automatyczny transfer koloru jest więc prosty: zmierz, jak rozłożone są kolory w referencji, zmierz to samo w swoim zdjęciu i przesuń jedno w stronę drugiego. Badacze opisali taki transfer na początku lat 2000. Narzędzia w Photoshopie i Color.io idą tym samym tropem.</p>
+        <p>Kłopot polega na tym, że pomiar dotyczy całego kadru. Program nie wie, który piksel to niebo, a który twarz. To jest źródło wszystkich jego pomyłek i dlatego warto rozumieć, co dokładnie mierzy.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Piksele RGB rozdzielone na jasność i dwie osie koloru">
+          <rect x="14" y="40" width="56" height="56" rx="4" fill="var(--card)" stroke="var(--line)"/>
+          <g><rect x="22" y="48" width="12" height="12" fill="#d6453d"/><rect x="36" y="48" width="12" height="12" fill="#2aa05a"/><rect x="50" y="48" width="12" height="12" fill="#3b6fe0"/><rect x="22" y="62" width="12" height="12" fill="#e0a050"/><rect x="36" y="62" width="12" height="12" fill="#6f8fb0"/><rect x="50" y="62" width="12" height="12" fill="#a8a8a0"/></g>
+          <text x="42" y="88" font-size="10" fill="currentColor" text-anchor="middle">RGB</text>
+          <path d="M78 68 H100" stroke="currentColor" stroke-width="2"/><path d="M96 63 L104 68 L96 73" fill="none" stroke="currentColor" stroke-width="2"/>
+          <g font-size="11" fill="currentColor"><rect x="112" y="24" width="116" height="24" rx="4" fill="var(--card)" stroke="var(--line)"/><text x="120" y="40">L* jasność</text>
+          <rect x="112" y="56" width="116" height="24" rx="4" fill="var(--card)" stroke="var(--line)"/><text x="120" y="72">a* zielony ↔ magenta</text>
+          <rect x="112" y="88" width="116" height="24" rx="4" fill="var(--card)" stroke="var(--line)"/><text x="120" y="104">b* niebieski ↔ żółty</text></g>
+        </svg></figure>
+          <b>Rozdziel jasność i kolor</b><p>Oba zdjęcia są przeliczane z RGB do przestrzeni, w której jasność i kolor leżą na osobnych osiach (Lab). Dzięki temu da się poprawić kolor, nie ruszając kontrastu, i odwrotnie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Chmura punktów koloru na płaszczyźnie a-b z elipsą">
+          <line x1="20" y1="70" x2="220" y2="70" stroke="var(--line)"/><line x1="120" y1="10" x2="120" y2="130" stroke="var(--line)"/>
+          <g fill="var(--cmp1)" opacity=".7"><circle cx="150" cy="50" r="3"/><circle cx="160" cy="58" r="3"/><circle cx="140" cy="45" r="3"/><circle cx="170" cy="40" r="3"/><circle cx="135" cy="60" r="3"/><circle cx="155" cy="35" r="3"/><circle cx="165" cy="62" r="3"/><circle cx="128" cy="52" r="3"/><circle cx="175" cy="50" r="3"/><circle cx="148" cy="66" r="3"/></g>
+          <ellipse cx="152" cy="50" rx="28" ry="17" fill="none" stroke="var(--cmp1)" stroke-width="2"/>
+          <circle cx="152" cy="50" r="3.5" fill="currentColor"/>
+          <g font-size="10" fill="currentColor"><text x="196" y="84">a*</text><text x="124" y="20">b*</text><text x="22" y="120" fill="var(--muted)">środek = dominanta</text><text x="22" y="132" fill="var(--muted)">rozmiar = nasycenie i różnorodność</text></g>
+        </svg></figure>
+          <b>Zmierz chmurę</b><p>Każdy piksel to kropka na płaszczyźnie kolorów. Całe zdjęcie to chmura kropek. Program opisuje ją kilkoma liczbami: gdzie jest środek (dominujący odcień), jak szeroko się rozlewa (nasycenie) i jak rozkłada się jasność. Na tym samym wykresie z elipsami pracuje widget.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Chmura celu przesuwana i rozciągana do chmury referencji">
+          <line x1="20" y1="70" x2="220" y2="70" stroke="var(--line)"/><line x1="120" y1="10" x2="120" y2="130" stroke="var(--line)"/>
+          <ellipse cx="90" cy="88" rx="16" ry="10" fill="none" stroke="var(--cmp2)" stroke-width="2"/>
+          <ellipse cx="160" cy="48" rx="30" ry="18" fill="none" stroke="var(--cmp1)" stroke-width="2" stroke-dasharray="5 3"/>
+          <path d="M104 82 L136 58" stroke="currentColor" stroke-width="2"/><path d="M130 57 L138 56 L135 63" fill="none" stroke="currentColor" stroke-width="2"/>
+          <g font-size="10" fill="currentColor"><text x="40" y="112">Twoje zdjęcie</text><text x="150" y="24">referencja</text></g>
+        </svg></figure>
+          <b>Przesuń i rozciągnij</b><p>Teraz chmura Twojego zdjęcia jest przesuwana na miejsce chmury referencji i rozciągana do jej rozmiaru. Każdy piksel przesuwa się tak samo, bez względu na to, co przedstawia. Trzy metody z widgetu różnią się tylko tym, jak dokładnie kopiują kształt chmury.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Twarz i niebo dostają to samo przesunięcie">
+          <rect x="16" y="20" width="96" height="100" rx="6" fill="var(--card)" stroke="var(--line)"/>
+          <rect x="16" y="20" width="96" height="40" rx="6" fill="#7fa6d6"/>
+          <circle cx="64" cy="86" r="18" fill="#d8a07a"/>
+          <path d="M118 70 H142" stroke="currentColor" stroke-width="2"/><path d="M138 65 L146 70 L138 75" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="150" y="20" width="76" height="100" rx="6" fill="var(--card)" stroke="var(--line)"/>
+          <rect x="150" y="20" width="76" height="40" rx="6" fill="#c9a070"/>
+          <circle cx="188" cy="86" r="18" fill="#e08a3a"/>
+          <text x="188" y="134" font-size="10" fill="var(--bad)" text-anchor="middle">twarz też dostała pomarańcz</text>
+        </svg></figure>
+          <b>Program nie wie, co jest czym</b><p>Jeśli referencja ma dużo pomarańczowego nieba, środek jej chmury leży w pomarańczu. Twoje zdjęcie dostaje to przesunięcie w całości, twarz razem z trawą. Liczby się zgadzają, a wygląd nie. Im bardziej treść referencji różni się od Twojej, tym większa ta rozbieżność.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Ocena wyniku: siła, maska i wektorskop">
+          <circle cx="62" cy="70" r="46" fill="var(--card)" stroke="var(--line)"/>
+          <line x1="62" y1="70" x2="36" y2="30" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="50" cy="50" r="4" fill="var(--accent)"/>
+          <text x="62" y="132" font-size="10" fill="currentColor" text-anchor="middle">wektorskop: skóra</text>
+          <g font-size="11" fill="currentColor"><text x="128" y="44">• siła 40–70%</text><text x="128" y="68">• bez jasności</text><text x="128" y="92">• maska na skórę</text></g>
+        </svg></figure>
+          <b>Ty decydujesz, ile z tego zostaje</b><p>Wynik transferu to szkic. Zmniejszasz siłę, wyłączasz przenoszenie jasności, chronisz skórę maską i sprawdzasz, czy twarz wróciła na linię skóry na wektorskopie.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Referencja o podobnej treści i świetle.</b> Do ulicy z a6300 w pochmurny dzień bierz ulicę w pochmurny dzień, nie zachód nad morzem. To ważniejsze niż to, jak bardzo podoba Ci się referencja.</li>
+          <li><b>Przytnij referencję.</b> Jeśli podoba Ci się tylko kolor skóry albo tylko cieni, wytnij ten fragment i dopiero go użyj. W Photoshopie zrobisz to zaznaczeniem w Match Color.</li>
+          <li><b>Najpierw wyrównaj ekspozycję i balans.</b> Transfer na zdjęciu z dominantą najpierw „wyda siłę” na jej usunięcie. Neutralny start w Camera Raw (Twój krok 1 i 2 workflow) zostawia mu pracę nad lookiem.</li>
+          <li><b>Pilnuj przestrzeni barw.</b> Zrzut ekranu z Instagrama jest w sRGB, a Twój JPG z S23+ w Display P3. Jeśli program źle odczyta którąś z nich, zmierzy złe liczby. W Color.io ustaw właściwą przestrzeń wejściową, zanim wygenerujesz Color Match.</li>
+          <li><b>Jedna referencja na serię.</b> Dopasuj jedno zdjęcie, dopracuj je ręcznie, a potem użyj go jako referencji dla reszty serii albo zapisz jako preset (lekcja 32).</li>
+          <li><b>Czytaj liczby, nie tylko obraz.</b> Nawet jeśli wynik Color Match Ci się nie podoba, odczyty z widgetu mówią, w którą stronę iść: cieplej czy chłodniej, więcej czy mniej kontrastu. To gotowa lista ruchów do Camera Raw.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">„AI” w nazwie znaczy, że program rozumie, co jest na zdjęciu.</span><span class="real">Color.io nie opisuje, co dokładnie liczy. Bezpiecznie jest zakładać, że dopasowuje statystykę, i sprawdzać wynik okiem.</span></li>
+          <li><span class="myth">Najdokładniejsza metoda daje najlepszy wynik.</span><span class="real">Dopasowanie histogramu kopiuje także treść: ile w referencji było ciemnego tła, ile nieba. Im różniejsze zdjęcia, tym częściej wygrywa prostsza metoda.</span></li>
+          <li><span class="myth">Kadr z filmu wystarczy, żeby skopiować look filmu.</span><span class="real">Jeden kadr to look plus scenografia plus oświetlenie. Look filmu to to, co wspólne dla wielu różnych ujęć.</span></li>
+          <li><span class="myth">Transfer poprawi też ostrość, ziarno i światło.</span><span class="real">Przenosi tylko rozkład kolorów i jasności. Kierunek światła, kontrast lokalny i ziarno zostają Twoje.</span></li>
+          <li><span class="myth">Zrzut ekranu z Instagrama to wierna referencja.</span><span class="real">To już kopia po kompresji serwisu, czasem z nałożonym interfejsem albo ramką. Do średnich kolorów wystarczy, ale wytnij samo zdjęcie i nie ufaj jej w drobnych szczegółach ani w ziarnie.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Dopasowanie do referencji</td><td>—</td><td>PS: Match Color; Camera Raw: —</td><td>Color Match AI</td><td>color transfer, color matching, shot matching</td></tr>
+        <tr><td>Siła transferu</td><td>—</td><td>Fade (odwrotnie), krycie warstwy</td><td>(sprawdź)</td><td>strength, amount, opacity</td></tr>
+        <tr><td>Usunięcie dominanty</td><td>LR mobile: balans bieli</td><td>Match Color: Neutralize; Camera Raw: White Balance</td><td>Balance</td><td>neutralize, cast removal</td></tr>
+        <tr><td>Przestrzeń Lab</td><td>—</td><td>PS: Image → Mode → Lab Color</td><td>—</td><td>CIELAB, L*a*b*</td></tr>
+        <tr><td>Histogram</td><td>LR mobile: Histogram (sprawdź)</td><td>Histogram</td><td>(sprawdź)</td><td>histogram</td></tr>
+        <tr><td>Dopasowanie histogramu</td><td>—</td><td>—</td><td>—</td><td>histogram matching, histogram specification</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd ten pomysł</h3><p>Transfer „średnia plus odchylenie” opisał zespół Erika Reinharda w 2001 roku w pracy o przenoszeniu koloru między obrazami. Użyli przestrzeni, której osie wcześniej wyliczono ze statystyki zdjęć natury tak, żeby jak najmniej od siebie zależały. Dzięki temu każdy kanał można było przesuwać osobno bez psucia pozostałych.</p></div>
+        <div class="part"><h3>Dlaczego elipsa, a nie cała chmura</h3><p>Średnia i odchylenie opisują chmurę tak, jakby była jedną gładką plamą. Prawdziwe zdjęcie często ma dwie wyspy kolorów, na przykład pomarańczową skórę i niebieskie tło. Elipsa uśrednia je w jeden placek pośrodku i przy transferze ściąga obie wyspy w tym samym kierunku. Stąd dobre wyniki dla jednolitych scen i dziwne dla scen z mocną separacją (lekcja 29).</p></div>
+        <div class="part"><h3>Jak robią to koloryści</h3><p>W programach do filmu porównuje się ujęcia obok siebie na monitorze i na wektorskopie, a dopasowanie robi się ręcznie, kołami kolorów. Automatyczne dopasowanie bywa pierwszym krokiem, ale ostatnie słowo ma oko i pomiar skóry.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Lab: <a href="17-rgb-hsl-lab.html">lekcja 17</a>. Histogram: <a href="24-histogram-waveform.html">lekcja 24</a>. Wektorskop: <a href="25-vectorscope.html">lekcja 25</a>. Skóra: <a href="30-skora.html">lekcja 30</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: referencja, cel i trzy metody obok siebie</h2>
     <div class="split">

@@ -63,6 +63,104 @@
     <p>Jak w miksie: instrument, który gra przez cały utwór, słychać wyraźnie. Ten, który wszedł na jeden takt, ledwo przebija się przez resztę.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Piksel jak wiadro na światło: skąd duchy i jak zdobyć długi czas w dzień</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Najstarsze zdjęcia ulic wyglądają, jakby miasto opustoszało. Na słynnym dagerotypie paryskiego Boulevard du Temple z 1838 roku ulica jest pusta, choć w rzeczywistości była pełna powozów i ludzi. Naświetlanie trwało minuty, więc wszystko, co się ruszało, rozpłynęło się bez śladu. Został tylko człowiek, który stał dość długo, bo czyszczono mu buty. Przypadkiem stał się jedną z pierwszych osób uwiecznionych na zdjęciu.</p>
+        <p>Przez kolejne sto lat fotografia walczyła o coraz krótsze czasy: czulsze emulsje, jaśniejsze obiektywy, szybsze migawki. Dziś mamy odwrotny kłopot. Aparat bez trudu zamraża ruch, a efekt dawnej ulicy, z ludźmi jak mgła, trzeba wywołać celowo. I warto, bo pokazuje coś, czego oko nie widzi: upływ czasu w jednym kadrze.</p>
+        <p>A to nie jest takie proste. Długi czas oznacza dużo światła. W dzień tego światła jest za dużo, a przysłona i ISO mają swoje granice. Trzeba więc albo zabrać światło przed obiektywem, albo oszukać czas, składając wiele krótkich zdjęć. Obie drogi wynikają z tego samego faktu: piksel po prostu zbiera i sumuje.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Piksel jako wiadro napełniane światłem przez cały czas naświetlania">
+          <path d="M80 40 L88 120 H152 L160 40" fill="var(--card)" stroke="currentColor" stroke-width="2"/>
+          <path d="M84 80 L88 120 H152 L156 80 Z" fill="var(--accent)" opacity=".6"/>
+          <g stroke="var(--warn)" stroke-width="2"><line x1="100" y1="8" x2="104" y2="34"/><line x1="120" y1="6" x2="120" y2="34"/><line x1="140" y1="8" x2="136" y2="34"/></g>
+          <text x="170" y="84" font-size="10" fill="currentColor">suma światła</text><text x="170" y="96" font-size="10" fill="currentColor">z całego czasu</text>
+        </svg></figure>
+          <b>Piksel sumuje</b><p>Przez cały czas otwarcia migawki każdy piksel zbiera światło jak wiadro deszcz. Na końcu liczy się tylko, ile się nazbierało, a nie kiedy. Z tego jednego faktu wynika i duch, i problem z nadmiarem światła.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Oś czasu jednego piksela: krótko przechodzień, długo tło">
+          <rect x="20" y="56" width="200" height="26" fill="var(--soft)" stroke="var(--line)"/>
+          <rect x="90" y="56" width="22" height="26" fill="var(--cmp1)"/>
+          <g font-size="10" fill="currentColor"><text x="20" y="48">początek</text><text x="220" y="48" text-anchor="end">koniec naświetlania</text><text x="101" y="100" text-anchor="middle">przechodzień</text><text x="170" y="74">tło</text></g>
+          <text x="120" y="124" font-size="10" fill="var(--muted)" text-anchor="middle">w wiadrze: ok. 10% przechodnia, 90% tła</text>
+        </svg></figure>
+          <b>Duch to krótki gość w długim czasie</b><p>Spójrz na jeden piksel na chodniku. Przez większość czasu „widzi” bruk, przez chwilę płaszcz przechodnia. W wiadrze ląduje mieszanka w proporcji czasu. Stąd półprzezroczystość, którą zobaczysz w widgecie. Sąsiedni piksel ma własną oś czasu, więc każdy fragment sylwetki ma trochę inne krycie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Za dużo światła: wiadro się przelewa, trzeba zmniejszyć strumień">
+          <path d="M40 40 L46 120 H94 L100 40" fill="var(--accent)" opacity=".6" stroke="currentColor" stroke-width="2"/>
+          <path d="M100 40 C108 52 108 70 104 84" fill="none" stroke="var(--bad)" stroke-width="2"/>
+          <text x="70" y="134" font-size="10" fill="var(--bad)" text-anchor="middle">przelewa się</text>
+          <g font-size="10" fill="currentColor"><text x="130" y="44">zmniejsz strumień:</text><text x="130" y="62">• przysłona (do f/22)</text><text x="130" y="78">• ISO (od 100)</text><text x="130" y="94">• filtr ND</text></g>
+        </svg></figure>
+          <b>W dzień wiadro się przelewa</b><p>Dłuższy czas to więcej światła, a wiadro ma swoją pojemność. Przysłonę domkniesz najwyżej do f/16–f/22, i to kosztem ostrości przez dyfrakcję. ISO nie zejdzie poniżej 100. Brakujące stopnie może zabrać tylko filtr szary (ND) przed obiektywem.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Filtr ND przepuszcza równą część każdego koloru">
+          <g stroke-width="3"><line x1="20" y1="40" x2="100" y2="40" stroke="#d6453d"/><line x1="20" y1="70" x2="100" y2="70" stroke="#2aa05a"/><line x1="20" y1="100" x2="100" y2="100" stroke="#3b6fe0"/></g>
+          <rect x="104" y="24" width="20" height="92" fill="var(--muted)" opacity=".6"/>
+          <g stroke-width="1"><line x1="128" y1="40" x2="220" y2="40" stroke="#d6453d"/><line x1="128" y1="70" x2="220" y2="70" stroke="#2aa05a"/><line x1="128" y1="100" x2="220" y2="100" stroke="#3b6fe0"/></g>
+          <text x="114" y="132" font-size="10" fill="currentColor" text-anchor="middle">ND: każdy kolor tak samo słabiej</text>
+        </svg></figure>
+          <b>Filtr ND: ciemne okulary</b><p>Filtr ND to szkło, które przepuszcza tę samą część każdego koloru. Obraz się nie zmienia, tylko światła jest mniej, więc migawka może być otwarta dłużej. Tańsze i bardzo mocne filtry często nie są idealnie szare i dają lekką dominantę, zwykle ciepłą albo purpurową.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Wiele krótkich klatek uśrednianych w jedną">
+          <g fill="var(--card)" stroke="var(--line)"><rect x="16" y="26" width="40" height="30"/><rect x="24" y="34" width="40" height="30"/><rect x="32" y="42" width="40" height="30"/><rect x="40" y="50" width="40" height="30"/></g>
+          <path d="M92 66 H124" stroke="currentColor" stroke-width="2"/><path d="M120 61 L128 66 L120 71" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="140" y="40" width="70" height="52" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+          <g font-size="10" fill="currentColor" text-anchor="middle"><text x="175" y="62">średnia</text><text x="175" y="78">lub mediana</text><text x="48" y="104">krótkie klatki</text></g>
+        </svg></figure>
+          <b>Albo oszukaj czas</b><p>Zamiast jednej sekundy możesz zrobić serię krótkich zdjęć i złożyć je w Photoshopie. Średnia udaje długi czas, a mediana usuwa przechodniów. Bonus: uśrednianie wielu klatek zmniejsza szum, bo przypadkowe błędy w kolejnych klatkach się znoszą.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>W dzień potrzebujesz 5–7 stopni.</b> Kalkulator poniżej to pokaże. Praktyczny zestaw to ND64 (6 stopni) i ND1000 (ok. 10). Przed zakupem sprawdź średnicę gwintu z przodu każdej Minolty, bo mogą być różne.</li>
+          <li><b>Kadruj i ostrz bez filtra.</b> Przez ND1000 wizjer a6300 robi się bardzo ciemny. Ustaw kadr i ostrość, przełącz na M, dopiero potem nakręć filtr, uważając, żeby nie ruszyć pierścienia ostrości.</li>
+          <li><b>Statyw i samowyzwalacz.</b> Przy 1/2 s i dłużej samo naciśnięcie spustu poruszy zdjęcie. Użyj samowyzwalacza 2 s, a jeśli nie masz statywu, oprzyj aparat na murku albo plecaku.</li>
+          <li><b>Balans bieli w RAW-ie.</b> Mocny ND może zabarwić obraz. Fotografuj w ARW i popraw balans w Camera Raw na szarym fragmencie, zamiast ufać automatyce.</li>
+          <li><b>Telefon nie domknie przysłony.</b> S23+ ma stałą, jasną przysłonę, więc w dzień nie wydłużysz czasu inaczej niż filtrem albo składaniem wielu klatek. Tu metoda z medianą w Photoshopie sprawdza się najlepiej.</li>
+          <li><b>Ile klatek do mediany.</b> Przy rzadkim ruchu wystarczy 10–15 zdjęć co kilka sekund. Przy gęstym tłumie zrób ich więcej i rób je rzadziej, żeby w każdym punkcie przez większość klatek było widać tło.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Wystarczy domknąć przysłonę do końca.</span><span class="real">f/16 do f/22 to tylko 1 stopień różnicy, a w pełnym słońcu brakuje ich kilku. Do tego obraz mięknie od dyfrakcji.</span></li>
+          <li><span class="myth">Średnia z klatek to dokładnie to samo co długi czas.</span><span class="real">Między klatkami są przerwy, więc szybki przechodzień zamiast gładkiego ducha może zostawić kilka bladych „kopii”. Im gęstsza seria, tym bliżej prawdziwego długiego czasu.</span></li>
+          <li><span class="myth">Mediana usunie każdego.</span><span class="real">Usuwa tylko tych, którzy zasłaniali dany punkt na mniej niż połowie klatek. Ktoś, kto siedział na ławce przez całą serię, zostanie.</span></li>
+          <li><span class="myth">Długi czas zawsze daje dużo szumu.</span><span class="real">Przy ISO 100 i kilku sekundach szum w a6300 jest niewielki. Mogą za to wyjść pojedyncze gorące piksele, które łatwo usunąć.</span></li>
+          <li><span class="myth">Zmienny ND to po prostu wygodniejszy zwykły ND.</span><span class="real">To dwa filtry polaryzacyjne obracane względem siebie. Przy najmocniejszych ustawieniach potrafią dać ciemny krzyż albo nierówne przyciemnienie, zwłaszcza na szerokim kącie.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Długi czas naświetlania</td><td>LR mobile: tryb długiej ekspozycji w aparacie (sprawdź); S23+: tryb Pro</td><td>—</td><td>—</td><td>long exposure</td></tr>
+        <tr><td>Filtr szary</td><td>—</td><td>—</td><td>—</td><td>ND filter (ND8, ND64, ND1000)</td></tr>
+        <tr><td>Wczytanie klatek jako warstw</td><td>—</td><td>PS: File → Scripts → Load Files into Stack</td><td>—</td><td>image stacking</td></tr>
+        <tr><td>Średnia z klatek</td><td>—</td><td>PS: Stack Mode → Mean</td><td>—</td><td>mean stacking</td></tr>
+        <tr><td>Mediana z klatek</td><td>—</td><td>PS: Stack Mode → Median</td><td>—</td><td>median stacking</td></tr>
+        <tr><td>Redukcja szumu przy długim czasie</td><td>—</td><td>Camera Raw: Detail → Noise Reduction (po fakcie)</td><td>—</td><td>long exposure NR, dark frame</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Dlaczego średnia zmniejsza szum</h3><p>Szum w każdej klatce jest losowy: tu trochę za jasno, tam trochę za ciemno. Przy uśrednianiu te błędy częściowo się znoszą, a prawdziwy obraz, taki sam w każdej klatce, zostaje. Zysk rośnie wolniej niż liczba klatek: żeby zmniejszyć szum o połowę, potrzebujesz czterech klatek, a żeby o trzy czwarte, szesnastu. Jak w chórze: dziesięć głosów nie jest dziesięć razy głośniejsze od jednego, ale fałsze pojedynczych śpiewaków giną w tłumie.</p></div>
+        <div class="part"><h3>Gorące piksele i ciemna klatka</h3><p>Przy długim czasie niektóre piksele same z siebie zbierają trochę ładunku i świecą jak kolorowe kropki. Aparaty mają funkcję, która po zdjęciu robi drugie, z zamkniętą migawką, i odejmuje je od pierwszego. To podwaja czas czekania. W a6300 ta funkcja włącza się przy dłuższych czasach, a jej dokładną nazwę i próg sprawdź w menu.</p></div>
+        <div class="part"><h3>A na filmie?</h3><p>Film przy bardzo długich czasach przestaje się zachowywać jak proste wiadro: zbiera światło coraz mniej wydajnie i trzeba naświetlać dłużej, niż wynika z rachunku. Szczegóły w <a href="45-schwarzschild.html">lekcji 45</a>.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Stopnie ekspozycji: <a href="04-ekspozycja.html">lekcja 4</a>. Szum: <a href="05-iso-szum.html">lekcja 5</a>. Ten sam rachunek drogi z aparatem w ruchu: <a href="35-panning.html">lekcja 35</a>. Długi czas z lampą: <a href="39-lampa-dlugi-czas.html">lekcja 39</a>. Składanie klatek o różnej jasności: <a href="41-hdr-bracketing.html">lekcja 41</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: ulica z jedną osobą, która stoi</h2>
     <div class="split">

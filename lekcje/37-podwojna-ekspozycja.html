@@ -51,6 +51,133 @@
     <p>W Snapseedzie to narzędzie „Podwójna ekspozycja” z trybami Jaśniej i Ciemniej, w Photoshopie tryby mieszania warstw. Tutaj zobaczysz je wszystkie obok siebie.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Światło się dodaje, a Ty wybierasz, kto wygrywa w pikselu</h2>
+
+    <div class="part"><h3>Na czym polega efekt i skąd się wziął</h3>
+      <div class="prose">
+        <p>Podwójna ekspozycja zaczęła się od pomyłki. W dawnych aparatach napięcie migawki i przewinięcie filmu były dwoma osobnymi ruchami. Kto zapomniał przewinąć, naświetlał drugą scenę na tej samej klatce i po wywołaniu dostawał dwa przenikające się obrazy. Producenci zaczęli więc montować blokady, które nie pozwalały napiąć migawki bez przesunięcia filmu. Fotografowie, którzy tego efektu chcieli, w zamian dostali osobną dźwignię albo przycisk do wielokrotnej ekspozycji.</p>
+        <p>Szybko okazało się, że to coś więcej niż błąd. Już w XIX wieku nakładano obrazy, żeby pokazać „ducha” obok żywej osoby albo złożyć jedną scenę z kilku negatywów. Dzisiejsza sylwetka wypełniona lasem to ten sam pomysł, tylko świadomie zaplanowany.</p>
+        <p>Dlaczego nie wystarczy położyć jednego zdjęcia na drugim z kryciem 50%? Bo wtedy każde z nich traci połowę kontrastu i wychodzi szara mgła, w której nic nie jest wyraźne. Dobra podwójna ekspozycja to umowa między dwiema klatkami: jedna musi drugiej <b>zostawić miejsce</b>. Na filmie tę umowę narzuca fizyka, bo światło zawsze się dodaje. W Photoshopie i w Snapseedzie wybierasz ją sam, trybem mieszania. Każdy tryb to inna reguła rozstrzygania, który z dwóch pikseli przetrwa. Widget poniżej pokazuje sześć takich reguł na tych samych dwóch zdjęciach.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Fizyka krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Pierwsza klatka: jasne tło dostaje dużo światła, ciemna sylwetka prawie nic">
+          <rect x="12" y="12" width="120" height="88" rx="3" fill="#ececec" style="stroke:var(--line)"/>
+          <circle cx="72" cy="46" r="14" fill="#222"/>
+          <path d="M44 100 Q46 70 72 66 Q98 70 100 100 Z" fill="#222"/>
+          <line x1="150" y1="100" x2="230" y2="100" style="stroke:var(--line)"/>
+          <rect x="160" y="30" width="24" height="70" style="fill:var(--cmp1)"/>
+          <rect x="196" y="96" width="24" height="4" style="fill:var(--cmp1)"/>
+          <text x="172" y="114" font-size="10" fill="currentColor" text-anchor="middle">tło</text>
+          <text x="208" y="114" font-size="10" fill="currentColor" text-anchor="middle">postać</text>
+          <text x="72" y="118" font-size="11" fill="currentColor" text-anchor="middle">klatka A (sylwetka)</text>
+          <text x="190" y="22" font-size="10" fill="currentColor" text-anchor="middle">zebrane światło</text>
+        </svg></figure>
+          <b>Pierwsza ekspozycja zostawia ślad</b><p>Na filmie światło zmienia kryształki halogenku srebra w niewidoczny obraz utajony, na matrycy każdy piksel zbiera ładunek. Ślad jest tym większy, im więcej światła padło. Jasne tło sylwetki zbiera dużo, ciemna postać prawie nic.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Druga klatka dolewa światła: w tle suma przekracza sufit, w postaci zostaje tylko światło z B">
+          <line x1="20" y1="110" x2="220" y2="110" style="stroke:var(--line)"/>
+          <line x1="20" y1="30" x2="220" y2="30" stroke-dasharray="4 3" style="stroke:var(--bad)"/>
+          <text x="222" y="27" font-size="10" fill="currentColor" text-anchor="end">pojemność (biel)</text>
+          <rect x="50" y="40" width="40" height="70" style="fill:var(--cmp1)"/>
+          <rect x="50" y="5" width="40" height="35" style="fill:var(--cmp2)" opacity=".85"/>
+          <rect x="150" y="106" width="40" height="4" style="fill:var(--cmp1)"/>
+          <rect x="150" y="71" width="40" height="35" style="fill:var(--cmp2)" opacity=".85"/>
+          <text x="70" y="124" font-size="10" fill="currentColor" text-anchor="middle">tło: A + B</text>
+          <text x="170" y="124" font-size="10" fill="currentColor" text-anchor="middle">postać: prawie samo B</text>
+          <rect x="100" y="50" width="9" height="9" style="fill:var(--cmp1)"/><text x="113" y="58" font-size="10" fill="currentColor">A</text>
+          <rect x="100" y="64" width="9" height="9" style="fill:var(--cmp2)"/><text x="113" y="72" font-size="10" fill="currentColor">B</text>
+        </svg></figure>
+          <b>Druga ekspozycja dolewa światła</b><p>Film nie wie, że to inna scena. Każde miejsce dostaje kolejną porcję i liczy się tylko suma. Tam, gdzie A zostawiło pustkę, B rysuje się w pełnej jasności. Tam, gdzie A było już jasne, światło z B ląduje na wierzchu.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Wynik: tło białe, bo przekroczyło sufit, las widoczny tylko w sylwetce">
+          <defs><clipPath id="h37sil"><circle cx="72" cy="46" r="14"/><path d="M44 100 Q46 70 72 66 Q98 70 100 100 Z"/></clipPath></defs>
+          <rect x="12" y="12" width="120" height="88" rx="3" fill="#fafafa" style="stroke:var(--line)"/>
+          <g clip-path="url(#h37sil)">
+            <rect x="40" y="28" width="64" height="74" fill="#5f7d5a"/>
+            <path d="M50 28V102M58 28V102M67 28V102M77 28V102M86 28V102M95 28V102" stroke="#20301f" stroke-width="3"/>
+            <path d="M50 60L40 50M67 54L78 44M86 70L97 60" stroke="#20301f" stroke-width="2"/>
+          </g>
+          <text x="72" y="118" font-size="11" fill="currentColor" text-anchor="middle">A + B na jednej klatce</text>
+          <text x="148" y="40" font-size="10" fill="currentColor">tło: ponad sufitem,</text>
+          <text x="148" y="53" font-size="10" fill="currentColor">las z B znika w bieli</text>
+          <text x="148" y="78" font-size="10" fill="currentColor">postać: pusto było,</text>
+          <text x="148" y="91" font-size="10" fill="currentColor">więc las widać cały</text>
+        </svg></figure>
+          <b>Biel to sufit</b><p>Każdy nośnik ma granicę. Matryca przycina na bieli, slajd też, negatyw ma więcej zapasu, ale w końcu też się nasyca. Tło sylwetki jest już blisko sufitu, więc światło lasu nie ma tam gdzie się zmieścić i ginie w bieli. To dlatego tło zostaje czyste, a las widać tylko w postaci.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Cyfrowo: dwa piksele wchodzą do reguły trybu mieszania, wychodzi jeden">
+          <rect x="14" y="22" width="30" height="30" fill="#d8d8d8" style="stroke:var(--line)"/>
+          <text x="29" y="64" font-size="10" fill="currentColor" text-anchor="middle">piksel A</text>
+          <rect x="14" y="76" width="30" height="30" fill="#4a4a4a" style="stroke:var(--line)"/>
+          <text x="29" y="118" font-size="10" fill="currentColor" text-anchor="middle">piksel B</text>
+          <path d="M48 37L86 58M48 91L86 70" fill="none" style="stroke:var(--muted)"/>
+          <rect x="88" y="44" width="68" height="40" rx="6" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <text x="122" y="61" font-size="11" fill="currentColor" text-anchor="middle">reguła</text>
+          <text x="122" y="75" font-size="11" fill="currentColor" text-anchor="middle">trybu</text>
+          <path d="M158 64H184" style="stroke:var(--muted)"/><path d="M180 60L186 64L180 68" fill="none" style="stroke:var(--muted)"/>
+          <rect x="190" y="49" width="30" height="30" fill="#d8d8d8" style="stroke:var(--line)"/>
+          <text x="205" y="92" font-size="10" fill="currentColor" text-anchor="middle">wynik</text>
+          <text x="122" y="104" font-size="10" fill="currentColor" text-anchor="middle">Lighten: weź jaśniejszy</text>
+          <text x="122" y="117" font-size="10" fill="currentColor" text-anchor="middle">Darken: weź ciemniejszy</text>
+          <text x="122" y="130" font-size="10" fill="currentColor" text-anchor="middle">Screen, Multiply: zmieszaj</text>
+        </svg></figure>
+          <b>W cyfrze fizykę zastępuje reguła</b><p>Warstwy w Photoshopie same nie dodają światła. Program bierze dwie wartości jednego piksela i stosuje regułę wybranego trybu. Jedne reguły naśladują film i oszczędzają jasne partie, inne robią lustro i oszczędzają ciemne. Dlatego ta sama para zdjęć daje w widgecie sześć różnych wyników.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Warianty i decyzje</h3>
+        <ul>
+          <li><b>W aparacie czy w komputerze.</b> Telefon (Expert RAW) i analog składają na miejscu: masz efekt od razu, ale potem nie przesuniesz drugiej klatki. a6300 tego nie potrafi i to jest zaleta: w Photoshopie przesuwasz, skalujesz i maskujesz bez końca.</li>
+          <li><b>Szablon i wypełnienie.</b> Szablonem jest zdjęcie z dużymi, czystymi plamami czerni i bieli (sylwetka). Wypełnieniem zdjęcie z drobnym detalem w średnich tonach (gałęzie, okna miasta). Dwie „pełne” fotografie naraz dają bałagan.</li>
+          <li><b>Screen czy Lighten.</b> Screen łagodnie sumuje: tam, gdzie oba obrazy są średnio jasne, robi się jaśniej i mgliściej. Lighten wybiera jaśniejszy piksel, więc granice są twardsze, a kontrast lasu zostaje. Zacznij od Screen, a gdy las wychodzi wyprany, porównaj z Lighten.</li>
+          <li><b>Odwrotna sylwetka.</b> Jasna postać na ciemnym tle? Odwróć logikę: Multiply albo Darken, a wolne miejsce robią wtedy jasne partie.</li>
+          <li><b>Ekspozycja sylwetki.</b> Tło ma dotknąć bieli, ale nie musi być całkiem przepalone. Lekko szare tło w Screen przepuści odrobinę tekstury i wokół postaci zrobi się delikatna poświata. Całkiem białe da czysty, graficzny efekt. Na a6300 sprawdzisz to histogramem albo zebrą jeszcze przed drugim zdjęciem.</li>
+          <li><b>Kolor na końcu.</b> Najpierw złóż i wyczyść maską, potem nadaj całości jeden look w Color.io. Oba zdjęcia dostaną tę samą kolorystykę i przestaną wyglądać na doklejone. Wymiana jak w Twoim workflow A: 16-bitowy TIFF.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Podwójna ekspozycja to dwa zdjęcia po 50% krycia.</span><span class="real">Zwykłe krycie to średnia: każdy obraz traci połowę kontrastu i wynik szarzeje. Efekt robią tryby, które w ciemnych miejscach zostawiają wolne pole.</span></li>
+          <li><span class="myth">Ciemny kształt z drugiej klatki przykryje jasne niebo.</span><span class="real">Na filmie i w trybach rozjaśniających ciemne nic nie dokłada. Czarnym kształtem nie zasłonisz nieba, możesz najwyżej nic do niego nie dodać.</span></li>
+          <li><span class="myth">Screen w Photoshopie działa dokładnie jak film.</span><span class="real">Podobnie, ale nie tak samo. Film sumuje światło i potrafi się przepalić. Screen liczy na wartościach po krzywej gamma i nigdy nie przekracza bieli, dlatego wygląda łagodniej.</span></li>
+          <li><span class="myth">Bez trybu wielokrotnej ekspozycji w aparacie się nie da.</span><span class="real">Taki tryb tylko oszczędza składania. Dwa RAW-y z a6300 i warstwy w Photoshopie dają więcej kontroli, bo decyzję podejmujesz po fakcie.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Nazwy</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Nakładanie dwóch zdjęć</td><td>Snapseed: Podwójna ekspozycja; LR mobile: —; VSCO: (sprawdź)</td><td>dwie warstwy (File → Scripts → Load Files into Stack)</td><td>—</td><td>double exposure, multiple exposure</td></tr>
+        <tr><td>Wybierz jaśniejszy piksel</td><td>Snapseed: Jaśniej</td><td>Lighten</td><td>—</td><td>lighten</td></tr>
+        <tr><td>Wybierz ciemniejszy piksel</td><td>Snapseed: Ciemniej</td><td>Darken</td><td>—</td><td>darken</td></tr>
+        <tr><td>Łagodna „suma” bez przepalenia</td><td>Snapseed: (sprawdź)</td><td>Screen</td><td>—</td><td>screen</td></tr>
+        <tr><td>Mnożenie (miejsce robią jasne partie)</td><td>Snapseed: (sprawdź)</td><td>Multiply</td><td>—</td><td>multiply</td></tr>
+        <tr><td>Czysta suma światła</td><td>—</td><td>Linear Dodge (Add)</td><td>—</td><td>additive blend</td></tr>
+        <tr><td>Siła drugiej klatki</td><td>Snapseed: suwak krycia w Podwójnej ekspozycji</td><td>Opacity</td><td>—</td><td>opacity</td></tr>
+        <tr><td>Gdzie druga klatka ma być widoczna</td><td>Snapseed: pędzel w historii edycji (sprawdź)</td><td>Layer Mask</td><td>—</td><td>layer mask</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Duchy i składanki z XIX wieku</h3>
+          <p>W latach 60. XIX wieku William Mumler w Stanach sprzedawał „fotografie duchów”: portrety, na których za klientem unosiła się blada postać zmarłego krewnego. Była to wielokrotna ekspozycja albo podłożony negatyw, a sprawa skończyła się procesem o oszustwo. Mniej więcej w tym samym czasie Oscar Rejlander i Henry Peach Robinson składali jedną scenę z kilku negatywów, kopiując je kolejno na ten sam papier. W XX wieku Jerry Uelsmann robił to samo w ciemni kilkoma powiększalnikami naraz. Photoshop przeniósł ten warsztat na warstwy.</p>
+        </div>
+        <div class="part"><h3>Ograniczenia nośnika</h3>
+          <p>Negatyw ma długie „ramię”: zniesie sporo prześwietlenia, zanim przestanie odróżniać jasne od jaśniejszego, więc wybacza nakładanie. Slajd i matryca przycinają twardo. Druga sprawa to pasowanie: film przy wielokrotnej ekspozycji bez dźwigni potrafi przesunąć się o ułamek milimetra, dlatego kadruje się z zapasem. Matryca nie ma tego kłopotu, ale ma inny: aparat, który sumuje klatki w RAW, robi to na danych liniowych, a Photoshop na pikselach po krzywej gamma. Stąd różnica między „Sumą” a „Screen” w widgecie.</p>
+        </div>
+        <div class="part"><h3>Gdzie to wraca</h3>
+          <p>Długi czas z <a href="36-duchy-dlugi-czas.html">lekcji 36</a> to podwójna ekspozycja rozciągnięta na tysiące chwil. <a href="39-lampa-dlugi-czas.html">Lampa + długi czas</a> sumuje dwie ekspozycje w jednym naciśnięciu spustu. <a href="40-gwiazdy.html">Ślady gwiazd</a> składa się trybem Lighten z setek klatek. <a href="41-hdr-bracketing.html">HDR</a> też łączy klatki, ale każdy piksel bierze z tej, w której jest najlepiej naświetlony. Dlaczego Screen różni się od fizycznej sumy, wyjaśnia <a href="13-gamma.html">lekcja 13 o gammie</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: zmieszaj dwie klatki</h2>
     <div id="pick"></div>

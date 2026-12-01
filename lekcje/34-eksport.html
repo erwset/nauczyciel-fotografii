@@ -56,6 +56,110 @@
     <p>JPEG robi to samo z obrazem. Tnie go na kostki 8×8 pikseli i każdą rozkłada na „częstotliwości”: od gładkiej plamy do drobnej kratki. Gładkie plamy zapisuje dokładnie, a drobne wzory zgrubnie, na schodkach. Suwak <b>jakości</b> ustala, jak duże są te schodki, tak jak bitrate w MP3. Do tego JPEG zwykle zapisuje kolor w połowie rozdzielczości, bo oko widzi ostro jasność, a kolor mniej ostro. To jak zapis basu w mono: i tak nie słychać, skąd dochodzi.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Droga zdjęcia od Twojego pliku do cudzego ekranu</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Policz to: zdjęcie 1080×1350 px bez żadnej kompresji to ok. 4,4 MB, bo każdy piksel ma trzy bajty. Plik z a6300 w pełnym rozmiarze to już ok. 72 MB. Pod koniec lat 80. i na początku 90., kiedy powstawał JPEG, takie pliki były nie do przesłania. Trzeba było je odchudzić kilkanaście razy, i to tak, żeby nikt tego nie zauważył.</p>
+        <p>Rozwiązanie było takie samo jak później w MP3: nie zapisywać tego, czego zmysł i tak nie odbierze. Oko słabo widzi drobny wzór w kolorze i drobne różnice w gęstej fakturze. Za to bardzo dobrze widzi gładkie przejścia i krawędzie jasności. JPEG wyrzuca to pierwsze, a pilnuje drugiego.</p>
+        <p>Dziś pasmo jest tanie, ale problem wrócił w nowej postaci. Instagram i komunikatory dostają miliardy zdjęć, więc każde i tak zmniejszają i kompresują po swojemu. Twój plik to tylko pierwsza kopia w łańcuchu. Im lepiej go przygotujesz, tym mniej popsuje kolejne ogniwo.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Konwersja z szerokiej przestrzeni barw do sRGB">
+          <path d="M30 120 L70 18 L150 110 Z" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <path d="M42 112 L72 36 L136 104 Z" fill="var(--soft)" stroke="var(--accent)" stroke-width="2"/>
+          <g font-size="10" fill="currentColor"><text x="100" y="40" fill="var(--muted)">P3 / ProPhoto</text><text x="74" y="96">sRGB</text></g>
+          <g font-size="10" fill="currentColor"><text x="160" y="60">przelicz kolory</text><text x="160" y="76">+ dołącz profil</text></g>
+        </svg></figure>
+          <b>Kolory do wspólnego języka</b><p>Pracujesz w Adobe RGB, ProPhoto albo P3. Większość odbiorców ogląda w sRGB albo w programach, które profil zignorują. Konwersja do sRGB przelicza kolory tak, żeby wyglądały tak samo, a dołączony profil mówi przeglądarce, jak je czytać.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Zmniejszanie: wiele pikseli uśrednianych w jeden">
+          <g stroke="var(--line)" fill="var(--card)"><rect x="16" y="30" width="20" height="20"/><rect x="36" y="30" width="20" height="20"/><rect x="56" y="30" width="20" height="20"/><rect x="16" y="50" width="20" height="20"/><rect x="36" y="50" width="20" height="20"/><rect x="56" y="50" width="20" height="20"/><rect x="16" y="70" width="20" height="20"/><rect x="36" y="70" width="20" height="20"/><rect x="56" y="70" width="20" height="20"/></g>
+          <rect x="36" y="50" width="20" height="20" fill="var(--accent)" opacity=".5"/>
+          <path d="M88 60 H120" stroke="currentColor" stroke-width="2"/><path d="M116 55 L124 60 L116 65" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="140" y="30" width="60" height="60" fill="var(--card)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="120" y="118" font-size="10" fill="currentColor" text-anchor="middle">6000 px → 1080 px: ok. 5,5 piksela w jeden</text>
+        </svg></figure>
+          <b>Mniej pikseli, miększe krawędzie</b><p>Przy zmniejszaniu kilka pikseli zlewa się w jeden. Drobny detal i ziarno częściowo się uśredniają, a krawędzie miękną. Dlatego wyostrzanie robi się po zmniejszeniu, na docelowym rozmiarze, a nie wcześniej.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Zaokrąglenie z 16 do 8 bitów: gładka rampa zamienia się w schodki">
+          <path d="M20 110 L220 30" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M20 110 H45 V100 H70 V90 H95 V80 H120 V70 H145 V60 H170 V50 H195 V40 H220" fill="none" stroke="var(--accent)" stroke-width="2"/>
+          <g font-size="10" fill="currentColor"><text x="24" y="128">16 bit: gładko</text><text x="140" y="128" fill="var(--accent)">8 bit: schodki</text></g>
+        </svg></figure>
+          <b>Z 16 na 8 bitów</b><p>JPEG ma 8 bitów na kanał, czyli 256 poziomów. Zapis do 8 bitów zaokrągla delikatne przejścia do najbliższego schodka. Na niebie po mocnym gradingu schodki mogą stać się widoczne jako pasy, dlatego odrobina szumu lub ziarna przed tym krokiem pomaga.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Kodowanie JPEG: jasność i kolor, kostki, zaokrąglenie, pakowanie">
+          <g font-size="10" fill="currentColor" text-anchor="middle">
+            <rect x="8" y="46" width="48" height="42" rx="4" fill="var(--card)" stroke="var(--line)"/><text x="32" y="64">jasność</text><text x="32" y="78">+ kolor</text>
+            <rect x="64" y="46" width="48" height="42" rx="4" fill="var(--card)" stroke="var(--line)"/><text x="88" y="64">kolor</text><text x="88" y="78">½ rozdz.</text>
+            <rect x="120" y="46" width="52" height="42" rx="4" fill="var(--card)" stroke="var(--accent)"/><text x="146" y="64">kostki 8×8</text><text x="146" y="78">zaokrąglij</text>
+            <rect x="180" y="46" width="52" height="42" rx="4" fill="var(--card)" stroke="var(--line)"/><text x="206" y="64">spakuj</text><text x="206" y="78">zera</text>
+            <text x="120" y="116" fill="var(--bad)">strata tylko tu ↑ i przy kolorze</text>
+          </g>
+        </svg></figure>
+          <b>Kodowanie</b><p>Obraz dzieli się na jasność i kolor, kolor traci połowę rozdzielczości, a kostki 8×8 są zaokrąglane według suwaka jakości. Na końcu jest zwykłe pakowanie bez strat, jak ZIP: długie ciągi zer zajmują prawie nic. Dlatego gładkie niebo waży mało, a liście i ziarno dużo.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Instagram dekoduje, zmniejsza i koduje plik od nowa">
+          <rect x="12" y="44" width="56" height="44" rx="4" fill="var(--card)" stroke="var(--accent)"/><text x="40" y="70" font-size="10" fill="currentColor" text-anchor="middle">Twój JPEG</text>
+          <path d="M72 66 H96" stroke="currentColor" stroke-width="2"/><path d="M92 61 L100 66 L92 71" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="104" y="36" width="60" height="60" rx="30" fill="var(--soft)" stroke="var(--line)"/><text x="134" y="64" font-size="10" fill="currentColor" text-anchor="middle">serwis</text><text x="134" y="78" font-size="9" fill="var(--muted)" text-anchor="middle">skaluje, koduje</text>
+          <path d="M168 66 H192" stroke="currentColor" stroke-width="2"/><path d="M188 61 L196 66 L188 71" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="198" y="44" width="34" height="44" rx="4" fill="var(--card)" stroke="var(--warn)"/><text x="215" y="70" font-size="9" fill="currentColor" text-anchor="middle">kopia</text>
+          <text x="120" y="120" font-size="10" fill="currentColor" text-anchor="middle">druga kompresja = strata od straty</text>
+        </svg></figure>
+          <b>Serwis koduje od nowa</b><p>Instagram, Messenger czy WhatsApp rozpakowują Twój plik, zwykle go zmniejszają i zapisują własnym JPEG-iem. Każda kolejna kompresja zaokrągla już zaokrąglone, więc błędy się sumują. Plik dokładnie w docelowym rozmiarze i z umiarkowanym wyostrzeniem daje serwisowi najmniej do zepsucia.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Kopia matka i kopia na sieć.</b> Trzymaj 16-bitowy TIFF albo PSD jako matkę. Każdy JPEG robisz z niej od nowa. Nigdy nie edytuj JPEG-a i nie zapisuj go ponownie jako JPEG.</li>
+          <li><b>Twoje 8-bitowe PNG.</b> Jako kopia matka są w porządku dla gotowych zdjęć, ale przy dalszym gradingu zabraknie im bitów. Na Instagram wysyłaj z nich JPEG, nie PNG.</li>
+          <li><b>a6300: 6000 px w dół do 1080.</b> Zmniejsz w Photoshopie, potem wyostrz na tym rozmiarze, w 100% podglądu. Ostrzenie przed zmniejszeniem w dużej części zniknie.</li>
+          <li><b>S23+: P3 do sRGB.</b> JPG z telefonu jest w Display P3. Jeśli obrabiasz go na PC, eksportuj z konwersją do sRGB, inaczej kolory mogą zbladnąć albo przesadzić, zależnie od programu odbiorcy.</li>
+          <li><b>Ziarno i szum kosztują.</b> Ziarno z Color.io to dużo drobnych detali, więc plik rośnie. Jeśli serwis potem mocno kompresuje, część ziarna zamieni się w kostki. Dawkuj je, patrząc na rozmiar docelowy.</li>
+          <li><b>Najprostsza droga z RAW-u.</b> Jeśli zdjęcie nie potrzebuje Photoshopa, Save Image w Camera Raw robi konwersję, zmniejszenie, wyostrzenie na ekran i JPEG w jednym oknie, we właściwej kolejności.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Na sieć trzeba ustawić 72 dpi.</span><span class="real">Ekran wyświetla piksele. Liczba dpi w pliku nie zmienia ani wyglądu, ani rozmiaru. Liczy się tylko szerokość i wysokość w pikselach.</span></li>
+          <li><span class="myth">JPEG w jakości 100 jest bezstratny.</span><span class="real">Dalej jest zaokrąglanie, tylko bardzo drobne, a kolor zwykle i tak przechodzi przez przeliczenie na jasność i kolor. Strata jest niewidoczna, ale jest.</span></li>
+          <li><span class="myth">Każde otwarcie JPEG-a pogarsza jakość.</span><span class="real">Otwieranie i oglądanie nic nie zmienia. Strata pojawia się przy każdym ponownym zapisie jako JPEG.</span></li>
+          <li><span class="myth">Większy plik da lepszy obraz na Instagramie.</span><span class="real">Serwis i tak go zmniejszy i przekoduje. Ogromny plik oddaje mu tylko kontrolę nad skalowaniem.</span></li>
+          <li><span class="myth">Mocne wyostrzenie uratuje to, co zje kompresja.</span><span class="real">Wyostrzanie dodaje drobnych detali, które kompresja potem zaokrągla, więc wokół krawędzi rosną jasne obwódki i kostki. Umiarkowane ostrzenie na docelowym rozmiarze daje lepszy wynik.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Eksport</td><td>Snapseed: Zapisz / Eksportuj; LR mobile: Eksportuj jako (sprawdź); VSCO: zapis do galerii (sprawdź)</td><td>PS: Export As, Save for Web (Legacy); Camera Raw: Save Image</td><td>Export (Ctrl+E)</td><td>export</td></tr>
+        <tr><td>Jakość JPEG</td><td>LR mobile: Jakość (sprawdź)</td><td>Quality (Export As w %, Camera Raw 0–12)</td><td>(sprawdź)</td><td>JPEG quality</td></tr>
+        <tr><td>Rozmiar w pikselach</td><td>LR mobile: Wymiary (sprawdź)</td><td>Image Size; Camera Raw: Resize to Fit</td><td>Small / Original</td><td>resize, long edge</td></tr>
+        <tr><td>Wyostrzanie na wyjście</td><td>—</td><td>Camera Raw: Output Sharpening; PS: Smart Sharpen, Unsharp Mask</td><td>—</td><td>output sharpening</td></tr>
+        <tr><td>Konwersja do sRGB</td><td>robią to same</td><td>Convert to sRGB; Camera Raw: Color Space</td><td>Color Management</td><td>convert to sRGB</td></tr>
+        <tr><td>Osadzony profil</td><td>—</td><td>Embed Color Profile</td><td>(sprawdź)</td><td>embedded ICC profile</td></tr>
+        <tr><td>Kolor w połowie rozdzielczości</td><td>—</td><td>bez osobnego ustawienia</td><td>—</td><td>chroma subsampling 4:2:0</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd JPEG i dlaczego 8×8</h3><p>Nazwa pochodzi od grupy ekspertów (Joint Photographic Experts Group), która przygotowała standard opublikowany na początku lat 90. Kostki 8×8 to kompromis tamtych czasów: większe dałyby trochę lepszą kompresję, ale wymagały dużo więcej obliczeń, a na brzegach ostrych krawędzi robiłyby więcej szkód.</p></div>
+        <div class="part"><h3>Strata pokoleniowa</h3><p>Zapisz JPEG, otwórz, zapisz znowu z tą samą jakością i ustawieniami: zmiany są coraz mniejsze, bo zaokrąglone wartości trafiają w te same schodki. Ale wystarczy przesunąć kadr o piksel albo zmienić rozmiar i kostki wypadają w nowych miejscach. Wtedy każdy zapis zaokrągla od nowa i obraz szybko się sypie. Tak właśnie dzieje się z memami przesyłanymi dalej.</p></div>
+        <div class="part"><h3>Następcy</h3><p>WebP (Google, 2010) i nowsze formaty, jak AVIF, kodują lepiej przy tym samym rozmiarze, ale nie wszędzie są przyjmowane. Do wysyłki w nieznane miejsce JPEG wciąż jest najbezpieczniejszy.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Bity i pasy: <a href="14-bity-banding.html">lekcja 14</a>. Konwersja profilu: <a href="19-konwersja-przypisanie.html">lekcja 19</a> i <a href="20-zarzadzanie-kolorem.html">lekcja 20</a>. Ekran odbiorcy: <a href="23-monitor-d65.html">lekcja 23</a>. Kolejność szum, ostrzenie, kolor: <a href="15-kolejnosc.html">lekcja 15</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: prawdziwe kodowanie w Twojej przeglądarce</h2>
     <div class="split">

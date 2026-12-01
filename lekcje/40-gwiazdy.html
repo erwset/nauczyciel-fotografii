@@ -63,6 +63,147 @@
     <p>Muzycznie: to jak długi dźwięk odrobinę fałszujący. Krótko brzmi czysto. Im dłużej trwa, tym wyraźniej słychać, że „płynie”. Reguła 500 i NPF mówią, jak długo możesz trzymać ten dźwięk, zanim ucho (tu: oko przy 100%) usłyszy fałsz.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Ziemia się kręci, obiektyw to powiększa, piksel to mierzy</h2>
+
+    <div class="part"><h3>Na czym polega efekt i skąd się wziął</h3>
+      <div class="prose">
+        <p>Gwiazdy świecą bardzo słabo, więc żeby je zarejestrować, trzeba naświetlać długo: kilka, kilkanaście, czasem kilkadziesiąt sekund. W tym czasie Ziemia obraca się pod niebem i każda gwiazda przesuwa się po kadrze. Pierwsi fotografowie nieba walczyli z tym, montując aparat na mechanizmie zegarowym, który obracał się razem z niebem. Kto takiego nie miał, dostawał kreski zamiast punktów.</p>
+        <p>W czasach filmu przyjęła się prosta reguła: dzieląc 500 przez ogniskową, dostajesz czas, przy którym ruch jeszcze nie razi. Działała, bo film i ówczesne odbitki nie pokazywały bardzo drobnego detalu. Matryca cyfrowa rozróżnia drobniejszy detal, a zdjęcie oglądasz przy 100% na monitorze. Gwiazda, która na odbitce 10×15 cm była punktem, na ekranie okazuje się małą fasolką. Stąd nowsze reguły, takie jak NPF, które biorą pod uwagę wielkość piksela i przysłonę.</p>
+        <p>Ślady gwiazd to ten sam ruch, tylko odwrócony w cel. Zamiast z nim walczyć, rejestrujesz go jak najdłużej. Na filmie robiło się to jedną klatką przez godzinę. Na matrycy jedna tak długa klatka zebrałaby za dużo szumu i za jasne niebo, więc robi się serię krótszych i składa je w komputerze. Pierwszy widget pokazuje, jak gwiazda jedzie po pikselach, drugi, jak z serii klatek powstaje łuk.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Fizyka krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Niebo obraca się wokół bieguna o 15 stopni na godzinę">
+          <circle cx="120" cy="68" r="48" fill="none" style="stroke:var(--line)" stroke-dasharray="3 3"/>
+          <circle cx="120" cy="68" r="3" style="fill:var(--how)"/>
+          <text x="126" y="64" font-size="10" fill="currentColor">biegun</text>
+          <path d="M120 68L168 68M120 68L166.4 55.6" style="stroke:var(--muted)"/>
+          <path d="M168 68A48 48 0 0 0 166.4 55.6" fill="none" style="stroke:var(--accent)" stroke-width="4"/>
+          <circle cx="166.4" cy="55.6" r="4" style="fill:var(--accent)"/>
+          <text x="178" y="58" font-size="10" fill="currentColor">15° = 1 h</text>
+          <text x="120" y="132" font-size="10" fill="currentColor" text-anchor="middle">pełny obrót w niecałą dobę</text>
+        </svg></figure>
+          <b>Niebo się obraca</b><p>To Ziemia obraca się wokół osi, ale z aparatu wygląda to tak, jakby całe niebo kręciło się wokół jednego punktu na północy, blisko Gwiazdy Polarnej. Jedna godzina to 15°, minuta to ćwierć stopnia. Ruch jest stały i przewidywalny, dlatego da się go policzyć.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Ten sam kąt daje na matrycy krótką drogę przy 28 mm i długą przy 135 mm">
+          <ellipse cx="60" cy="70" rx="5" ry="32" fill="none" style="stroke:var(--how)" stroke-width="2"/>
+          <path d="M10 70H225" style="stroke:var(--line)" stroke-dasharray="3 3"/>
+          <path d="M10 62L225 84" style="stroke:var(--accent)"/>
+          <line x1="100" y1="35" x2="100" y2="105" style="stroke:currentColor" stroke-width="2"/>
+          <line x1="215" y1="35" x2="215" y2="105" style="stroke:currentColor" stroke-width="2"/>
+          <path d="M100 70V74M215 70V83" style="stroke:var(--bad)" stroke-width="3"/>
+          <text x="100" y="120" font-size="10" fill="currentColor" text-anchor="middle">28 mm</text>
+          <text x="215" y="120" font-size="10" fill="currentColor" text-anchor="middle">135 mm</text>
+          <text x="158" y="30" font-size="10" fill="currentColor" text-anchor="middle">ok. 5× dłuższy ślad</text>
+        </svg></figure>
+          <b>Obiektyw działa jak lupa</b><p>Na matrycy ruch zamienia się w drogę: kąt razy ogniskowa. Minolta 135 mm zrobi z tego samego obrotu nieba prawie pięć razy dłuższą kreskę niż 28 mm. Dlatego krótkie obiektywy pozwalają naświetlać długo, a teleobiektywy tylko kilka sekund.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Ta sama droga gwiazdy pokrywa dwa duże piksele albo pięć małych">
+          <g fill="none" style="stroke:var(--line)">
+            <rect x="20" y="30" width="40" height="40"/><rect x="60" y="30" width="40" height="40"/><rect x="100" y="30" width="40" height="40"/>
+            <rect x="150" y="38" width="15" height="15"/><rect x="165" y="38" width="15" height="15"/><rect x="180" y="38" width="15" height="15"/><rect x="195" y="38" width="15" height="15"/><rect x="210" y="38" width="15" height="15"/>
+          </g>
+          <path d="M36 50H104" style="stroke:var(--accent)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M156 45.5H220" style="stroke:var(--accent)" stroke-width="5" stroke-linecap="round"/>
+          <text x="80" y="90" font-size="10" fill="currentColor" text-anchor="middle">duże piksele: 2 px</text>
+          <text x="188" y="90" font-size="10" fill="currentColor" text-anchor="middle">małe: 5 px</text>
+          <text x="120" y="118" font-size="10" fill="currentColor" text-anchor="middle">ta sama droga, inna liczba pikseli</text>
+        </svg></figure>
+          <b>Piksel jest linijką</b><p>Czy kreskę widać, zależy od tego, ile pikseli przejechała gwiazda. a6300 ma piksele ok. 3,9 µm, telefon dużo mniejsze. Ta sama droga na drobniejszej siatce to więcej pikseli śladu, więc przy 100% wcześniej widać fasolkę. Reguła 500 tej linijki nie zna.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Gwiazdy blisko bieguna robią małe koła, gwiazdy przy równiku niebieskim duże">
+          <circle cx="120" cy="70" r="3" style="fill:var(--how)"/>
+          <circle cx="120" cy="70" r="14" fill="none" style="stroke:var(--line)"/>
+          <circle cx="120" cy="70" r="56" fill="none" style="stroke:var(--line)"/>
+          <path d="M134 70A14 14 0 0 0 132.1 63" fill="none" style="stroke:var(--accent)" stroke-width="3"/>
+          <path d="M176 70A56 56 0 0 0 168.5 42" fill="none" style="stroke:var(--accent)" stroke-width="3"/>
+          <text x="120" y="96" font-size="10" fill="currentColor" text-anchor="middle">blisko bieguna</text>
+          <text x="196" y="34" font-size="10" fill="currentColor">daleko</text>
+          <text x="120" y="136" font-size="10" fill="currentColor" text-anchor="middle">ten sam kąt, inna droga</text>
+        </svg></figure>
+          <b>Celujesz w duże albo małe koło</b><p>Wszystkie gwiazdy obracają się o ten sam kąt, ale te blisko bieguna jadą po małych kołach, a te przy równiku niebieskim po wielkich. To deklinacja. Kadr na północ wybacza dłuższe czasy, kadr na Drogę Mleczną latem albo na Oriona zimą najkrótsze.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Przy otwartej przysłonie gwiazda jest rozlaną plamką, w której mały ruch ginie">
+          <g fill="none" style="stroke:var(--line)">
+            <rect x="30" y="30" width="20" height="20"/><rect x="50" y="30" width="20" height="20"/><rect x="70" y="30" width="20" height="20"/>
+            <rect x="30" y="50" width="20" height="20"/><rect x="50" y="50" width="20" height="20"/><rect x="70" y="50" width="20" height="20"/>
+            <rect x="30" y="70" width="20" height="20"/><rect x="50" y="70" width="20" height="20"/><rect x="70" y="70" width="20" height="20"/>
+          </g>
+          <circle cx="60" cy="60" r="24" style="fill:var(--accent)" opacity=".25"/>
+          <circle cx="66" cy="60" r="24" style="fill:var(--accent)" opacity=".2"/>
+          <text x="60" y="110" font-size="10" fill="currentColor" text-anchor="middle">plamka 2–3 px</text>
+          <text x="160" y="50" font-size="10" fill="currentColor" text-anchor="middle">przesunięcie o 1 px</text>
+          <text x="160" y="64" font-size="10" fill="currentColor" text-anchor="middle">chowa się w plamce</text>
+          <text x="160" y="90" font-size="10" fill="currentColor" text-anchor="middle">dlatego NPF zna</text>
+          <text x="160" y="104" font-size="10" fill="currentColor" text-anchor="middle">przysłonę</text>
+        </svg></figure>
+          <b>Gwiazda i tak jest plamką</b><p>Nawet nieruchoma gwiazda nie trafia w jeden piksel. Dyfrakcja, wady obiektywu przy otwartej przysłonie i drobne drgania rozlewają ją na kilka. Ruch krótszy niż ta plamka jest niewidoczny. Dlatego NPF pozwala na trochę dłuższy czas przy bardziej otwartej przysłonie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krótkie odcinki z kolejnych klatek składają się w jeden łuk przez wybór najjaśniejszej wartości">
+          <circle cx="30" cy="110" r="3" style="fill:var(--how)"/>
+          <g fill="none" style="stroke:var(--accent)" stroke-width="3">
+            <path d="M120 110A90 90 0 0 0 117.3 88"/><path d="M116.4 84A90 90 0 0 0 110.5 63"/><path d="M108.8 59.5A90 90 0 0 0 98 41"/><path d="M95.6 38A90 90 0 0 0 80 24.5"/>
+          </g>
+          <text x="140" y="60" font-size="10" fill="currentColor">4 klatki</text>
+          <text x="140" y="74" font-size="10" fill="currentColor">+ Maximum</text>
+          <text x="140" y="88" font-size="10" fill="currentColor">= jeden łuk</text>
+          <text x="140" y="112" font-size="10" fill="currentColor">przerwy = czas między</text>
+          <text x="140" y="125" font-size="10" fill="currentColor">klatkami</text>
+        </svg></figure>
+          <b>Ślad składa się z odcinków</b><p>Każda klatka serii łapie krótki odcinek łuku. Złożenie trybem „jaśniej” bierze z każdego piksela najjaśniejszą klatkę, więc odcinki łączą się w łuk. Przerwa między klatkami zostawia w łuku szczelinę, dlatego interwał ma być jak najkrótszy.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Warianty i decyzje</h3>
+        <ul>
+          <li><b>Punkty czy łuki.</b> Punkty: jedna klatka w granicach NPF, najkrótszy obiektyw, jaki masz. Łuki: seria, kadr z Gwiazdą Polarną, jeśli chcesz koła, albo na wschód lub zachód, jeśli chcesz ukośne linie.</li>
+          <li><b>Reguła 500 czy NPF.</b> Zdjęcie do sieci, oglądane w całości: reguła 500 wystarczy. Wydruk albo kadrowanie: NPF.</li>
+          <li><b>Seria na szum.</b> Kilka klatek w granicach NPF złożonych średnią daje mniej szumu niż jedna. Trzeba je jednak wyrównać do gwiazd, bo niebo się przesuwa. Na Windowsie robią to darmowe programy, np. Sequator albo DeepSkyStacker. Photoshop radzi sobie z tym słabo, bo wyrównuje cały kadr naraz, razem z nieruchomym pierwszym planem.</li>
+          <li><b>Głowica z napędem.</b> Mała głowica astro z napędem (tracker) obraca aparat razem z niebem. Pozwala na minuty zamiast sekund, ale pierwszy plan rozmazuje się wtedy zamiast gwiazd.</li>
+          <li><b>Telefon czy a6300.</b> S23+ w trybie astro zrobi ładne punkty bez myślenia, ale bez kontroli. a6300 z Minoltą 28 mm da czystszy plik i pozwoli policzyć, co robisz. Potem obróbka jak zwykle: Camera Raw, a kolor w Color.io.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Gwiazda Polarna to najjaśniejsza gwiazda na niebie.</span><span class="real">Jest dość przeciętna. Ważna jest, bo leży prawie dokładnie nad biegunem, więc prawie się nie rusza. Najjaśniejszy na nocnym niebie jest Syriusz.</span></li>
+          <li><span class="myth">Polarna stoi idealnie w miejscu.</span><span class="real">Leży niecały stopień od bieguna, więc też robi małe kółko. Przy długich śladach z teleobiektywem to widać.</span></li>
+          <li><span class="myth">Reguła 500 gwarantuje ostre punkty.</span><span class="real">Gwarantowała na odbitkach z filmu. Na a6300 przy 100% wychodzą lekkie kreski, bo piksele są małe. Dla ostrych punktów licz z NPF.</span></li>
+          <li><span class="myth">Ślady gwiazd najlepiej zrobić jedną bardzo długą klatką.</span><span class="real">Na matrycy długa klatka zbiera szum termiczny i światło miasta, a niebo robi się szare. Seria krótszych klatek daje to samo bez tych kłopotów i wybacza przelatujący samolot: usuwasz jedną klatkę.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Nazwy</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Złożenie serii: najjaśniejsza wartość</td><td>—</td><td>Layer → Smart Objects → Stack Mode → Maximum (albo warstwy w trybie Lighten)</td><td>—</td><td>maximum / lighten stacking</td></tr>
+        <tr><td>Złożenie serii: średnia</td><td>—</td><td>Stack Mode → Mean</td><td>—</td><td>mean stacking</td></tr>
+        <tr><td>Wczytanie serii jako warstw</td><td>—</td><td>File → Scripts → Load Files into Stack</td><td>—</td><td>load files into stack</td></tr>
+        <tr><td>Redukcja szumu</td><td>LR mobile: Szczegóły → Redukcja szumu (sprawdź)</td><td>Detail → Noise Reduction</td><td>—</td><td>noise reduction</td></tr>
+        <tr><td>Ciemna klatka do odjęcia gorących pikseli</td><td>—</td><td>—</td><td>—</td><td>dark frame, Long Exposure NR (w aparacie)</td></tr>
+        <tr><td>Wyzwalanie serii w odstępach</td><td>—</td><td>—</td><td>—</td><td>intervalometer</td></tr>
+        <tr><td>Ślady gwiazd</td><td>—</td><td>—</td><td>—</td><td>star trails</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Doba gwiazdowa</h3>
+          <p>Niebo nie robi pełnego obrotu w 24 godziny, tylko w ok. 23 h 56 min. Te cztery minuty różnicy biorą się stąd, że Ziemia w ciągu doby przesuwa się też po orbicie wokół Słońca, więc względem Słońca musi obrócić się odrobinę dalej niż względem gwiazd. Dlatego te same gwiazdy wschodzą co noc ok. 4 minuty wcześniej, a zimowe niebo różni się od letniego. Do reguł czasu ta różnica nie ma znaczenia, ale wyjaśnia, skąd w kalkulatorach liczba 15,04° zamiast okrągłych 15°.</p>
+        </div>
+        <div class="part"><h3>Film a matryca na długim czasie</h3>
+          <p>Film przy bardzo słabym świetle traci czułość: im dłużej naświetlasz, tym mniej każda kolejna minuta dokłada. Dla śladów to zaleta, bo niebo jaśnieje wolno i jedna klatka może trwać godzinę. Matryca liczy fotony uczciwie do końca, za to nagrzewa się i zbiera szum termiczny, a gorące piksele świecą jak fałszywe gwiazdy. Stąd odmienne przepisy: na filmie jedna długa klatka, w cyfrze seria. Więcej w <a href="45-schwarzschild.html">lekcji 45</a>.</p>
+        </div>
+        <div class="part"><h3>Gdzie to wraca</h3>
+          <p>Średnia kontra maksimum to ta sama decyzja co w <a href="36-duchy-dlugi-czas.html">lekcji 36</a> i w trybach z <a href="37-podwojna-ekspozycja.html">lekcji 37</a>. Ogniskowa i kąt widzenia to <a href="08-obiektywy.html">lekcja 8</a>, szum przy wysokim ISO <a href="05-iso-szum.html">lekcja 5</a>, a gwiazdki wokół lamp na pierwszym planie <a href="43-gwiazdki-slonca.html">lekcja 43</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget" id="w1">
     <h2>Pokręć: gwiazda na pikselach matrycy</h2>
     <div class="split">

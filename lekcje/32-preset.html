@@ -66,6 +66,118 @@
     <p>Typowy look składa się z kilku warstw, jak utwór z kilku ścieżek: <b>balans</b> (temperatura i tint), <b>krzywa tonalna</b> (kontrast, fade), <b>krzywe kanałów</b> (kolor zależny od jasności), <b>HSL</b> (osobne korekty dla barw), <b>color grading</b> (barwienie cieni i świateł), <b>ziarno</b> i <b>winieta</b>. Wycisz po kolei każdą ścieżkę, a usłyszysz, co która wnosi.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Co się dzieje między kliknięciem presetu a gotowym obrazem</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Wyobraź sobie fotografa po weselu: osiemset zdjęć, wszystkie z tej samej sali, w tym samym świetle. Ręczne ustawienie każdego to tydzień pracy. A przecież na większości robi te same ruchy: trochę cieplej, mniej kontrastu, ciut zieleni zgasić.</p>
+        <p>Programy w stylu Lightrooma i Camera Raw rozwiązały to sprytnie. Nie zmieniają pikseli pliku. Zapisują tylko listę ustawień, a obraz liczą od nowa przy każdym wyświetleniu. To się nazywa edycja nieniszcząca. Skoro edycja to tylko lista liczb, można ją skopiować na inne zdjęcie albo zapisać pod nazwą. Tak powstał preset.</p>
+        <p>Potem przyszły aplikacje w telefonie. Filtr w Instagramie czy VSCO to też przepis, ale schowany: dostajesz nazwę i jeden suwak siły. Wygodne, ale gdy filtr zrobi Ci zieloną twarz, nie wiesz, który składnik zawinił. Możesz tylko osłabić całość, razem z tym, co było dobre.</p>
+        <p>Dlatego warto zajrzeć do środka. Preset nie jest „wyglądem”. Jest listą poleceń, które spotykają się z konkretnym zdjęciem. Wynik zależy od obu stron.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Suwaki zapisane jako lista liczb w pliku tekstowym">
+          <g stroke="var(--line)" stroke-width="3" stroke-linecap="round"><line x1="20" y1="35" x2="100" y2="35"/><line x1="20" y1="65" x2="100" y2="65"/><line x1="20" y1="95" x2="100" y2="95"/></g>
+          <g fill="var(--accent)"><circle cx="72" cy="35" r="6"/><circle cx="45" cy="65" r="6"/><circle cx="60" cy="95" r="6"/></g>
+          <path d="M110 65 H130" stroke="currentColor" stroke-width="2"/><path d="M126 60 L134 65 L126 70" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="140" y="20" width="92" height="92" rx="4" fill="var(--card)" stroke="var(--line)"/>
+          <g font-size="10" fill="currentColor" font-family="monospace"><text x="146" y="40">Temp = +12</text><text x="146" y="62">Contrast = −20</text><text x="146" y="84">Fade = 8</text><text x="146" y="104" fill="var(--muted)">…</text></g>
+        </svg></figure>
+          <b>Edycja to lista liczb</b><p>Każdy ruch suwaka program zapisuje jako nazwę i wartość. W Camera Raw to tekst w pliku XMP, w Color.io plik JSON. Piksele oryginału zostają nietknięte.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Przy zapisie presetu wybierasz, które grupy ustawień wejdą do przepisu">
+          <g font-size="11" fill="currentColor">
+            <rect x="30" y="18" width="12" height="12" fill="var(--card)" stroke="currentColor"/><text x="50" y="28">Balans bieli</text>
+            <rect x="30" y="42" width="12" height="12" fill="var(--card)" stroke="currentColor"/><text x="50" y="52">Ekspozycja</text>
+            <rect x="30" y="66" width="12" height="12" fill="var(--accent)" stroke="currentColor"/><text x="50" y="76">Krzywa</text>
+            <rect x="30" y="90" width="12" height="12" fill="var(--accent)" stroke="currentColor"/><text x="50" y="100">HSL</text>
+            <rect x="30" y="114" width="12" height="12" fill="var(--accent)" stroke="currentColor"/><text x="50" y="124">Ziarno</text>
+          </g>
+          <text x="160" y="60" font-size="10" fill="var(--muted)" text-anchor="middle">zaznaczone</text><text x="160" y="74" font-size="10" fill="var(--muted)" text-anchor="middle">= wchodzi do presetu</text>
+        </svg></figure>
+          <b>Preset to wybrany kawałek listy</b><p>Przy zapisie presetu decydujesz, które grupy wchodzą do przepisu. Grupa niezaznaczona w ogóle nie istnieje w pliku, więc po nałożeniu presetu na inne zdjęcie tamte suwaki zostaną takie, jakie były.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Nałożenie presetu: zapisane wartości nadpisują suwaki, reszta zostaje">
+          <g font-size="10" fill="currentColor"><text x="18" y="24" font-weight="700">zdjęcie</text><text x="98" y="24" font-weight="700">preset</text><text x="176" y="24" font-weight="700">wynik</text></g>
+          <g font-size="10" fill="currentColor">
+            <text x="18" y="50">Exp +0,7</text><text x="98" y="50" fill="var(--muted)">—</text><text x="176" y="50">Exp +0,7</text>
+            <text x="18" y="74">Contr 0</text><text x="98" y="74">Contr −20</text><text x="176" y="74" fill="var(--accent)">Contr −20</text>
+            <text x="18" y="98">Grain 0</text><text x="98" y="98">Grain 25</text><text x="176" y="98" fill="var(--accent)">Grain 25</text>
+          </g>
+          <text x="120" y="128" font-size="10" fill="var(--muted)" text-anchor="middle">wartość z presetu zastępuje, a nie dodaje</text>
+        </svg></figure>
+          <b>Nałożenie: zastąpienie, a nie dodanie</b><p>W Camera Raw preset zwykle ustawia zapisane suwaki na swoje wartości, czyli zastępuje to, co tam było. Jeśli preset zawiera ekspozycję, Twoja poprawka ekspozycji przepada. Dlatego dobre presety „lookowe” nie zawierają ekspozycji ani balansu.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Profil jako podkład pod suwaki presetu">
+          <rect x="20" y="96" width="200" height="26" rx="4" fill="var(--soft)" stroke="var(--line)"/>
+          <text x="120" y="113" font-size="11" fill="currentColor" text-anchor="middle">profil (tablica, LUT)</text>
+          <rect x="20" y="60" width="200" height="26" rx="4" fill="var(--card)" stroke="var(--accent)"/>
+          <text x="120" y="77" font-size="11" fill="currentColor" text-anchor="middle">suwaki presetu</text>
+          <rect x="20" y="24" width="200" height="26" rx="4" fill="var(--card)" stroke="var(--how)"/>
+          <text x="120" y="41" font-size="11" fill="currentColor" text-anchor="middle">Twoje poprawki</text>
+        </svg></figure>
+          <b>Profil to podkład</b><p>Preset może też wybrać profil. Profil to pierwsza interpretacja kolorów z RAW, a niektóre profile (np. eksport z Color.io) mają w środku całą tablicę LUT. Suwaki presetu pracują już na tym, co profil zrobił. To jak instrument i aranżacja: ten sam zapis nut brzmi inaczej na innym instrumencie.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Ten sam przepis na dwóch zdjęciach daje różne wyniki">
+          <rect x="14" y="20" width="60" height="40" rx="4" fill="#c9a36a"/><rect x="14" y="80" width="60" height="40" rx="4" fill="#6f8fb0"/>
+          <g stroke="currentColor" stroke-width="2"><path d="M80 40 H104"/><path d="M80 100 H104"/></g>
+          <rect x="108" y="44" width="40" height="52" rx="4" fill="var(--card)" stroke="var(--accent)"/>
+          <text x="128" y="74" font-size="10" fill="currentColor" text-anchor="middle">+ ciepło</text>
+          <g stroke="currentColor" stroke-width="2"><path d="M152 40 H176"/><path d="M152 100 H176"/></g>
+          <rect x="180" y="20" width="50" height="40" rx="4" fill="#e0a050"/><rect x="180" y="80" width="50" height="40" rx="4" fill="#a8a8a0"/>
+          <text x="205" y="72" font-size="9" fill="var(--bad)" text-anchor="middle">za ciepło</text>
+          <text x="205" y="132" font-size="9" fill="var(--ok)" text-anchor="middle">w sam raz</text>
+        </svg></figure>
+          <b>Ten sam przepis, inne wejście</b><p>Krzywa podnosi te tony, które akurat są na zdjęciu. HSL rusza te kolory, które akurat są. Przesunięcie balansu dokłada się do światła sceny. Dlatego preset nigdy nie daje „tego samego wyglądu”, tylko te same ruchy. W widgecie wyłączasz kolejne ruchy i widzisz, który z nich nie pasuje do Twojego zdjęcia.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Dwa piętra presetów.</b> Zrób osobny preset „baza a6300” (profil, redukcja szumu, korekcja obiektywu) i osobne presety „look” (krzywa, HSL, grading, ziarno). Nakładasz najpierw bazę, potem look, i jedno nie kasuje drugiego.</li>
+          <li><b>Look bez balansu i ekspozycji.</b> Przy zapisie w Camera Raw odznacz White Balance i Exposure. Inaczej preset zrobiony na zdjęciu z zachodu słońca zepsuje każde zdjęcie z pochmurnego dnia.</li>
+          <li><b>DNG i JPG z S23+ to nie to samo wejście.</b> Na DNG balans jest w kelwinach, na JPG-u to przesunięcie w skali −100…+100 względem tego, co zrobił telefon. Ten sam preset da na nich różne wyniki. Przetestuj go na obu.</li>
+          <li><b>W Color.io każdy panel to warstwa.</b> Po kliknięciu presetu przejdź po panelach od góry. Ten, który zmienia najwięcej, znajdziesz, przywracając po kolei punkty dwuklikiem i patrząc, po którym obraz zmienia się najbardziej. Ctrl+Z wraca do presetu.</li>
+          <li><b>LUT do Photoshopa dopiero na końcu.</b> Kiedy look jest gotowy, eksportujesz go jako LUT do warstwy Color Lookup (Twój workflow B). Od tej chwili poprawiasz go już tylko kryciem i maską.</li>
+          <li><b>Test na trzech zdjęciach.</b> Zanim uznasz preset za gotowy, nałóż go na trzy różne zdjęcia: jasne, ciemne i z twarzą. Jeśli na jednym się sypie, zobacz w widgecie, który składnik za to odpowiada, i zostaw go poza presetem albo osłab.</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Preset zrobi z mojego zdjęcia to, co widzę na zdjęciu autora.</span><span class="real">Autor pokazuje swoje najlepsze zdjęcie, do którego preset był strojony. Na innym świetle i innej treści te same ruchy dają inny wynik.</span></li>
+          <li><span class="myth">Preset tylko dodaje coś do moich ustawień.</span><span class="real">W Camera Raw zapisane suwaki dostają wartość z presetu. Jeśli preset ma ekspozycję, Twoja zostanie nadpisana.</span></li>
+          <li><span class="myth">Amount 150% to po prostu „więcej tego samego klimatu”.</span><span class="real">Wszystkie zapisane wartości rosną o połowę, także te, które już były na granicy. Krzywe zaczynają ucinać, a skóra robi się przesadzona. Lepiej poprawić jeden składnik niż podkręcać całość.</span></li>
+          <li><span class="myth">Preset DNG z telefonu to coś zupełnie innego niż XMP.</span><span class="real">To zwykle zdjęcie DNG z zapisanymi ustawieniami. Kopiujesz z niego ustawienia na swoje zdjęcia, czyli w środku to ten sam przepis.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Preset</td><td>Snapseed: Wygląd; LR mobile: Ustawienia predefiniowane (sprawdź); VSCO: filtry (presety)</td><td>Presets (Shift+P)</td><td>Presets</td><td>preset, filter</td></tr>
+        <tr><td>Siła presetu</td><td>VSCO: suwak siły filtra; LR mobile: (sprawdź)</td><td>Amount nad listą presetów</td><td>(sprawdź)</td><td>preset amount, strength</td></tr>
+        <tr><td>Zapis własnego</td><td>Snapseed: zapis jako Wygląd; LR mobile: Utwórz ustawienie predefiniowane (sprawdź)</td><td>Create Preset</td><td>(sprawdź)</td><td>create / save preset</td></tr>
+        <tr><td>Kopiowanie ustawień na inne zdjęcie</td><td>LR mobile: Kopiuj ustawienia (sprawdź); VSCO: Copy edits (sprawdź)</td><td>Copy / Paste Settings (sprawdź)</td><td>Ctrl+C / Ctrl+V</td><td>copy / paste settings, sync</td></tr>
+        <tr><td>Profil</td><td>LR mobile: Profil</td><td>Profile, Profile Browser</td><td>—</td><td>camera profile, creative profile</td></tr>
+        <tr><td>Plik z przepisem</td><td>LR mobile: DNG z ustawieniami</td><td>.xmp (dawniej .lrtemplate w Lightroomie)</td><td>JSON</td><td>sidecar, preset file</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Co znaczy „2012” w nazwach pól</h3><p>W pliku XMP zobaczysz pola w rodzaju Contrast2012 czy Exposure2012. Liczba oznacza wersję procesu, czyli generację silnika Adobe, w której ten suwak dostał obecne działanie. Dzięki temu stary plik z inną wersją procesu dalej otwiera się tak, jak wyglądał, a preset wie, do którego suwaka trafić.</p></div>
+        <div class="part"><h3>Presety, które patrzą na zdjęcie</h3><p>Klasyczny preset jest ślepy: nie wie, gdzie jest niebo, a gdzie twarz. Nowsze wersje Camera Raw i Lightrooma mają presety adaptacyjne, które same robią maskę nieba albo osoby i dopiero na niej działają. W Twojej wersji 13.2 ich nie ma, więc lokalne poprawki robisz maską w Photoshopie.</p></div>
+        <div class="part"><h3>Dlaczego przepis jest lepszy od nagrania</h3><p>Przepis pracuje na pełnych danych RAW, z całym zapasem w światłach i cieniach. LUT dostaje już wywołany obraz. Dlatego look zbudowany z suwaków w Camera Raw zwykle lepiej znosi trudne zdjęcia niż ten sam look nałożony jako tablica.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Balans: <a href="11-kelvin-tint.html">lekcja 11</a>. Krzywe: <a href="26-krzywe.html">lekcja 26</a>. Tablica zamiast przepisu: <a href="22-lut.html">lekcja 22</a>. Look z cudzego zdjęcia: <a href="33-referencja.html">lekcja 33</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: preset rozłożony na warstwy</h2>
     <div class="split">
@@ -198,7 +310,7 @@ siła a:   wartość′ = a · wartość,   krzywa′(x) = x + a · (krzywa(x) �
     <div class="q" data-a="2">
       <p>Ten sam preset na jednym zdjęciu wygląda dobrze, a na drugim zbyt ciepło. Który składnik sprawdzasz najpierw?</p>
       <div class="opts"><button>Ziarno</button><button>Winietę</button><button>Balans: przesunięcie temperatury dodaje się do tego, co już było na zdjęciu</button></div>
-      <p class="expl">Przepis mówi „ociepl o tyle”, a nie „ustaw dokładnie taki kolor”. Zdjęcie, które było już ciepłe, po takim przesunięciu jest za ciepłe. Dlatego dobre presety często nie zawierają balansu.</p>
+      <p class="expl">Przepis nie wie, w jakim świetle zrobiono zdjęcie. Na JPG-u przesuwa balans o tyle samo, a na RAW-ie ustawia tę samą temperaturę w kelwinach bez względu na scenę. Zdjęcie, które było już ciepłe, wychodzi wtedy za ciepłe. Dlatego dobre presety często nie zawierają balansu.</p>
     </div>
     <div class="q" data-a="1">
       <p>Wczytujesz XMP wyeksportowany z Color.io i w tabeli prawie wszystkie pola są puste. Dlaczego?</p>

@@ -64,6 +64,121 @@
     <p>Filmowe presety w VSCO czy Lightroom mobile zwykle robią dwie rzeczy: podnoszą czerń (matowy dół krzywej) i łagodzą światła. To naśladowanie stopy i ramienia.</p>
   </section>
 
+  <section class="box how wide" id="how">
+    <h2 data-k="Jak to działa">Skąd film ma swój charakter i jak program go podrabia</h2>
+
+    <div class="part"><h3>Problem: skąd się to wzięło</h3>
+      <div class="prose">
+        <p>Przez ponad sto lat „zdjęcie” znaczyło „odbitka z filmu”. Nasze oko nauczyło się, jak wygląda fotografia: miękkie światła, cienie, które gęstnieją powoli, trochę ziarna, czasem poświata wokół lampy. Nikt tego nie projektował. Tak po prostu zachowuje się chemia srebra i barwników.</p>
+        <p>Matryca działa inaczej. Liczy fotony uczciwie i liniowo, aż do sufitu, a potem przestaje. Program do wywoływania RAW musi dopiero wymyślić krzywą, która zamieni te surowe liczby w obraz. Domyślne krzywe aparatów i telefonów robią to czysto i poprawnie, ale „bez charakteru”: twarde światła, czyste cienie, zero ziarna.</p>
+        <p>Stąd pomysł emulacji. Skoro wiemy, co film robi ze światłem, możemy to zmierzyć i odtworzyć liczbami. Filtry w VSCO i Instagramie to uproszczone wersje tego pomysłu. Color.io idzie dalej: rozkłada film na osobne zjawiska i każde odtwarza osobnym mechanizmem.</p>
+        <p>Bez tej wiedzy preset filmowy jest czarną skrzynką. Działa albo nie działa. Kiedy wiesz, który kawałek chemii udaje który suwak, wiesz też, co poprawić, gdy preset psuje Twoje zdjęcie.</p>
+      </div>
+    </div>
+
+    <div class="part"><h3>Mechanizm krok po kroku</h3>
+      <ol class="steps">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Kryształy srebra różnej wielkości w emulsji, duże łapią światło pierwsze">
+          <rect x="10" y="40" width="220" height="60" rx="6" fill="var(--card)" stroke="var(--line)"/>
+          <g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="40" cy="70" r="12"/><circle cx="80" cy="62" r="5"/><circle cx="110" cy="78" r="8"/><circle cx="145" cy="64" r="4"/><circle cx="175" cy="76" r="10"/><circle cx="205" cy="62" r="6"/></g>
+          <g fill="var(--accent)"><circle cx="40" cy="70" r="11"/><circle cx="175" cy="76" r="9"/></g>
+          <g stroke="var(--warn)" stroke-width="2"><line x1="40" y1="8" x2="40" y2="34"/><line x1="110" y1="8" x2="110" y2="34"/><line x1="175" y1="8" x2="175" y2="34"/></g>
+          <text x="120" y="122" font-size="11" fill="currentColor" text-anchor="middle">duże kryształy reagują pierwsze</text>
+        </svg></figure>
+          <b>Kryształy o różnej wielkości</b><p>Emulsja to żelatyna z milionami kryształków halogenku srebra. Duże łapią dość światła już przy słabym oświetleniu, małe potrzebują dużo więcej. Szybszy film ma więcej dużych kryształów, więc jest czulszy, ale ma grubsze ziarno.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krzywa: stopa, część prosta i ramię wynikają z wyczerpywania się kryształów">
+          <line x1="20" y1="120" x2="225" y2="120" stroke="var(--line)"/><line x1="20" y1="120" x2="20" y2="12" stroke="var(--line)"/>
+          <path d="M20 115 C60 114 70 100 95 80 S150 30 175 24 S215 18 225 17" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+          <text x="40" y="108" font-size="10" fill="currentColor">mało kryształów</text>
+          <text x="118" y="70" font-size="10" fill="currentColor">coraz więcej</text>
+          <text x="160" y="40" font-size="10" fill="currentColor">kończą się</text>
+          <text x="122" y="134" font-size="10" fill="var(--muted)" text-anchor="middle">światło w stopniach →</text>
+        </svg></figure>
+          <b>Krzywa bierze się z tłumu kryształów</b><p>Przy małej ilości światła reagują tylko największe kryształy, więc przyrost jest powolny: to stopa. Potem włącza się coraz więcej średnich: część prosta. Na końcu zostają już tylko najmniejsze i obraz prawie przestaje gęstnieć: to ramię. Kształt krzywej to po prostu rozkład wielkości kryształów.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy warstwy barwnikowe filmu kolorowego: niebieska, zielona, czerwona">
+          <rect x="30" y="22" width="180" height="22" fill="#3b6fe0" opacity=".75"/>
+          <rect x="30" y="48" width="180" height="22" fill="#2aa05a" opacity=".75"/>
+          <rect x="30" y="74" width="180" height="22" fill="#d6453d" opacity=".75"/>
+          <rect x="30" y="100" width="180" height="12" fill="var(--soft)" stroke="var(--line)"/>
+          <g font-size="10" fill="currentColor"><text x="34" y="37">czuła na niebieski</text><text x="34" y="63">czuła na zielony</text><text x="34" y="89">czuła na czerwony</text><text x="34" y="128">podłoże</text></g>
+          <path d="M214 33 C228 45 228 75 214 85" fill="none" stroke="currentColor" stroke-dasharray="3 3"/>
+        </svg></figure>
+          <b>Trzy warstwy, trzy krzywe</b><p>Film kolorowy ma trzy warstwy, każda czuła na inną część widma i każda z własną krzywą. Krzywe nie są identyczne, a barwniki nie są idealnie czyste, więc warstwy „przeciekają” na siebie. Stąd kolor, który zależy od jasności: inne zabarwienie w cieniach, inne w światłach. To jest przepis na „kolory filmu”.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Pomarańczowy negatyw zostaje odwrócony przy skanie lub odbitce">
+          <rect x="14" y="34" width="80" height="60" rx="4" fill="#d9894a"/>
+          <circle cx="54" cy="64" r="14" fill="#6a3a1c"/>
+          <path d="M104 64 H136" stroke="currentColor" stroke-width="2" marker-end="url(#a31)"/>
+          <defs><marker id="a31" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+          <rect x="146" y="34" width="80" height="60" rx="4" fill="var(--card)" stroke="var(--line)"/>
+          <circle cx="186" cy="64" r="14" fill="var(--muted)"/>
+          <g font-size="10" fill="currentColor" text-anchor="middle"><text x="54" y="110">negatyw</text><text x="186" y="110">skan / odbitka</text><text x="120" y="56">odwrócenie</text></g>
+        </svg></figure>
+          <b>Negatyw to dopiero połowa</b><p>Negatyw kolorowy jest odwrócony i ma pomarańczową maskę. Dopiero skaner albo papier fotograficzny robi z niego obraz, i dokłada własną krzywą oraz własną decyzję o kolorach. Dlatego ta sama Portra wygląda inaczej z dwóch różnych laboratoriów. Emulacja zawsze odtwarza konkretny łańcuch: film plus skan.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Matryca: prosta linia aż do sufitu, potem płasko">
+          <line x1="20" y1="120" x2="225" y2="120" stroke="var(--line)"/><line x1="20" y1="120" x2="20" y2="12" stroke="var(--line)"/>
+          <path d="M20 118 L150 26 H225" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <line x1="20" y1="26" x2="225" y2="26" stroke="var(--bad)" stroke-width="1"/>
+          <text x="160" y="20" font-size="10" fill="var(--bad)">sufit: studzienka pełna</text>
+          <text x="40" y="80" font-size="10" fill="currentColor">każdy foton liczy się tak samo</text>
+        </svg></figure>
+          <b>Matryca liczy do sufitu</b><p>Piksel to studzienka na elektrony. Każdy foton dokłada tyle samo, aż studzienka się zapełni. Nie ma tu tłumu kryształów o różnej wielkości, więc nie ma naturalnego ramienia. Krzywą trzeba dorysować w programie, a to, co przelało się ponad sufit, jest stracone.</p></li>
+
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Emulacja: część piksel po pikselu i część z sąsiadami">
+          <rect x="10" y="20" width="105" height="100" rx="6" fill="var(--card)" stroke="var(--accent)"/>
+          <rect x="125" y="20" width="105" height="100" rx="6" fill="var(--card)" stroke="var(--how)"/>
+          <g font-size="10" fill="currentColor" text-anchor="middle"><text x="62" y="38" font-weight="700">piksel po pikselu</text><text x="62" y="60">krzywa</text><text x="62" y="76">kolory warstw</text><text x="62" y="92">gęstość</text><text x="62" y="110" fill="var(--muted)">mieści się w LUT</text>
+          <text x="177" y="38" font-weight="700">z sąsiadami</text><text x="177" y="60">halacja</text><text x="177" y="76">dyfuzja</text><text x="177" y="92">ziarno</text><text x="177" y="110" fill="var(--muted)">osobny render</text></g>
+        </svg></figure>
+          <b>Emulacja składa to z powrotem</b><p>Program najpierw nakłada krzywą i przesunięcia kolorów, które działają na każdy piksel osobno. Potem na wierzch kładzie efekty przestrzenne. W pierwszym widgecie bawisz się właśnie krzywą, czyli tym tłumem kryształów.</p></li>
+      </ol>
+    </div>
+
+    <div class="cols">
+      <div class="part"><h3>Co z tego wynika w praktyce</h3>
+        <ul>
+          <li><b>Najpierw ekspozycja, potem preset.</b> Krzywa filmu ma ramię w konkretnym miejscu. Jeśli zdjęcie z a6300 wejdzie do Color.io o stopień za jasne, preset dociśnie Ci połowę kadru w ramieniu. Ustaw jasność twarzy albo szarości w Camera Raw, zanim wyeksportujesz TIFF.</li>
+          <li><b>Płaski start, a nie gotowy kontrast.</b> Twój workflow A dobrze to robi: mało kontrastu w Camera Raw, a resztę daje krzywa filmu. Podwójna krzywa (Twoja plus filmowa) robi „za mocno”.</li>
+          <li><b>Właściwa przestrzeń wejściowa.</b> JPG z Galaxy S23+ to Display P3, więc w Color.io wybierz Display P3. Preset liczy, że wie, gdzie leży szarość. Zła przestrzeń przesuwa całą krzywą.</li>
+          <li><b>Ramię nie odzyska przepaleń.</b> Jeśli niebo w ARW jest ucięte, krzywa filmu tylko złagodzi krawędź plamy. Ratuj światła w Camera Raw (Highlights, Whites) albo przy zdjęciu: lepiej ciut ciemniej.</li>
+          <li><b>Ziarno pod rozmiar wyjścia.</b> Twoje eksporty idą na sieć w mniejszym rozmiarze. Ziarno ustawione na pełnym pliku 6000 px po zmniejszeniu prawie zniknie (lekcja 34).</li>
+        </ul>
+      </div>
+      <div class="part"><h3>Mity i pułapki</h3>
+        <ul class="myths">
+          <li><span class="myth">Film ma zawsze większą rozpiętość niż cyfra.</span><span class="real">Negatyw ma duży zapas w światłach, ale slajd ma go mało. Różnica, którą widać najczęściej, to kształt końca skali: łagodne ramię kontra twarde ucięcie.</span></li>
+          <li><span class="myth">Preset „Portra” to Portra.</span><span class="real">To odtworzenie jednego łańcucha: film, wywołanie, skan i decyzje skanującego. Inny skaner da inną „Portrę”.</span></li>
+          <li><span class="myth">Matowa, sprana czerń to cecha filmu.</span><span class="real">Dobrze naświetlony i dobrze wydrukowany negatyw ma głęboką czerń. Fade to raczej moda z aplikacji i z płaskich skanów.</span></li>
+          <li><span class="myth">Ziarno to to samo co szum ISO.</span><span class="real">Szum cyfrowy rośnie w cieniach i bywa kolorowymi plamami. Emulowane ziarno ma kształt drobnych grudek i zwykle najmocniej widać je w półtonach.</span></li>
+          <li><span class="myth">Im więcej halacji, tym bardziej filmowo.</span><span class="real">Większość filmów do aparatów ma warstwę przeciwodblaskową. Mocna czerwona poświata to cecha głównie CineStilla.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
+      <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
+        <tr><td>Krzywa filmu</td><td>Snapseed: Krzywe (sprawdź); LR mobile: Krzywa w panelu Światło</td><td>Tone Curve; w PS Curves</td><td>Exposure Curve, Contrast Curve</td><td>characteristic curve, H&amp;D curve</td></tr>
+        <tr><td>Podniesiona czerń</td><td>VSCO: Fade; LR mobile: punkt czerni na krzywej</td><td>lewy dolny punkt Tone Curve</td><td>Shadows &amp; Highlights (punkt czerni)</td><td>lifted blacks, fade, matte</td></tr>
+        <tr><td>Ziarno</td><td>LR mobile: Ziarno (Efekty); VSCO: Grain; Snapseed: Ziarnisty film (sprawdź)</td><td>Effects → Grain</td><td>Texture (Grain Amount, Grain Chroma)</td><td>grain</td></tr>
+        <tr><td>Halacja</td><td>—</td><td>—</td><td>Halation</td><td>halation</td></tr>
+        <tr><td>Poświata, mgiełka</td><td>Snapseed: Glamour Glow (sprawdź)</td><td>w przybliżeniu ujemne Clarity; warstwa Screen</td><td>Diffusion</td><td>diffusion, bloom, glow</td></tr>
+        <tr><td>Gotowa emulacja</td><td>filtry VSCO, presety LR mobile</td><td>presety i profile (Profile Browser)</td><td>Presets (np. Kodak Still)</td><td>film emulation, film look</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <details class="deeper"><summary>Dla dociekliwych</summary>
+      <div class="cols">
+        <div class="part"><h3>Skąd nazwa „krzywa H&amp;D”</h3><p>Krzywą charakterystyczną opisali pod koniec XIX wieku Ferdinand Hurter i Vero Charles Driffield, dlatego bywa nazywana krzywą H&amp;D. Mierzyli, jak gęstość negatywu rośnie z logarytmem naświetlenia. To dlatego oś pozioma w widgecie jest w stopniach: tak samo jak decybele, stopnie to skala, w której „dwa razy więcej” jest zawsze tym samym krokiem.</p></div>
+        <div class="part"><h3>Pomarańczowa maska</h3><p>Barwniki w negatywie nie są idealne: na przykład barwnik, który powinien pochłaniać tylko jedną część widma, pochłania też trochę innej. Producenci kompensują to kolorowymi „sprzęgaczami”, które zostawiają w negatywie pomarańczowy nalot. Skaner albo papier go odejmuje. Każdy inny sposób odjęcia maski daje trochę inne kolory, i to też jest część „DNA” emulacji.</p></div>
+        <div class="part"><h3>Jak powstają emulacje</h3><p>Typowa droga: ten sam zestaw tablic kolorów fotografuje się na filmie (w kilku ekspozycjach) i aparatem cyfrowym, a potem buduje przekształcenie, które zamienia jedno w drugie. Color.io nie publikuje dokładnie, jak robi swoje presety, więc traktuj to jako ogólny opis metody, a nie przepis tej aplikacji.</p></div>
+        <div class="part"><h3>Powiązania</h3><p>Liniowość matrycy: <a href="12-raw.html">lekcja 12</a>. Krzywe ogólnie: <a href="26-krzywe.html">lekcja 26</a>. Dlaczego LUT nie pomieści ziarna: <a href="22-lut.html">lekcja 22</a>. Film przy bardzo długich czasach zachowuje się jeszcze inaczej: <a href="45-schwarzschild.html">lekcja 45</a>.</p></div>
+      </div>
+    </details>
+  </section>
+
   <section class="widget">
     <h2>Pokręć: krzywa charakterystyczna</h2>
     <div class="split">
