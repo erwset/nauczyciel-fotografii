@@ -18,6 +18,30 @@
   .ysIn .pre .btn{padding:1px 8px;font-size:.8rem}
   .ysIn .btn[data-k="apply"]{font-size:.82rem;text-align:left}
   .ysIn .note{margin:0}
+  /* kilka zdjęć: karty w rzędzie, opisy pod nimi w kolumnach */
+  #ys.multi .split{grid-template-columns:minmax(0,1fr)}
+  #ys.multi .split > .panel{position:static;max-height:none;overflow:visible}
+  #ys.multi #ysBox{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 22px}
+  #ys.multi #ysBox > :not(.yp){grid-column:1/-1}
+  /* bieżące ustawienie (duże) obok ekwiwalentów (małe) */
+  .eqGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+  .eqMain{min-width:0;display:grid;gap:10px}
+  .eqSide{min-width:0;display:grid;gap:8px;align-content:start}
+  .eqSide > .note{margin:0}
+  #eqCmp.cmp{grid-template-columns:minmax(0,1fr)}
+  #eqCmp figure{cursor:pointer}
+  #eqCmp figure:hover canvas{outline:2px solid var(--accent);outline-offset:1px}
+  #eqCmp figcaption{align-items:flex-start}
+  #eqCmp figcaption span{white-space:normal}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+    .eqGrid{grid-template-columns:minmax(0,1fr)}
+    #eqCmp.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  /* drabinka: tekst obok tabeli */
+  .ladderBox .lb{display:grid;gap:4px 28px;align-items:start}
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
+    .ladderBox .lb{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+  }
 </style>
 </head>
 <body>
@@ -41,8 +65,16 @@
     <h2>Pokręć: symulator a6300 + Minolta 50 mm</h2>
     <div class="split">
     <div class="view">
-      <canvas id="cv" class="fit" data-fitvh="0.7" width="480" height="300" aria-label="Podgląd zdjęcia"></canvas>
-      <div class="meter" id="meter" aria-hidden="true"></div>
+      <div class="eqGrid">
+        <div class="eqMain">
+          <canvas id="cv" class="fit" data-fitvh="0.7" width="480" height="300" aria-label="Podgląd zdjęcia"></canvas>
+          <div class="meter" id="meter" aria-hidden="true"></div>
+        </div>
+        <div class="eqSide">
+          <p class="note">Duży podgląd to Twoje ustawienie. B i C mają tę samą jasność przy innych ustawieniach. Porównaj głębię, poruszenie i szum. Kliknij miniaturę, żeby ustawić ją jako dużą.</p>
+          <div id="eqCmp"></div>
+        </div>
+      </div>
     </div>
     <div class="panel">
     <div class="ctrls">
@@ -73,9 +105,11 @@
     </div>
   </section>
 
-  <section class="box">
+  <section class="box wide ladderBox">
     <h2>Drabinka stopni</h2>
+    <div class="lb">
     <p>Każda kolumna w prawo to <b>+1 stopień światła</b>, czyli dwa razy więcej. Krok w prawo w jednym wierszu i krok w lewo w innym daje tę samą jasność zdjęcia.</p>
+    <div>
     <div class="scroll">
       <table class="ladder">
         <tr><th>Czas</th><td>1/1000</td><td>1/500</td><td>1/250</td><td>1/125</td><td>1/60</td><td>1/30</td><td>1/15</td></tr>
@@ -84,6 +118,8 @@
       </table>
     </div>
     <p class="note" style="margin-top:8px">Na aparacie widzisz jeszcze wartości pośrednie (1/320, f/7.1, ISO 500). To trzecie części stopnia.</p>
+    </div>
+    </div>
   </section>
 
   <section class="widget" id="ys">
@@ -155,12 +191,7 @@ const ssT = i => Math.pow(2, (i - 36) / 3);         // 1/4096 .. 1 s
 const isoV = i => 100 * Math.pow(2, i / 3);
 
 const cv = N.$('#cv');
-const W0 = N.defaultW(), KS = W0 / 480;            // rozdzielczość pod ekran (PC ok. 900 px); KS skaluje promienie rozmycia
-const base = N.scene(W0, Math.round(W0 * 0.625));
-// gotowe pole szumu (losujemy tylko przesunięcie przy każdym odświeżeniu, żeby nie liczyć gaussa dla każdego piksela)
-const NZ = new Float32Array(base.w * base.h * 4);
-for (let i = 0; i < NZ.length; i++) NZ[i] = N.gauss();
-// tło rozmyte raz na kilka poziomów (dla szybkości)
+const W0 = N.defaultW();                            // rozdzielczość pod ekran (PC ok. 900 px)
 // szybkie rozmycie pudełkowe (separowalne, bezpośrednie indeksy) – przy 900 px N.blur byłby za wolny do suwaka
 function boxBlur(im, rx, ry) {
   const w = im.w, h = im.h, src = im.d, tmp = new Float32Array(src.length), out = new Float32Array(src.length);
@@ -180,8 +211,14 @@ function boxBlur(im, rx, ry) {
   pass(tmp, out, Math.round(ry), h, w, w * 3, 3);
   return { w, h, d: out, m: im.m };
 }
-const blurCache = {};
-const blurred = r => blurCache[r] || (blurCache[r] = boxBlur(base, r, r));
+/* Symulator w danej rozdzielczości: scena, gotowe pole szumu (losujemy tylko przesunięcie)
+   i tło rozmyte raz na każdy promień (cache). Duży podgląd i mniejsze miniatury ekwiwalentów. */
+function makeSim(W) {
+  const base = N.scene(W, Math.round(W * 0.625)), NZ = new Float32Array(base.w * base.h * 4), cache = {};
+  for (let i = 0; i < NZ.length; i++) NZ[i] = N.gauss();
+  return { base, NZ, KS: W / 480, blurred: r => cache[r] || (cache[r] = boxBlur(base, r, r)) };   // KS skaluje promienie rozmycia
+}
+const BIG = makeSim(W0), SMALL = makeSim(Math.max(320, Math.round(W0 / 2)));
 
 const ap = N.$('#ap'), ss = N.$('#ss'), iso = N.$('#iso'), sceneSel = N.$('#sceneSel');
 ap.value = 15; ss.value = 9; iso.value = 0;   // f/8, 1/500, ISO 100 = EV 15 (pełne słońce)
@@ -195,53 +232,95 @@ for (let e = -3; e <= 3; e++) {
 meter.insertAdjacentHTML('afterbegin', '<div class="scale"></div>');
 const needle = document.createElement('div'); needle.className = 'needle'; meter.appendChild(needle);
 
-function settingsEV() {
-  const Nn = apN(+ap.value), t = ssT(+ss.value), I = isoV(+iso.value);
-  return Math.log2(Nn * Nn / t) - Math.log2(I / 100);
+const evOf = (a, s, i) => { const Nn = apN(a); return Math.log2(Nn * Nn / ssT(s)) - Math.log2(isoV(i) / 100); };
+const settingsEV = () => evOf(+ap.value, +ss.value, +iso.value);
+
+// rysuje symulację ustawień (indeksy a, s, i) przy jasności sceny evScene na canvasie; zwraca odczyty
+function draw(sim, canvas, a, s, i, evScene) {
+  const base = sim.base, KS = sim.KS, NZ = sim.NZ;
+  const Nn = apN(a), t = ssT(s), I = isoV(i);
+  const off = evScene - evOf(a, s, i);                // >0 = prześwietlone
+  const mult = Math.pow(2, off);
+
+  // głębia ostrości: tło rozmyte tym mocniej, im bardziej otwarta przysłona
+  const rb = Math.round(N.clamp(8 * 1.4 / Nn, 0, 9) * KS);
+  const bg = rb >= 1 ? sim.blurred(rb) : base;
+  let im = { w: base.w, h: base.h, d: new Float32Array(base.d.length), m: base.m };
+  for (let p = 0, q = 0; p < base.w * base.h; p++, q += 3) {
+    const k = base.m[p];
+    im.d[q] = k * base.d[q] + (1 - k) * bg.d[q];
+    im.d[q + 1] = k * base.d[q + 1] + (1 - k) * bg.d[q + 1];
+    im.d[q + 2] = k * base.d[q + 2] + (1 - k) * bg.d[q + 2];
+  }
+  // poruszenie: bezpieczny czas ~1/75 s (50 mm × 1,5)
+  const shake = t > 1 / 80 ? N.clamp(t * 75 * 1.6, 0, 28) * KS : 0;
+  if (shake >= 1) im = boxBlur(im, shake, shake * 0.25);
+
+  // ekspozycja + szum (szum dodawany w sRGB, rośnie z pierwiastkiem ISO)
+  const sn = 1.1 * Math.sqrt(I / 100), W = base.w, H = base.h, n4 = NZ.length;
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const ctx = canvas.getContext('2d'), out = ctx.createImageData(W, H), px = out.data, d = im.d;
+  const k0 = ((Math.random() * W * H) | 0) * 4;
+  let clipped = 0;
+  for (let p = 0, q = 0, j = 0; p < W * H; p++, q += 3, j += 4) {
+    const r = d[q] * mult, g = d[q + 1] * mult, b = d[q + 2] * mult;
+    if (r >= 1 && g >= 1 && b >= 1) clipped++;
+    const k = (k0 + j) % n4, n = NZ[k] * sn, c = 0.35 * sn;   // wspólny szum jasności + mały szum koloru
+    px[j] = N.lin8(r) + n + NZ[k + 1] * c; px[j + 1] = N.lin8(g) + n + NZ[k + 2] * c; px[j + 2] = N.lin8(b) + n + NZ[k + 3] * c; px[j + 3] = 255;
+  }
+  ctx.putImageData(out, 0, 0);
+  return { off, clip: clipped / (W * H), shake: shake >= 1 };
 }
+
+/* Ekwiwalenty: ta sama jasność, inny rozkład. Jeden przez przysłonę i czas, drugi przez ISO i czas.
+   Kierunek wybieramy tak, żeby różnica była widoczna (otwarta przysłona → domykamy, i odwrotnie). */
+function equivs(a, s, i) {
+  const ok = ([A, S, I]) => A >= 0 && A <= 21 && S >= 0 && S <= 36 && I >= 0 && I <= 24;
+  const steps = (lowSide) => lowSide ? [6, 3, -3, -6] : [-6, -3, 3, 6];
+  const e1 = steps(a <= 12).map(dd => [a + dd, s + dd, i]).find(ok);   // przysłona ciaśniej = czas dłużej
+  const e2 = steps(i <= 12).map(dd => [a, s - dd, i + dd]).find(ok);   // ISO wyżej = czas krócej
+  return [e1, e2].filter(Boolean);
+}
+function eqDesc([A, S, I], a, s, i) {
+  const P = [];
+  if (A > a) P.push('większa głębia'); if (A < a) P.push('mocniej rozmyte tło');
+  if (S > s) P.push(ssT(S) > 1 / 80 ? 'dłuższy czas: poruszenie' : 'dłuższy czas'); if (S < s) P.push('krótszy czas');
+  if (I > i) P.push('więcej szumu'); if (I < i) P.push('mniej szumu');
+  return P.join(', ');
+}
+const eqBox = N.$('#eqCmp');
+let EQ = [];
+eqBox.addEventListener('click', (ev) => {
+  const fig = ev.target.closest('figure'); if (!fig) return;
+  const e = EQ[[...eqBox.children].indexOf(fig)]; if (!e) return;
+  ap.value = e[0]; ss.value = e[1]; iso.value = e[2];
+  [ap, ss, iso].forEach(el => el.dispatchEvent(new Event('input')));
+});
 
 let raf = 0;
 function render() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
-    const Nn = apN(+ap.value), t = ssT(+ss.value), I = isoV(+iso.value);
-    const off = +sceneSel.value - settingsEV();          // >0 = prześwietlone
-    const mult = Math.pow(2, off);
-
-    // głębia ostrości: tło rozmyte tym mocniej, im bardziej otwarta przysłona
-    const rb = Math.round(N.clamp(8 * 1.4 / Nn, 0, 9) * KS);
-    const bg = rb >= 1 ? blurred(rb) : base;
-    let im = { w: base.w, h: base.h, d: new Float32Array(base.d.length), m: base.m };
-    for (let p = 0, i = 0; p < base.w * base.h; p++, i += 3) {
-      const k = base.m[p];
-      im.d[i] = k * base.d[i] + (1 - k) * bg.d[i];
-      im.d[i + 1] = k * base.d[i + 1] + (1 - k) * bg.d[i + 1];
-      im.d[i + 2] = k * base.d[i + 2] + (1 - k) * bg.d[i + 2];
-    }
-    // poruszenie: bezpieczny czas ~1/75 s (50 mm × 1,5)
-    const shake = t > 1 / 80 ? N.clamp(t * 75 * 1.6, 0, 28) * KS : 0;
-    if (shake >= 1) im = boxBlur(im, shake, shake * 0.25);
-
-    // ekspozycja + szum (szum dodawany w sRGB, rośnie z pierwiastkiem ISO)
-    const s = 1.1 * Math.sqrt(I / 100), W = base.w, H = base.h, n4 = NZ.length;
-    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    const ctx = cv.getContext("2d"), out = ctx.createImageData(W, H), px = out.data, d = im.d;
-    const k0 = ((Math.random() * W * H) | 0) * 4;
-    let clipped = 0;
-    for (let p = 0, i = 0, j = 0; p < W * H; p++, i += 3, j += 4) {
-      const r = d[i] * mult, g = d[i + 1] * mult, b = d[i + 2] * mult;
-      if (r >= 1 && g >= 1 && b >= 1) clipped++;
-      const k = (k0 + j) % n4, n = NZ[k] * s, c = 0.35 * s;   // wspólny szum jasności + mały szum koloru
-      px[j] = N.lin8(r) + n + NZ[k + 1] * c; px[j + 1] = N.lin8(g) + n + NZ[k + 2] * c; px[j + 2] = N.lin8(b) + n + NZ[k + 3] * c; px[j + 3] = 255;
-    }
-    ctx.putImageData(out, 0, 0);
+    const a = +ap.value, s = +ss.value, i = +iso.value, sc = +sceneSel.value;
+    const r = draw(BIG, cv, a, s, i, sc);
     N.fit(cv, 0.7);
 
-    const o = Math.round(off * 3) / 3;
+    const o = Math.round(r.off * 3) / 3;
     N.$('#offTxt').textContent = (o > 0 ? '+' : '') + N.fmt(o, 1) + ' EV' + (Math.abs(o) < 0.17 ? ' (poprawnie)' : o > 0 ? ' (za jasno)' : ' (za ciemno)');
-    N.$('#clipTxt').textContent = N.fmt(clipped / (base.w * base.h) * 100, 1) + '%';
-    needle.style.left = (N.clamp((off + 3) / 6) * 100) + '%';
-    N.$('#warn').textContent = shake >= 1 ? '⚠ poruszenie: czas za długi z ręki' : '';
+    N.$('#clipTxt').textContent = N.fmt(r.clip * 100, 1) + '%';
+    needle.style.left = (N.clamp((r.off + 3) / 6) * 100) + '%';
+    N.$('#warn').textContent = r.shake ? '⚠ poruszenie: czas za długi z ręki' : '';
+
+    // miniatury ekwiwalentów obok dużego podglądu (mniejsza rozdzielczość)
+    EQ = equivs(a, s, i);
+    const panels = N.compareGrid(eqBox, EQ.length);
+    EQ.forEach((e, k) => {
+      const p = panels[k];
+      draw(SMALL, p.canvas, e[0], e[1], e[2], sc);
+      p.canvas.setAttribute('aria-label', 'Podgląd ekwiwalentnego ustawienia');
+      p.fig.style.setProperty('--c', N.cmpColor(k + 1));
+      p.cap.innerHTML = `<b>${N.cmpLetter(k + 1)}</b><span><strong style="color:var(--ink)">f/${AP[e[0]]} · ${SS[e[1]]} · ISO ${ISO[e[2]]}</strong><br>${eqDesc(e, a, s, i)}</span>`;
+    });
   });
 }
 
@@ -301,6 +380,7 @@ YS.lines = function (im, st) {
 YS.explainAll = () => N.yourPhoto(N.$('#ysBox'), YS.list, YS.lines);
 YS.cards = function () {
   const box = N.$('#ysCards'); box.innerHTML = '';
+  N.$('#ys').classList.toggle('multi', YS.list.length > 1);   // kilka zdjęć: karty w rzędzie, opisy w kolumnach pod nimi
   box.classList.add('cmp'); box.style.setProperty('--cols', YS.list.length);
   YS.list.forEach((im, i) => {
     const e = YS.eff(im), u = e.u;

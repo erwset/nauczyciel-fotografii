@@ -18,6 +18,13 @@
   .pair figcaption{font-size:.85rem;color:var(--muted)}
   .pair figcaption b{color:var(--ink)}
   @media (max-width:560px){.pair{grid-template-columns:1fr}}
+  /* kilka siatek obok siebie */
+  #gridCmp{align-items:end}
+  #gridCmp figure{cursor:pointer}
+  #gridCmp figure canvas{outline:2px solid transparent;outline-offset:2px}
+  #gridCmp figure.on canvas{outline-color:var(--accent)}
+  #gridCmp figcaption span{white-space:normal}
+  #gridCmp figcaption strong{color:var(--ink)}
   .how3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
   .how3 > div{background:var(--soft);border-radius:10px;padding:10px 14px;min-width:0}
   .how3 h3{margin:0 0 6px;font-size:.98rem}
@@ -64,6 +71,8 @@
           <figure><canvas id="cvOne" aria-label="Ten sam kadr z jednego zdjęcia szerokim obiektywem"></canvas><figcaption id="capOne"></figcaption></figure>
           <figure><canvas id="cvBren" aria-label="Ten sam kadr złożony metodą Brenizera, z siatką kadrów"></canvas><figcaption id="capBren"></figcaption></figure>
         </div>
+        <div id="gridCmp" aria-label="Trzy siatki obok siebie: 3×3, 5×4 i 7×5"></div>
+        <p class="note" style="margin:0">Obok siebie trzy siatki z tym samym obiektywem, przysłoną, nakładką i odległością. Im więcej kadrów, tym szerszy widok i mocniejsze rozmycie w stosunku do kadru. Kliknij siatkę, żeby ustawić ją w dużym podglądzie.</p>
         <canvas id="cvSize" class="plain" aria-label="Porównanie wielkości: APS-C, pełna klatka i wirtualna matryca mozaiki"></canvas>
         <p class="note" style="margin:0">Uproszczenie: całe tło traktuję jak odległe (w nieskończoności), a mozaikę jak płaski obraz. Przy bardzo szerokich siatkach Photomerge wygina kadr, więc wynik jest przybliżeniem.</p>
       </div>
@@ -235,11 +244,12 @@ const S = () => {
 /* ---------- obraz: scena przycięta do proporcji mozaiki ---------- */
 const BASE = N.scene(960, 600);
 const HEAD = { x: 0.34 * 960, y: 0.37 * 600 };
-let cache = { key: '', crop: null, blur: {} };
-function cropScene(aspect) {
-  const IW = 600, w = aspect >= 1 ? IW : Math.round(IW * aspect), h = aspect >= 1 ? Math.round(IW / aspect) : IW;
+// pamięć wycinków sceny i ich rozmyć: osobno dla każdej proporcji i rozdzielczości (duży podgląd + miniatury siatek)
+const CACHE = new Map();
+function cropScene(aspect, IW = 600) {
+  const w = aspect >= 1 ? IW : Math.round(IW * aspect), h = aspect >= 1 ? Math.round(IW / aspect) : IW;
   const key = w + 'x' + h;
-  if (cache.key === key) return cache.crop;
+  if (CACHE.has(key)) return CACHE.get(key).crop;
   // wycinek bazowej sceny: wokół postaci, tyle ile się mieści
   let sw = BASE.w, sh = sw / aspect;
   if (sh > BASE.h) { sh = BASE.h; sw = sh * aspect; }
@@ -251,14 +261,17 @@ function cropScene(aspect) {
     im.d[q * 3] = BASE.d[p * 3]; im.d[q * 3 + 1] = BASE.d[p * 3 + 1]; im.d[q * 3 + 2] = BASE.d[p * 3 + 2]; im.m[q] = BASE.m[p];
   }
   im.head = { x: (HEAD.x - sx) * w / sw, y: (HEAD.y - sy) * h / sh };
-  cache = { key, crop: im, blur: {} };
+  if (CACHE.size > 16) CACHE.clear();
+  CACHE.set(key, { crop: im, blur: {} });
   return im;
 }
 function blurred(im, R) {                         // R: promień krążka w pikselach obrazu
   const r = Math.max(0, Math.round(R * 0.62));
   if (r < 1) return im;
-  if (!cache.blur[r]) { const a = N.blur(im, r, r); cache.blur[r] = N.blur(a, r, r); }
-  return cache.blur[r];
+  const c = CACHE.get(im.w + 'x' + im.h);
+  if (!c || c.crop !== im) return N.blur(N.blur(im, r, r), r, r);
+  if (!c.blur[r]) { const a = N.blur(im, r, r); c.blur[r] = N.blur(a, r, r); }
+  return c.blur[r];
 }
 function composite(im, R) {
   const bg = blurred(im, R), out = { w: im.w, h: im.h, d: new Float32Array(im.d.length), m: im.m };
@@ -269,7 +282,7 @@ function composite(im, R) {
   return out;
 }
 
-function drawGrid(cv, im, st, m) {
+function drawGrid(cv, im, st, m, nums = true) {
   const ctx = cv.getContext('2d'), W = im.w, H = im.h, sx = W / m.Wv, sy = H / m.Hv;
   const fw = m.w * sx, fh = m.h * sy, stx = m.w * (1 - st.ov) * sx, sty = m.h * (1 - st.ov) * sy;
   // kolejność: najpierw kadr z twarzą, potem rzędami „wężykiem”
@@ -285,6 +298,7 @@ function drawGrid(cv, im, st, m) {
     ctx.fillStyle = i === 0 ? 'rgba(255,190,80,0.10)' : 'rgba(255,255,255,0.04)';
     ctx.fillRect(x0, y0, fw, fh); ctx.strokeRect(x0 + 1, y0 + 1, fw - 2, fh - 2);
   });
+  if (!nums) return;
   const fs = Math.round(N.clamp(Math.min(fw, fh) * 0.22, 11, 30));
   ctx.font = `700 ${fs}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   order.forEach((cell, i) => {
@@ -317,6 +331,25 @@ function drawSizes(m) {
   ctx.fillText(`ta sama skala · przekątna mozaiki ${N.fmt(m.gain, 2)}× APS-C, ${N.fmt(m.Dv / FFD, 2)}× pełnej klatki`, x0, h - 4);
 }
 
+/* trzy siatki obok siebie: ten sam obiektyw, przysłona, nakładka, odległość i orientacja kadrów */
+const GRIDS = [[3, 3], [5, 4], [7, 5]];
+function drawGridCmp(st) {
+  const box = N.$('#gridCmp'), panels = N.compareGrid(box, GRIDS.length);
+  const IW = Math.round(N.clamp((box.clientWidth || 900) / GRIDS.length * Math.min(1.5, window.devicePixelRatio || 1), 220, 420));
+  panels.forEach((P, i) => {
+    const [cols, rows] = GRIDS[i], g = Object.assign({}, st, { cols, rows });
+    const m = mosaic(st.f, st.Nf, cols, rows, st.ov, st.portrait), im = cropScene(m.aspect, IW);
+    const b = bgDisk(st.f, st.Nf, st.s) / m.Dv, bOne = bgDisk(m.fA, st.Nf, st.s) / SD;
+    N.show(P.canvas, composite(im, b * Math.hypot(im.w, im.h) / 2));
+    if (gridEl.checked) drawGrid(P.canvas, im, g, m, false);
+    P.canvas.style.width = '100%'; P.canvas.setAttribute('aria-label', `Siatka ${cols}×${rows}`);
+    P.fig.style.setProperty('--c', N.cmpColor(i));
+    P.fig.classList.toggle('on', st.cols === cols && st.rows === rows);
+    P.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span><strong>${cols}×${rows}</strong> (${zdjec(m.frames)}): jak <strong>${N.fmt(m.fF, 0)} mm ${fmtF(m.NF)}</strong> na pełnej klatce · ${N.fmt(m.mp, 0)} Mpx · tło ${N.fmt(b / bOne, 1)}× mocniej</span>`;
+    if (!P.fig._click) { P.fig._click = 1; P.fig.addEventListener('click', () => { colsEl.value = cols; rowsEl.value = rows; colsEl.dispatchEvent(new Event('input')); rowsEl.dispatchEvent(new Event('input')); }); }
+  });
+}
+
 let raf = 0;
 function render() {
   cancelAnimationFrame(raf);
@@ -335,6 +368,7 @@ function render() {
     N.$('#capOne').innerHTML = `<b>Jedno zdjęcie</b>: ${N.fmt(m.fA, 0)} mm ${fmtF(st.Nf)} na a6300 (ten sam kadr)`;
     N.$('#capBren').innerHTML = `<b>Brenizer</b>: ${st.cols}×${st.rows} z ${st.f} mm ${fmtF(st.Nf)}`;
     drawSizes(m);
+    drawGridCmp(st);
     N.$('#rFF').textContent = `${N.fmt(m.fF, 0)} mm ${fmtF(m.NF)}`;
     N.$('#rAPS').textContent = `${N.fmt(m.fA, 0)} mm ${fmtF(m.NA)}`;
     N.$('#rMP').textContent = `${N.fmt(m.mp, 0)} Mpx`;

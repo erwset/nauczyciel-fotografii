@@ -21,6 +21,24 @@
   .chip{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c)}
   .info{font-size:.92rem;color:var(--muted);margin:10px 0 0}
   .info b{color:var(--ink);font-variant-numeric:tabular-nums}
+  /* duży diagram + karty zdjęć: obok (szeroki ekran) albo pod spodem */
+  .gwrap{display:grid;gap:14px;align-items:start}
+  .gwrap.side{grid-template-columns:minmax(0,1fr) var(--mw,360px)}
+  .big{min-width:0}
+  .minis{display:grid;gap:12px;min-width:0;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr))}
+  .minis:empty{display:none}
+  .gwrap.side .minis{grid-template-columns:minmax(0,1fr)}
+  .mini{margin:0;min-width:0;display:grid;gap:6px;align-content:start;border-left:3px solid var(--c);padding-left:10px}
+  .mini.off{opacity:.5}
+  .mini .body{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);align-items:start}
+  .gwrap.side .mini.two .body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .mini figcaption{font-size:.84rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+  .mini figcaption span{color:var(--ink);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .widget .mini canvas.ph{width:auto;height:auto;max-width:100%;max-height:var(--phh,260px);margin-inline:auto;background:transparent}
+  @media (max-width:560px){.minis{grid-template-columns:minmax(0,1fr)}}
+  /* "Na Twoim zdjęciu" przy 2–3 zdjęciach: cały rząd, opisy zdjęć w kolumnach */
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:24px}
+  #yours.wide > :not(.yp){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -45,7 +63,10 @@
     <h2>Pokręć: trójkąty przestrzeni barw</h2>
     <div class="split">
       <div class="view">
-        <canvas id="cv" class="plain" aria-label="Diagram chromatyczności CIE 1931 z trójkątami przestrzeni barw"></canvas>
+        <div class="gwrap" id="gwrap">
+          <div class="big"><canvas id="cv" class="plain" aria-label="Diagram chromatyczności CIE 1931 z trójkątami przestrzeni barw"></canvas></div>
+          <div class="minis" id="minis"></div>
+        </div>
       </div>
       <div class="panel">
         <h3>Przestrzenie barw</h3>
@@ -74,7 +95,7 @@
 
   <section id="yours"></section>
 
-  <section class="box">
+  <section class="box wide">
     <h2>Pięć trójkątów, które spotkasz</h2>
     <div class="scroll">
       <table class="ladder">
@@ -262,16 +283,34 @@ function locusPath(ctx) {
 
 let raf = 0;
 function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawNow); }
+const fills = {};   // wnętrze podkowy w danej skali (cache dla dużego diagramu i miniatur)
+const fillFor = (k) => fills[k] || (fills[k] = makeFill(k));
+/* układ: duży diagram jest kwadratowy i ograniczony wysokością ekranu, więc na szerokim ekranie
+   wolne miejsce obok niego zajmują karty zdjęć (zdjęcie + mały diagram tylko z jego kolorami) */
+function layout() {
+  const wrap = N.$('#gwrap'), vw = wrap.clientWidth || 0, vh = window.innerHeight || 800;
+  const bigW = Math.min(vw, vh * 0.78 * W / H), free = vw - bigW - 14;
+  const side = (window.innerWidth || 0) >= 1200 && free >= 300;
+  wrap.classList.toggle('side', side);
+  if (side) wrap.style.setProperty('--mw', Math.floor(Math.min(free, 760)) + 'px');
+  return side;
+}
 function drawNow() {
-  // rozmiar: diagram dopasowany do kolumny i ~78% wysokości ekranu, rysowany w skali ekranu (ostry na PC)
-  if (Math.abs(cv.width / cv.height - W / H) > 0.01) { cv.width = W; cv.height = H; }
-  N.fit(cv, 0.78);
-  const dpr = Math.min(2, window.devicePixelRatio || 1), cssW = parseFloat(cv.style.width) || cv.clientWidth || W;
-  const k = Math.round(Math.max(1, cssW / W) * dpr * 4) / 4;
-  cv.width = Math.round(W * k); cv.height = Math.round(H * k);
-  const ctx = cv.getContext('2d'); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, W, H);
+  const side = layout();
+  drawDiagram(cv, 0.78, series.map((s, i) => [s, i]), true);
+  drawMinis(side);
+}
+/* rysuje diagram na canvasie c; list = [[seria, indeks]], full = duży diagram (sonda, opisy) */
+function drawDiagram(c, maxVH, list, full) {
+  // rozmiar: diagram dopasowany do kolumny i części wysokości ekranu, rysowany w skali ekranu (ostry na PC)
+  if (Math.abs(c.width / c.height - W / H) > 0.01) { c.width = W; c.height = H; }
+  N.fit(c, maxVH);
+  const dpr = Math.min(2, window.devicePixelRatio || 1), cssW = parseFloat(c.style.width) || c.clientWidth || W;
+  const k = Math.round(Math.max(full ? 1 : 0.5, cssW / W) * dpr * 4) / 4;
+  c.width = Math.round(W * k); c.height = Math.round(H * k);
+  const ctx = c.getContext('2d'); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, W, H);
   const ink = N.css('--ink'), muted = N.css('--muted'), line = N.css('--line'), card = N.css('--card');
-  if (!fillCanvas || fillDpr !== k) { fillCanvas = makeFill(k); fillDpr = k; }
+  const fillCanvas = fillFor(k);
   // siatka i osie
   ctx.font = '10px system-ui, sans-serif'; ctx.lineWidth = 1;
   for (let v = 0; v <= 0.81; v += 0.1) {
@@ -307,7 +346,7 @@ function drawNow() {
     for (const c of ['r', 'g', 'b']) {
       ctx.beginPath(); ctx.arc(X(s[c][0]), Y(s[c][1]), 3.2, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = card; ctx.lineWidth = 1; ctx.stroke();
     }
-    if (k === 'prophoto') {
+    if (k === 'prophoto' && full) {
       ctx.fillStyle = col; ctx.textAlign = 'left';
       ctx.fillText('zieleń „wyobrażona”', X(s.g[0]) + 6, Y(s.g[1]) + 3);
       ctx.fillText('niebieski „wyobrażony”', X(s.b[0]) + 6, Y(s.b[1]) - 6);
@@ -322,8 +361,8 @@ function drawNow() {
   wp(D65, 'D65');
   if (active.prophoto) wp(D50, 'D50');
   // kolory z obrazu: punkty + obrys (otoczka wypukła) każdej serii
-  if (showPts) series.forEach((s, si) => {
-    if (!s.on || !s.pts.length) return;
+  if (showPts || !full) list.forEach(([s, si]) => {
+    if ((full && !s.on) || !s.pts.length) return;
     const col = series.length > 1 ? N.cmpColor(si) : ink, P = s.pts;
     ctx.fillStyle = col; ctx.globalAlpha = series.length > 1 ? 0.5 : 0.45;
     for (let i = 0; i < P.length; i += 2) ctx.fillRect(X(P[i]) - 1, Y(P[i + 1]) - 1, 2, 2);
@@ -335,7 +374,7 @@ function drawNow() {
     ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke();
   });
   // sonda
-  if (probe) {
+  if (probe && full) {
     const c = clipToSrgb(probe), out = !inTri(probe, SPACES.srgb) && inLocus(probe);
     if (out && c) {
       ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
@@ -345,6 +384,30 @@ function drawNow() {
     ctx.lineWidth = 2; ctx.strokeStyle = card; ctx.beginPath(); ctx.arc(X(probe[0]), Y(probe[1]), 7, 0, 7); ctx.stroke();
     ctx.lineWidth = 1.5; ctx.strokeStyle = ink; ctx.beginPath(); ctx.arc(X(probe[0]), Y(probe[1]), 7, 0, 7); ctx.stroke();
   }
+}
+/* karty zdjęć: miniatura zdjęcia i (przy 2–3 zdjęciach) mały diagram z kolorami tylko tego zdjęcia */
+function drawMinis(side) {
+  const box = N.$('#minis'), k = series.length, show = side || k > 1, two = k > 1;
+  if (!show) { box.innerHTML = ''; box._ims = null; return; }
+  const ims = series.map((s) => s.im);
+  if (!box._ims || box._ims.length !== k || box._ims.some((m, i) => m !== ims[i])) {
+    box.innerHTML = series.map(() => `<figure class="mini${two ? ' two' : ''}"><figcaption></figcaption><div class="body">` +
+      `<canvas class="ph" aria-label="Zdjęcie"></canvas>${two ? '<div class="dg"><canvas class="plain" aria-label="Kolory tego zdjęcia na diagramie"></canvas></div>' : ''}</div></figure>`).join('');
+    box._ims = ims;
+    N.$$('canvas.ph', box).forEach((c, i) => N.show(c, ims[i]));
+  }
+  box.style.setProperty('--cols', side ? 1 : k);
+  const vh = window.innerHeight || 800;
+  const dgVH = side ? Math.max(0.2, 0.74 / k - 0.07) : 0.4;
+  box.style.setProperty('--phh', Math.round(side ? (two ? dgVH * vh * 0.9 : vh * 0.5) : vh * 0.24) + 'px');
+  N.$$('figure.mini', box).forEach((fig, i) => {
+    const s = series[i];
+    fig.style.setProperty('--c', two ? `var(--cmp${i + 1})` : 'var(--ink)');
+    fig.classList.toggle('off', !s.on);
+    fig.querySelector('figcaption').innerHTML = (two ? `<b class="chip">${N.cmpLetter(i)}</b>` : '') + `<span>${N.shortName(s.name, 34)}</span>` +
+      `${N.fmt(s.out * 100, 0)}% poza sRGB · obrys ${N.fmt(s.area, 2)}× sRGB`;
+    const dc = fig.querySelector('.dg canvas'); if (dc) drawDiagram(dc, dgVH, [[s, i]], false);
+  });
 }
 
 /* ---------- przełączniki przestrzeni ---------- */
@@ -470,6 +533,7 @@ function updatePts(msg) {
   N.$$('button[data-i]', box).forEach((b) => (b.onclick = () => { const s = series[+b.dataset.i]; s.on = !s.on; updatePts(); }));
   N.$('#ptsNote').textContent = msg || '';
   N.yourPhoto(N.$('#yours'), series.map((s) => s.im), yourLines);
+  N.$('#yours').classList.toggle('wide', series.filter((s) => !s.scene).length > 1);
   draw();
 }
 /* ---------- „Na Twoim zdjęciu” ---------- */

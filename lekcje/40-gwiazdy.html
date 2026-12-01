@@ -20,6 +20,11 @@
   .pair figcaption{font-size:.85rem;color:var(--muted)}
   .pair figcaption b{color:var(--ink)}
   @media (max-width:560px){.pair{grid-template-columns:1fr}}
+  /* trzy obiektywy obok siebie przy tym samym czasie */
+  #lensCmp figure{cursor:pointer}
+  #lensCmp figure canvas{background:#000;border-radius:8px;outline:2px solid transparent;outline-offset:2px}
+  #lensCmp figure.on canvas{outline-color:var(--accent)}
+  #lensCmp figcaption span{white-space:normal}
   .how3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
   .how3 > div{background:var(--soft);border-radius:10px;padding:10px 14px;min-width:0}
   .how3 h3{margin:0 0 6px;font-size:.98rem}
@@ -64,6 +69,8 @@
       <div class="view">
         <canvas id="cvStar" aria-label="Powiększony fragment matrycy: gwiazda rozciąga się w kreskę"></canvas>
         <canvas id="cvAxis" class="plain" aria-label="Oś czasu z granicami reguły 500 i NPF"></canvas>
+        <div id="lensCmp" aria-label="Ta sama gwiazda przy 28, 50 i 135 mm, ten sam czas"></div>
+        <p class="note" style="margin:0">Obok siebie: a6300 z trzema Minoltami przy <b>tym samym czasie</b>, przysłonie i deklinacji, w tej samej skali pikseli. Kliknij, żeby przełączyć duży podgląd na ten obiektyw.</p>
         <p class="note" style="margin:0">Każdy kwadracik to jeden piksel. Jasność zdjęcia jest wyrównana do tła nieba, tak jak przy prawidłowej ekspozycji: gdy ślad się wydłuża, ta sama ilość światła gwiazdy rozkłada się na więcej pikseli, więc gwiazda blednie. Dlatego czas ponad granicę nie daje jaśniejszych gwiazd, tylko jaśniejsze niebo.</p>
       </div>
       <div class="panel">
@@ -298,11 +305,20 @@ const hash = (i) => { let x = (i * 2654435761) >>> 0; x ^= x >>> 15; x = (x * 22
 
 /* ---------- część 1: gwiazda na siatce pikseli ---------- */
 function drawStar() {
-  const cv = N.$('#cvStar'), { w, h } = sizeChart(cv, 0.48, 0.5);
+  const cv = N.$('#cvStar'), { w, h } = sizeChart(cv, 0.48, N.$('#lensCmp').clientWidth > 700 ? 0.44 : 0.5);
   const ctx = N.chart(cv, w, h);
   const c = cam(), Nf = curN(), dec = +decEl.value, t = tShow === null ? T : tShow;
-  const t500 = rule500(c.f, c.crop, dec), L = trailPx(c.f, c.p, t, dec);
+  const t500 = rule500(c.f, c.crop, dec);
   const Lref = trailPx(c.f, c.p, Math.max(T, t500 * 1.1), dec);           // stała skala w czasie animacji
+  const L = starGrid(ctx, w, h, c, Nf, dec, t, Lref);
+  ctx.font = '600 14px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText(`1 kratka = 1 piksel (${N.fmt(c.p, 1)} µm) · ${c.name}`, 10, 8);
+  ctx.textAlign = 'right';
+  ctx.fillText(`czas ${fmtS(t)} → ślad ${N.fmt(L, 1)} px`, w - 10, 8);
+}
+/* gwiazda na siatce pikseli: Lref ustala skalę (liczbę kratek), zwraca długość śladu w px */
+function starGrid(ctx, w, h, c, Nf, dec, t, Lref) {
+  const L = trailPx(c.f, c.p, t, dec);
   const cols = Math.round(N.clamp(Math.ceil(Lref * 1.12) + 14, 26, 160)), cell = w / cols, rows = Math.ceil(h / cell);
   const sig = Math.sqrt(Math.pow(0.44 * LAM_UM * Nf / c.p, 2) + 0.36);   // [px]: dyfrakcja + obiektyw, filtr AA, powietrze
   const E = new Float32Array(cols * rows);
@@ -334,10 +350,34 @@ function drawStar() {
     for (let yy = 1; yy < rows; yy++) { ctx.moveTo(0, yy * cell); ctx.lineTo(w, yy * cell); }
     ctx.stroke();
   }
-  ctx.font = '600 14px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  ctx.fillText(`1 kratka = 1 piksel (${N.fmt(c.p, 1)} µm) · ${c.name}`, 10, 8);
-  ctx.textAlign = 'right';
-  ctx.fillText(`czas ${fmtS(t)} → ślad ${N.fmt(L, 1)} px`, w - 10, 8);
+  return L;
+}
+
+/* trzy Minolty obok siebie: ten sam czas, przysłona i deklinacja, wspólna skala pikseli */
+const CMP_KEYS = ['a28', 'a50', 'a135'];
+function drawLensCmp() {
+  const box = N.$('#lensCmp'), panels = N.compareGrid(box, 3);
+  const dec = +decEl.value, t = tShow === null ? T : tShow, nSel = APS[+apEl.value];
+  const cs = CMP_KEYS.map((k) => CAMS[k]);
+  // wspólna skala: tyle kratek, ile potrzebuje najdłuższy ślad (135 mm)
+  const Lref = Math.max(...cs.map((c) => trailPx(c.f, c.p, Math.max(T, rule500(c.f, c.crop, dec) * 0.6), dec)));
+  const ok = N.css('--ok'), warn = N.css('--warn'), bad = N.css('--bad');
+  panels.forEach((P, i) => {
+    const c = cs[i], Nf = Math.max(c.nMin, nSel), key = CMP_KEYS[i];
+    const pw = P.fig.clientWidth || 300, w = Math.round(Math.max(120, pw)), h = Math.round(w * 0.56);
+    P.canvas.style.width = w + 'px';
+    const ctx = N.chart(P.canvas, w, h);
+    const L = starGrid(ctx, w, h, c, Nf, dec, t, Lref);
+    const t5 = rule500(c.f, c.crop, dec), tn = npf(Nf, c.p, c.f, dec);
+    const v = T <= tn * 1.02 ? ['punkty', ok] : T <= t5 * 1.02 ? ['fasolki przy 100%', warn] : ['kreski', bad];
+    ctx.font = '700 13px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(`${c.f} mm · ślad ${N.fmt(L, 1)} px`, 8, 6);
+    P.fig.style.setProperty('--c', v[1]);
+    P.fig.classList.toggle('on', camEl.value === key);
+    P.canvas.setAttribute('aria-label', `Gwiazda przy ${c.f} mm`);
+    P.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span><strong style="color:var(--ink)">${c.f} mm f/${N.fmt(Nf, 1)}</strong>: ${v[0]} · NPF ${fmtS(tn)} · 500: ${fmtS(t5)}</span>`;
+    if (!P.fig._click) { P.fig._click = 1; P.fig.addEventListener('click', () => { camEl.value = key; camEl.dispatchEvent(new Event('change')); }); }
+  });
 }
 
 function drawAxis() {
@@ -396,7 +436,7 @@ function readouts() {
 }
 
 let raf1 = 0;
-function render1() { cancelAnimationFrame(raf1); raf1 = requestAnimationFrame(() => { readouts(); drawStar(); drawAxis(); }); }
+function render1() { cancelAnimationFrame(raf1); raf1 = requestAnimationFrame(() => { readouts(); drawStar(); drawAxis(); drawLensCmp(); }); }
 
 function syncAp() {
   const c = cam(); apEl.disabled = !!c.nFix;
@@ -417,7 +457,7 @@ N.$('#play').onclick = () => {
   const t0 = performance.now(), dur = 1800;
   const step = (now) => {
     const k = N.clamp((now - t0) / dur); tShow = T * k;
-    drawStar(); drawAxis();
+    drawStar(); drawAxis(); drawLensCmp();
     if (k < 1) requestAnimationFrame(step); else { tShow = null; render1(); }
   };
   requestAnimationFrame(step);

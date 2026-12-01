@@ -12,9 +12,21 @@
   .how3 ol,.how3 ul{margin:0;padding-left:18px}
   .how3 li{margin:3px 0}
   @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
-  .thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .thumbs figure{margin:0;display:grid;gap:2px;min-width:0}
-  .thumbs figcaption{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* duży podgląd + pasek miniatur (A, B i wszystkie tryby naraz); na szerokim ekranie obok, węższym pod spodem */
+  .duo{display:grid;gap:12px;align-items:start}
+  .duo > .big{min-width:0}
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){.duo{grid-template-columns:minmax(0,1fr) minmax(260px,36%)}}
+  .strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 8px;align-content:start}
+  .strip h3{grid-column:1/-1;margin:2px 0 0;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .strip .s2{grid-column:span 2} .strip .s3{grid-column:span 3}
+  .strip figure{margin:0;display:grid;gap:2px;min-width:0}
+  .strip figcaption,.th .tl,.th .tv{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .th{font:inherit;color:var(--ink);text-align:left;background:var(--soft);border:2px solid transparent;border-radius:9px;padding:3px;cursor:pointer;min-width:0;display:grid;gap:1px}
+  .th:hover{border-color:var(--line)} .th.on{border-color:var(--accent)} .th:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .th .tl{color:var(--ink);font-weight:650} .th .tv{font-size:.72rem}
+  @media (max-width:520px){.strip .s2{grid-column:span 3}}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 28px}
+  #yours.wide > h2, #yours.wide > p.note{grid-column:1/-1}
   .modes{gap:6px}
   .modes .btn{padding:4px 9px;font-size:.85rem}
   #cv{touch-action:none;cursor:move}
@@ -44,14 +56,18 @@
     <div id="pick"></div>
     <div class="split" style="margin-top:10px">
       <div class="view">
-        <canvas id="cv" class="fit" data-fitvh="0.66" width="480" height="300" aria-label="Wynik podwójnej ekspozycji"></canvas>
-        <p class="note" style="margin:0">Przeciągnij po obrazie, żeby przesunąć zdjęcie B. Poza kadrem B nie ma światła z drugiej klatki.</p>
+        <div class="duo">
+          <div class="big"><canvas id="cv" class="fit" data-fitvh="0.66" width="480" height="300" aria-label="Wynik podwójnej ekspozycji"></canvas></div>
+          <div class="strip" id="strip">
+            <h3>Wejście</h3>
+            <figure class="s3"><canvas id="tA" aria-label="Zdjęcie A"></canvas><figcaption id="capA">A</figcaption></figure>
+            <figure class="s3"><canvas id="tB" aria-label="Zdjęcie B"></canvas><figcaption id="capB">B</figcaption></figure>
+            <h3>Wszystkie tryby naraz · kliknij, żeby powiększyć</h3>
+          </div>
+        </div>
+        <p class="note" style="margin:0">Przeciągnij po dużym obrazie, żeby przesunąć zdjęcie B. Poza kadrem B nie ma światła z drugiej klatki. Miniatury trybów mają te same suwaki; Średnia i Suma pamiętają swój „Udział B”, pozostałe tryby swoje „Krycie B”.</p>
       </div>
       <div class="panel">
-        <div class="thumbs">
-          <figure><canvas id="tA" aria-label="Zdjęcie A"></canvas><figcaption id="capA">A</figcaption></figure>
-          <figure><canvas id="tB" aria-label="Zdjęcie B"></canvas><figcaption id="capB">B</figcaption></figure>
-        </div>
         <label class="ctrl" id="pairRow"><span>Para</span>
           <select id="pair" style="grid-column:span 2">
             <option value="sil">Sylwetka z A + las (klasyka)</option>
@@ -60,7 +76,7 @@
             <option value="dark">A + A ciemniejsze o 2 EV</option>
           </select>
         </label>
-        <h3>Tryb mieszania</h3>
+        <h3>Tryb na dużym podglądzie</h3>
         <div class="row modes" id="modes">
           <button class="btn" data-m="avg">Średnia</button>
           <button class="btn" data-m="sum">Suma (film)</button>
@@ -86,7 +102,7 @@
     </div>
   </section>
 
-  <section id="yours"></section>
+  <section id="yours"></section><!-- przy 2 zdjęciach dostaje .wide i opisy stają obok siebie -->
 
   <section class="box">
     <h2>Średnia, suma i tryby z Photoshopa</h2>
@@ -340,8 +356,20 @@ const MODE_TXT = {
   darken: 'Darken: w każdym pikselu wygrywa ciemniejsze z dwóch zdjęć.',
 };
 const cv = N.$('#cv'), mixI = N.$('#mix'), evI = N.$('#ev'), dxI = N.$('#dx'), dyI = N.$('#dy'), scI = N.$('#sc'), pairSel = N.$('#pair');
-let list = [], mode = 'screen', A = null, B = null, imgData = null, raf = 0;
+let list = [], mode = 'screen', A = null, B = null, As = null, Bs = null, imgData = null, raf = 0;
 const texCache = {};
+/* miniatury wszystkich trybów: liczone na małej kopii A i B (do 300 px), ze wspólnymi suwakami */
+const MODES = [['avg', 'Średnia'], ['sum', 'Suma (film)'], ['screen', 'Screen'], ['lighten', 'Lighten'], ['multiply', 'Multiply'], ['darken', 'Darken']];
+const fam = (m) => (m === 'avg' || m === 'sum' ? 'lin' : 'ps');
+const uMem = { lin: 50, ps: 100 };   // Średnia/Suma: udział B, tryby Photoshopa: krycie B
+const minis = MODES.map(([m, label]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'th s2'; b.dataset.m = m;
+  b.innerHTML = `<canvas aria-label="Wynik w trybie ${label}"></canvas><span class="tl">${label}</span><span class="tv"></span>`;
+  b.addEventListener('click', () => setMode(m));
+  N.$('#strip').appendChild(b);
+  return { m, b, cv: b.querySelector('canvas'), tv: b.querySelector('.tv'), data: null };
+});
+const shrinkTo = (im, W) => (im.w <= W ? im : fitTo(im, W, Math.max(1, Math.round(im.h * W / im.w))));
 const tex = (w, h) => texCache[w + 'x' + h] || (texCache[w + 'x' + h] = forest(w, h));
 
 function buildPair() {
@@ -357,7 +385,8 @@ function buildPair() {
   const k = pairSel.value;
   N.$('#capA').innerHTML = 'A · ' + (list.length > 1 ? nm(list[0]) : k === 'sil' ? 'sylwetka z ' + nm(a0) : nm(a0));
   N.$('#capB').innerHTML = 'B · ' + (list.length > 1 ? nm(list[1]) : k === 'sil' || k === 'tex' ? 'las (wygenerowany)' : k === 'flip' ? 'odbicie lustrzane' : 'o 2 EV ciemniej');
-  N.show(N.$('#tA'), A); N.show(N.$('#tB'), B);
+  As = shrinkTo(A, 300); Bs = fitTo(B, As.w, As.h);
+  N.show(N.$('#tA'), As); N.show(N.$('#tB'), Bs);
   imgData = null;
   render();
 }
@@ -366,22 +395,31 @@ function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw)
 function draw() {
   if (!A) return;
   if (cv.width !== A.w || cv.height !== A.h || !imgData) { cv.width = A.w; cv.height = A.h; imgData = cv.getContext('2d').createImageData(A.w, A.h); }
-  const r = compose(A, B, { mode, u: +mixI.value / 100, ev: +evI.value, dx: +dxI.value / 100, dy: +dyI.value / 100, s: +scI.value / 100 }, imgData.data);
+  const o = { mode, u: +mixI.value / 100, ev: +evI.value, dx: +dxI.value / 100, dy: +dyI.value / 100, s: +scI.value / 100 };
+  const r = compose(A, B, o, imgData.data);
   cv.getContext('2d').putImageData(imgData, 0, 0);
   N.fit(cv, 0.66);
   N.$('#clipTxt').textContent = N.fmt(r.clip * 100, 1) + '%';
   N.$('#meanTxt').textContent = Math.round(r.mean) + ' z 255';
+  for (const t of minis) {
+    if (t.cv.width !== As.w || t.cv.height !== As.h || !t.data) { t.cv.width = As.w; t.cv.height = As.h; t.data = t.cv.getContext('2d').createImageData(As.w, As.h); }
+    const q = compose(As, Bs, { ...o, mode: t.m, u: uMem[fam(t.m)] / 100 }, t.data.data);
+    t.cv.getContext('2d').putImageData(t.data, 0, 0);
+    t.tv.textContent = 'przepalone ' + N.fmt(q.clip * 100, q.clip < 0.1 ? 1 : 0) + '% · jasność ' + Math.round(q.mean);
+  }
 }
 
 function setMode(m) {
-  const lin = (x) => x === 'avg' || x === 'sum', changed = lin(m) !== lin(mode);
+  const changed = fam(m) !== fam(mode);
   mode = m;
   N.$$('#modes .btn').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+  minis.forEach((t) => t.b.classList.toggle('on', t.m === m));
   N.$('#modeTxt').textContent = MODE_TXT[m];
-  N.$('#mixLbl').textContent = lin(m) ? 'Udział B' : 'Krycie B';
-  if (changed) { mixI.value = lin(m) ? 50 : 100; mixI.dispatchEvent(new Event('input')); }
+  N.$('#mixLbl').textContent = fam(m) === 'lin' ? 'Udział B' : 'Krycie B';
+  if (changed) { mixI.value = uMem[fam(m)]; mixI.dispatchEvent(new Event('input')); }
   render();
 }
+mixI.addEventListener('input', () => { uMem[fam(mode)] = +mixI.value; });
 N.$$('#modes .btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.m)));
 N.bind(mixI, (v) => v + '%', render);
 N.bind(evI, (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + N.fmt(Math.abs(v), 1) + ' EV', render);
@@ -427,7 +465,10 @@ function yourLines(im, st) {
   }
   return L;
 }
-function explain() { N.yourPhoto(N.$('#yours'), list, yourLines); }
+function explain() {
+  N.yourPhoto(N.$('#yours'), list, yourLines);
+  N.$('#yours').classList.toggle('wide', list.filter((im) => !im.isScene).length > 1);   // 2 zdjęcia: opisy obok siebie
+}
 
 N.multiPicker(N.$('#pick'), (l) => { list = l; buildPair(); explain(); }, { max: 2 });
 setMode('screen');

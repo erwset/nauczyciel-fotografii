@@ -20,6 +20,12 @@
   .pinGrid figure{margin:0;min-width:0;display:grid;gap:4px}
   .pinGrid figcaption{font-size:.85rem;color:var(--muted)}
   @media (max-width:899px),(orientation:portrait) and (max-width:1199px){.pinGrid{grid-template-columns:1fr}}
+  /* trzy średnice obok siebie: podgląd zdjęcia */
+  #dCmp figure{cursor:pointer}
+  #dCmp figure canvas{outline:2px solid transparent;outline-offset:2px}
+  #dCmp figure.on canvas{outline-color:var(--accent)}
+  #dCmp figcaption span{white-space:normal}
+  #dCmp figcaption strong{color:var(--ink)}
   .how3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
   .how3 > div{background:var(--soft);border-radius:10px;padding:10px 14px;min-width:0}
   .how3 h3{margin:0 0 6px;font-size:.98rem}
@@ -68,6 +74,8 @@
             <figure><canvas id="cvPrev" aria-label="Podgląd zdjęcia z tym otworem"></canvas><figcaption id="prevCap"></figcaption></figure>
           </div>
         </div>
+        <div id="dCmp" aria-label="Podgląd zdjęcia dla trzech średnic otworu obok siebie"></div>
+        <p class="note" style="margin:0">Te same trzy średnice co na rysunku stożków, jako zdjęcie: ta sama odległość otworu i ten sam nośnik. Kliknij, żeby ustawić tę średnicę w kalkulatorze.</p>
       </div>
       <div class="panel">
         <div class="ctrls">
@@ -334,14 +342,20 @@ function drawCurve() {
 /* ---------- podgląd zdjęcia ---------- */
 const BASE = N.scene(480, 300);
 let blurCache = {};
-function drawPreview() {
-  const fmt = FORMATS[fmtEl.value], b = blurOf(F, D);
+// zdjęcie przez otwór d (przy bieżącej odległości F i nośniku): rozmycie plamką + winieta cos⁴
+function previewOn(cv, d) {
+  const fmt = FORMATS[fmtEl.value], b = blurOf(F, d);
   const R = b.tot / fmt.w * BASE.w / 2, r = Math.max(0, Math.round(R * 0.62));
   let im = blurCache[r];
-  if (!im) { im = r >= 1 ? N.blur(N.blur(BASE, r, r), r, r) : BASE; blurCache[r] = im; }
+  if (!im) { im = r >= 1 ? N.blur(N.blur(BASE, r, r), r, r) : BASE; if (Object.keys(blurCache).length > 40) blurCache = {}; blurCache[r] = im; }
   const cx = BASE.w / 2, cy = BASE.h / 2, sc = fmt.w / BASE.w;
-  const cv = N.$('#cvPrev'); cv.classList.add('fit'); cv.dataset.fitvh = '0.3';
   N.show(cv, im, { fn: (rr, gg, bb, p) => { const x = (p % BASE.w - cx) * sc, y = ((p / BASE.w | 0) - cy) * sc, c = Math.cos(Math.atan(Math.hypot(x, y) / F)), k = c * c * c * c * 0.9; return [rr * k, gg * k, bb * k]; } });
+  return b;
+}
+function drawPreview() {
+  const fmt = FORMATS[fmtEl.value], b = blurOf(F, D);
+  const cv = N.$('#cvPrev'); cv.classList.add('fit'); cv.dataset.fitvh = '0.3';
+  previewOn(cv, D);
   N.fit(cv, 0.3);
   N.$('#prevCap').textContent = `Podgląd: ${fmt.name}, plamka ${N.fmt(b.tot * 1000, 0)} µm, ze spadkiem jasności do rogów (cos⁴).`;
 }
@@ -364,8 +378,22 @@ function readouts() {
   N.$('#rNote').textContent = notes.join(' ');
 }
 
+/* trzy średnice obok siebie (te same co w stożkach), wspólna odległość i nośnik */
+function drawDCmp() {
+  const dR = dRayleigh(F), rows = [[dR / 3.2, 'za mały', '--warn'], [dR, 'optymalny', '--ok'], [dR * 3.2, 'za duży', '--bad']];
+  const panels = N.compareGrid(N.$('#dCmp'), 3), t16 = tOf(+t16El.value), fmt = FORMATS[fmtEl.value];
+  panels.forEach((P, i) => {
+    const [d, lab, col] = rows[i], b = previewOn(P.canvas, d);
+    P.canvas.style.width = '100%'; P.canvas.setAttribute('aria-label', `Podgląd zdjęcia: otwór ${lab}`);
+    P.fig.style.setProperty('--c', N.css(col));
+    P.fig.classList.toggle('on', Math.abs(Math.log(D / d)) < 0.12);
+    P.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span><strong>${lab}: ${fmtD(d)} (f/${Math.round(F / d)})</strong> · plamka ${N.fmt(b.tot * 1000, 0)} µm${fmt.px ? ` ≈ ${N.fmt(b.tot / fmt.px, 0)} px` : ''} · czas ${niceT(timeAt(t16, F / d))}</span>`;
+    P.fig.onclick = () => setD(d);
+  });
+}
+
 let raf = 0;
-function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawCones(); drawCurve(); drawPreview(); }); }
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawCones(); drawCurve(); drawPreview(); drawDCmp(); }); }
 N.bind(flEl, (v) => N.fmt(flOf(v), 1) + ' mm', (v) => { F = flOf(v); render(); });
 N.bind(ddEl, (v) => fmtD(ddOf(v)), (v) => { D = ddOf(v); render(); });
 N.bind(t16El, (i) => niceT(tOf(i)), render);

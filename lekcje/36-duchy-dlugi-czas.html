@@ -28,6 +28,11 @@
   .ysIn .pre .btn{padding:1px 8px;font-size:.8rem}
   .ysIn .btn[data-k="apply"]{font-size:.82rem;text-align:left}
   .ysIn .note{margin:0}
+  /* kilka zdjęć: karty w rzędzie, opisy pod nimi w kolumnach */
+  #ys.multi .split{grid-template-columns:minmax(0,1fr)}
+  #ys.multi .split > .panel{position:static;max-height:none;overflow:visible}
+  #ys.multi #ysBox{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 22px}
+  #ys.multi #ysBox > :not(.yp){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -437,6 +442,7 @@ YS.lines = function (im, st) {
 YS.explainAll = () => N.yourPhoto(N.$('#ysBox'), YS.list, YS.lines);
 YS.cards = function () {
   const box = N.$('#ysCards'); box.innerHTML = '';
+  N.$('#ys').classList.toggle('multi', YS.list.length > 1);   // kilka zdjęć: karty w rzędzie, opisy w kolumnach pod nimi
   box.classList.add('cmp'); box.style.setProperty('--cols', YS.list.length);
   YS.list.forEach((im, i) => {
     const e = YS.eff(im), u = e.u;

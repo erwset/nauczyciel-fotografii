@@ -19,22 +19,29 @@
   .patches .sw i{position:absolute;left:0;bottom:0;height:4px;background:currentColor;opacity:.75}
   .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
   .legend b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;margin-right:5px;font-size:.7rem;color:var(--bg);background:var(--c)}
-  /* widżet A: zdjęcie | wektorskop; przy 2–3 zdjęciach: zdjęcia u góry, pod nimi wektorskop | odczyty */
-  .layA{display:grid;gap:12px 16px;align-items:start}
-  .layA > #gridA{grid-area:img;min-width:0} .layA > #scopeFig{grid-area:scope;min-width:0} .layA > .info{grid-area:info;min-width:0}
-  .layA.one{grid-template-columns:minmax(0,1fr) clamp(300px,46%,460px);grid-template-areas:"img scope" "info scope"}
-  .layA.multi{grid-template-columns:clamp(300px,46%,440px) minmax(0,1fr);grid-template-areas:"img img" "scope info"}
-  .layA.multi.sepm{grid-template-columns:minmax(0,1fr);grid-template-areas:"img" "info"}
+  /* siatka porównania: wiersz = zdjęcie, kolumny = warianty (wszystko widać naraz) */
+  .cq{container-type:inline-size;min-width:0}
+  .mx{display:grid;gap:10px 12px;align-items:start;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
+  .mx figure{display:grid;gap:4px;align-content:start;justify-items:center}
+  .mx figcaption{font-size:.8rem;display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;margin:0}
+  .mx figcaption b{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c,var(--muted))}
+  .mx figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mx canvas.sc{width:100%;height:auto;aspect-ratio:1 / 1;display:block}
+  /* widżet A: przed | po | wektorskop przed | wektorskop po (zdjęcie ~1,6 raza szersze od wektorskopu) */
+  .mx.a4{grid-template-columns:minmax(0,1.6fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)}
+  @container (max-width:720px){ .mx.a4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @container (max-width:440px){ .mx.b3{grid-template-columns:minmax(0,1fr)} }
+  .infoA{display:grid;gap:12px 18px;align-items:start;margin-top:4px}
+  .infoA.multi{grid-template-columns:clamp(240px,32%,380px) minmax(0,1fr)}
+  .infoA > *{min-width:0}
   #scope{width:100%;max-width:min(100%,62vh);margin-inline:auto}
   .box.yours.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}
   .box.yours.cols > h2,.box.yours.cols > p{grid-column:1 / -1}
   .box.yours.cols .yp{margin-top:4px}
   @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
-    .layA.one,.layA.multi{grid-template-columns:minmax(0,1fr);grid-template-areas:"img" "scope" "info"}
+    .infoA.multi{grid-template-columns:minmax(0,1fr)}
     .box.yours.cols{grid-template-columns:minmax(0,1fr)}
   }
-  .cmp canvas.sc{aspect-ratio:1 / 1;display:none}
-  .cmp.sep canvas.sc{display:block}
   .stats{display:grid;gap:4px;margin-top:10px;font-size:.88rem;color:var(--muted)}
   .stats div{display:flex;gap:6px;align-items:baseline;min-width:0}
   .stats div > b:first-child{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c)}
@@ -66,9 +73,10 @@
     <div class="split">
       <div class="view">
         <div id="pickA"></div>
-        <div id="layA" class="layA one">
-          <div id="gridA"></div>
-          <figure id="scopeFig"><canvas id="scope" width="400" height="400" aria-label="Wektorskop: każdy piksel jako kropka"></canvas><figcaption>wektorskop: kąt = odcień, odległość = nasycenie</figcaption><div class="legend" id="legendA"></div></figure>
+        <div class="cq"><div id="gridA"></div></div>
+        <p class="note" style="margin:0">Wektorskop: kąt = odcień, odległość od środka = nasycenie. Przerywane linie to bieguny, jasna linia to linia skóry.</p>
+        <div id="infoA" class="infoA">
+          <figure id="scopeFig"><canvas id="scope" width="400" height="400" aria-label="Wektorskop wszystkich zdjęć naraz"></canvas><figcaption>wszystkie zdjęcia na jednym wektorskopie (po separacji)</figcaption><div class="legend" id="legendA"></div></figure>
           <div class="info">
             <div class="stats" id="statsA" aria-live="polite"></div>
             <p class="note" style="margin-top:8px">Po co porównywać: wczytaj referencję (np. z folderu „color steal”) i własne zdjęcie, a od razu zobaczysz, czy referencja ma dwie wyspy, na jakiej osi one leżą i jak daleko do nich jest Twojemu zdjęciu. Odczyt „skupienie na osi” rośnie, gdy kolory układają się na jednej linii przez środek tarczy (opis w „Matma słowami”).</p>
@@ -90,7 +98,6 @@
           <label class="chk"><input type="checkbox" id="skinChk" checked> Ochrona skóry</label>
           <button class="btn" id="zoom">Wektorskop ×2</button>
         </div>
-        <div class="row seg" id="modeRow"><span class="note">Wektorskop:</span><button class="btn on" id="mOver">nałożone</button><button class="btn" id="mSep">osobno</button></div>
         <p class="note">Przesuń separację na maksimum i patrz na wektorskop: rozmyta chmura kropek zbija się w dwie wyspy przy przerywanych liniach biegunów. Potem wyłącz ochronę skóry i wybierz parę magenta ↔ zieleń: twarz zaczyna różowieć, bo jej odcień też ciągnie magnes.</p>
       </div>
     </div>
@@ -109,16 +116,15 @@
     <div class="split">
       <div class="view">
         <div id="pickB"></div>
-        <div id="gridB"></div>
+        <div class="cq"><div id="gridB"></div></div>
         <div class="stats" id="statsB"></div>
       </div>
       <div class="panel">
         <div class="ctrls">
           <label class="ctrl"><span>Siła</span><input type="range" id="satAmt" min="0" max="100" step="1" value="60"><output></output></label>
         </div>
-        <div class="row" id="modeRowB"><span class="note">Pokaż:</span><button class="btn" id="bDig">nasycenie cyfrowe</button><button class="btn on" id="bDen">z gęstością</button></div>
         <div class="patches" id="patches"></div>
-        <p class="note">Liczba na polu to luma (0 = czerń, 100 = biel), a pasek pod nią pokazuje ją graficznie. W wersji cyfrowej luma prawie stoi w miejscu, w wersji z gęstością spada tym mocniej, im bardziej nasycony jest kolor. Szarości nie zmieniają się w żadnej z wersji. Przy 2–3 zdjęciach przełącznik „Pokaż” zmienia wersję na wszystkich naraz, więc widać, które zdjęcie ma najwięcej nasyconych kolorów do przyciemnienia.</p>
+        <p class="note">Liczba na polu to luma (0 = czerń, 100 = biel), a pasek pod nią pokazuje ją graficznie. W wersji cyfrowej luma prawie stoi w miejscu, w wersji z gęstością spada tym mocniej, im bardziej nasycony jest kolor. Szarości nie zmieniają się w żadnej z wersji. Przy 2–3 zdjęciach każde ma swój rząd z trzema wersjami obok siebie, więc widać, które zdjęcie ma najwięcej nasyconych kolorów do przyciemnienia.</p>
       </div>
     </div>
   </section>
@@ -304,14 +310,29 @@ const degTxt = (a) => Math.round(((a / DEG) % 360 + 360) % 360) + '°';
 const rafs = {};
 const schedule = (key, fn) => { cancelAnimationFrame(rafs[key]); rafs[key] = requestAnimationFrame(fn); };
 const hexRgb = (s) => { const m = /^#?([0-9a-f]{6})$/i.exec((s || '').trim()); if (!m) return [210, 210, 210]; const v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
-// podpis panelu: litera w kolorze serii + nazwa pliku (przez textContent, nie HTML)
-function caption(pn, i, name) {
-  pn.fig.style.setProperty('--c', N.cmpColor(i));
-  pn.cap.innerHTML = '<b></b><span></span>';
-  pn.cap.querySelector('b').textContent = N.cmpLetter(i);
-  pn.cap.querySelector('span').textContent = N.shortName(name || '');
+// siatka porównania: rows wierszy (zdjęcia) × cols kolumn (warianty); zwraca [wiersz][kolumna] = {fig, canvas, cap}
+function matrix(box, rows, cols, cls) {
+  box.className = 'mx ' + cls; box.style.setProperty('--cols', cols);
+  const key = rows + 'x' + cols;
+  if (box._key !== key) {
+    box.innerHTML = '';
+    box._rows = Array.from({ length: rows }, () => Array.from({ length: cols }, () => {
+      const fig = document.createElement('figure'), canvas = document.createElement('canvas'), cap = document.createElement('figcaption');
+      fig.append(canvas, cap); box.appendChild(fig); return { fig, canvas, cap };
+    }));
+    box._key = key;
+  }
+  return box._rows;
 }
-function plainCaption(pn, text) { pn.fig.style.removeProperty('--c'); pn.cap.innerHTML = '<span></span>'; pn.cap.querySelector('span').textContent = text; }
+// podpis komórki: przy 2–3 zdjęciach litera w kolorze serii; nazwa pliku tylko w pierwszej kolumnie (textContent, nie HTML)
+function label(pn, i, n, text, name) {
+  if (n > 1) pn.fig.style.setProperty('--c', N.cmpColor(i)); else pn.fig.style.removeProperty('--c');
+  pn.cap.innerHTML = (n > 1 ? '<b></b>' : '') + '<span></span>';
+  if (n > 1) pn.cap.querySelector('b').textContent = N.cmpLetter(i);
+  const nm = name ? String(name) : '';
+  pn.cap.querySelector('span').textContent = text + (n > 1 && nm ? ' · ' + (nm.length > 22 ? nm.slice(0, 21) + '…' : nm) : '');
+}
+const fitVH = (n) => (n === 1 ? 0.6 : n === 2 ? 0.36 : 0.27);   // wysokość obrazka: 1 zdjęcie wyżej, 3 zdjęcia w trzech rzędach
 function statLine(box, i, n, html) {   // jedna linijka odczytu na zdjęcie (html z liczb i stałych tekstów)
   const d = document.createElement('div');
   if (n > 1) { const b = document.createElement('b'); b.textContent = N.cmpLetter(i); b.style.setProperty('--c', N.cmpColor(i)); d.appendChild(b); }
@@ -343,9 +364,23 @@ const pc = (v) => N.fmt(v * 100, 0) + '%';
 const statsOf = (im) => im._stats || (im._stats = N.photoStats(im));
 
 /* ---------- Widget A: separacja (1–3 zdjęcia) ---------- */
-const layA = N.$('#layA'), gridA = N.$('#gridA'), scope = N.$('#scope'), scopeFig = N.$('#scopeFig'), legendA = N.$('#legendA'), statsA = N.$('#statsA');
+const infoA = N.$('#infoA'), gridA = N.$('#gridA'), scope = N.$('#scope'), scopeFig = N.$('#scopeFig'), legendA = N.$('#legendA'), statsA = N.$('#statsA');
 const sepIn = N.$('#sep'), pairSel = N.$('#pair'), skinChk = N.$('#skinChk'), zoomBtn = N.$('#zoom');
-let As = [], listA = [], zoom = 1, scopeMode = 'over';
+let As = [], listA = [], zoom = 1;
+const HEADS_A = ['przed', 'po separacji', 'wektorskop: przed', 'wektorskop: po'];
+// wersja „przed” liczona raz na zdjęcie: obraz i kropki wektorskopu
+function before(A) {
+  if (A.img0) return A;
+  const { w, h } = A, n = w * h, stride = Math.max(1, Math.floor(n / 7000)), pts = new Float32Array(Math.ceil(n / stride) * 5);
+  const o = new Uint8ClampedArray(n * 4); let np = 0;
+  for (let p = 0, j = 0; p < n; p++, j += 4) {
+    const c = fromYCC(A.Y[p], A.CB[p], A.CR[p]), r = clamp01(c[0]), g = clamp01(c[1]), b = clamp01(c[2]);
+    o[j] = r * 255; o[j + 1] = g * 255; o[j + 2] = b * 255; o[j + 3] = 255;
+    if (p % stride === 0) { pts[np * 5] = A.CB[p]; pts[np * 5 + 1] = A.CR[p]; pts[np * 5 + 2] = r; pts[np * 5 + 3] = g; pts[np * 5 + 4] = b; np++; }
+  }
+  A.img0 = o; A.pts0 = pts; A.np0 = np;
+  return A;
+}
 
 // sets = [{pts, n, col}]; col = kolor serii [r,g,b] albo null (kolor piksela); small = mały wektorskop bez napisów
 function drawScope(cv, sets, pole, prot, small) {
@@ -400,21 +435,28 @@ function drawScope(cv, sets, pole, prot, small) {
 function renderA() {
   if (!As.length) return;
   schedule('A', () => {
-    const n = As.length, s = +sepIn.value / 100, prot = skinChk.checked, sepMode = n > 1 && scopeMode === 'sep';
+    const n = As.length, s = +sepIn.value / 100, prot = skinChk.checked, multi = n > 1, vh = fitVH(n);
     const pole = hueOf(PAIRS[pairSel.value].a);
-    layA.classList.toggle('one', n === 1); layA.classList.toggle('multi', n > 1); layA.classList.toggle('sepm', sepMode);
-    N.$('#modeRow').style.display = n > 1 ? '' : 'none';
-    scopeFig.style.display = sepMode ? 'none' : '';
-    const panels = N.compareGrid(gridA, n, { extra: (fig) => { const c = document.createElement('canvas'); c.className = 'sc'; c.setAttribute('aria-label', 'Wektorskop tego zdjęcia'); fig.appendChild(c); } });
-    gridA.classList.toggle('sep', sepMode);
+    infoA.classList.toggle('multi', multi);
+    scopeFig.style.display = multi ? '' : 'none';   // przy jednym zdjęciu wystarczą wektorskopy w rzędzie
+    const rows = matrix(gridA, n, 4, 'a4');
     statsA.innerHTML = ''; legendA.innerHTML = '';
     const sets = [];
     As.forEach((A, i) => {
-      const pn = panels[i], cv = pn.canvas, { w, h } = A, np0 = w * h;
-      if (n > 1) caption(pn, i, A.name); else plainCaption(pn, 'zdjęcie');
+      const [pb, pn, sb, sa] = rows[i], cv = pn.canvas, { w, h } = A, np0 = w * h;
+      rows[i].forEach((p, c) => label(p, i, n, HEADS_A[c], c === 0 ? A.name : ''));
+      sb.canvas.classList.add('sc'); sa.canvas.classList.add('sc');
+      sb.canvas.setAttribute('aria-label', 'Wektorskop przed separacją'); sa.canvas.setAttribute('aria-label', 'Wektorskop po separacji');
+      before(A);
+      if (pb.canvas._src !== A) {   // „przed” się nie zmienia, rysujemy raz
+        pb.canvas.width = w; pb.canvas.height = h;
+        const c0 = pb.canvas.getContext('2d'), im0 = c0.createImageData(w, h); im0.data.set(A.img0); c0.putImageData(im0, 0, 0);
+        pb.canvas._src = A;
+      }
+      N.fit(pb.canvas, vh);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
-      const stride = Math.max(1, Math.floor(np0 / (n > 1 && !sepMode ? 6000 : 9000))), pts = new Float32Array(Math.ceil(np0 / stride) * 5);
+      const stride = Math.max(1, Math.floor(np0 / 7000)), pts = new Float32Array(Math.ceil(np0 / stride) * 5);
       const CBo = new Float32Array(np0), CRo = new Float32Array(np0);
       let np = 0, sumY = 0;
       for (let p = 0, j = 0; p < np0; p++, j += 4) {
@@ -427,25 +469,28 @@ function renderA() {
         if (p % stride === 0) { pts[np * 5] = q[1]; pts[np * 5 + 1] = q[2]; pts[np * 5 + 2] = r; pts[np * 5 + 3] = g; pts[np * 5 + 4] = b; np++; }
       }
       ctx.putImageData(out, 0, 0);
-      N.fit(cv, n === 1 ? 0.72 : 0.42);
-      if (sepMode) drawScope(pn.fig.querySelector('canvas.sc'), [{ pts, n: np, col: null }], pole, prot, true);
-      else sets.push({ pts, n: np, col: n > 1 ? hexRgb(N.cmpColor(i)) : null });
-      // odczyt: luma, wyspy, skupienie na osi (+ skóra w przykładowej scenie)
-      const st = hueStats(CBo, CRo, np0);
-      let html = `luma <em>${N.fmt(A.meanY * 100, 0)} → ${N.fmt(sumY / np0 * 100, 0)}</em> · <em>${verdict(st)}</em> · skupienie na osi <em>${Math.round(st.R2 * 100)}%</em>`;
+      N.fit(cv, vh);
+      const small = multi || (sa.canvas.clientWidth || 0) < 240;
+      drawScope(sb.canvas, [{ pts: A.pts0, n: A.np0, col: null }], pole, prot, small);
+      drawScope(sa.canvas, [{ pts, n: np, col: null }], pole, prot, small);
+      if (multi) sets.push({ pts, n: np, col: hexRgb(N.cmpColor(i)) });
+      // odczyt: luma, wyspy, skupienie na osi przed i po (+ skóra w przykładowej scenie)
+      const st = hueStats(CBo, CRo, np0), s0 = A.an.st0;
+      let html = `luma <em>${N.fmt(A.meanY * 100, 0)} → ${N.fmt(sumY / np0 * 100, 0)}</em> · przed: <em>${verdict(s0)}</em>, oś <em>${Math.round(s0.R2 * 100)}%</em> · po: <em>${verdict(st)}</em>, oś <em>${Math.round(st.R2 * 100)}%</em>`;
       if (A.isScene) {
         const sp = Math.round(0.375 * h) * w + Math.round(0.354 * w), h0 = A.H[sp], h1 = h0 + hueDelta(h0, pole, s, prot ? A.W[sp] : 0);
         html += ` · skóra <em>${degTxt(h0)} → ${degTxt(h1)}</em>`;
       }
       statLine(statsA, i, n, html);
       A.cur = { st, lumaAfter: sumY / np0 };
-      if (n > 1 && !sepMode) {
-        const l = document.createElement('span'), b = document.createElement('b');
+      if (multi) {
+        const l = document.createElement('span'), b = document.createElement('b'), t = document.createElement('span');
         b.textContent = N.cmpLetter(i); b.style.setProperty('--c', N.cmpColor(i));
-        l.append(b, N.shortName(A.name || '', 18)); legendA.appendChild(l);
+        const nm = String(A.name || ''); t.textContent = nm.length > 18 ? nm.slice(0, 17) + '…' : nm;
+        l.append(b, t); legendA.appendChild(l);
       }
     });
-    if (!sepMode) drawScope(scope, sets, pole, prot, false);
+    if (multi) drawScope(scope, sets, pole, prot, false);
     showYours(N.$('#yoursA'), listA, linesA);
   });
 }
@@ -497,21 +542,13 @@ N.bind(sepIn, (v) => v + '%', renderA);
 pairSel.addEventListener('change', renderA);
 skinChk.addEventListener('change', renderA);
 zoomBtn.onclick = () => { zoom = zoom === 1 ? 2 : 1; zoomBtn.classList.toggle('on', zoom === 2); renderA(); };
-const setScopeMode = (m) => { scopeMode = m; N.$('#mOver').classList.toggle('on', m === 'over'); N.$('#mSep').classList.toggle('on', m === 'sep'); renderA(); };
-N.$('#mOver').onclick = () => setScopeMode('over');
-N.$('#mSep').onclick = () => setScopeMode('sep');
 window.addEventListener('resize', renderA);
 N.multiPicker(N.$('#pickA'), (list) => { listA = list; As = list.map((im) => prepNamed(im, list.length)); renderA(); }, { max: 3 });
 
 /* ---------- Widget B: gęstość (1–3 zdjęcia) ---------- */
 const gridB = N.$('#gridB'), statsB = N.$('#statsB'), satIn = N.$('#satAmt');
-let Bs = [], listB = [], showDens = true;
-// średnia luma wersji cyfrowej albo z gęstością, liczona co 3. piksel (do ramki)
-function meanLumaB(Bo, k, s, dens) {
-  let sum = 0, c = 0;
-  for (let p = 0; p < Bo.Y.length; p += 3, c++) sum += lumaG(dens ? satDensity(Bo.Y[p], Bo.CB[p], Bo.CR[p], k, s) : satDigital(Bo.Y[p], Bo.CB[p], Bo.CR[p], k));
-  return sum / c;
-}
+let Bs = [], listB = [];
+const HEADS_B = ['oryginał', 'nasycenie cyfrowe', 'z gęstością'];
 
 const PATCHES = [
   ['skóra', [0.85, 0.62, 0.5]], ['czerwień', [0.78, 0.22, 0.2]], ['pomarańcz', [0.9, 0.52, 0.18]], ['żółć', [0.88, 0.8, 0.25]],
@@ -527,7 +564,7 @@ function setSw(el, c) {
   el.innerHTML = Math.round(L) + `<i style="width:${L.toFixed(1)}%"></i>`;
 }
 // jedna wersja jednego zdjęcia na canvas; zwraca średnią lumę
-function paintB(cv, Bo, k, s, dens) {
+function paintB(cv, Bo, k, s, dens, vh) {
   const { w, h } = Bo, n = w * h;
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), a = out.data;
@@ -538,29 +575,24 @@ function paintB(cv, Bo, k, s, dens) {
     sum += lumaG(c);
   }
   ctx.putImageData(out, 0, 0);
-  N.fit(cv, 0.72);
+  N.fit(cv, vh);
   return sum / n;
 }
+// wiersz = zdjęcie, kolumny: oryginał | cyfrowo | z gęstością (wszystko naraz, wspólny suwak)
 function renderB() {
   if (!Bs.length) return;
   schedule('B', () => {
-    const s = +satIn.value / 100, k = 1 + s, n = Bs.length, single = n === 1;
-    N.$('#modeRowB').style.display = single ? 'none' : '';
-    const panels = N.compareGrid(gridB, single ? 2 : n);
+    const s = +satIn.value / 100, k = 1 + s, n = Bs.length, vh = fitVH(n);
+    const rows = matrix(gridB, n, 3, 'b3');
     statsB.innerHTML = '';
-    if (single) {   // jedno zdjęcie: jak dawniej, obie wersje obok siebie
-      const B = Bs[0];
-      plainCaption(panels[0], 'nasycenie cyfrowe'); plainCaption(panels[1], 'nasycenie z gęstością');
-      const l1 = paintB(panels[0].canvas, B, k, s, false), l2 = paintB(panels[1].canvas, B, k, s, true);
-      statLine(statsB, 0, 1, `średnia luma: oryginał <em>${N.fmt(B.meanY * 100, 0)}</em>, cyfrowo <em>${N.fmt(l1 * 100, 0)}</em>, z gęstością <em>${N.fmt(l2 * 100, 0)}</em>`);
-    } else {
-      Bs.forEach((B, i) => {
-        caption(panels[i], i, B.name);
-        const l = paintB(panels[i].canvas, B, k, s, showDens);
-        statLine(statsB, i, n, `średnia luma <em>${N.fmt(B.meanY * 100, 0)} → ${N.fmt(l * 100, 0)}</em> (${showDens ? 'z gęstością' : 'cyfrowo'})`);
-      });
-    }
-    Bs.forEach((B) => { B.cur = { Ld: meanLumaB(B, k, s, false), Lg: meanLumaB(B, k, s, true) }; });
+    Bs.forEach((B, i) => {
+      const [p0, p1, p2] = rows[i];
+      rows[i].forEach((p, c) => label(p, i, n, HEADS_B[c], c === 0 ? B.name : ''));
+      if (p0.canvas._src !== B) { paintB(p0.canvas, B, 1, 0, false, vh); p0.canvas._src = B; } else N.fit(p0.canvas, vh);   // oryginał rysujemy raz
+      const l1 = paintB(p1.canvas, B, k, s, false, vh), l2 = paintB(p2.canvas, B, k, s, true, vh);
+      B.cur = { Ld: l1, Lg: l2 };
+      statLine(statsB, i, n, `średnia luma: oryginał <em>${N.fmt(B.meanY * 100, 0)}</em>, cyfrowo <em>${N.fmt(l1 * 100, 0)}</em>, z gęstością <em>${N.fmt(l2 * 100, 0)}</em>`);
+    });
     showYours(N.$('#yoursB'), listB, linesB);
     PATCHES.forEach(([, c], i) => {
       const q = toYCC(c[0], c[1], c[2]);
@@ -571,9 +603,6 @@ function renderB() {
   });
 }
 N.bind(satIn, (v) => '+' + v + '%', renderB);
-const setDens = (d) => { showDens = d; N.$('#bDen').classList.toggle('on', d); N.$('#bDig').classList.toggle('on', !d); renderB(); };
-N.$('#bDen').onclick = () => setDens(true);
-N.$('#bDig').onclick = () => setDens(false);
 function linesB(im, st) {
   const B = Bs.find((b) => b.src === im); if (!B || !B.cur) return [];
   const an = B.an, v = +satIn.value, L = [];

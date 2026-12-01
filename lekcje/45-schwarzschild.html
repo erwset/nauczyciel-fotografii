@@ -14,14 +14,18 @@
   .big .w2{grid-column:span 2}
   .split > .panel .row{gap:5px}
   .split > .panel .row .btn{padding:2px 9px;font-size:.84rem}
-  table.films{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
-  table.films th,table.films td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
-  table.films th{color:var(--muted);font-weight:600;font-size:.8rem}
-  table.films td.n{text-align:right;white-space:nowrap}
-  table.films tr.sel td{background:color-mix(in srgb,var(--accent) 12%,var(--card))}
-  table.films tr{cursor:pointer}
-  table.films .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
-  table.films .src{color:var(--muted);font-size:.8rem}
+  /* wszystkie filmy obok siebie: karty z czasem dla zmierzonego czasu */
+  .filmCards{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
+  .fc{display:grid;gap:2px;align-content:start;background:var(--soft);border:1.5px solid transparent;border-left:4px solid var(--c);border-radius:10px;padding:6px 10px;cursor:pointer;min-width:0;text-align:left;font:inherit;color:var(--ink)}
+  .fc:hover{border-color:var(--line);border-left-color:var(--c)}
+  .fc.sel{border-color:var(--accent);border-left-color:var(--c);background:color-mix(in srgb,var(--accent) 10%,var(--soft))}
+  .fc .nm{font-weight:650;font-size:.86rem;line-height:1.3}
+  .fc .nm small{color:var(--muted);font-weight:500}
+  .fc .tc{font-size:1.3rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+  .fc .ev{color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+  .fc .bar{height:6px;background:var(--line);border-radius:3px;position:relative;overflow:hidden;margin:3px 0}
+  .fc .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--c);border-radius:3px}
+  .fc .src{color:var(--muted);font-size:.74rem;line-height:1.3}
   .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .pair figure{margin:0;min-width:0;display:grid;gap:4px}
   .pair figcaption{font-size:.85rem;color:var(--muted)}
@@ -69,7 +73,8 @@
     <div class="split">
       <div class="view">
         <canvas id="cvChart" class="plain" aria-label="Wykres czasu zmierzonego i skorygowanego w skali logarytmicznej"></canvas>
-        <div class="scroll"><table class="films" id="tbl"></table></div>
+        <p class="note" id="cardsHead" style="margin:0"></p>
+        <div class="filmCards" id="tbl" role="list"></div>
       </div>
       <div class="panel">
         <div class="ctrls">
@@ -352,17 +357,20 @@ function drawChart() {
   ctx.fillText(lab, N.clamp(X(TM) + 10, L + 4, R - lw), Y(tc) - 8);
 }
 
+// karty wszystkich filmów obok siebie: czas dla tego samego zmierzonego czasu, pasek = dodatkowe stopnie
 function buildTable() {
-  const sel = film();
-  let h = '<tr><th>Film</th><th>ISO</th><th class="n">Naświetlaj</th><th class="n">Dodatkowo</th><th>Skąd dane</th></tr>';
-  FILMS.forEach((f, i) => {
-    const tc = corrected(f, TM), ev = extraEV(TM, tc), cv = caveat(f, TM);
-    h += `<tr data-id="${f.id}"${f === sel ? ' class="sel"' : ''}><td><span class="sw" style="background:${N.css(COLS[i % COLS.length])}"></span>${f.name}</td><td>${f.iso}</td>` +
-      `<td class="n"><b>${fmtDur(tc)}</b></td><td class="n">${ev < 0.05 ? '—' : '+' + N.fmt(ev, 1) + ' EV'}</td><td class="src">${f.src}${cv ? ` · <b>${cv}</b>` : ''}</td></tr>`;
-  });
-  const tb = N.$('#tbl'); tb.innerHTML = h;
+  const sel = film(), evs = FILMS.map((f) => extraEV(TM, corrected(f, TM))), evMax = Math.max(2, ...evs);
+  N.$('#cardsHead').innerHTML = `Wszystkie filmy przy tym samym pomiarze: światłomierz <b>${fmtDur(TM)}</b>. Kliknij kartę, żeby wybrać film.`;
+  N.$('#tbl').innerHTML = FILMS.map((f, i) => {
+    const tc = corrected(f, TM), ev = evs[i], cv = caveat(f, TM);
+    return `<button type="button" role="listitem" class="fc${f === sel ? ' sel' : ''}" data-id="${f.id}" style="--c:${N.css(COLS[i % COLS.length])}">` +
+      `<span class="nm">${f.name} <small>ISO ${f.iso}</small></span><span class="tc">${fmtDur(tc)}</span>` +
+      `<span class="bar"><i style="width:${N.fmt(100 * N.clamp(ev / evMax), 0)}%"></i></span>` +
+      `<span class="ev">${ev < 0.05 ? 'bez poprawki' : `+${N.fmt(ev, 1)} EV · ×${N.fmt(tc / TM, tc / TM < 10 ? 1 : 0)}`}</span>` +
+      `<span class="src">${f.src}${cv ? ` · <b>${cv}</b>` : ''}</span></button>`;
+  }).join('');
 }
-N.$('#tbl').addEventListener('click', (e) => { const tr = e.target.closest && e.target.closest('tr[data-id]'); if (tr) { filmEl.value = tr.dataset.id; render(); } });
+N.$('#tbl').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-id]'); if (b) { filmEl.value = b.dataset.id; render(); } });
 
 function readouts() {
   const f = film(), tc = corrected(f, TM), ev = extraEV(TM, tc);

@@ -6,8 +6,17 @@
 <title>LUT od środka</title>
 <link rel="stylesheet" href="../assets/style.css?v=3">
 <style>
-  #cube{touch-action:none;cursor:grab;background:#5a5a5a}
-  #cube:active{cursor:grabbing}
+  /* kostki A, B, C obok siebie: wspólny obrót, przeciągnij dowolną */
+  .cubes{display:grid;gap:12px;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));align-items:start}
+  .cubes figure{margin:0;min-width:0;display:grid;gap:4px;align-content:start}
+  .cubes canvas{touch-action:none;cursor:grab;background:#5a5a5a;outline:2px solid transparent;outline-offset:2px}
+  .cubes canvas:active{cursor:grabbing}
+  .cubes.multi figure.act canvas{outline-color:var(--c)}
+  .cubes figcaption{font-size:.86rem;color:var(--muted);display:flex;align-items:center;gap:6px;min-width:0;justify-content:center}
+  .cubes figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media (max-width:640px){.cubes{grid-template-columns:minmax(0,1fr)}}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:24px}
+  #yours.wide > :not(.yp){grid-column:1/-1}
   .modes .btn{flex:1 1 auto}
   #cubeInfo{min-height:1.6em}
   table.ladder td{text-align:left}
@@ -44,8 +53,8 @@
     <h2>Pokręć: kostka kolorów</h2>
     <div class="split">
       <div class="view">
-        <canvas id="cube" aria-label="Kostka RGB z punktami siatki LUT"></canvas>
-        <p class="note">Przeciągnij, żeby obrócić. Położenie punktu to kolor wejściowy, barwa punktu to wynik looka.</p>
+        <div id="cubes" class="cubes"></div>
+        <p class="note">Przeciągnij dowolną kostkę, żeby obrócić wszystkie naraz. Położenie punktu to kolor wejściowy, barwa punktu to wynik looka. Przy 2–3 lookach kostki stoją obok siebie w tym samym ustawieniu.</p>
       </div>
       <div class="panel">
         <h3>Looki do porównania</h3>
@@ -123,7 +132,7 @@
     </ul>
   </section>
 
-  <section class="box">
+  <section class="box wide">
     <h2>Preset a LUT</h2>
     <div class="scroll">
       <table class="ladder">
@@ -322,7 +331,7 @@ function slotsUI() {
   N.$('#addSlot').hidden = slots.length >= MAXS;
   const full = slots.length >= MAXS, af = N.$('#addFileBtn'); af.style.opacity = full ? 0.45 : ''; af.title = full ? 'Najwyżej 3 looki naraz' : '';
   const cs = N.$('#cubeSel'); cs.hidden = slots.length < 2;
-  cs.innerHTML = '<span class="note">Kostka pokazuje:</span>' + slots.map((k, i) => `<button class="btn${i === cubeSlot ? ' on' : ''}" type="button" data-c="${i}">${chip(i)}</button>`).join('');
+  cs.innerHTML = '<span class="note">Aktywny look (zapis .cube, opis pliku):</span>' + slots.map((k, i) => `<button class="btn${i === cubeSlot ? ' on' : ''}" type="button" data-c="${i}">${chip(i)}</button>`).join('');
   N.$$('button[data-c]', cs).forEach((b) => (b.onclick = () => { cubeSlot = +b.dataset.c; slotsUI(); updInfo(); drawCube(); }));
   const vs = N.$('#vsA'); vs.hidden = slots.length < 2;
   if (vs.hidden && mode === 'vsA') { mode = 'lut'; N.$$('#modes .btn').forEach((x) => x.classList.toggle('on', x.dataset.m === 'lut')); }
@@ -335,18 +344,44 @@ N.$('#addSlot').onclick = () => {
 function rebuild() { lattices = slots.map((k) => bake(LOOKS[k].f, n)); drawCube(); renderImg(); }
 
 /* ---------- kostka ---------- */
-const CW = 400, CH = 340, cube = N.$('#cube');
-let yaw = Math.PI / 4, pitch = 0.6155, morph = 0, morphTo = 0, buf = null, zb = null, cubeRaf = 0;
+const CW = 400, CH = 340, cubesBox = N.$('#cubes');
+let yaw = Math.PI / 4, pitch = 0.6155, morph = 0, morphTo = 0, cubeRaf = 0, cubes = [];
 function drawCube() { cancelAnimationFrame(cubeRaf); cubeRaf = requestAnimationFrame(drawCubeNow); }
+/* jedna kostka na każdy look (A, B, C), w rzędzie; przy jednym looku jedna duża */
+function cubeCanvases() {
+  const k = slots.length;
+  if (cubes.length !== k) {
+    cubesBox.innerHTML = '';
+    cubes = Array.from({ length: k }, (_, i) => {
+      const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+      cv.setAttribute('aria-label', 'Kostka RGB z punktami siatki LUT ' + N.cmpLetter(i));
+      fig.append(cv, cap); cubesBox.appendChild(fig); bindDrag(cv);
+      return { fig, cv, cap, buf: null, zb: null };
+    });
+  }
+  cubesBox.style.setProperty('--cols', k);
+  cubesBox.classList.toggle('multi', k > 1);
+  cubes.forEach((c, i) => {
+    c.fig.style.setProperty('--c', `var(--cmp${i + 1})`);
+    c.fig.classList.toggle('act', i === cubeSlot);
+    c.cap.innerHTML = k > 1 ? `${chip(i)}<span>${esc(LOOKS[slots[i]].name)}</span>` : '';
+  });
+  return cubes;
+}
 function drawCubeNow() {
-  const L = lattices[cubeSlot]; if (!L) return;
+  const k = slots.length;
+  cubeCanvases().forEach((c, i) => { if (lattices[i]) drawOneCube(c, lattices[i], i, k); });
+}
+function drawOneCube(C0, L, si, k) {
+  const cube = C0.cv;
   if (Math.abs(cube.width / cube.height - CW / CH) > 0.01) { cube.width = CW; cube.height = CH; }
-  N.fit(cube, 0.72);   // kostka dopasowana do kolumny i wysokości ekranu
+  N.fit(cube, k > 1 ? 0.6 : 0.72);   // kostka dopasowana do kolumny i wysokości ekranu
   const cssW = parseFloat(cube.style.width) || cube.clientWidth || CW;
-  const dpr = Math.min(2.5, Math.max(1, cssW / CW) * Math.min(2, window.devicePixelRatio || 1)), w = Math.round(CW * dpr), h = Math.round(CH * dpr);
-  if (cube.width !== w || cube.height !== h) { cube.width = w; cube.height = h; buf = null; }
+  const dpr = Math.min(k > 1 ? 2 : 2.5, Math.max(k > 1 ? 0.75 : 1, cssW / CW) * Math.min(2, window.devicePixelRatio || 1)), w = Math.round(CW * dpr), h = Math.round(CH * dpr);
+  if (cube.width !== w || cube.height !== h) { cube.width = w; cube.height = h; C0.buf = null; }
   const ctx = cube.getContext('2d');
-  if (!buf) { buf = ctx.createImageData(w, h); zb = new Float32Array(w * h); }
+  if (!C0.buf) { C0.buf = ctx.createImageData(w, h); C0.zb = new Float32Array(w * h); }
+  const buf = C0.buf, zb = C0.zb;
   const d = buf.data; d.fill(90); for (let i = 3; i < d.length; i += 4) d[i] = 255; zb.fill(-1e9);
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), S = 0.52 * CH * dpr, ox = w / 2, oy = h / 2;
   const proj = (x, y, z) => {   // x = R, y = G (w górę), z = B
@@ -389,20 +424,29 @@ function drawCubeNow() {
     const x = p[0] + dx / l * 14, y = p[1] + dy / l * 14 + 4;
     ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillText(t, x + 1, y + 1); ctx.fillStyle = '#fff'; ctx.fillText(t, x, y);
   }
-  if (slots.length > 1) {   // litera looka w rogu
-    ctx.beginPath(); ctx.arc(18, 18, 11, 0, 7); ctx.fillStyle = N.cmpColor(cubeSlot); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '700 12px system-ui, sans-serif'; ctx.fillText(N.cmpLetter(cubeSlot), 18, 22);
+  if (k > 1) {   // litera looka w rogu
+    ctx.beginPath(); ctx.arc(18, 18, 11, 0, 7); ctx.fillStyle = N.cmpColor(si); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '700 12px system-ui, sans-serif'; ctx.fillText(N.cmpLetter(si), 18, 22);
   }
 }
+/* przeciąganie dowolnej kostki obraca wszystkie (wspólne yaw i pitch) */
 let drag = null;
-cube.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; cube.setPointerCapture(e.pointerId); });
-cube.addEventListener('pointermove', (e) => {
-  if (!drag) return;
-  yaw += (e.clientX - drag[0]) * 0.01; pitch = N.clamp(pitch + (e.clientY - drag[1]) * 0.01, -1.5, 1.5);
-  drag = [e.clientX, e.clientY]; drawCube();
-});
-const endDrag = () => (drag = null);
-cube.addEventListener('pointerup', endDrag); cube.addEventListener('pointercancel', endDrag);
+function bindDrag(cv) {
+  let moved = 0;
+  cv.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; moved = 0; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    moved += Math.abs(e.clientX - drag[0]) + Math.abs(e.clientY - drag[1]);
+    yaw += (e.clientX - drag[0]) * 0.01; pitch = N.clamp(pitch + (e.clientY - drag[1]) * 0.01, -1.5, 1.5);
+    drag = [e.clientX, e.clientY]; drawCube();
+  });
+  cv.addEventListener('pointerup', () => {   // samo kliknięcie (bez obrotu) wybiera aktywny look
+    const i = cubes.findIndex((c) => c.cv === cv);
+    if (drag && moved < 4 && i >= 0 && i !== cubeSlot && slots.length > 1) { cubeSlot = i; slotsUI(); updInfo(); drawCube(); }
+    drag = null;
+  });
+  cv.addEventListener('pointercancel', () => (drag = null));
+}
 
 let morphT0 = 0;
 function animMorph(t) {
@@ -459,11 +503,23 @@ function work(k) {
   return (workCache = { im, w: tw, h: th, enc: e });
 }
 function renderImgNow() {
-  const k = slots.length, W0 = work(k), w = W0.w, h = W0.h, enc = W0.enc, np = w * h, s = strength;
-  const panels = N.compareGrid(N.$('#grid'), k, { extra: (fig) => fig.insertAdjacentHTML('beforeend', '<div class="stats"></div><canvas class="ramp plain" aria-label="Szara rampa przez LUT"></canvas>') });
+  const k = slots.length, off = k === 1 && (window.innerWidth || 0) >= 1200 && mode !== 'orig' ? 1 : 0;   // jeden LUT na szerokim ekranie: oryginał obok
+  const W0 = work(k + off), w = W0.w, h = W0.h, enc = W0.enc, np = w * h, s = strength;
+  const panels = N.compareGrid(N.$('#grid'), k + off, { extra: (fig) => fig.insertAdjacentHTML('beforeend', '<div class="stats"></div><canvas class="ramp plain" aria-label="Szara rampa przez LUT"></canvas>') });
+  if (off) {
+    const P = panels[0];
+    P.fig.style.setProperty('--c', 'var(--muted)');
+    P.cap.innerHTML = '<b>0</b><span>Oryginał (bez LUT-a)</span>';
+    P.canvas.width = w; P.canvas.height = h; N.fit(P.canvas, 0.62);
+    const ctx = P.canvas.getContext('2d'), id = ctx.createImageData(w, h), o = id.data;
+    for (let p = 0, i = 0, j = 0; p < np; p++, i += 3, j += 4) { o[j] = enc[i] * 255; o[j + 1] = enc[i + 1] * 255; o[j + 2] = enc[i + 2] * 255; o[j + 3] = 255; }
+    ctx.putImageData(id, 0, 0);
+    P.fig.querySelector('.stats').innerHTML = 'Punkt odniesienia: obraz przed Color Lookup.';
+    P.fig.querySelector('.ramp').hidden = true;
+  }
   let resA = null;
   slots.forEach((key, si) => {
-    const P = panels[si], L = lattices[si], f = LOOKS[key].f, a = [0, 0, 0], e = [0, 0, 0];
+    const P = panels[si + off], L = lattices[si], f = LOOKS[key].f, a = [0, 0, 0], e = [0, 0, 0];
     P.fig.style.setProperty('--c', `var(--cmp${si + 1})`);
     P.cap.innerHTML = `<b>${N.cmpLetter(si)}</b><span>${esc(LOOKS[key].name)}</span>`;
     P.canvas.width = w; P.canvas.height = h; N.fit(P.canvas, 0.62);
@@ -517,7 +573,7 @@ function renderImgNow() {
       `Jasność <b>${sg(dY / nS * 100)}%</b> · nasycenie <b>${sg(dS / nS * 100)}%</b> · odcień <b>${nH ? N.fmt(dH / nH, 0) + '°' : 'b.d.'}</b><br>` +
       `Błąd siatki: śr. ${N.fmt(er / (nE * 3 || 1), 2)}, maks ${N.fmt(erMax, 1)} poz.` +
       (mode === 'vsA' && si > 0 ? `<br>Różnica od A: śr. <b>${N.fmt(vsA / m3, 1)}</b> poz.` : '');
-    drawRamp(P.fig.querySelector('.ramp'), L);
+    P.fig.querySelector('.ramp').hidden = false; drawRamp(P.fig.querySelector('.ramp'), L);
     info[si] = { name: LOOKS[key].name, sh: sh / m3, shMax, dY: dY / nS * 100, dS: dS / nS * 100, dH: nH ? dH / nH : 0, dW: dW / nS * 100,
       hi: hiN / np, lo: loN / np, skH: skN ? skH / skN : 0, skSh: skN ? skSh / skN : 0 };
   });

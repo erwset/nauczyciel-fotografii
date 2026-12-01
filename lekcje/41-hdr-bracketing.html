@@ -23,6 +23,13 @@
   .seg .btn{padding:4px 10px;font-size:.86rem}
   #viewLbl{font-size:.85rem;margin:0}
   #ownNote{margin:0;color:var(--warn)}
+  .sub{margin:4px 0 0;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .cmp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .cmp3 figure{margin:0;display:grid;gap:3px;min-width:0;cursor:pointer;border-radius:8px;padding:3px;border:2px solid transparent}
+  .cmp3 figure.sel{border-color:var(--accent)}
+  .cmp3 figcaption{font-size:.8rem;color:var(--muted);line-height:1.3}
+  .cmp3 figcaption b{color:var(--ink)}
+  @media (max-width:560px){.cmp3{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -48,8 +55,11 @@
     <div class="split" style="margin-top:10px">
       <div class="view">
         <p class="note" id="viewLbl"></p>
-        <canvas id="cv" class="fit" data-fitvh="0.5" width="480" height="300" aria-label="Wynik HDR"></canvas>
+        <canvas id="cv" class="fit" data-fitvh="0.64" width="480" height="300" aria-label="Wynik HDR"></canvas>
         <p class="note" id="ownNote" hidden>Twoje zdjęcie ma jasności tylko do bieli (0–1). Co w nim przepalone, zostanie przepalone także w klatce −2 EV (zrobi się szarą plamą). Prawdziwy bracketing ma w ciemnej klatce prawdziwe dane nieba. Przykładowa scena ma słońce ok. 14 razy jaśniejsze od bieli, więc pokazuje to uczciwie.</p>
+        <h3 class="sub">Obok siebie: jedna klatka, HDR, przesadny HDR (kliknij, żeby powiększyć)</h3>
+        <div class="cmp3" id="cmp3"></div>
+        <h3 class="sub">Klatki serii</h3>
         <div class="strip" id="strip"></div>
       </div>
       <div class="panel">
@@ -68,7 +78,7 @@
         </div>
         <div class="row"><button class="btn" id="crazy">Przesadny HDR</button><button class="btn" id="showRes">Pokaż wynik</button></div>
         <div class="readout" id="ro"></div>
-        <p class="note" style="margin:0">Kliknij klatkę pod obrazem, żeby zobaczyć ją w dużym oknie. Szum jest symulowany: w ciemnej klatce cienie szumią najbardziej.</p>
+        <p class="note" style="margin:0">Kliknij miniaturę albo klatkę pod obrazem, żeby zobaczyć ją w dużym oknie. Szum jest symulowany: w ciemnej klatce cienie szumią najbardziej.</p>
       </div>
     </div>
   </section>
@@ -262,27 +272,40 @@ function clipStats(f) {
 }
 // ==/PURE==
 
-const cv = N.$('#cv'), spI = N.$('#sp'), stI = N.$('#st'), strip = N.$('#strip');
-let src = null, count = 3, crazy = false, view = -1, raf = 0, NZ = null;
-let F = null;   // {key, evs, frames, E, T: {false: prep, true: prep}}
+const cv = N.$('#cv'), spI = N.$('#sp'), stI = N.$('#st'), strip = N.$('#strip'), cmp3 = N.$('#cmp3');
+let src = null, count = 3, view = -1, raf = 0, NZ = null;   // view: -1 wynik HDR, -2 przesadny HDR, k ≥ 0 klatka k
+let F = null;   // {key, evs, frames, E, T: {false: prep, true: prep}, best, sm: miniatury}
+const isCrazy = () => view === -2;
 const evList = () => { const s = +spI.value; return count === 3 ? [-s, 0, s] : [-2 * s, -s, 0, s, 2 * s]; };
 const evTxt = (e) => (e > 0 ? '+' : e < 0 ? '−' : '±') + N.fmt(Math.abs(e), 1) + ' EV';
 
+/* co sc-ty piksel: radiancja (3 kanały float) albo bajty klatki */
+function subsample(a, w, h, sc, Ctor) {
+  const tw = Math.floor(w / sc), th = Math.floor(h / sc), o = new Ctor(tw * th * 3);
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { const i = ((y * sc) * w + x * sc) * 3, j = (y * tw + x) * 3; o[j] = a[i]; o[j + 1] = a[i + 1]; o[j + 2] = a[i + 2]; }
+  return { d: o, w: tw, h: th };
+}
 function build() {
   const evs = evList(), key = evs.join(',') + '|' + src.w;
   if (F && F.key === key && F.src === src) return;
   const n = src.w * src.h * 3;
   if (!NZ || NZ.length < n + 101) NZ = noiseField(n + 101);
   const frames = evs.map((e, k) => makeFrame(src, e, NZ, k * 7919 + 13));
-  F = { key, src, evs, frames, E: fuse(frames, evs, src.w, src.h), T: {}, cs: frames.map(clipStats) };
-  drawStrip();
+  const cs = frames.map(clipStats);
+  // najlepsza pojedyncza klatka: najmniej przyciętych pikseli, przy remisie bliżej ±0
+  let best = 0;
+  cs.forEach((c, k) => { const d = (c.hi + c.lo) - (cs[best].hi + cs[best].lo); if (d < -1e-4 || (Math.abs(d) <= 1e-4 && Math.abs(evs[k]) < Math.abs(evs[best]))) best = k; });
+  const E = fuse(frames, evs, src.w, src.h), sc = Math.max(1, Math.round(src.w / 420));
+  const sE = subsample(E, src.w, src.h, sc, Float32Array);
+  F = { key, src, evs, frames, E, T: {}, cs, best, sm: { w: sE.w, h: sE.h, E: sE.d, T: {}, best: subsample(frames[best], src.w, src.h, sc, Uint8Array).d } };
+  drawStrip(); buildCmp();
 }
 function drawStrip() {
   const n = F.frames.length, w = src.w, h = src.h, sc = Math.max(1, Math.round(w / 260)), tw = Math.floor(w / sc), th = Math.floor(h / sc);
   strip.style.setProperty('--n', n);
   strip.innerHTML = '';
   F.frames.forEach((f, k) => {
-    const fig = document.createElement('figure'); fig.dataset.k = k; if (k === view) fig.classList.add('sel');
+    const fig = document.createElement('figure'); fig.dataset.k = k;
     const c = document.createElement('canvas'); c.width = tw; c.height = th; c.setAttribute('aria-label', 'Klatka ' + evTxt(F.evs[k]));
     const ctx = c.getContext('2d'), id = ctx.createImageData(tw, th);
     for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { const i = ((y * sc) * w + x * sc) * 3, j = (y * tw + x) * 4; id.data[j] = f[i]; id.data[j + 1] = f[i + 1]; id.data[j + 2] = f[i + 2]; id.data[j + 3] = 255; }
@@ -290,11 +313,42 @@ function drawStrip() {
     const hc = document.createElement('canvas'); hc.className = 'h plain'; hc.setAttribute('aria-label', 'Histogram klatki');
     drawHist(hc, f);
     const cap = document.createElement('figcaption'), cs = F.cs[k];
-    cap.innerHTML = `<b>${evTxt(F.evs[k])}</b> · przepalone ${N.fmt(cs.hi * 100, cs.hi < 0.1 ? 1 : 0)}% · czerń ${N.fmt(cs.lo * 100, cs.lo < 0.1 ? 1 : 0)}%`;
+    cap.innerHTML = `<b>${evTxt(F.evs[k])}</b>${k === F.best ? ' (najlepsza)' : ''} · przepalone ${N.fmt(cs.hi * 100, cs.hi < 0.1 ? 1 : 0)}% · czerń ${N.fmt(cs.lo * 100, cs.lo < 0.1 ? 1 : 0)}%`;
     fig.append(c, hc, cap); strip.appendChild(fig);
-    fig.addEventListener('click', () => { view = view === k ? -1 : k; N.$$('#strip figure').forEach((x) => x.classList.toggle('sel', +x.dataset.k === view)); render(); });
+    fig.addEventListener('click', () => setView(view === k ? -1 : k));
   });
 }
+/* trzy miniatury obok siebie: najlepsza pojedyncza klatka, HDR, przesadny HDR (wspólne suwaki) */
+const CMP = [{ v: () => F.best }, { v: () => -1 }, { v: () => -2 }];
+function buildCmp() {
+  if (cmp3._built) return;
+  cmp3.innerHTML = '';
+  CMP.forEach((m) => {
+    const fig = document.createElement('figure'), c = document.createElement('canvas'), cap = document.createElement('figcaption');
+    c.setAttribute('aria-label', 'Miniatura do porównania');
+    fig.append(c, cap); cmp3.appendChild(fig); m.fig = fig; m.c = c; m.cap = cap;
+    fig.addEventListener('click', () => setView(m.v()));
+  });
+  cmp3._built = true;
+}
+function drawCmp(s) {
+  const S = F.sm, n = S.w * S.h, pc = (x) => N.fmt(x * 100, x < 0.1 ? 1 : 0) + '%';
+  CMP.forEach((m, k) => {
+    const c = m.c; if (c.width !== S.w || c.height !== S.h) { c.width = S.w; c.height = S.h; }
+    const ctx = c.getContext('2d'), out = ctx.createImageData(S.w, S.h), d = out.data;
+    if (k === 0) { const b = S.best; for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) { d[j] = b[i]; d[j + 1] = b[i + 1]; d[j + 2] = b[i + 2]; d[j + 3] = 255; } }
+    else { const cr = k === 2, T = S.T[cr] || (S.T[cr] = prepTone(S.E, S.w, S.h, cr)); toneMap(S.E, T, s, d); }
+    ctx.putImageData(out, 0, 0);
+    let hi = 0; for (let j = 0; j < n * 4; j += 4) if (d[j] >= 250 || d[j + 1] >= 250 || d[j + 2] >= 250) hi++;
+    m.cap.innerHTML = (k === 0 ? `<b>Jedna klatka ${evTxt(F.evs[F.best])}</b> (najmniej przycięć)` : k === 1 ? `<b>HDR</b>: fuzja ${F.frames.length} klatek, siła ${Math.round(s * 100)}%` : `<b>Przesadny HDR</b>: mały promień, mocny detal, siła ${Math.round(s * 100)}%`) + ` · przepalone ${pc(hi / n)}`;
+  });
+}
+function updSel() {
+  N.$$('#strip figure').forEach((x) => x.classList.toggle('sel', +x.dataset.k === view));
+  CMP.forEach((m) => m.fig && m.fig.classList.toggle('sel', m.v() === view));
+  N.$('#crazy').classList.toggle('on', isCrazy());
+}
+function setView(v) { view = v; render(); }
 function drawHist(c, f) {
   const W = 200, H = 44, ctx = N.chart(c, W, H), bins = new Float32Array(64);
   for (let i = 0; i < f.length; i += 3) bins[Math.min(63, Math.round(0.2126 * f[i] + 0.7152 * f[i + 1] + 0.0722 * f[i + 2]) >> 2)]++;
@@ -311,20 +365,22 @@ function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw)
 function draw() {
   if (!src) return;
   build();
-  const w = src.w, h = src.h;
+  if (view < -2 || view >= F.frames.length) view = -1;
+  const w = src.w, h = src.h, crazy = isCrazy();
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), s = +stI.value / 100;
-  if (view >= 0 && view < F.frames.length) {
+  if (view >= 0) {
     const f = F.frames[view];
     for (let p = 0, i = 0, j = 0; p < w * h; p++, i += 3, j += 4) { out.data[j] = f[i]; out.data[j + 1] = f[i + 1]; out.data[j + 2] = f[i + 2]; out.data[j + 3] = 255; }
-    N.$('#viewLbl').textContent = `Klatka ${evTxt(F.evs[view])} (kliknij ją jeszcze raz albo „Pokaż wynik”)`;
+    N.$('#viewLbl').textContent = `Klatka ${evTxt(F.evs[view])}${view === F.best ? ', najlepsza pojedyncza' : ''} (kliknij ją jeszcze raz albo „Pokaż wynik”)`;
   } else {
     const T = F.T[crazy] || (F.T[crazy] = prepTone(F.E, w, h, crazy));
     toneMap(F.E, T, s, out.data);
     N.$('#viewLbl').textContent = `Wynik: fuzja ${F.frames.length} klatek + mapowanie tonów ${Math.round(s * 100)}%${crazy ? ', przesadny HDR' : ''}`;
   }
   ctx.putImageData(out, 0, 0);
-  N.fit(cv, 0.5);
+  N.fit(cv, 0.64);
+  drawCmp(s); updSel();
   // odczyty
   const T = F.T[crazy] || (F.T[crazy] = prepTone(F.E, w, h, crazy));
   let rHi = 0; const n = w * h, d = out.data;
@@ -341,8 +397,8 @@ N.$$('#cnt .btn').forEach((b) => b.addEventListener('click', () => {
 }));
 N.bind(spI, (v) => '±' + N.fmt(v, 1) + ' EV', () => { view = -1; render(); });
 N.bind(stI, (v) => v + '%', render);
-N.$('#crazy').onclick = (e) => { crazy = !crazy; e.currentTarget.classList.toggle('on', crazy); if (crazy && +stI.value < 80) { stI.value = 100; stI.dispatchEvent(new Event('input')); } view = -1; render(); };
-N.$('#showRes').onclick = () => { view = -1; N.$$('#strip figure').forEach((x) => x.classList.remove('sel')); render(); };
+N.$('#crazy').onclick = () => { const on = !isCrazy(); if (on && +stI.value < 80) { stI.value = 100; stI.dispatchEvent(new Event('input')); } setView(on ? -2 : -1); };
+N.$('#showRes').onclick = () => setView(-1);
 
 /* ---------- Na Twoim zdjęciu ---------- */
 function yourLines(im, st, meta) {

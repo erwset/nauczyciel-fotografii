@@ -26,6 +26,18 @@
   table.who th{background:var(--soft);font-weight:600}
   table.who td.y{color:var(--ok);font-weight:700}
   table.who td.n{color:var(--muted)}
+  /* duży podgląd + porównania obok siebie (kurtyny; bez lampy / tylko lampa / razem) */
+  .duo{display:grid;gap:12px;align-items:start}
+  .duo > .big{min-width:0}
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){.duo{grid-template-columns:minmax(0,1fr) minmax(260px,36%)}}
+  .strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 8px;align-content:start}
+  .strip h3{grid-column:1/-1;margin:2px 0 0;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .strip .s2{grid-column:span 2} .strip .s3{grid-column:span 3}
+  .th{font:inherit;color:var(--ink);text-align:left;background:var(--soft);border:2px solid transparent;border-radius:9px;padding:3px;min-width:0;display:grid;gap:1px}
+  button.th{cursor:pointer} button.th:hover{border-color:var(--line)} .th.on{border-color:var(--accent)} .th:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .th .tl{font-size:.8rem;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .th .tv{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:520px){.strip .s2{grid-column:span 3}}
 </style>
 </head>
 <body>
@@ -58,7 +70,18 @@
     </div>
     <div class="split" style="margin-top:10px">
       <div class="view">
-        <canvas id="cv" class="fit" data-fitvh="0.68" width="480" height="300" aria-label="Symulacja zdjęcia nocnego z lampą"></canvas>
+        <div class="duo">
+          <div class="big"><canvas id="cv" class="fit" data-fitvh="0.66" width="480" height="300" aria-label="Symulacja zdjęcia nocnego z lampą"></canvas></div>
+          <div class="strip">
+            <h3>Kurtyna · kliknij, żeby powiększyć</h3>
+            <button type="button" class="th s3" data-c="first"><canvas id="mFirst" aria-label="Błysk na 1. kurtynę"></canvas><span class="tl">1. kurtyna (początek)</span><span class="tv">smuga przed postacią</span></button>
+            <button type="button" class="th s3" data-c="rear"><canvas id="mRear" aria-label="Błysk na 2. kurtynę"></canvas><span class="tl">2. kurtyna (Rear Sync)</span><span class="tv">smuga za postacią</span></button>
+            <h3 id="partsH">Dwa światła osobno i razem</h3>
+            <div class="th s2"><canvas id="mAmb" aria-label="Bez lampy"></canvas><span class="tl">Bez lampy</span><span class="tv" id="vAmb"></span></div>
+            <div class="th s2"><canvas id="mFl" aria-label="Tylko lampa"></canvas><span class="tl">Tylko lampa</span><span class="tv" id="vFl2"></span></div>
+            <div class="th s2"><canvas id="mBoth" aria-label="Lampa i długi czas razem"></canvas><span class="tl">Razem</span><span class="tv">= duży podgląd</span></div>
+          </div>
+        </div>
         <p class="note" style="margin:0">Postać idzie w prawo z prędkością ok. 0,3 m/s. Kadr zostaje ten sam przy każdej odległości, jakbyś dobierał ogniskową; zmienia się tylko droga światła z lampy. Tło stoi ok. 25 m dalej.</p>
       </div>
       <div class="panel">
@@ -280,8 +303,10 @@ function gains(s) {
 }
 /* Złożenie zdjęcia. S = scena, P = postać, s = ustawienia. px = RGBA. Zwraca {walk (px drogi postaci)}. */
 function exposeNight(S, P, s, px, cache) {
-  const { w, h } = S, G = gains(s), L = Math.round(Math.min(0.12 * w * s.t, 0.5 * w));   // ok. 0,3 m/s przy postaci 3 m od aparatu
+  const { w, h } = S, G0 = gains(s), L =Math.round(Math.min(0.12 * w * s.t, 0.5 * w));   // ok. 0,3 m/s przy postaci 3 m od aparatu
   const key = w + ':' + L;
+  // s.only: 'amb' = bez lampy (sam długi czas), 'flash' = tylko błysk (bez światła zastanego)
+  const G = s.only === 'flash' ? { g0: 0, amb: 0, fl: G0.fl } : s.only === 'amb' ? { g0: G0.g0, amb: G0.amb, fl: 0 } : G0;
   if (!cache.sm || cache.key !== key) {
     const amb = new Float32Array(w * h * 3);
     for (let p = 0; p < w * h; p++) for (let c = 0; c < 3; c++) amb[p * 3 + c] = P.rf[p * 3 + c] * P.m[p] * 0.08;   // postać w świetle latarni
@@ -306,7 +331,20 @@ function exposeNight(S, P, s, px, cache) {
     }
     px[j + 3] = 255;
   }
-  return { walk: L, G };
+  return { walk: L, G: G0 };
+}
+/* zmniejszenie obrazu: średnia z pikseli pod każdym nowym pikselem (do miniatur) */
+function shrinkIm(im, W) {
+  if (im.w <= W) return im;
+  const s = im.w / W, w = W, h = Math.max(1, Math.round(im.h / s)), out = N.makeImage(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const xa = Math.floor(x * s), xb = Math.max(xa + 1, Math.floor((x + 1) * s)), ya = Math.floor(y * im.h / h), yb = Math.max(ya + 1, Math.floor((y + 1) * im.h / h));
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let yy = ya; yy < yb && yy < im.h; yy++) for (let xx = xa; xx < xb && xx < im.w; xx++) { const i = (yy * im.w + xx) * 3; r += im.d[i]; g += im.d[i + 1]; b += im.d[i + 2]; n++; }
+    const o = (y * w + x) * 3; out.d[o] = r / n; out.d[o + 1] = g / n; out.d[o + 2] = b / n;
+  }
+  out.m.fill(1);
+  return out;
 }
 // ==/PURE==
 
@@ -319,6 +357,15 @@ const cv = N.$('#cv'), tI = N.$('#t'), isoI = N.$('#iso'), apI = N.$('#ap'), pwI
 const dist = (u) => 0.5 * Math.pow(2, u / 15);   // 0,5 … 8 m, co 15 kroków podwojenie
 const pwOf = (k) => Math.pow(2, k / 3);
 let S = nightScene(W, Hh), P = person(W, Hh), cache = {}, rear = true, raf = 0, last = null, bgIm = null;
+/* miniatury porównań: ta sama scena w 360 px, wspólna pamięć smugi postaci */
+const TW = 360;
+let St = nightScene(TW, Math.round(TW * 0.625)), Pt = person(St.w, St.h), tcache = {};
+const MINI = [['#mFirst', { rear: false }], ['#mRear', { rear: true }], ['#mAmb', { only: 'amb' }], ['#mFl', { only: 'flash' }], ['#mBoth', {}]]
+  .map(([sel, o]) => ({ cv: N.$(sel), o, data: null }));
+function smallScene(im) {   // tło ze zdjęcia ucznia w małej rozdzielczości
+  const sm = shrinkIm(im, TW);
+  St = { w: sm.w, h: sm.h, bg: sm.d, refl: null, z: null, cars: null }; Pt = person(sm.w, sm.h); tcache = {};
+}
 const settings = () => ({ t: TS[+tI.value], iso: ISO[+isoI.value], N: AP[+apI.value], pw: pwOf(+pwI.value), d: dist(+dI.value), rear });
 const sEV = (x) => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + N.fmt(Math.abs(x), 1) + ' EV';
 
@@ -329,11 +376,18 @@ function draw() {
   const ctx = cv.getContext('2d'), out = ctx.createImageData(S.w, S.h);
   const r = exposeNight(S, P, s, out.data, cache);
   ctx.putImageData(out, 0, 0);
-  N.fit(cv, 0.68);
+  N.fit(cv, 0.66);
+  for (const m of MINI) {
+    if (m.cv.width !== St.w || m.cv.height !== St.h || !m.data) { m.cv.width = St.w; m.cv.height = St.h; m.data = m.cv.getContext('2d').createImageData(St.w, St.h); }
+    exposeNight(St, Pt, { ...s, ...m.o }, m.data.data, tcache);
+    m.cv.getContext('2d').putImageData(m.data, 0, 0);
+  }
   const eB = Math.log2(r.G.amb), eF = Math.log2(r.G.fl);
   const bar = (el, e) => { const x = N.clamp(e / 8 + 0.5); el.style.left = Math.min(50, x * 100) + '%'; el.style.width = Math.abs(x * 100 - 50) + '%'; };
   bar(N.$('#fBg'), eB); bar(N.$('#fFl'), eF);
   N.$('#vBg').textContent = sEV(eB); N.$('#vFl').textContent = sEV(eF);
+  N.$('#vAmb').textContent = 'tło ' + sEV(eB); N.$('#vFl2').textContent = 'postać ' + sEV(eF);
+  N.$('#partsH').textContent = 'Dwa światła osobno i razem · ' + (rear ? '2.' : '1.') + ' kurtyna';
   if (last) {
     const dB = eB - last.b, dF = eF - last.f;
     if (Math.abs(dB) > 0.01 || Math.abs(dF) > 0.01) N.$('#delta').innerHTML = `Ostatnia zmiana: tło <b>${sEV(dB)}</b>, postać od lampy <b>${sEV(dF)}</b>.` +
@@ -350,21 +404,24 @@ N.bind(isoI, (i) => String(ISO[i]), render);
 N.bind(apI, (i) => 'f/' + AP[i], render);
 N.bind(pwI, (k) => (k === 0 ? 'pełna' : '1/' + N.fmt(1 / pwOf(k), 1)) + (k ? ' (' + sEV(k / 3) + ')' : ''), render);
 N.bind(dI, (u) => N.fmt(dist(u), 1) + ' m', render);
-N.$$('#curt .btn').forEach((b) => b.addEventListener('click', () => {
-  rear = b.dataset.c === 'rear';
-  N.$$('#curt .btn').forEach((x) => x.classList.toggle('on', x === b)); render();
-}));
+function setCurtain(c) {
+  rear = c === 'rear';
+  N.$$('#curt .btn, button.th[data-c]').forEach((x) => x.classList.toggle('on', x.dataset.c === c)); render();
+}
+N.$$('#curt .btn, button.th[data-c]').forEach((b) => b.addEventListener('click', () => setCurtain(b.dataset.c)));
+setCurtain('rear');
 
 /* tło: wygenerowana ulica albo zdjęcie ucznia (bez ruchomych świateł i bez geometrii podłoża) */
 function useImage(im) {
   const n = im.w * im.h;
   S = { w: im.w, h: im.h, bg: im.d, refl: null, z: null, cars: null };
-  P = person(im.w, im.h); cache = {}; bgIm = im;
+  P = person(im.w, im.h); cache = {}; bgIm = im; smallScene(im);
   N.yourPhoto(N.$('#yours'), [im], yourLines);
   render();
 }
 N.$('#bNight').onclick = () => {
   S = nightScene(W, Hh); P = person(W, Hh); cache = {}; bgIm = null;
+  St = nightScene(TW, Math.round(TW * 0.625)); Pt = person(St.w, St.h); tcache = {};
   N.$('#bNight').classList.add('on'); N.$('#bOwn').classList.remove('on'); N.$('#srcNote').textContent = 'zdjęcie zostaje na Twoim urządzeniu';
   showScene(); render();
 };

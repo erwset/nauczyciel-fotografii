@@ -11,6 +11,15 @@
   .verdict{font-weight:650}
   .verdict.bad{color:var(--bad)} .verdict.ok{color:var(--ok)} .verdict.warn{color:var(--warn)}
   table.ladder td.l{text-align:left}
+  /* małe wielokrotności: ta sama edycja, różne zapisy */
+  .cmp figure{cursor:pointer;padding:3px;border:2px solid transparent;border-radius:10px}
+  .cmp figure.sel{border-color:var(--accent)}
+  .cmp figcaption{display:block;line-height:1.35}
+  .cmp figcaption b{display:inline;width:auto;height:auto;border-radius:0;background:none;color:var(--ink);font-size:.82rem}
+  .cmp figure > canvas.plain{background:transparent;border-radius:4px}
+  .view > h3{margin:8px 0 0}
+  .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:4px 32px;align-items:start}
+  .cols2 h3:first-child{margin-top:0}
 </style>
 </head>
 <body>
@@ -34,9 +43,14 @@
     <h2>Pokręć: najpierw zapis, potem edycja</h2>
     <div class="split">
       <div class="view">
-        <canvas id="cv" class="fit" data-fitvh="0.5" width="900" height="360" aria-label="Gradient nieba po kwantyzacji i edycji"></canvas>
+        <canvas id="cv" class="fit" data-fitvh="0.42" width="900" height="360" aria-label="Gradient nieba po kwantyzacji i edycji"></canvas>
         <canvas id="hc" class="plain" aria-label="Histogram kanału zielonego po edycji"></canvas>
         <p class="note" style="margin:0">Histogram kanału G po edycji. Przy małej głębi i mocnej edycji robi się z niego grzebień: pionowe kreski z pustymi lukami. Luki to tony, których w pliku nie ma.</p>
+        <h3>Ta sama edycja, trzy zapisy</h3>
+        <div id="cmpBits"></div>
+        <h3>Ta sama głębia, z szumem i bez</h3>
+        <div id="cmpDith"></div>
+        <p class="note" style="margin:0">Małe podglądy dostają tę samą edycję co duży. Górny rząd zmienia tylko głębię zapisu (z włączonym albo wyłączonym ditheringiem i ziarnem, jak w panelu), dolny tylko szum przy głębi z suwaka. Kliknij podgląd, żeby pokazać go w dużym oknie.</p>
       </div>
       <div class="panel">
         <div class="readout" style="margin-top:0">
@@ -64,8 +78,9 @@
   </section>
 
 
-  <section class="box">
+  <section class="box wide">
     <h2>Formaty, które spotykasz</h2>
+    <div class="cols2"><div>
     <div class="scroll">
       <table class="ladder">
         <tr><th>Format</th><th>Bity / kanał</th><th>Poziomy</th><th>Uwagi</th></tr>
@@ -77,6 +92,7 @@
       </table>
     </div>
     <p class="note" style="margin-top:8px">Photoshop w trybie „16 bitów” liczy w praktyce na 32 769 poziomach (0–32 768). To nadal 128 razy więcej niż JPEG. Film z a6300 ma 8 bitów, więc S-Log2 rozkłada tylko 256 kodów na wiele stopni i przy mocnym gradingu niebo w filmie łatwo dostaje pasy.</p>
+    </div><div>
     <h3>Gdzie pilnować 16 bitów w workflow A</h3>
     <ul>
       <li>Camera Raw: opcje przepływu pracy (link pod podglądem), głębia 16 bitów/kanał, zanim otworzysz jako Smart Object.</li>
@@ -84,6 +100,7 @@
       <li>Powrót z Color.io: TIFF albo PNG 16-bit, nie JPG. W PS sprawdź tryb, czy plik naprawdę przyszedł jako 16 bitów.</li>
       <li>JPEG robisz dopiero na samym końcu, do pokazania.</li>
     </ul>
+    </div></div>
   </section>
 
   <section class="box">
@@ -204,46 +221,96 @@ function bandingStats(G, sw, sh, B = 8) {
 }
 // ==/core==
 
-const W = N.defaultW(), H = Math.round(W * 0.4), NP = W * H;   // PC ok. 900 × 360, tablet 720 × 288, telefon 480 × 192
+const W = N.defaultW(), H = Math.round(W * 0.4);   // PC ok. 900 × 360, tablet 720 × 288, telefon 480 × 192
 const cv = N.$('#cv'), hc = N.$('#hc');
 const bitsIn = N.$('#bits'), edIn = N.$('#ed');
 let bits = 8, k = editK(70), dith = false, grain = false, raf = 0;
 
-// gradient: pionowo + łagodna poświata, tak żeby pasy układały się w łuki
-const sky = new Float32Array(NP * 3);
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-  const dx = (x - 0.78 * W) / W, dy = (y - 1.05 * H) / H;
-  const glow = Math.exp(-(dx * dx + dy * dy) * 3.2);
-  const t = N.clamp(1 - 0.7 * (y / H) - 0.3 * glow);   // 1 u góry (ciemniej) .. 0 przy poświacie
-  for (let c = 0; c < 3; c++) sky[(y * W + x) * 3 + c] = SKY_HI[c] + (SKY_LO[c] - SKY_HI[c]) * t;
+// gradient: pionowo + łagodna poświata, tak żeby pasy układały się w łuki; szum liczony raz na rozmiar
+const skies = {};
+function makeSky(w, h) {
+  const key = w + 'x' + h; if (skies[key]) return skies[key];
+  const n = w * h, sky = new Float32Array(n * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (x - 0.78 * w) / w, dy = (y - 1.05 * h) / h;
+    const glow = Math.exp(-(dx * dx + dy * dy) * 3.2);
+    const t = N.clamp(1 - 0.7 * (y / h) - 0.3 * glow);   // 1 u góry (ciemniej) .. 0 przy poświacie
+    for (let c = 0; c < 3; c++) sky[(y * w + x) * 3 + c] = SKY_HI[c] + (SKY_LO[c] - SKY_HI[c]) * t;
+  }
+  // dithering trójkątny (−1..1 schodka) i ziarno gaussowskie (wspólne dla kanałów)
+  const dn = new Float32Array(n * 3), gn = new Float32Array(n);
+  for (let i = 0; i < n * 3; i++) dn[i] = Math.random() - Math.random();
+  for (let p = 0; p < n; p++) gn[p] = N.gauss();
+  return (skies[key] = { w, h, n, sky, dn, gn });
 }
-// szum liczony raz: dithering trójkątny (−1..1 schodka) i ziarno gaussowskie (wspólne dla kanałów)
-const dn = new Float32Array(NP * 3), gn = new Float32Array(NP);
-for (let i = 0; i < NP * 3; i++) dn[i] = Math.random() - Math.random();
-for (let p = 0; p < NP; p++) gn[p] = N.gauss();
 const GRAIN = 0.014;   // ok. 3,5 kodu ekranu
+
+// zapis z głębią b, edycja ×k, opcjonalnie dithering / ziarno; wynik na canvas + histogram kanału G
+function paintSky(canvas, S, b, kk, di, gr, hist) {
+  canvas.width = S.w; canvas.height = S.h;
+  const ctx = canvas.getContext('2d'), out = ctx.createImageData(S.w, S.h), o = out.data, sky = S.sky, dn = S.dn, gn = S.gn;
+  hist.fill(0);
+  for (let p = 0, i = 0, j = 0; p < S.n; p++, i += 3, j += 4) {
+    const g = gr ? gn[p] * GRAIN : 0;
+    for (let c = 0; c < 3; c++) {
+      const q = quant(sky[i + c], b, di ? dn[i + c] : 0);
+      o[j + c] = Math.round(N.clamp(edit(q, kk, SKY_MID[c]) + g) * 255);
+    }
+    o[j + 3] = 255; hist[o[j + 1]]++;
+  }
+  ctx.putImageData(out, 0, 0);
+  let uniq = 0; for (let v = 0; v < 256; v++) if (hist[v]) uniq++;
+  return uniq;
+}
+const stepTxt = (st) => (st >= 10 ? N.fmt(st, 0) + ' kodów' : (st >= 0.1 ? N.fmt(st, 1) : N.fmt(st, 3)) + ' kodu');
+
+// małe podglądy: [opis, ustawienia] -> wiersz
+const BITS_ROW = [8, 10, 16];
+const DITH_ROW = [
+  { name: 'bez szumu', di: false, gr: false },
+  { name: 'dithering przy zapisie', di: true, gr: false },
+  { name: 'ziarno po edycji', di: false, gr: true },
+];
+const cmpBits = N.$('#cmpBits'), cmpDith = N.$('#cmpDith');
+const addHist = (fig) => { const h = document.createElement('canvas'); h.className = 'plain'; fig.appendChild(h); };
+const hists = { bits: BITS_ROW.map(() => new Uint32Array(256)), dith: DITH_ROW.map(() => new Uint32Array(256)) };
+function thumbSize(container) {
+  const cols = (window.innerWidth || 1024) <= 560 ? 2 : 3;
+  const tw = Math.round(N.clamp((container.clientWidth || 600) / cols * Math.min(1.5, window.devicePixelRatio || 1), 200, 640) / 20) * 20;
+  return makeSky(tw, Math.round(tw * 0.4));
+}
+function renderSmall() {
+  const Sb = thumbSize(cmpBits);
+  const pb = N.compareGrid(cmpBits, 3, { extra: addHist }), pd = N.compareGrid(cmpDith, 3, { extra: addHist });
+  BITS_ROW.forEach((b, i) => {
+    const { fig, canvas, cap } = pb[i], uq = paintSky(canvas, Sb, b, k, dith, grain, hists.bits[i]);
+    fig.classList.toggle('sel', b === bits);
+    fig.onclick = () => { bitsIn.value = b; bitsIn.dispatchEvent(new Event('input')); };
+    canvas.setAttribute('aria-label', `Gradient zapisany w ${b} bitach po tej samej edycji`);
+    cap.innerHTML = `<b>${b} bit</b> · ${(2 ** b).toLocaleString('pl-PL')} poziomów<br>schodek ${stepTxt(stepCodes(b, k))} · ${uq} tonów G`;
+    N.fit(canvas, 0.3);
+    drawHistOn(fig.lastChild, hists.bits[i], 46, canvas);
+  });
+  DITH_ROW.forEach((v, i) => {
+    const { fig, canvas, cap } = pd[i], uq = paintSky(canvas, Sb, bits, k, v.di, v.gr, hists.dith[i]);
+    fig.classList.toggle('sel', v.di === dith && v.gr === grain);
+    fig.onclick = () => { dith = v.di; grain = v.gr; N.$('#dith').classList.toggle('on', dith); N.$('#grain').classList.toggle('on', grain); render(); };
+    canvas.setAttribute('aria-label', `Gradient ${bits} bit, ${v.name}`);
+    cap.innerHTML = `<b>${v.name}</b><br>${bits} bit · ${uq} tonów G`;
+    N.fit(canvas, 0.3);
+    drawHistOn(fig.lastChild, hists.dith[i], 46, canvas);
+  });
+}
 
 const hist = new Uint32Array(256);
 function render() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
-    cv.width = W; cv.height = H;
-    const ctx = cv.getContext('2d'), out = ctx.createImageData(W, H), o = out.data;
-    hist.fill(0);
-    for (let p = 0, i = 0, j = 0; p < NP; p++, i += 3, j += 4) {
-      const gr = grain ? gn[p] * GRAIN : 0;
-      for (let c = 0; c < 3; c++) {
-        const q = quant(sky[i + c], bits, dith ? dn[i + c] : 0);
-        o[j + c] = Math.round(N.clamp(edit(q, k, SKY_MID[c]) + gr) * 255);
-      }
-      o[j + 3] = 255; hist[o[j + 1]]++;
-    }
-    ctx.putImageData(out, 0, 0);
-    N.fit(cv, 0.5);
-    let uniq = 0; for (let v = 0; v < 256; v++) if (hist[v]) uniq++;
+    const uniq = paintSky(cv, makeSky(W, H), bits, k, dith, grain, hist);
+    N.fit(cv, 0.42);
     const st = stepCodes(bits, k);
     N.$('#lvTxt').textContent = (2 ** bits).toLocaleString('pl-PL');
-    N.$('#stepTxt').textContent = (st >= 10 ? N.fmt(st, 0) + ' kodów' : (st >= 0.1 ? N.fmt(st, 1) : N.fmt(st, 3)) + ' kodu');
+    N.$('#stepTxt').textContent = stepTxt(st);
     N.$('#uniqTxt').textContent = uniq;
     const vd = N.$('#verdict');
     if (st < 1.5) { vd.className = 'verdict ok'; vd.textContent = 'Gładko: schodki są za małe, żeby je zobaczyć.'; }
@@ -252,21 +319,30 @@ function render() {
     else { vd.className = 'verdict bad'; vd.textContent = 'Pasy: każdy schodek pliku jest teraz kilka kodów ekranu wysoki.'; }
     N.$$('[data-b]').forEach((b) => b.classList.toggle('on', +b.dataset.b === bits));
     drawHist();
+    renderSmall();
   });
 }
 
-function drawHist() {
-  const HW = Math.round(N.clamp((hc.parentElement && hc.parentElement.clientWidth) || 480, 280, 1000)), HH = HW > 600 ? 120 : 100, ctx = N.chart(hc, HW, HH);
-  let mx = 0; for (let v = 0; v < 256; v++) mx = Math.max(mx, hist[v]);
+// histogram (pierwiastek z liczności, żeby grzebień było widać); ref = obraz nad nim, żeby szerokości się zgadzały
+function drawHistOn(canvas, hh, HH, ref) {
+  const par = canvas.parentElement, rw = ref && parseFloat(ref.style.width);
+  const HW = Math.round(N.clamp(rw || (par && par.clientWidth) || 480, 140, 1400));
+  if (ref) { canvas.style.width = HW + 'px'; canvas.style.marginInline = 'auto'; }
+  const ctx = N.chart(canvas, HW, HH);
+  let mx = 1; for (let v = 0; v < 256; v++) mx = Math.max(mx, hh[v]);
   ctx.fillStyle = N.css('--soft'); ctx.fillRect(0, 0, HW, HH);
   ctx.fillStyle = N.css('--t4');
   const bw = HW / 256;
-  for (let v = 0; v < 256; v++) if (hist[v]) {
-    const h = Math.max(1, Math.sqrt(hist[v] / mx) * (HH - 6));
+  for (let v = 0; v < 256; v++) if (hh[v]) {
+    const h = Math.max(1, Math.sqrt(hh[v] / mx) * (HH - 6));
     ctx.fillRect(v * bw, HH - h, Math.max(1, bw - 0.3), h);
   }
+  return ctx;
+}
+function drawHist() {
+  const HW = Math.round(N.clamp((hc.parentElement && hc.parentElement.clientWidth) || 480, 140, 1400)), ctx = drawHistOn(hc, hist, HW > 600 ? 120 : 100);
   ctx.fillStyle = N.css('--muted'); ctx.font = '11px system-ui, sans-serif';
-  ctx.fillText('0', 3, 12); ctx.textAlign = 'right'; ctx.fillText('255', HW - 3, 12);
+  ctx.textAlign = 'left'; ctx.fillText('0', 3, 12); ctx.textAlign = 'right'; ctx.fillText('255', HW - 3, 12);
 }
 
 N.bind(bitsIn, (v) => v + ' bit', (v) => { bits = v; render(); });
@@ -377,7 +453,7 @@ fin.onchange = async () => {
   finfo.textContent = `${files.length} z 3 · pliki zostają na Twoim urządzeniu` + (all.length > 3 ? ` · pominięto ${all.length - 3}` : '');
 };
 
-const redrawAll = () => { drawHist(); fileHists.forEach((f) => f()); };
+const redrawAll = () => { render(); fileHists.forEach((f) => f()); };
 let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(redrawAll, 150); });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
 new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

@@ -18,6 +18,22 @@
   .kinds .btn{padding:4px 10px;font-size:.88rem}
   #warn{color:var(--warn);font-weight:600;margin:0;font-size:.88rem}
   .ctrl.off{opacity:.45}
+  /* duży podgląd wybranego ruchu + trzy ruchy naraz na zdjęciu A; na szerokim ekranie kolumna obok, węższym rząd pod spodem */
+  .duo{display:grid;gap:12px;align-items:start}
+  .duo > #grid{min-width:0}
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
+    .duo{grid-template-columns:minmax(0,1fr) minmax(220px,24%)}
+    .duo.multi{grid-template-columns:minmax(0,1fr) minmax(200px,19%)}
+    .kstrip{grid-template-columns:1fr}
+  }
+  .kstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
+  .kstrip h3{grid-column:1/-1;margin:2px 0 0;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .th{font:inherit;color:var(--ink);text-align:left;background:var(--soft);border:2px solid transparent;border-radius:9px;padding:3px;cursor:pointer;min-width:0;display:grid;gap:1px}
+  .th:hover{border-color:var(--line)} .th.on{border-color:var(--accent)} .th:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .th .tl{font-size:.82rem;font-weight:650} .th .tv{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:420px){.th .tv{white-space:normal}}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 28px}
+  #yours.wide > h2, #yours.wide > p.note{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -46,8 +62,11 @@
     <div id="pick"></div>
     <div class="split" style="margin-top:10px">
       <div class="view">
-        <div id="grid"></div>
-        <p class="note" style="margin:0">Kliknij w obraz, żeby ustawić środek zoomu i obrotu. Jasność jest wyrównana, jakby przysłona, ISO albo filtr ND zabierały nadmiar światła.</p>
+        <div class="duo" id="duo">
+          <div id="grid"></div>
+          <div class="kstrip" id="kstrip"><h3 id="kstripH">Trzy ruchy naraz · kliknij, żeby powiększyć</h3></div>
+        </div>
+        <p class="note" style="margin:0">Kliknij w duży obraz, żeby ustawić środek zoomu i obrotu. Miniatury mają te same suwaki: czas, prędkość, błysk, a ICM także kierunek i ogniskową. Jasność jest wyrównana, jakby przysłona, ISO albo filtr ND zabierały nadmiar światła.</p>
       </div>
       <div class="panel">
         <div class="row kinds" id="kinds">
@@ -256,18 +275,26 @@ const ZMAX = 50 / 16;   // kit 16–50 mm: najwyżej ok. 3,1 raza
 const grid = N.$('#grid'), tI = N.$('#t'), spI = N.$('#sp'), dirI = N.$('#dir'), flSel = N.$('#fl'), flashSel = N.$('#flash'), fpI = N.$('#fp');
 let list = [], work = [], kind = 'icm', center = [0.5, 0.5], raf = 0;
 
-function params(im) {
-  const t = TS[+tI.value], v = speedOf(kind, +spI.value / 100), w = im.w, h = im.h;
+function params(im, k = kind) {
+  const t = TS[+tI.value], v = speedOf(k, +spI.value / 100), w = im.w, h = im.h;
   const P = { cx: center[0] * w, cy: center[1] * h, ang: +dirI.value * Math.PI / 180, L: 0, M: 1, phi: 0 };
-  if (kind === 'icm') P.L = icmPx(w, +flSel.value, v, t);
-  else if (kind === 'zoom') P.M = Math.min(ZMAX, 1 + v / 100 * t);
+  if (k === 'icm') P.L = icmPx(w, +flSel.value, v, t);
+  else if (k === 'zoom') P.M = Math.min(ZMAX, 1 + v / 100 * t);
   else P.phi = Math.min(360, v * t) * Math.PI / 180;
   return P;
 }
 function setWork() {
   const W = list.length === 1 ? 1000 : list.length === 2 ? 640 : 460;   // przy 2–3 zdjęciach mniejsza rozdzielczość robocza
-  work = list.map((im) => ({ im: shrink(im, W), key: '', res: null }));
+  work = list.map((im) => ({ im: shrink(im, W), key: '', res: null, mk: {}, mres: {} }));
 }
+const KINDS = [['icm', 'ICM'], ['zoom', 'Zoom burst'], ['spin', 'Obrót']];
+const minis = KINDS.map(([k, label]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'th'; b.dataset.k = k;
+  b.innerHTML = `<canvas aria-label="${label} na zdjęciu A"></canvas><span class="tl">${label}</span><span class="tv"></span>`;
+  b.addEventListener('click', () => setKind(k));
+  N.$('#kstrip').appendChild(b);
+  return { k, b, cv: b.querySelector('canvas'), tv: b.querySelector('.tv') };
+});
 
 /* Podczas przesuwania suwaka liczę na połowie rozdzielczości (szybki podgląd), a po chwili bezruchu na pełnej. */
 let fast = false, fullT = 0;
@@ -284,25 +311,40 @@ function draw() {
     const lo = fast && it.im.w > 360, src = lo ? it.half || (it.half = shrink(it.im, Math.round(it.im.w / 2))) : it.im;
     const P = params(src), key = [lo, kind, P.L.toFixed(1), P.M.toFixed(4), P.phi.toFixed(4), P.ang.toFixed(3), P.cx | 0, P.cy | 0].join('|');
     if (key !== it.key) { it.res = motionBlur(src, kind, P); it.key = key; }   // pamięć podręczna: zmiana błysku nie liczy rozmycia od nowa
-    const R = it.res, sharp = flash === 'end' ? R.end : R.start, { w, h } = src, cv = panels[i].canvas;
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-    const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data, B = R.blur;
-    for (let p = 0, q = 0, j = 0; p < w * h; p++, q += 3, j += 4) {
-      o[j] = N.lin8((1 - f) * B[q] + f * sharp[q]); o[j + 1] = N.lin8((1 - f) * B[q + 1] + f * sharp[q + 1]); o[j + 2] = N.lin8((1 - f) * B[q + 2] + f * sharp[q + 2]); o[j + 3] = 255;
-    }
-    ctx.putImageData(out, 0, 0);
-    if (kind !== 'icm') {   // znacznik środka
-      const r = Math.max(5, w / 90);
-      ctx.lineWidth = Math.max(2, w / 400); ctx.strokeStyle = 'rgba(0,0,0,.7)';
-      ctx.beginPath(); ctx.arc(P.cx, P.cy, r, 0, 2 * Math.PI); ctx.stroke();
-      ctx.lineWidth = Math.max(1, w / 900); ctx.strokeStyle = N.css('--accent') || '#fff';
-      ctx.beginPath(); ctx.arc(P.cx, P.cy, r, 0, 2 * Math.PI); ctx.moveTo(P.cx - 2 * r, P.cy); ctx.lineTo(P.cx + 2 * r, P.cy); ctx.moveTo(P.cx, P.cy - 2 * r); ctx.lineTo(P.cx, P.cy + 2 * r); ctx.stroke();
-    }
+    paint(panels[i].canvas, src, it.res, f, flash, kind, P);
     panels[i].fig.style.setProperty('--c', N.cmpColor(i));
     panels[i].cap.innerHTML = work.length > 1 ? `<b>${N.cmpLetter(i)}</b><span>${it.im.isScene ? 'Przykładowa scena' : N.shortName(it.im.name || '', 30)}</span>` : '';
-    N.fit(cv, work.length === 1 ? 0.7 : 0.55);
+    N.fit(panels[i].canvas, work.length === 1 ? 0.7 : 0.55);
   });
+  /* trzy ruchy naraz na zdjęciu A (mała kopia, osobna pamięć podręczna dla każdego ruchu) */
+  const a = work[0], sm = a.small || (a.small = shrink(a.im, 320));
+  N.$('#duo').classList.toggle('multi', work.length > 1);
+  N.$('#kstripH').textContent = (work.length > 1 ? 'Trzy ruchy na zdjęciu A' : 'Trzy ruchy naraz') + ' · kliknij, żeby powiększyć';
+  for (const t of minis) {
+    const P = params(sm, t.k), key = [sm.w, t.k, P.L.toFixed(1), P.M.toFixed(4), P.phi.toFixed(4), P.ang.toFixed(3), P.cx | 0, P.cy | 0].join('|');
+    if (a.mk[t.k] !== key) { a.mres[t.k] = motionBlur(sm, t.k, P); a.mk[t.k] = key; }
+    paint(t.cv, sm, a.mres[t.k], f, flash, t.k, P);
+    const d = maxDisp(t.k, P, sm.w, sm.h), pc = N.fmt(d / sm.w * 100, d / sm.w < 0.1 ? 1 : 0) + '%';
+    t.tv.textContent = t.k === 'icm' ? `smuga ${pc} szerokości` : t.k === 'zoom' ? `${N.fmt(P.M, 2)}×, w rogu ${pc}` : `${Math.round(P.phi * 180 / Math.PI)}°, w rogu ${pc}`;
+  }
   readout(work[0].im);
+}
+/* rozmycie + ewentualna ostra kopia z błysku -> canvas; przy zoomie i obrocie znacznik środka */
+function paint(cv, src, R, f, flash, k, P) {
+  const sharp = flash === 'end' ? R.end : R.start, { w, h } = src;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data, B = R.blur;
+  for (let p = 0, q = 0, j = 0; p < w * h; p++, q += 3, j += 4) {
+    o[j] = N.lin8((1 - f) * B[q] + f * sharp[q]); o[j + 1] = N.lin8((1 - f) * B[q + 1] + f * sharp[q + 1]); o[j + 2] = N.lin8((1 - f) * B[q + 2] + f * sharp[q + 2]); o[j + 3] = 255;
+  }
+  ctx.putImageData(out, 0, 0);
+  if (k !== 'icm') {
+    const r = Math.max(4, w / 90);
+    ctx.lineWidth = Math.max(2, w / 400); ctx.strokeStyle = 'rgba(0,0,0,.7)';
+    ctx.beginPath(); ctx.arc(P.cx, P.cy, r, 0, 2 * Math.PI); ctx.stroke();
+    ctx.lineWidth = Math.max(1, w / 900); ctx.strokeStyle = N.css('--accent') || '#fff';
+    ctx.beginPath(); ctx.arc(P.cx, P.cy, r, 0, 2 * Math.PI); ctx.moveTo(P.cx - 2 * r, P.cy); ctx.lineTo(P.cx + 2 * r, P.cy); ctx.moveTo(P.cx, P.cy - 2 * r); ctx.lineTo(P.cx, P.cy + 2 * r); ctx.stroke();
+  }
 }
 
 function readout(im) {
@@ -322,6 +364,7 @@ function readout(im) {
 function setKind(k) {
   kind = k;
   N.$$('#kinds .btn').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+  minis.forEach((t) => t.b.classList.toggle('on', t.k === k));
   N.$('#dirRow').classList.toggle('off', k !== 'icm'); dirI.disabled = k !== 'icm';
   N.$('#flRow').classList.toggle('off', k !== 'icm'); flSel.disabled = k !== 'icm';
   spI.dispatchEvent(new Event('input'));
@@ -378,7 +421,11 @@ function yourLines(im, st, meta) {
 }
 function YSst(x) { const r = Math.round(x * 10) / 10; return r % 1 ? N.fmt(r, 1) + ' stopnia' : r + (r === 1 ? ' stopień' : r >= 2 && r <= 4 ? ' stopnie' : ' stopni'); }
 
-N.multiPicker(N.$('#pick'), (l) => { list = l; setWork(); render(); N.yourPhoto(N.$('#yours'), list, yourLines); }, { max: 3 });
+N.multiPicker(N.$('#pick'), (l) => {
+  list = l; setWork(); render();
+  N.yourPhoto(N.$('#yours'), list, yourLines);
+  N.$('#yours').classList.toggle('wide', list.filter((im) => !im.isScene).length > 1);   // 2–3 zdjęcia: opisy obok siebie
+}, { max: 3 });
 setKind('icm');
 </script>
 </body>

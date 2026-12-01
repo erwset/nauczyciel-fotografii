@@ -18,6 +18,15 @@
   .sunGrid figure{margin:0;min-width:0;display:grid;gap:4px}
   .sunGrid figcaption{font-size:.85rem;color:var(--muted)}
   @media (max-width:899px),(orientation:portrait) and (max-width:1199px){.sunGrid{grid-template-columns:1fr}}
+  .seg{gap:6px}
+  .seg .btn{padding:3px 10px;font-size:.86rem}
+  .minis{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:8px}
+  .minis figure{margin:0;min-width:0;display:grid;gap:3px;cursor:pointer;border-radius:8px;padding:3px;border:2px solid transparent}
+  .minis figure.sel{border-color:var(--accent)}
+  .minis canvas{border-radius:6px}
+  .minis figcaption{font-size:.78rem;color:var(--muted);line-height:1.3;text-align:center}
+  .minis figcaption b{color:var(--ink)}
+  @media (max-width:899px),(orientation:portrait) and (max-width:1199px){.minis{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .mine{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;font-size:.9rem}
   .how3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
   .how3 > div{background:var(--soft);border-radius:10px;padding:10px 14px;min-width:0}
@@ -66,6 +75,9 @@
           <figure><canvas id="cvAp" class="plain" aria-label="Kształt otworu przysłony i kierunki promieni"></canvas><figcaption id="apCap"></figcaption></figure>
         </div>
         <p class="note" style="margin:0">Po prawej otwór przysłony widziany od przodu: ciemne to listki, jasne to otwór. Kolorowe linie pokazują kierunki prostopadłe do krawędzi, czyli kierunki ramion. Długość ramion w symulacji to model poglądowy: rośnie z liczbą f, maleje z liczbą listków i z ich zaokrągleniem.</p>
+        <div class="row seg" id="cmpMode" style="margin-top:4px"><span class="note">Obok siebie:</span><button class="btn on" type="button" data-m="n">liczba listków</button><button class="btn" type="button" data-m="f">przysłona</button><button class="btn" type="button" data-m="r">zaokrąglenie</button></div>
+        <div class="minis" id="minis"></div>
+        <p class="note" id="minisNote" style="margin:0"></p>
       </div>
       <div class="panel">
         <div class="ctrls">
@@ -255,7 +267,11 @@ function sizeChart(cv, aspect, maxVH, minW = 200) {
 /* ---------- scena ze słońcem ---------- */
 function drawSun() {
   const cv = N.$('#cvSun'), { w, h } = sizeChart(cv, 0.66, 0.64, 280);
-  const ctx = N.chart(cv, w, h), st = S(), night = st.bright < 0.6;
+  paintSun(N.chart(cv, w, h), w, h, S());
+}
+/* scena w jednostkach w × h; o.label = false bez napisu, o.thick = mnożnik grubości ramion (miniatury) */
+function paintSun(ctx, w, h, st, o = {}) {
+  const night = st.bright < 0.6;
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   if (night) { sky.addColorStop(0, '#05070d'); sky.addColorStop(1, '#1a1d2b'); }
   else { sky.addColorStop(0, '#24426b'); sky.addColorStop(0.5, '#a5616a'); sky.addColorStop(0.72, '#f0a35e'); sky.addColorStop(1, '#f6c27d'); }
@@ -276,7 +292,7 @@ function drawSun() {
   // światło: rdzeń + ramiona, dodawane („lighter”)
   const diag = Math.hypot(w, h), Lrel = spikeLen(st.n, st.Nf, st.Nmax, st.round, st.bright), L = Lrel * diag * 0.36;
   const fan = st.round * Math.PI / st.n * 0.9;
-  const thick = 0.9 + 0.11 * st.Nf;            // ramiona grubsze przy domkniętej przysłonie
+  const thick = (0.9 + 0.11 * st.Nf) * (o.thick || 1);            // ramiona grubsze przy domkniętej przysłonie
   ctx.globalCompositeOperation = 'lighter';
   const core = ctx.createRadialGradient(sx, sy, 0, sx, sy, diag * (0.05 + 0.05 * st.bright));
   core.addColorStop(0, 'rgba(255,255,245,1)'); core.addColorStop(0.08, 'rgba(255,245,220,0.95)'); core.addColorStop(0.3, 'rgba(255,215,160,0.32)'); core.addColorStop(1, 'rgba(255,190,130,0)');
@@ -298,6 +314,7 @@ function drawSun() {
     ctx.restore();
   }
   ctx.globalCompositeOperation = 'source-over';
+  if (o.label === false) return;
   ctx.font = '600 13px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   ctx.fillText(`${st.n} listków · f/${st.Nf} · ${spikeCount(st.n)} ramion`, 10, 8);
 }
@@ -365,8 +382,69 @@ function readouts() {
     : `${st.n} krawędzi × 2 promienie = ${2 * st.n}. Nieparzyście, więc nic się nie nakłada.` + (st.Nf >= 15 ? ' Przy tej przysłonie na a6300 widać już zmiękczenie od dyfrakcji.' : '');
 }
 
+/* ---------- obok siebie: małe wielokrotności (wspólne pozostałe ustawienia) ---------- */
+const armsOf = (st) => straightPart(st.n, st.Nf, st.Nmax) * Math.pow(1 - st.round, 1.5) > 0.02 ? spikeCount(st.n) + ' ramion' : 'bez ramion';
+const MODES = {
+  n: { vals: [5, 6, 7, 8, 9, 10], with: (st, v) => ({ ...st, n: v }), cur: (st, v) => st.n === v, lab: (v) => pl(v),
+    pick: (v) => { blEl.value = v; blEl.dispatchEvent(new Event('input')); },
+    note: (st) => `Sześć obiektywów przy f/${st.Nf}. Parzysta liczba listków daje tyle ramion, ile listków; nieparzysta dwa razy więcej, ale każde ramię jest słabsze.` },
+  f: { vals: [2.8, 5.6, 8, 11, 16, 22], with: (st, v) => ({ ...st, Nf: Math.max(st.Nmax, v) }), cur: (st, v) => st.Nf === v, lab: (v) => 'f/' + v,
+    pick: (v) => { apEl.value = APS.indexOf(v); apEl.dispatchEvent(new Event('input')); },
+    note: (st) => `Ten sam obiektyw (${pl(st.n)}) przy różnych przysłonach. Im bardziej domknięta, tym dłuższe i grubsze ramiona, ale od f/11 dyfrakcja zmiękcza całe zdjęcie.` },
+  r: { vals: [0, 20, 40, 60, 80, 100], with: (st, v) => ({ ...st, round: v / 100 }), cur: (st, v) => Math.round(st.round * 100) === v, lab: (v) => (v ? v + '% zaokr.' : 'proste'),
+    pick: (v) => { rdEl.value = v; rdEl.dispatchEvent(new Event('input')); },
+    note: (st) => `${pl(st.n)}, f/${st.Nf}, coraz bardziej zaokrąglone listki: ramiona słabną i rozmywają się w wachlarz, za to bokeh robi się okrągły.` },
+};
+let cmpMode = 'n';
+const minis = N.$('#minis');
+function buildMinis() {
+  const M = MODES[cmpMode];
+  minis.style.setProperty('--n', M.vals.length); minis.innerHTML = '';
+  M.vals.forEach((v) => {
+    const fig = document.createElement('figure'), c = document.createElement('canvas'), cap = document.createElement('figcaption');
+    c.setAttribute('aria-label', 'Gwiazdka dla: ' + M.lab(v));
+    fig.append(c, cap); minis.appendChild(fig);
+    fig.addEventListener('click', () => M.pick(v));
+  });
+  minis._mode = cmpMode;
+}
+/* mały otwór przysłony w rogu miniatury (jak duży rysunek, bez linii promieni) */
+function apInset(ctx, cx, cy, R0, st) {
+  const r = st.Nmax / st.Nf, n = st.n, Rc = r / Math.cos(Math.PI / n), R = R0 * (Rc < 0.62 ? 0.62 / Rc : 1);
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 2 * Math.PI); ctx.clip();
+  ctx.fillStyle = '#2b2a28'; ctx.fillRect(cx - R0, cy - R0, 2 * R0, 2 * R0);
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.clip();
+  ctx.fillStyle = '#f2efe6'; ctx.beginPath();
+  for (let k = 0; k < n; k++) {
+    const a0 = ROT + 2 * Math.PI * k / n - Math.PI / n, a1 = a0 + 2 * Math.PI / n, am = ROT + 2 * Math.PI * k / n, bulge = r + 2 * st.round * (Rc - r);
+    if (k === 0) ctx.moveTo(cx + R * Rc * Math.cos(a0), cy + R * Rc * Math.sin(a0));
+    ctx.quadraticCurveTo(cx + R * bulge * Math.cos(am), cy + R * bulge * Math.sin(am), cx + R * Rc * Math.cos(a1), cy + R * Rc * Math.sin(a1));
+  }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 2 * Math.PI); ctx.stroke();
+}
+function drawMinis() {
+  if (minis._mode !== cmpMode) buildMinis();
+  const M = MODES[cmpMode], st0 = S(), Lmax = spikeLen(6, 22, 1.4, 0, 1), Z = 1.7;
+  [...minis.children].forEach((fig, i) => {
+    const v = M.vals[i], st = M.with(st0, v), c = fig.firstChild;
+    const w = Math.max(80, Math.round(fig.clientWidth - 10) || 140), h = Math.round(w * 0.8), VH = Math.round(w * 0.66);
+    const ctx = N.chart(c, w, h);
+    ctx.save(); ctx.translate(w / 2, h / 2); ctx.scale(Z, Z); ctx.translate(-0.6 * w, -0.52 * VH);
+    paintSun(ctx, w, VH, st, { label: false, thick: 0.5 });
+    ctx.restore();
+    apInset(ctx, w * 0.13, h - w * 0.13, w * 0.1, st);
+    fig.classList.toggle('sel', M.cur(st0, v));
+    fig.lastChild.innerHTML = `<b>${M.lab(v)}</b><br>${armsOf(st)} · długość ${Math.round(100 * spikeLen(st.n, st.Nf, st.Nmax, st.round, st.bright) / Lmax)}%`;
+  });
+  N.$('#minisNote').textContent = M.note(st0) + ' Kliknij miniaturę, żeby ustawić ją w dużym widoku.';
+}
+N.$$('#cmpMode .btn').forEach((b) => b.addEventListener('click', () => {
+  cmpMode = b.dataset.m; N.$$('#cmpMode .btn').forEach((x) => x.classList.toggle('on', x === b)); render();
+}));
+
 let raf = 0;
-function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawSun(); drawAperture(); }); }
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawSun(); drawAperture(); drawMinis(); }); }
 const pl = (n) => n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? ' listki' : ' listków');
 N.bind(blEl, (v) => pl(v), render);
 N.bind(rdEl, (v) => (v ? v + '%' : 'proste'), render);

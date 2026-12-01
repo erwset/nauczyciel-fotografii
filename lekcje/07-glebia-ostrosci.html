@@ -14,6 +14,16 @@
   .widget h3{margin-top:4px}
   .split > .panel .readout{display:grid;gap:3px;margin-top:0}
   .split > .panel .presets{margin-top:0}
+  /* kilka konfiguracji obok siebie: paski stref jeden pod drugim */
+  .cmpModes{margin-top:2px}
+  .cmpModes .btn{padding:3px 10px}
+  #cvCmp{cursor:pointer}
+  /* ściąga i crop: szerokie sekcje ułożone w kolumny */
+  .colsW{display:grid;gap:4px 28px;align-items:start}
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
+    .colsW{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+    .colsW.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  }
 </style>
 <style>
   /* Twoje zdjęcie */
@@ -28,6 +38,11 @@
   .ysIn .pre .btn{padding:1px 8px;font-size:.8rem}
   .ysIn .btn[data-k="apply"]{font-size:.82rem;text-align:left}
   .ysIn .note{margin:0}
+  /* kilka zdjęć: karty w rzędzie, opisy pod nimi w kolumnach */
+  #ys.multi .split{grid-template-columns:minmax(0,1fr)}
+  #ys.multi .split > .panel{position:static;max-height:none;overflow:visible}
+  #ys.multi #ysBox{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 22px}
+  #ys.multi #ysBox > :not(.yp){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -53,6 +68,14 @@
       <div class="view">
         <canvas id="cv" class="plain" aria-label="Schemat strefy ostrości na osi odległości"></canvas>
         <p class="note" style="margin:0">Oś odległości jest logarytmiczna: od 0,3 do 0,6 m jest tak samo daleko jak od 5 do 10 m. Ludziki stoją w stałych odległościach; im bardziej rozmyty krążek, tym bardziej rozmyty ludzik. Zielona strefa to wszystko, co mieści się w krążku 0,02 mm.</p>
+        <div class="row cmpModes" role="group" aria-label="Porównanie stref ostrości">
+          <span class="note">Obok siebie, przy tym samym ostrzeniu:</span>
+          <button class="btn on" type="button" data-cmp="lens">28 / 50 / 135 mm</button>
+          <button class="btn" type="button" data-cmp="ap">f/2.8 / f/8 / f/16</button>
+          <button class="btn" type="button" data-cmp="zone">teraz kontra zone focus</button>
+        </div>
+        <canvas id="cvCmp" class="plain" aria-label="Strefy ostrości kilku ustawień jedna pod drugą"></canvas>
+        <p class="note" style="margin:0">Pierwszy pasek to bieżące ustawienie. Kliknij inny pasek, żeby przenieść jego ustawienia na suwaki.</p>
       </div>
       <div class="panel">
         <div class="ctrls">
@@ -103,17 +126,23 @@
     </div>
   </section>
 
-  <section class="box">
+  <section class="box wide">
     <h2>Ściąga: Minolta 28 mm na a6300</h2>
+    <div class="colsW">
+    <div>
     <p>Strefa ostrości dla krążka 0,02 mm. Wiersz to przysłona, kolumna to odległość na pierścieniu. Zaznaczone pole to Twoje ustawienie z notatek.</p>
     <div class="scroll"><table class="ladder" id="cheat"></table></div>
+    </div>
     <p class="note" style="margin-top:8px">Uczciwy wynik: 28 mm, f/8, 2,5 m daje ostrość mniej więcej <b>od 1,7 do 5 m</b>, a nie do nieskończoności. Na ulicy to zwykle wystarcza, bo ludzie są 2–4 m od Ciebie. Jeśli chcesz mieć ostre także tło, przestaw pierścień na ok. 5 m (hiperfokalna przy f/8): strefa zacznie się od ok. 2,5 m i sięgnie ∞. Na skali głębi Minolty czytaj kreski <b>o jeden stopień bardziej otwarte</b>: przy f/8 patrz na znaczki f/5.6.</p>
+    </div>
   </section>
 
-  <section class="box">
+  <section class="box wide">
     <h2>Crop 1,5× i dyfrakcja</h2>
+    <div class="colsW even">
     <p><b>Crop sam nie zmienia optyki.</b> Minolta 50 mm przy f/2 ostrzona na 2 m rzuca na matrycę a6300 dokładnie takie same krążki jak na pełnej klatce. Różnica bierze się z kadru: żeby na a6300 zmieścić to samo, co pełna klatka z 50 mm, musisz odejść 1,5 raza dalej albo założyć 35 mm, a w obu przypadkach strefa ostrości się wydłuża. Do tego mniejszą matrycę bardziej powiększasz do tego samego zdjęcia, więc dopuszczalny krążek jest mniejszy (0,02 zamiast 0,03 mm). Stąd odczyt „jak na pełnej klatce”: 28 mm f/8 na a6300 daje ten sam kadr i tę samą głębię co 42 mm f/12 na pełnej klatce.</p>
     <p><b>Dyfrakcja</b> to druga strona domykania. Światło przechodzące przez mały otwór samo rozlewa się w plamkę, nawet w idealnej ostrości. Przy f/8 ta plamka ma ok. 11 µm (niecałe 3 piksele a6300), przy f/16 ok. 21 µm, czyli tyle, co cały dopuszczalny krążek, a przy f/22 ok. 30 µm. Od f/11 widzisz to przy 100% w Camera Raw, od f/16 mięknie całe zdjęcie. Głębia rośnie, ale ostrość „w punkcie” spada. W <a href="36-duchy-dlugi-czas.html">lekcji 36</a> f/16–f/22 służy do wydłużania czasu i tam ten koszt świadomie przyjmujesz. Do samej głębi rozsądną granicą na a6300 jest f/11.</p>
+    </div>
   </section>
 
   <section class="widget" id="ys">
@@ -316,8 +345,10 @@ function drawMain() {
 /* ---------- rysowanie: stożek i krążek ---------- */
 const H2 = 180;
 function drawCone() {
-  const cv2 = N.$('#cv2'), cw = Math.max(300, (cv2.parentElement && cv2.parentElement.clientWidth) || 480), sc = cw / 480;
-  const ctx = N.chart(cv2, cw, H2 * sc); ctx.scale(sc, sc);           // schemat 480 × 180 skalowany do kolumny
+  const cv2 = N.$('#cv2'), cw = Math.max(300, (cv2.parentElement && cv2.parentElement.clientWidth) || 480);
+  const sc = Math.min(cw / 480, 2.2);                                  // na szerokim ekranie nie rośnie w nieskończoność (napisy)
+  cv2.style.maxWidth = Math.round(480 * sc) + 'px'; cv2.style.marginInline = 'auto';
+  const ctx = N.chart(cv2, 480 * sc, H2 * sc); ctx.scale(sc, sc);      // schemat 480 × 180 skalowany do kolumny
   const ink = N.css('--ink'), muted = N.css('--muted'), line = N.css('--line');
   const ok = N.css('--ok'), bad = N.css('--bad'), acc = N.css('--accent'), warn = N.css('--warn');
   const b = blurDisk(f, Nn, s, px), ratio = b / C, sharp = ratio <= 1;
@@ -378,6 +409,59 @@ function drawCone() {
   ctx.fillText('kratka = piksel, kreski = 0,02 mm', CX, H2 - 8);
 }
 
+/* ---------- kilka konfiguracji obok siebie: paski stref ostrości jeden pod drugim ---------- */
+let cmpMode = 'lens', CMP = [];
+function cmpRows() {
+  const a = +ap.value, cur = { f, N: Nn, s, apI: a, lab: 'Teraz' };
+  if (cmpMode === 'lens') return [cur].concat([28, 50, 135].map(F => ({ f: F, N: Nn, s, apI: a, lab: 'Minolta ' + F + ' mm' })));
+  if (cmpMode === 'ap') return [cur].concat([6, 15, 21].map(i => ({ f, N: apN(i), s, apI: i, lab: 'f/' + AP[i] })));
+  const Nz = apN(15);
+  return [cur, { f: 28, N: Nz, s: 2500, apI: 15, lab: 'Zone focus' }, { f: 28, N: Nz, s: dof(28, Nz, 1000).H, apI: 15, lab: 'Hiperfokalna' }];
+}
+const RH = 40, TOP = 6, AXH = 26;
+function drawCmp() {
+  const el = N.$('#cvCmp'); if (!el) return;
+  const cw = Math.max(300, (el.parentElement && el.parentElement.clientWidth) || 480);
+  CMP = cmpRows();
+  const h = TOP + CMP.length * RH + AXH, ctx = N.chart(el, cw, h);
+  const ink = N.css('--ink'), muted = N.css('--muted'), line = N.css('--line'), ok = N.css('--ok'), acc = N.css('--accent'), soft = N.css('--soft');
+  const LW = Math.min(200, Math.max(150, cw * 0.2)), x0 = LW + 12, xi = cw - 14, x1 = xi - 30;
+  const Xc = mm => !isFinite(mm) ? xi : mm <= 100000 ? x0 + (Math.log10(Math.max(mm, 300)) - L0) / (L1 - L0) * (x1 - x0) : x1 + (xi - 8 - x1) * (1 - 100000 / mm);
+  CMP.forEach((r, k) => {
+    const y = TOP + k * RH, yc = y + RH / 2, d = dof(r.f, r.N, r.s);
+    if (k === 0) { ctx.fillStyle = soft; ctx.fillRect(0, y + 1, cw, RH - 2); }
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = k === 0 ? acc : ink; ctx.font = '600 12px system-ui, sans-serif';
+    ctx.fillText((k === 0 ? 'Teraz: ' : cmpMode === 'zone' ? r.lab + ': ' : '') + Math.round(r.f) + ' mm f/' + AP[r.apI], 6, yc - 3);
+    ctx.fillStyle = muted; ctx.font = '11px system-ui, sans-serif';
+    ctx.fillText('ostro ' + N.fmt(d.near / 1000, 1) + '–' + (isFinite(d.far) ? fmtM(d.far) : '∞') + ', ostrość ' + fmtM(r.s), 6, yc + 12);
+    ctx.strokeStyle = line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(xi, yc); ctx.stroke();
+    const xn = Xc(d.near), xf = isFinite(d.far) ? Xc(d.far) : xi + 6;
+    ctx.fillStyle = ok; ctx.globalAlpha = 0.4; ctx.fillRect(xn, yc - 8, Math.max(2, xf - xn), 16); ctx.globalAlpha = 1;
+    ctx.strokeStyle = ok; ctx.lineWidth = 1.5; ctx.strokeRect(xn, yc - 8, Math.max(2, xf - xn), 16);
+    const xs = Xc(r.s); ctx.strokeStyle = acc; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(xs, yc - 12); ctx.lineTo(xs, yc + 12); ctx.stroke();
+  });
+  // wspólna oś na dole
+  const ay = TOP + CMP.length * RH + 4;
+  ctx.strokeStyle = muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, ay); ctx.lineTo(xi, ay); ctx.stroke();
+  ctx.fillStyle = muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+  for (const [mm, lab] of [[300, '0,3'], [500, '0,5'], [1000, '1'], [2000, '2'], [3000, '3'], [5000, '5'], [10000, '10'], [20000, '20'], [50000, '50'], [100000, '100 m']]) {
+    const x = Xc(mm); ctx.beginPath(); ctx.moveTo(x, ay); ctx.lineTo(x, ay + 4); ctx.stroke(); ctx.fillText(lab, x, ay + 16);
+  }
+  ctx.font = '14px system-ui, sans-serif'; ctx.fillText('∞', xi, ay + 17);
+}
+N.$$('.cmpModes .btn').forEach(b => b.onclick = () => {
+  cmpMode = b.dataset.cmp; N.$$('.cmpModes .btn').forEach(x => x.classList.toggle('on', x === b)); drawCmp();
+});
+N.$('#cvCmp').addEventListener('click', (ev) => {
+  const r = CMP[Math.floor((ev.offsetY - TOP) / RH)]; if (!r || r === CMP[0]) return;
+  fl.value = Math.round(N.clamp(r.f, 16, 200)); ap.value = r.apI;
+  fl.dispatchEvent(new Event('input')); ap.dispatchEvent(new Event('input'));
+  setFocus(r.s);
+});
+
 /* ---------- ściąga 28 mm ---------- */
 function buildCheat() {
   const cols = [1500, 2000, 2500, 3500, 'H'], rows = [[12, 'f/5.6'], [15, 'f/8'], [18, 'f/11'], [21, 'f/16']];
@@ -420,7 +504,7 @@ function render() {
     const pS = N.$('#pS');
     pS.className = ratio <= 1 ? 'okc' : 'warn';
     pS.textContent = ratio <= 1 ? 'w strefie ostrości' : 'poza strefą: krążek ' + N.fmt(ratio, 1) + '× większy niż tolerancja';
-    drawMain(); drawCone();
+    drawMain(); drawCone(); drawCmp();
   });
 }
 
@@ -477,6 +561,7 @@ YS.lines = function (im, st) {
 YS.explainAll = () => N.yourPhoto(N.$('#ysBox'), YS.list, YS.lines);
 YS.cards = function () {
   const box = N.$('#ysCards'); box.innerHTML = '';
+  N.$('#ys').classList.toggle('multi', YS.list.length > 1);   // kilka zdjęć: karty w rzędzie, opisy w kolumnach pod nimi
   box.classList.add('cmp'); box.style.setProperty('--cols', YS.list.length);
   YS.list.forEach((im, i) => {
     const e = YS.eff(im), u = e.u;

@@ -22,6 +22,18 @@
   .bar.lin i{background:var(--t5)} .bar.gam i{background:var(--t3)}
   .bar i.zero{background:var(--bad);opacity:.35;width:100%!important;height:2px}
   #tc{touch-action:pan-y;cursor:crosshair}
+  /* cztery krzywe obok siebie: liniowo, 2,2, sRGB, suwak */
+  .gv{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:8px 10px}
+  .gv figure{margin:0;min-width:0;display:grid;gap:4px;align-content:start;padding:4px;border:2px solid transparent;border-radius:10px;cursor:pointer}
+  .gv figure.sel{border-color:var(--accent)}
+  .gv figure.you{background:var(--soft)}
+  .gv figcaption{font-size:.8rem;color:var(--muted);line-height:1.3}
+  .gv figcaption b{color:var(--ink)}
+  .gv .rowlab{grid-column:1/-1;font-size:.82rem;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:4px}
+  .gv .rowlab i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c)}
+  .dists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px 32px;align-items:start}
+  .dists h3{margin:4px 0 6px}
+  @media (min-width:1500px){.strip .sw{height:84px}}
 </style>
 </head>
 <body>
@@ -55,8 +67,8 @@
     <div class="split">
       <div class="view">
         <div id="picker"></div>
-        <div id="grid"></div>
-        <p class="note" style="margin:0">Możesz wczytać 2–3 własne zdjęcia. Wszystkie dostają tę samą krzywą, więc widać, że bez krzywej każde jest za ciemne, nie tylko przykładowa scena.</p>
+        <div id="grid" class="gv"></div>
+        <p class="note" style="margin:0">Trzy pierwsze podglądy mają stałą krzywą, czwarty (na szarym tle) pokazuje to, co ustawisz suwakiem. Kliknij podgląd, żeby ustawić jego krzywą na suwaku i na wykresie. Możesz wczytać 2–3 własne zdjęcia: każde dostaje swój rząd, więc widać, że bez krzywej każde jest za ciemne, nie tylko przykładowa scena.</p>
       </div>
       <div class="panel">
         <div class="readout" style="margin-top:0">
@@ -64,7 +76,7 @@
           <span id="lookTxt"></span>
         </div>
         <div class="ctrls">
-          <label class="ctrl"><span>Gamma</span><input type="range" id="gam" min="1" max="2.6" step="0.05" value="1"><output></output></label>
+          <label class="ctrl"><span>Gamma (4. podgląd)</span><input type="range" id="gam" min="1" max="2.6" step="0.05" value="1"><output></output></label>
         </div>
         <div class="row">
           <button class="btn" id="bLin">Liniowo (1,0), jak RAW bez krzywej</button>
@@ -86,17 +98,17 @@
 
   <section class="widget">
     <h2>Sedno: na co idą kody</h2>
-    <div class="split">
-      <div class="view">
-        <div class="scroll"><table class="dist" id="dist"></table></div>
+    <p>Każdy wiersz to jeden stopień światła w dół od bieli. Liczby mówią, ile kodów pliku przypada na ten stopień przy zapisie liniowym i przy zapisie z krzywą sRGB. Po lewej JPEG, po prawej Twój ARW.</p>
+    <div class="dists">
+      <div>
+        <h3>8 bitów (JPEG, 256 kodów)</h3>
+        <div class="scroll"><table class="dist" id="dist8"></table></div>
+        <p class="note" style="margin:6px 0 0" id="note8"></p>
       </div>
-      <div class="panel">
-        <p style="margin:0">Każdy wiersz to jeden stopień światła w dół od bieli. Liczby mówią, ile kodów pliku przypada na ten stopień przy zapisie liniowym i przy zapisie z krzywą sRGB.</p>
-        <div class="row">
-          <button class="btn on" id="bits8">8 bitów (JPEG, 256 kodów)</button>
-          <button class="btn" id="bits12">12 bitów (Twój ARW, 4 096 kodów)</button>
-        </div>
-        <p class="note" style="margin:0" id="distNote"></p>
+      <div>
+        <h3>12 bitów (Twój ARW, 4 096 kodów)</h3>
+        <div class="scroll"><table class="dist" id="dist12"></table></div>
+        <p class="note" style="margin:6px 0 0" id="note12"></p>
       </div>
     </div>
   </section>
@@ -194,36 +206,95 @@ function strip(el, colorOf, labelOf) {
 strip(N.$('#stripLin'), (v) => N.lin8(v), (v) => Math.round(v * 100) + '%');
 strip(N.$('#stripGam'), (v) => Math.round(v * 255), (v) => (v === 0 ? '0%' : pct(N.srgbToLin(v) * 100)));
 
-/* ---------- (b) scena z krzywą ---------- */
+/* ---------- (b) scena z krzywą: cztery podglądy obok siebie ---------- */
 const grid = N.$('#grid'), gam = N.$('#gam');
 let imgs = [], g = 1, srgb = false, raf = 0;
 const bLin = N.$('#bLin'), b22 = N.$('#b22'), bSrgb = N.$('#bSrgb');
-
-function markButtons() {
-  bLin.classList.toggle('on', !srgb && g === 1);
-  b22.classList.toggle('on', !srgb && Math.abs(g - 2.2) < 1e-6);
-  bSrgb.classList.toggle('on', srgb);
+// stałe warianty + czwarty z suwaka (g, srgb)
+const VARS = [
+  { name: 'Liniowo (1,0)', sub: 'RAW bez krzywej', g: 1, srgb: false },
+  { name: 'Gamma 2,2', sub: 'prawie sRGB', g: 2.2, srgb: false },
+  { name: 'sRGB', sub: 'tak zapisuje JPEG', g: 2.2, srgb: true },
+  { name: 'Suwak', you: true },
+];
+const sameAs = (v) => (v.srgb ? srgb : !srgb && Math.abs(g - v.g) < 1e-6);
+const lutCache = {};
+const lutFor = (gg, s) => { const key = s ? 'srgb' : String(gg); return lutCache[key] || (lutCache[key] = encodeLUT(gg, s)); };
+// zmniejszenie obrazu liniowego (średnia z bloków, liczona w świetle) do szerokości tw; cache na obrazie
+function thumb(im, tw) {
+  if (im.w <= tw) return im;
+  im._th = im._th || {};
+  if (im._th[tw]) return im._th[tw];
+  const th = Math.max(1, Math.round(im.h * tw / im.w)), t = N.makeImage(tw, th), sx = im.w / tw, sy = im.h / th;
+  for (let y = 0; y < th; y++) {
+    const y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+    for (let x = 0; x < tw; x++) {
+      const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx));
+      let r = 0, gg = 0, b = 0, n = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += im.d[i]; gg += im.d[i + 1]; b += im.d[i + 2]; n++; }
+      const o = (y * tw + x) * 3; t.d[o] = r / n; t.d[o + 1] = gg / n; t.d[o + 2] = b / n;
+    }
+  }
+  return (im._th[tw] = t);
+}
+function paint(cv, img, lut) {
+  const d = img.d, n = img.w * img.h;
+  cv.width = img.w; cv.height = img.h;
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(img.w, img.h), o = out.data;
+  for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
+    for (let c = 0; c < 3; c++) { const v = d[i + c]; o[j + c] = v <= 0 ? 0 : v >= 1 ? 255 : lut[(v * BINS) | 0]; }
+    o[j + 3] = 255;
+  }
+  ctx.putImageData(out, 0, 0);
+}
+let cells = [], built = '', fixedKey = '', listId = 0;
+const gridCols = () => ((grid.clientWidth || 800) >= 860 ? 4 : 2);
+function build() {   // rząd na zdjęcie, w rzędzie cztery krzywe
+  const cols = gridCols(), key = listId + '/' + cols;
+  grid.style.setProperty('--cols', cols);
+  if (key === built) return;
+  built = key; fixedKey = ''; grid.innerHTML = ''; cells = [];
+  imgs.forEach((img, k) => {
+    if (imgs.length > 1) {
+      const lab = document.createElement('div'), i = document.createElement('i'), sp = document.createElement('span');
+      lab.className = 'rowlab'; lab.style.setProperty('--c', N.cmpColor(k));
+      i.textContent = N.cmpLetter(k); sp.textContent = (img.name || '').slice(0, 60);
+      lab.append(i, sp); grid.appendChild(lab);
+    }
+    VARS.forEach((v) => {
+      const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+      fig.className = v.you ? 'you' : ''; fig.append(cv, cap); grid.appendChild(fig);
+      fig.onclick = () => { if (v.you) { if (gam.focus) gam.focus(); } else setVar(v); };
+      cells.push({ fig, cv, cap, k, v });
+    });
+  });
+}
+function setVar(v) {
+  if (v.srgb) { srgb = true; render(); return; }
+  gam.value = v.g; gam.dispatchEvent(new Event('input'));
 }
 function render() {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => {
     if (!imgs.length) return;
-    const lut = encodeLUT(g, srgb), panels = N.compareGrid(grid, imgs.length);   // jedna tablica dla wszystkich zdjęć
-    imgs.forEach((img, k) => {
-      const { fig, canvas: cv, cap } = panels[k], d = img.d, n = img.w * img.h;
-      fig.style.setProperty('--c', N.cmpColor(k));
-      cap.style.display = imgs.length > 1 ? '' : 'none';
-      cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span></span>`; cap.lastChild.textContent = N.shortName(img.name || '');
-      cv.setAttribute('aria-label', 'Podgląd z wybraną krzywą: ' + (img.name || ''));
-      cv.width = img.w; cv.height = img.h;
-      const ctx = cv.getContext('2d'), out = ctx.createImageData(img.w, img.h), o = out.data;
-      for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
-        for (let c = 0; c < 3; c++) { const v = d[i + c]; o[j + c] = v <= 0 ? 0 : v >= 1 ? 255 : lut[(v * BINS) | 0]; }
-        o[j + 3] = 255;
+    build();
+    const cols = gridCols(), rows = imgs.length * 4 / cols;
+    const cellW = (grid.clientWidth || 800) / cols, tw = Math.round(N.clamp(cellW * Math.min(1.5, window.devicePixelRatio || 1), 160, 900) / 20) * 20;
+    const fk = listId + '/' + tw, redoFixed = fk !== fixedKey;
+    fixedKey = fk;
+    for (const c of cells) {
+      const { fig, cv, cap, k, v } = c, img = thumb(imgs[k], tw);
+      const vg = v.you ? g : v.g, vs = v.you ? srgb : v.srgb;
+      fig.classList.toggle('sel', !v.you && sameAs(v));
+      if (v.you || redoFixed) {
+        paint(cv, img, lutFor(vg, vs));
+        cv.setAttribute('aria-label', (v.you ? 'Podgląd z krzywą z suwaka' : 'Podgląd: ' + v.name) + (imgs.length > 1 ? ', zdjęcie ' + N.cmpLetter(k) : ''));
+        N.fit(cv, rows > 1.01 ? (imgs.length > 1 ? 0.3 : 0.38) : 0.6);
       }
-      ctx.putImageData(out, 0, 0);
-      N.fit(cv, imgs.length > 1 ? 0.55 : 0.72);
-    });
+      const code = Math.round(255 * encode(0.18, vg, vs));
+      cap.innerHTML = v.you ? `<b>Suwak: ${vs ? 'sRGB' : 'gamma ' + N.fmt(vg, 2)}</b><br>szara karta → kod ${code}`
+        : `<b>${v.name}</b> · ${v.sub}<br>szara karta → kod ${code}`;
+    }
     N.$('#grayTxt').textContent = Math.round(255 * encode(0.18, g, srgb));
     N.$('#lookTxt').textContent = srgb ? 'tak zapisuje JPEG i tak oglądasz zdjęcia'
       : g < 1.3 ? 'dane liniowe wysłane wprost na ekran: za ciemno, cienie zatopione'
@@ -231,6 +302,11 @@ function render() {
     markButtons();
     drawCurve();
   });
+}
+function markButtons() {
+  bLin.classList.toggle('on', sameAs(VARS[0]));
+  b22.classList.toggle('on', sameAs(VARS[1]));
+  bSrgb.classList.toggle('on', srgb);
 }
 /* ---------- ramka „Na Twoim zdjęciu” ---------- */
 const DARK = 1 / 32;   // 5 stopni pod bielą, ok. 3% jej światła
@@ -256,7 +332,7 @@ function yourLines(im, st, meta) {
   return L;
 }
 N.multiPicker(N.$('#picker'), (list) => {
-  imgs = list; render();
+  imgs = list; listId++; render();
   const y = N.$('#yours'); N.yourPhoto(y, list, yourLines);
   y.classList.toggle('wide', list.filter((im) => !im.isScene).length > 1);   // 2–3 zdjęcia: opisy w kolumnach obok siebie
 }, { max: 3 });
@@ -321,27 +397,26 @@ const setAxis = (ev) => { axisEv = ev; N.$('#axLin').classList.toggle('on', !ev)
 N.$('#axLin').onclick = () => setAxis(false);
 N.$('#axEv').onclick = () => setAxis(true);
 
-/* ---------- (d) rozkład kodów ---------- */
+/* ---------- (d) rozkład kodów: 8 i 12 bitów obok siebie ---------- */
 const STOPS = 10;
+const DIST_NOTE = {
+  8: 'JPEG bez krzywej oddałby połowę wszystkich kodów najjaśniejszemu stopniowi, a 9. i 10. stopień nie dostałyby nic: wszystko tam byłoby czystą czernią. Z krzywą każdy z tych stopni coś dostaje. Kod 0 (czerń) nie jest liczony.',
+  12: 'Skompresowane ARW z a6300 mają w nagłówku 12 bitów, a po rozpakowaniu dane są liniowe. 8. stopień w dół dostaje jeszcze 16 kodów, a 10. cztery, czyli o wiele więcej niż JPEG bez krzywej. Dlatego RAW może sobie pozwolić na brak krzywej. Krzywą nakłada dopiero Camera Raw przy wywołaniu.',
+};
 function drawDist(bits) {
   const lin = codeDist(bits, false, STOPS), gm = codeDist(bits, true, STOPS);
   const mx = Math.max(...lin, ...gm);
   let h = '<tr><th>stopień od bieli</th><th colspan="2">liniowo</th><th colspan="2">z krzywą sRGB</th></tr>';
   const bar = (n, cls) => `<td class="bar ${cls}">${n ? `<i style="width:${Math.max(0.5, n / mx * 100)}%"></i>` : '<i class="zero"></i>'}</td><td class="n">${n.toLocaleString('pl-PL')}</td>`;
   for (let k = 0; k < STOPS; k++) h += `<tr><td>${k + 1}.${k === 0 ? ' (najjaśniejszy)' : ''}</td>${bar(lin[k], 'lin')}${bar(gm[k], 'gam')}</tr>`;
-  N.$('#dist').innerHTML = h;
-  N.$('#bits8').classList.toggle('on', bits === 8); N.$('#bits12').classList.toggle('on', bits === 12);
-  N.$('#distNote').textContent = bits === 8
-    ? 'JPEG bez krzywej oddałby połowę wszystkich kodów najjaśniejszemu stopniowi, a 9. i 10. stopień nie dostałyby nic: wszystko tam byłoby czystą czernią. Z krzywą każdy z tych stopni coś dostaje. Kod 0 (czerń) nie jest liczony.'
-    : 'Skompresowane ARW z a6300 mają w nagłówku 12 bitów, a po rozpakowaniu dane są liniowe. 8. stopień w dół dostaje jeszcze 16 kodów, a 10. cztery, czyli o wiele więcej niż JPEG bez krzywej. Dlatego RAW może sobie pozwolić na brak krzywej. Krzywą nakłada dopiero Camera Raw przy wywołaniu.';
+  N.$('#dist' + bits).innerHTML = h;
+  N.$('#note' + bits).textContent = DIST_NOTE[bits];
 }
-N.$('#bits8').onclick = () => drawDist(8);
-N.$('#bits12').onclick = () => drawDist(12);
-drawDist(8);
+drawDist(8); drawDist(12);
 
 /* zmiana motywu jasny/ciemny: przerysuj wykres */
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawCurve); } catch (e) {}
-let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(drawCurve, 150); });
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(render, 150); });
 new MutationObserver(drawCurve).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 </script>
 </body>
