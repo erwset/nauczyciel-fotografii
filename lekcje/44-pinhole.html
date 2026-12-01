@@ -235,6 +235,7 @@ const vOfDd = (d) => Math.round(N.clamp(100 * Math.log(d / 0.03) / Math.log(100)
 const tOf = (i) => Math.pow(2, (i - 36) / 3);                     // 1/4096 … 32 s
 const DEN = [4000, 3200, 2500, 2000, 1600, 1250, 1000, 800, 640, 500, 400, 320, 250, 200, 160, 125, 100, 80, 60, 50, 40, 30, 25, 20, 15, 13, 10, 8, 6, 5, 4, 3];
 const niceT = (t) => {
+  if (t >= 3600) { const h = Math.floor(t / 3600), m = Math.round((t - h * 3600) / 60); return m ? `${h} h ${m} min` : `${h} h`; }
   if (t >= 60) { const m = Math.floor(t / 60), s = Math.round(t - m * 60); return s ? `${m} min ${s} s` : `${m} min`; }
   if (t >= 0.3) return N.fmt(t, t < 10 ? 1 : 0) + ' s';
   const d = 1 / t, s = DEN.reduce((b, v) => (Math.abs(Math.log(d / v)) < Math.abs(Math.log(d / b)) ? v : b), DEN[0]);

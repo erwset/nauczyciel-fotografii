@@ -358,7 +358,7 @@ const MODE_TXT = {
 const cv = N.$('#cv'), mixI = N.$('#mix'), evI = N.$('#ev'), dxI = N.$('#dx'), dyI = N.$('#dy'), scI = N.$('#sc'), pairSel = N.$('#pair');
 let list = [], mode = 'screen', A = null, B = null, As = null, Bs = null, imgData = null, raf = 0;
 const texCache = {};
-/* miniatury wszystkich trybów: liczone na małej kopii A i B (do 300 px), ze wspólnymi suwakami */
+/* miniatury wszystkich trybów: liczone na małej kopii A i B (do 240 px), ze wspólnymi suwakami */
 const MODES = [['avg', 'Średnia'], ['sum', 'Suma (film)'], ['screen', 'Screen'], ['lighten', 'Lighten'], ['multiply', 'Multiply'], ['darken', 'Darken']];
 const fam = (m) => (m === 'avg' || m === 'sum' ? 'lin' : 'ps');
 const uMem = { lin: 50, ps: 100 };   // Średnia/Suma: udział B, tryby Photoshopa: krycie B
@@ -385,7 +385,7 @@ function buildPair() {
   const k = pairSel.value;
   N.$('#capA').innerHTML = 'A · ' + (list.length > 1 ? nm(list[0]) : k === 'sil' ? 'sylwetka z ' + nm(a0) : nm(a0));
   N.$('#capB').innerHTML = 'B · ' + (list.length > 1 ? nm(list[1]) : k === 'sil' || k === 'tex' ? 'las (wygenerowany)' : k === 'flip' ? 'odbicie lustrzane' : 'o 2 EV ciemniej');
-  As = shrinkTo(A, 300); Bs = fitTo(B, As.w, As.h);
+  As = shrinkTo(A, 240); Bs = fitTo(B, As.w, As.h);
   N.show(N.$('#tA'), As); N.show(N.$('#tB'), Bs);
   imgData = null;
   render();

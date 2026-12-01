@@ -21,12 +21,12 @@
   /* duży podgląd wybranego ruchu + trzy ruchy naraz na zdjęciu A; na szerokim ekranie kolumna obok, węższym rząd pod spodem */
   .duo{display:grid;gap:12px;align-items:start}
   .duo > #grid{min-width:0}
+  .kstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
   @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
     .duo{grid-template-columns:minmax(0,1fr) minmax(220px,24%)}
     .duo.multi{grid-template-columns:minmax(0,1fr) minmax(200px,19%)}
     .kstrip{grid-template-columns:1fr}
   }
-  .kstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
   .kstrip h3{grid-column:1/-1;margin:2px 0 0;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .th{font:inherit;color:var(--ink);text-align:left;background:var(--soft);border:2px solid transparent;border-radius:9px;padding:3px;cursor:pointer;min-width:0;display:grid;gap:1px}
   .th:hover{border-color:var(--line)} .th.on{border-color:var(--accent)} .th:focus-visible{outline:2px solid var(--accent);outline-offset:1px}

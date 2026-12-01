@@ -582,53 +582,63 @@ function grainFields(B, size) {
   return B.cache[key];
 }
 
-// widok panelu: cały kadr w rozdzielczości ekranu albo wycinek 1:1 (piksel obrazu = piksel ekranu, tylko w wybranym panelu)
+// rząd widżetu: kadr bez efektów | kadr z efektami | wycinek 100% (piksel obrazu roboczego = piksel ekranu)
 const lim = (v, f) => (f >= 1 ? 0.5 : N.clamp(v, f / 2, 1 - f / 2));
+const HEADS_B = ['bez efektów', 'z efektami', 'wycinek 100% z efektami'];
 function drawPanel(i) {
-  const B = Bims[i], pn = gridFx._panels && gridFx._panels[i]; if (!B || !pn) return;
-  const cv = pn.canvas, W = B.w, H = B.h, dpr = Math.min(2, window.devicePixelRatio || 1);
-  const colW = pn.fig.clientWidth || 480, maxH = (window.innerHeight || 800) * (Bims.length > 1 ? 0.55 : 0.72);
-  const cssW = Math.max(120, Math.min(colW, maxH * W / H));
+  const B = Bims[i], row = gridFx._rows && gridFx._rows[i]; if (!B || !row) return;
+  const [po, pf, pz] = row, W = B.w, H = B.h, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const colW = pf.fig.clientWidth || 360, maxH = (window.innerHeight || 800) * fitVH(Bims.length);
+  const cssW = Math.max(100, Math.min(colW, maxH * W / H)), cssH = cssW * H / W;
   const vw = Math.max(1, Math.min(W, Math.round(cssW * dpr))), vh = Math.max(1, Math.round(vw * H / W));
-  if (cv.width !== vw || cv.height !== vh) { cv.width = vw; cv.height = vh; }
-  cv.style.width = Math.round(cssW) + 'px';
-  cv._view = { fx: vw / W, fy: vh / H };
-  const z = zoomIdx === i, c = cv.getContext('2d');
-  cv.classList.toggle('zoomed', z);
-  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-  if (!z) c.drawImage(B.off, 0, 0, W, H, 0, 0, vw, vh);
-  else {
-    cx = lim(cx, vw / W); cy = lim(cy, vh / H);
-    const sx = Math.round(N.clamp(cx * W - vw / 2, 0, W - vw)), sy = Math.round(N.clamp(cy * H - vh / 2, 0, H - vh));
-    c.drawImage(B.off, sx, sy, vw, vh, 0, 0, vw, vh);
-  }
-  if (i === 0 && zoomIdx < 0) {
+  // wycinek: szerokość kolumny × wysokość kadru obok, ale nie więcej niż cały obraz roboczy
+  const zW = Math.max(100, pz.fig.clientWidth || colW), zH = Math.max(90, cssH);
+  const cw = Math.max(1, Math.min(W, Math.round(zW * dpr))), chh = Math.max(1, Math.min(H, Math.round(zH * dpr)));
+  B.cx = lim(B.cx, cw / W); B.cy = lim(B.cy, chh / H);
+  const sx = Math.round(N.clamp(B.cx * W - cw / 2, 0, W - cw)), sy = Math.round(N.clamp(B.cy * H - chh / 2, 0, H - chh));
+  [[po, B.offO], [pf, B.off]].forEach(([p, src]) => {
+    const cv = p.canvas;
+    if (cv.width !== vw || cv.height !== vh) { cv.width = vw; cv.height = vh; }
+    cv.style.width = Math.round(cssW) + 'px';
+    const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+    c.drawImage(src, 0, 0, W, H, 0, 0, vw, vh);
+    if (cw < W || chh < H) {   // ramka: skąd jest wycinek
+      const k = vw / W, lw = Math.max(1, Math.round(dpr));
+      c.lineWidth = 3 * lw; c.strokeStyle = 'rgba(0,0,0,.55)'; c.strokeRect(sx * k, sy * k, cw * k, chh * k);
+      c.lineWidth = lw; c.strokeStyle = 'rgba(255,255,255,.95)'; c.strokeRect(sx * k, sy * k, cw * k, chh * k);
+    }
+  });
+  const zc = pz.canvas;
+  if (zc.width !== cw || zc.height !== chh) { zc.width = cw; zc.height = chh; }
+  zc.style.width = Math.round(cw / dpr) + 'px';
+  zc.getContext('2d').drawImage(B.off, sx, sy, cw, chh, 0, 0, cw, chh);
+  zc._view = { fx: cw / W, fy: chh / H };
+  if (i === 0) {
     const sc = Math.round(vw / W * 100);
-    $('#zNote').textContent = sc >= 98 ? 'Na tym ekranie cały kadr jest już pokazany prawie w 100%.'
-      : `Cały kadr w skali ${sc}% (${vw} z ${W} px obrazu roboczego). Dotknij obrazu, żeby obejrzeć to miejsce w 100%.`;
+    $('#zNote').textContent = (sc >= 98 ? 'Na tym ekranie cały kadr jest już pokazany prawie w 100%.'
+      : `Cały kadr w skali ${sc}% (${vw} z ${W} px obrazu roboczego), wycinek w 100%.`) + ' Dotknij kadru, żeby przenieść wycinek.';
   }
 }
 window.addEventListener('resize', () => schedule('fxv', () => Bims.forEach((_, k) => drawPanel(k))));
 let drag = null;
-function wire(cv, i) {   // dotknięcie: 100% w tym panelu; w trybie 100% przeciąganie przesuwa wycinek
-  if (cv._wired) return; cv._wired = true; cv.classList.add('fxc');
-  cv.addEventListener('click', (e) => {
-    if (zoomIdx === i) return;
-    const rc = cv.getBoundingClientRect();
-    const v = cv._view || { fx: 0.5, fy: 0.5 };
-    cx = lim((e.clientX - rc.left) / rc.width, v.fx); cy = lim((e.clientY - rc.top) / rc.height, v.fy); setZoom(i);
+function wire(row, i) {   // kadr: dotknięcie (i przeciąganie myszą) ustawia środek wycinka; wycinek: przeciąganie przesuwa go
+  const [po, pf, pz] = row;
+  [po, pf].forEach(({ canvas: cv }) => {
+    if (cv._wired) return; cv._wired = true; cv.classList.add('fxc');
+    const put = (e) => { const B = Bims[i], rc = cv.getBoundingClientRect(); if (!B || !rc.width) return; B.cx = N.clamp((e.clientX - rc.left) / rc.width, 0, 1); B.cy = N.clamp((e.clientY - rc.top) / rc.height, 0, 1); drawPanel(i); };
+    cv.addEventListener('pointerdown', put);
+    cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (e.buttons & 1)) put(e); });
   });
-  cv.addEventListener('pointerdown', (e) => {
-    if (zoomIdx !== i) return;
-    drag = { x: e.clientX, y: e.clientY, cx, cy }; cv.setPointerCapture(e.pointerId);
-  });
+  const cv = pz.canvas;
+  if (cv._wired) return; cv._wired = true; cv.classList.add('fxz');
+  cv.setAttribute('aria-label', 'Wycinek 100%: przeciągnij, żeby przesunąć');
+  cv.addEventListener('pointerdown', (e) => { const B = Bims[i]; if (!B) return; drag = { i, x: e.clientX, y: e.clientY, cx: B.cx, cy: B.cy }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', (e) => {
-    if (!drag || zoomIdx !== i) return;
-    const rc = cv.getBoundingClientRect();
-    // szerokość widoku odpowiada ułamkowi fx szerokości obrazu (wycinek 1:1)
-    const v = cv._view;
-    cx = lim(drag.cx - (e.clientX - drag.x) / rc.width * v.fx, v.fx);
-    cy = lim(drag.cy - (e.clientY - drag.y) / rc.height * v.fy, v.fy);
+    const B = Bims[i]; if (!drag || drag.i !== i || !B) return;
+    const rc = cv.getBoundingClientRect(), v = cv._view; if (!rc.width || !v) return;
+    // szerokość wycinka to ułamek fx szerokości obrazu, więc przesunięcie o całą szerokość wycinka = fx
+    B.cx = lim(drag.cx - (e.clientX - drag.x) / rc.width * v.fx, v.fx);
+    B.cy = lim(drag.cy - (e.clientY - drag.y) / rc.height * v.fy, v.fy);
     drawPanel(i);
   });
   const end = () => { drag = null; };
@@ -638,7 +648,7 @@ function wire(cv, i) {   // dotknięcie: 100% w tym panelu; w trybie 100% przeci
 function renderB() {
   if (!Bims.length) return;
   schedule('B', () => {
-    const n = Bims.length, panels = N.compareGrid(gridFx, n);
+    const n = Bims.length, rows = matrix(gridFx, n, 3, 'b3');
     const halOn = $('#halOn').checked, difOn = $('#difOn').checked, grOn = $('#grOn').checked;
     const ha = 3 * +$('#halAmt').value / 100, hs = +$('#halHue').value / 100;
     const tint = [1, 0.12 + 0.38 * hs, 0.03 + 0.07 * hs];          // od czerwieni do pomarańczu
@@ -650,8 +660,10 @@ function renderB() {
       const { w, h, ch, mean } = B, np = w * h, o = B.out.data;
       const hb = halOn ? halBlur(B) : null, dB = hiOnly ? B.dHi : B.dAll, G = grOn ? grainFields(B, gSize) : null;
       const R0 = ch[0], G0 = ch[1], B0 = ch[2];
+      const oo = B.origT !== T ? B.outO.data : null;   // wersja bez efektów zmienia się tylko z krzywą
       for (let p = 0, j = 0; p < np; p++, j += 4) {
         let r = R0[p], g = G0[p], b = B0[p];
+        if (oo) { oo[j] = lut(T, r) * 255; oo[j + 1] = lut(T, g) * 255; oo[j + 2] = lut(T, b) * 255; oo[j + 3] = 255; }
         if (hb) { const k = hb[p] * ha; r += k * tint[0]; g += k * tint[1]; b += k * tint[2]; }
         if (da > 0) {
           if (hiOnly) { r += da * dB[0][p]; g += da * dB[1][p]; b += da * dB[2][p]; }
@@ -667,9 +679,9 @@ function renderB() {
         o[j] = yr * 255; o[j + 1] = yg * 255; o[j + 2] = yb * 255; o[j + 3] = 255;
       }
       B.offCtx.putImageData(B.out, 0, 0);
-      const pn = panels[i];
-      if (n > 1) caption(pn, i, B.name + (zoomIdx === i ? ' · 100%' : '')); else plainCaption(pn, '');
-      wire(pn.canvas, i);
+      if (oo) { B.offOCtx.putImageData(B.outO, 0, 0); B.origT = T; }
+      rows[i].forEach((p, c) => label(p, i, n, HEADS_B[c], c === 0 ? B.name : ''));
+      wire(rows[i], i);
       drawPanel(i);
     });
     showYours($('#yoursB'), listB, linesB);
@@ -737,21 +749,11 @@ function linesB(im, st, meta) {
       (bi.small > 0 ? 'Wokół małych jasnych punktów halacja będzie najlepiej widoczna: czerwone obwódki jak na CineStill.' : 'Są tylko większe jasne plamy, więc halacja da raczej poświatę na ich brzegach niż wyraźne obwódki.'));
   } else L.push(`Nic nie przekracza progu ${Math.round(thr * 100)}% w kanale czerwonym, więc halacji nie będzie widać. Obniż próg, jeśli chcesz ją zobaczyć.`);
   L.push(`Średnie tony, w których ziarno widać najmocniej, zajmują ${pc(gi.mid)} kadru, a gładkie ciemne partie ${pc(gi.smooth)}. ` +
-    (gi.mid + gi.smooth > 0.4 ? 'Ziarno będzie tu dobrze widoczne; oceniaj je w 100% (dotknij zdjęcia).' : 'Kadr jest głównie bardzo jasny albo bardzo ciemny, więc ziarno będzie mniej widoczne.'));
+    (gi.mid + gi.smooth > 0.4 ? 'Ziarno będzie tu dobrze widoczne; oceniaj je w wycinku 100% (trzeci obrazek w rzędzie).' : 'Kadr jest głównie bardzo jasny albo bardzo ciemny, więc ziarno będzie mniej widoczne.'));
   if (meta && meta.iso >= 1600) L.push(`ISO ${meta.iso}: zdjęcie ma już własny szum, a ziarno doda się do niego, więc zacznij od mniejszej ilości.`);
   if (isRaw(meta)) L.push('To podgląd JPEG z krzywą aparatu: jasne partie są w nim ucięte na 100%, więc halacja ma mniej „paliwa” niż w scenie. W samym RAW światła mają zwykle więcej zapasu.');
   return L;
 }
-
-function setZoom(z) {
-  zoomIdx = z;
-  const btn = $('#z100'), n = Bims.length;
-  btn.textContent = z >= 0 ? 'Cały kadr' : '100%'; btn.classList.toggle('on', z >= 0);
-  $('#zNote').textContent = z < 0 ? 'Dotknij obrazu, żeby obejrzeć to miejsce w 100%.'
-    : 'Wycinek 1:1' + (n > 1 ? ' zdjęcia ' + N.cmpLetter(z) : '') + '. Przeciągnij, żeby go przesunąć' + (n > 1 ? ', albo dotknij innego zdjęcia.' : '.');
-  renderB();   // odświeża też podpisy („· 100%”)
-}
-$('#z100').onclick = () => setZoom(zoomIdx >= 0 ? -1 : 0);
 
 const pct = (v) => v + '%';
 N.bind('#halAmt', pct, renderB);
