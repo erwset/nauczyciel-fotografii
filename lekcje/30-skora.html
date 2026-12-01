@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skóra i kolory pamięciowe</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  figure{margin:0;min-width:0}
+  .big2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:12px;align-items:start}
+  .big2 figure{display:grid;gap:4px;align-content:start}
+  .big2 figcaption,.tiles figcaption{font-size:.82rem;color:var(--muted);text-align:center;min-width:0}
+  #bigScope{aspect-ratio:1 / 1;width:100%;max-width:min(100%,60vh);margin-inline:auto}
+  .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .tiles button{all:unset;box-sizing:border-box;display:grid;gap:3px;align-content:start;min-width:0;cursor:pointer;padding:3px;border:2px solid transparent;border-radius:10px}
+  .tiles button:hover{border-color:var(--line)}
+  .tiles button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .tiles button.on{border-color:var(--accent)}
+  .tiles canvas{width:100%;height:auto;display:block;border-radius:6px;background:#000}
+  .tiles canvas.sc{aspect-ratio:1 / 1}
+  .tiles .t{font-size:.8rem;font-weight:650;text-align:center}
+  .tiles .v{font-size:.76rem;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle;background:var(--c)}
+  table.skin{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+  table.skin th,table.skin td{border-bottom:1px solid var(--line);padding:3px 4px;text-align:right;white-space:nowrap}
+  table.skin th:first-child,table.skin td:first-child{text-align:left}
+  table.skin th{color:var(--muted);font-weight:600}
+  .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;cursor:pointer;user-select:none}
+  .chk input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+  #maps canvas.sc{aspect-ratio:1 / 1;max-width:260px;margin-inline:auto;background:transparent}
+  .stats{display:grid;gap:4px;font-size:.86rem;color:var(--muted)}
+  .stats b{color:var(--ink)}
+  .stats .lt{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c);margin-right:4px}
+  .howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 24px}
+  .howto h3{margin-top:6px}
+  .howto ul{margin:0;padding-left:20px}
+  .howto li{margin:3px 0}
+  .box.yours.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}
+  .box.yours.cols > h2,.box.yours.cols > p{grid-column:1 / -1}
+  @media (max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+    .big2{grid-template-columns:minmax(0,1fr)}
+    .box.yours.cols{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Skóra i kolory pamięciowe</h1>
+  <p class="lead">Niebo, trawę i skórę każdy widz „zna na pamięć”. Look może przestawić prawie każdy kolor w kadrze, ale te trzy mają wąski margines, a skóra najwęższy.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Bo pierwsze, co widz ocenia, to twarz</h2>
+    <p>Turkusowe cienie, zielonkawy film, złota godzina: na budynkach i na liściach wszystko to wygląda dobrze. Kłopot zaczyna się na twarzy. Skóra o kilka stopni za bardzo w stronę zieleni wygląda na chorą, w stronę magenty na poparzoną, a przesycona w pomarańcz na „opaleniznę z puszki”. Widz nie wie, co jest nie tak, ale czuje to od razu.</p>
+    <p>Dlatego w każdym looku, presecie z VSCO, filtrze z Lightroom mobile czy po Color Match w Color.io, pierwsza kontrola to: <b>gdzie wylądowała skóra</b>. Po tej lekcji zrobisz ją na wektorskopie i wiesz, którym suwakiem skórę z powrotem „przypiąć”.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Nuta, którą każdy zna</h2>
+    <p>Fałsz w nieznanej melodii łatwo przegapić. Fałsz w „Sto lat” słyszy każdy, bo wszyscy mają tę melodię w głowie. Kolory pamięciowe działają tak samo: <b>skóra, niebo i trawa</b> to melodie, które widz zna. Odchyłkę, którą na samochodzie albo ścianie przyjąłby bez mrugnięcia, na twarzy od razu odbiera jako błąd. Zapamiętujemy je przy tym trochę ładniejszymi niż w rzeczywistości: niebo bardziej błękitnym, trawę bardziej zieloną.</p>
+    <p>Skóra ma jeszcze jedną cechę. Na wektorskopie skóra ludzi o bardzo różnej karnacji leży prawie na <b>jednej linii</b>: jasna, oliwkowa i bardzo ciemna mają podobny odcień (kąt), a różnią się głównie <b>jasnością</b> i <b>nasyceniem</b> (odległością od środka). To jak ten sam dźwięk zagrany cicho i głośno: wysokość ta sama, zmienia się głośność. Look może więc skórę przyciemnić albo rozjaśnić, ale nie powinien zmieniać jej „wysokości”.</p>
+    <p>W Lightroom mobile skórę pilnujesz w panelu Kolor, w mikserze barw (Mix), suwakami kanału pomarańczowego. W VSCO robi się to narzędziem HSL. W Snapseedzie nie ma suwaków dla pojedynczych barw, ale w stosie edycji możesz pędzlem zamalować, gdzie dany krok ma działać, i zdjąć go z twarzy.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: trzy looki i sześć karnacji</h2>
+    <div class="split">
+      <div class="view">
+        <div class="big2">
+          <figure><canvas id="big" aria-label="Duży podgląd: sześć karnacji, niebo i trawa po wybranym looku"></canvas><figcaption id="bigCap"></figcaption></figure>
+          <figure><canvas id="bigScope" class="plain" aria-label="Wektorskop dużego podglądu ze strzałkami przesunięcia skóry, nieba i trawy"></canvas><figcaption>Wektorskop: kąt = odcień, odległość od środka = nasycenie. Jasna linia to linia skóry, klin to ±5°. Kółka to średnie kolory przed lookiem, strzałki pokazują, dokąd je przesunął.</figcaption></figure>
+        </div>
+        <div class="tiles" id="tiles" aria-label="Looki obok siebie, każdy z małym wektorskopem"></div>
+        <p class="note" style="margin:0">Pięć wersji stoi obok siebie: bez looku, każdy look osobno (z siłą ze swojego suwaka) i wszystkie trzy razem. Kliknij kafelek, żeby pokazać go w dużym podglądzie. Liczba pod kafelkiem to średnia odchyłka skóry od linii.</p>
+      </div>
+      <div class="panel">
+        <h3>Looki</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Teal &amp; orange</span><input type="range" id="lTO" min="0" max="100" step="1" value="70"><output></output></label>
+          <label class="ctrl"><span>Zielony film</span><input type="range" id="lGF" min="0" max="100" step="1" value="60"><output></output></label>
+          <label class="ctrl"><span>Ciepły</span><input type="range" id="lWM" min="0" max="100" step="1" value="60"><output></output></label>
+        </div>
+        <h3>Ochrona skóry</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Ochrona</span><input type="range" id="prot" min="0" max="100" step="1" value="0"><output></output></label>
+        </div>
+        <div class="row"><label class="chk"><input type="checkbox" id="showMask"> Pokaż maskę ochrony</label></div>
+        <table class="skin" id="skinTab" aria-live="polite"></table>
+        <p class="note" id="verdict" style="margin:0"></p>
+        <p class="note" style="margin:0">Progi (umowne, do ćwiczeń): skóra do 5° od linii jest w normie, 5–10° widz poczuje, że coś jest nie tak, ponad 10° wygląda nienaturalnie. Niebo i trawa mają szerszy margines: 10° i 20°.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>Co tu widać</h2>
+    <ul>
+      <li><b>Teal &amp; orange</b> ściąga odcienie do pomarańczu i turkusu, a w cieniach dokłada turkus. Jasna skóra przesuwa się w stronę żółci, bo pomarańczowy biegun leży kilkanaście stopni od linii skóry. Ciemna karnacja dostaje turkus z cieni i szarzeje. Ten sam look działa więc różnie na różne karnacje.</li>
+      <li><b>Zielony film</b> przesuwa wszystko w stronę żółtej zieleni, najmocniej w cieniach. Na trawie i liściach wygląda to „filmowo”, na twarzy chorobliwie.</li>
+      <li><b>Ciepły</b> działa jak przesunięcie balansu bieli. Kąt skóry zmienia się mało, ale rośnie nasycenie: twarz robi się pomarańczowa, a niebo szarzeje, bo ciepło zjada błękit.</li>
+      <li><b>Ochrona skóry</b> miesza z powrotem oryginał tam, gdzie piksel ma odcień skóry. Pokaż maskę: oprócz twarzy łapie też ciepłe fragmenty tła. Tak samo działa zawężony zakres w HSL albo maska koloru w Camera Raw.</li>
+    </ul>
+  </section>
+
+  <section class="widget">
+    <h2>Na Twoich zdjęciach: gdzie jest „odcień skóry”</h2>
+    <div class="split">
+      <div class="view">
+        <div id="pick"></div>
+        <div id="maps"></div>
+        <p class="note" style="margin:0">Mapa pokazuje piksele, których odcień leży blisko linii skóry, reszta jest wygaszona. To nie jest wykrywanie twarzy: drewno, piasek, cegła i złote światło mają ten sam odcień i też tu wpadną. Pod mapą jest wektorskop całego zdjęcia z oknem tolerancji.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Tolerancja</span><input type="range" id="tol" min="4" max="30" step="1" value="12"><output></output></label>
+          <label class="ctrl"><span>Min. nasycenie</span><input type="range" id="cmin" min="1" max="12" step="1" value="3"><output></output></label>
+        </div>
+        <div class="row" id="modeRow">
+          <span class="note">Kolor na mapie:</span>
+          <button class="btn on" type="button" data-mode="color">prawdziwy</button>
+          <button class="btn" type="button" data-mode="dev">odchyłka od linii</button>
+        </div>
+        <div class="row"><label class="chk"><input type="checkbox" id="withLook"> Nałóż look „Wszystkie razem” z góry</label></div>
+        <div class="stats" id="mapStats" aria-live="polite"></div>
+        <p class="note" style="margin:0">Tryb „odchyłka”: zielony do 5°, żółty 5–10°, czerwony powyżej 10°. Z włączonym lookiem mapa śledzi te same piksele co bez niego i pokazuje, dokąd look je zepchnął.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours" aria-live="polite"></section>
+
+  <section class="box wide">
+    <h2>Jak chronić skórę</h2>
+    <div class="howto">
+      <div>
+        <h3>Telefon</h3>
+        <ul>
+          <li><b>Lightroom mobile</b>: Kolor → mikser (Mix), kanał pomarańczowy. Odcień zostaw blisko zera, nasycenie skoryguj, jeśli look je podbił. Czerwony kanał rusza usta i rumieńce.</li>
+          <li><b>VSCO</b>: narzędzie HSL. Po nałożeniu filtra cofnij odcień barwy pomarańczowej, jeśli twarz zzieleniała albo zżółkła, albo zmniejsz siłę filtra.</li>
+          <li><b>Snapseed</b>: nie ma suwaków na pojedyncze barwy. W stosie edycji wybierz krok z lookiem i pędzlem ustaw mu 0 na twarzy.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2</h3>
+        <ul>
+          <li><b>HSL/Color → Orange</b>: Hue przywraca kąt, Saturation zbija „opaleniznę z puszki”, Luminance rozjaśnia twarz bez ruszania reszty.</li>
+          <li><b>Color Grading</b>: turkus w Shadows trafi w ciemną karnację, więc przesuń Balance w stronę świateł albo zmniejsz Saturation cieni.</li>
+          <li><b>Lokalnie</b>: Adjustment Brush na twarzy + Range Mask: Color (kroplomierzem kliknij skórę), potem Temp, Tint i Saturation w przeciwną stronę niż look.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Photoshop 2021</h3>
+        <ul>
+          <li><b>Select → Color Range → Skin Tones</b> (z Detect Faces) daje maskę skóry. Na warstwie looku (np. Color Lookup z Twojego workflow B) zamaluj ją szarym kolorem, żeby osłabić look tylko na twarzy.</li>
+          <li><b>Hue/Saturation</b> z zakresem Reds, zawężonym kroplomierzem do skóry, albo <b>Selective Color</b> → Reds/Yellows do drobnej korekty kąta.</li>
+          <li>Kontrolę rób okiem i liczbami: postaw próbnik (Color Sampler) na policzku i patrz w panel Info. Skóra ma R &gt; G &gt; B; jeśli po looku proporcje mocno się zmieniły, look ruszył skórę.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Color.io</h3>
+        <ul>
+          <li><b>Refraction</b> (filmowe HSL, 6 punktów odcienia osobno dla cieni i świateł): przesuwaj turkusy i zielenie, a punkt pomarańczowy zostaw blisko zera. Próg (threshold) decyduje, jak szeroko punkt działa.</li>
+          <li><b>Radiance Curve</b> (jasność wg odcienia) lekko rozjaśnia pomarańcze, <b>Density Curve</b> nie powinna ich dociążać. <b>Scattering</b>: turkus w kole cieni znów trafi w ciemną skórę.</li>
+          <li>W panelach Color.io nie ma masek na fragment kadru. Gdy look musi omijać twarz, zapisz go jako LUT i nałóż w Photoshopie z maską.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Kąt, miks i średnia</h2>
+    <span class="op">op 8 · Kąt i odległość</span><span class="op">op 5 · Średnia ważona</span><span class="op">op 9 · Statystyka</span>
+    <p><b>Kąt i odległość.</b> Wektorskop rozkłada każdy kolor na jasność i punkt na tarczy. Kąt to odcień, odległość od środka to nasycenie. Skóra ma prawie stały kąt, a karnacje różnią się odległością i jasnością. To jak koło kwintowe: kąt mówi „jaka tonacja”, a odległość „jak głośno”. Look, który obraca kąty, przestraja skórę na inną tonację, i to słychać od razu.</p>
+    <p><b>Średnia ważona.</b> Ochrona skóry to miks dwóch śladów: oryginału i looku. Waga zależy od tego, jak blisko linii skóry leży odcień piksela i czy piksel ma w ogóle trochę koloru. Tak działa sidechain w kompresorze: sygnał z jednego śladu (tu: odcień) decyduje, jak mocno działa efekt na drugim.</p>
+    <p><b>Statystyka.</b> Odczyt w tabeli to średnia: kąt średniego koloru wszystkich pikseli danej twarzy. Z mapy na Twoich zdjęciach liczony jest też rozrzut, czyli jak szeroko kąty rozlewają się wokół średniej. To jak analizator, który zamiast każdego dźwięku pokazuje „środek ciężkości” i szerokość pasma.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">R′G′B′ = wartości z gammą (0..1)
+Y′ = 0,2126·R′ + 0,7152·G′ + 0,0722·B′
+Cb = (B′ − Y′) / 1,8556     Cr = (R′ − Y′) / 1,5748
+kąt h = atan2(Cr, Cb)       nasycenie c = √(Cb² + Cr²)
+linia skóry ≈ 123°
+
+odchyłka = h − 123°  (zawinięta do −180°…+180°)
+
+waga ochrony  w = p · exp(−(h − 123°)² / (2·15°²)) · bramka(c) · bramka(Y′)
+wynik = look + w · (oryginał − look)
+
+średni kąt twarzy = atan2(Σ Cr, Σ Cb) po pikselach twarzy
+rozrzut = √(−2 · ln R),  R = |Σ (cos h, sin h)| / n</div>
+      <p class="note">Rozrzut to odchylenie standardowe dla kątów (statystyka kołowa): zwykłe odchylenie nie działa, bo 359° i 1° leżą obok siebie.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł E, nić „Kolor”, ogniwo „Grading”</h2>
+    <p>Lekcja korzysta z wektorskopu i linii skóry oraz z separacji kolorów. Zasila emulację filmu, presety i kradzież koloru z referencji, bo w każdym z tych narzędzi skóra potrafi uciec z linii.</p>
+    <ul>
+      <li><a href="25-vectorscope.html">25. Vectorscope i linia skóry</a>: skąd się bierze tarcza i linia 123°.</li>
+      <li><a href="29-separacja-gestosc.html">29. Separacja kolorów i gęstość</a>: teal &amp; orange i ochrona skóry od strony separacji.</li>
+      <li><a href="11-kelvin-tint.html">11. Barwa światła: Kelvin i tint</a>: „ciepły” look to w gruncie rzeczy przesunięty balans bieli.</li>
+      <li><a href="32-preset.html">32. Anatomia presetu</a> i <a href="33-referencja.html">33. Kradzież koloru z referencji</a>: tu skóra ucieka najczęściej.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Czym na wektorskopie różni się skóra bardzo jasna od bardzo ciemnej?</p>
+      <div class="opts"><button>Kątem: jasna leży przy żółci, ciemna przy czerwieni</button><button>Głównie jasnością i odległością od środka; kąt jest podobny</button><button>Niczym, obie są w środku tarczy</button></div>
+      <p class="expl">Obie karnacje leżą blisko linii skóry. Ciemniejsza ma mniejszą jasność i zwykle trochę inne nasycenie, ale odcień, czyli kąt, jest podobny.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Po „ciepłym” presecie twarz jest pomarańczowa, choć na wektorskopie leży na linii skóry. Co poprawić?</p>
+      <div class="opts"><button>Hue pomarańczy w stronę czerwieni</button><button>Nic, skoro leży na linii</button><button>Nasycenie pomarańczy w dół, bo za daleko od środka</button></div>
+      <p class="expl">Kąt jest dobry, ale kropki odjechały za daleko od środka: to przesycenie. W Camera Raw zbijesz je suwakiem Orange Saturation, w LR mobile w kanale pomarańczowym miksera.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Ochrona skóry oparta na odcieniu objęła też drewnianą ławkę za modelką. Dlaczego?</p>
+      <div class="opts"><button>Bo drewno ma podobny odcień jak skóra, a maska patrzy tylko na kolor</button><button>Bo maska jest zepsuta</button><button>Bo ławka była nieostra</button></div>
+      <p class="expl">Maska koloru (HSL, Color Range, Range Mask: Color) nie wie, co jest twarzą. Gdy przeszkadza, dołóż pędzel albo maskę przestrzenną.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(30);
+
+/* ================= logika koloru (bez DOM) ================= */
+const KR = 0.2126, KB = 0.0722, KG = 1 - KR - KB, TAU = 2 * Math.PI, DEG = Math.PI / 180;
+const wrap = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+function toYCC(r, g, b) { const y = KR * r + KG * g + KB * b; return [y, (b - y) / (2 * (1 - KB)), (r - y) / (2 * (1 - KR))]; }
+function fromYCC(y, cb, cr) { const r = y + 2 * (1 - KR) * cr, b = y + 2 * (1 - KB) * cb; return [r, (y - KR * r - KB * b) / KG, b]; }
+const hueOf = (c) => { const q = toYCC(c[0], c[1], c[2]); return Math.atan2(q[2], q[1]); };
+const SKIN_H = 123 * DEG;
+const POLE = hueOf([1, 0.55, 0.15]);                       // pomarańczowy biegun teal & orange
+const TEAL = [Math.cos(POLE + Math.PI), Math.sin(POLE + Math.PI)];
+const ORNG = [Math.cos(POLE), Math.sin(POLE)];
+const GDIR = [Math.cos(205 * DEG), Math.sin(205 * DEG)];   // żółtawa zieleń
+function sepAngle(h, pole, s) {
+  let d = wrap(h - pole), base = pole;
+  if (d > Math.PI / 2) { d -= Math.PI; base += Math.PI; } else if (d < -Math.PI / 2) { d += Math.PI; base -= Math.PI; }
+  return wrap(base + d - s * 0.5 * Math.sin(2 * d));
+}
+// waga „to wygląda na skórę”: odcień blisko linii, trochę koloru, nie czerń i nie biel
+function skinW(h, c, y) {
+  const d = wrap(h - SKIN_H);
+  return Math.exp(-d * d / (2 * (15 * DEG) ** 2)) * sstep(0.012, 0.035, c) * (1 - sstep(0.22, 0.3, c)) * sstep(0.04, 0.1, y) * (1 - sstep(0.93, 0.99, y));
+}
+// look na jednym pikselu (Y′, Cb, Cr). P = {to, gf, wm, prot} w 0..1. Zwraca [Y′, Cb, Cr].
+function lookPx(y, cb, cr, P) {
+  let b = cb, r = cr;
+  if (P.wm) { b -= 0.07 * P.wm * y; r += 0.075 * P.wm * y; }                      // ciepło: jak balans bieli, proporcjonalnie do jasności
+  if (P.gf) { const k = 1 - 0.12 * P.gf, m = 0.05 * P.gf * (0.35 + 0.65 * (1 - y)); b = b * k + GDIR[0] * m; r = r * k + GDIR[1] * m; }
+  if (P.to) {
+    const c = Math.hypot(b, r);
+    if (c > 1e-5) { const h = sepAngle(Math.atan2(r, b), POLE, 0.85 * P.to), c2 = c * (1 + 0.2 * P.to); b = Math.cos(h) * c2; r = Math.sin(h) * c2; }
+    const sh = 0.055 * P.to * (1 - y) * (1 - y), hi = 0.03 * P.to * y * y;
+    b += TEAL[0] * sh + ORNG[0] * hi; r += TEAL[1] * sh + ORNG[1] * hi;
+  }
+  if (P.prot) { const w = P.prot * skinW(Math.atan2(cr, cb), Math.hypot(cb, cr), y); b += (cb - b) * w; r += (cr - r) * w; }
+  return [y, b, r];
+}
+
+/* syntetyczny kadr: niebo, wzgórze, trawa i sześć twarzy o różnej karnacji. Etykiety: 1..6 skóra, 7 niebo, 8 trawa */
+const SKINS = [
+  ['bardzo jasna', [0.96, 0.80, 0.72]], ['jasna', [0.9, 0.68, 0.57]], ['średnia', [0.8, 0.565, 0.44]],
+  ['oliwkowa', [0.64, 0.425, 0.31]], ['ciemna', [0.45, 0.282, 0.2]], ['bardzo ciemna', [0.29, 0.176, 0.122]],
+];
+const CLOTH = [[0.2, 0.3, 0.5], [0.92, 0.92, 0.9], [0.62, 0.12, 0.12], [0.42, 0.44, 0.24], [0.1, 0.1, 0.1], [0.85, 0.7, 0.2]];
+function makeCard(w, h) {
+  const n = w * h, Y = new Float32Array(n), CB = new Float32Array(n), CR = new Float32Array(n), lab = new Uint8Array(n);
+  const L = (v) => N.srgbToLin(v), G = (v) => N.linToSrgb(clamp01(v));
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    const u = xx / w, v = yy / h, p = yy * w + xx;
+    let c, lb = 0;
+    const hill = 0.5 + 0.03 * Math.sin(u * 7 + 1);
+    if (v < hill) { const t = v / hill; c = [0.25 + 0.37 * t, 0.48 + 0.29 * t, 0.82 + 0.1 * t]; lb = 7; }
+    else if (v < 0.72) { c = [0.28, 0.33, 0.27]; }
+    else { const nz = Math.sin(xx * 1.9 + yy * 2.7) * Math.sin(xx * 0.41 - yy * 1.3), t = (v - 0.72) / 0.28; c = [0.33 * (1 - 0.35 * t) * (1 + 0.12 * nz), 0.52 * (1 - 0.35 * t) * (1 + 0.12 * nz), 0.18 * (1 - 0.35 * t)]; lb = 8; }
+    // sześć postaci
+    const k = Math.min(5, Math.floor(u * 6)), cx = (k + 0.5) / 6, ex = (u - cx) / 0.052 * (w / h) / 1.6, ey = (v - 0.47) / 0.15;
+    const shY = 0.66;
+    if (v > shY && v < 0.82 && Math.abs(u - cx) < 0.035 + (v - shY) * 0.3) { c = CLOTH[k].slice(); lb = 0; }
+    if (Math.abs(u - cx) < 0.016 && v > 0.55 && v <= shY + 0.01) { c = SKINS[k][1].slice(); lb = k + 1; const s = 0.78; c = c.map((q) => G(L(q) * s)); }
+    if (ex * ex + ey * ey < 1) {
+      if (ey < -0.5 || (ex < -0.75 && ey < 0.2)) { c = [0.07, 0.05, 0.04]; lb = 0; }
+      else { const s = 0.72 + 0.42 * clamp01(0.5 - ex * 0.5) - 0.12 * Math.max(0, ey); c = SKINS[k][1].map((q) => G(L(q) * s)); lb = k + 1; }
+    }
+    const q = toYCC(c[0], c[1], c[2]); Y[p] = q[0]; CB[p] = q[1]; CR[p] = q[2]; lab[p] = lb;
+  }
+  return { w, h, Y, CB, CR, lab };
+}
+// średni kolor regionu (etykiety) przed i po: kąt, nasycenie, kolor
+function regionStats(A, outCB, outCR) {
+  const acc = Array.from({ length: 9 }, () => ({ n: 0, y: 0, b0: 0, r0: 0, b1: 0, r1: 0 }));
+  for (let p = 0; p < A.lab.length; p++) {
+    const l = A.lab[p]; if (!l) continue;
+    const a = acc[l]; a.n++; a.y += A.Y[p]; a.b0 += A.CB[p]; a.r0 += A.CR[p]; a.b1 += outCB[p]; a.r1 += outCR[p];
+  }
+  return acc.map((a) => a.n ? { n: a.n, y: a.y / a.n, h0: Math.atan2(a.r0, a.b0), c0: Math.hypot(a.b0, a.r0) / a.n, h1: Math.atan2(a.r1, a.b1), c1: Math.hypot(a.b1, a.r1) / a.n, b0: a.b0 / a.n, r0: a.r0 / a.n, b1: a.b1 / a.n, r1: a.r1 / a.n } : null);
+}
+// nałóż look na całe przygotowane zdjęcie; zwraca nowe Cb, Cr
+function applyLook(A, P) {
+  const n = A.Y.length, CB = new Float32Array(n), CR = new Float32Array(n);
+  const any = P.to || P.gf || P.wm;
+  for (let p = 0; p < n; p++) {
+    if (!any) { CB[p] = A.CB[p]; CR[p] = A.CR[p]; continue; }
+    const o = lookPx(A.Y[p], A.CB[p], A.CR[p], P); CB[p] = o[1]; CR[p] = o[2];
+  }
+  return { CB, CR };
+}
+const skinDevs = (st) => st.slice(1, 7).map((s) => (s ? wrap(s.h1 - SKIN_H) : 0));
+const meanAbs = (a) => a.reduce((s, x) => s + Math.abs(x), 0) / (a.length || 1);
+const grade = (dDeg, a = 5, b = 10) => (Math.abs(dDeg) <= a ? 'ok' : Math.abs(dDeg) <= b ? 'warn' : 'bad');
+/* ================= koniec logiki ================= */
+
+const toB = (v) => Math.round(clamp01(v) * 255);
+const degS = (a) => { const d = Math.round(a / DEG); return (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) + '°'; };
+const GCOL = () => ({ ok: N.css('--ok'), warn: N.css('--warn'), bad: N.css('--bad') });
+const rafs = {};
+const schedule = (k, fn) => { cancelAnimationFrame(rafs[k]); rafs[k] = requestAnimationFrame(fn); };
+
+// obraz z Y′CbCr na canvas (opcjonalnie maska jako szarość)
+function paint(cv, A, CB, CR, maskP) {
+  const { w, h } = A;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
+  for (let p = 0, j = 0; p < w * h; p++, j += 4) {
+    if (maskP) { const m = maskP * skinW(Math.atan2(A.CR[p], A.CB[p]), Math.hypot(A.CB[p], A.CR[p]), A.Y[p]), g = 255 * (0.12 + 0.88 * m); o[j] = g; o[j + 1] = g * 0.85; o[j + 2] = g * 0.8; o[j + 3] = 255; continue; }
+    const c = fromYCC(A.Y[p], CB[p], CR[p]);
+    o[j] = toB(c[0]); o[j + 1] = toB(c[1]); o[j + 2] = toB(c[2]); o[j + 3] = 255;
+  }
+  ctx.putImageData(out, 0, 0);
+}
+// wektorskop. marks: [{b0,r0,b1,r1,col}] strzałki od średniej przed do po; win: okno tolerancji (rad)
+function drawScope(cv, A, CB, CR, opt = {}) {
+  const S = Math.max(140, Math.min(820, Math.round((cv.clientWidth || 260) * Math.min(2, window.devicePixelRatio || 1))));
+  if (cv.width !== S) { cv.width = S; cv.height = S; }
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(S, S), o = img.data;
+  for (let j = 0; j < o.length; j += 4) { o[j] = 16; o[j + 1] = 16; o[j + 2] = 18; o[j + 3] = 255; }
+  const c0 = S / 2, rad = S * 0.46, R = 0.36, n = A.Y.length, stride = Math.max(1, Math.floor(n / (opt.small ? 5000 : 14000))), dot = Math.max(1, Math.round(S / 300));
+  for (let p = 0; p < n; p += stride) {
+    const x = Math.round(c0 + CB[p] / R * rad), y = Math.round(c0 - CR[p] / R * rad);
+    const c = fromYCC(A.Y[p], CB[p], CR[p]); let r = clamp01(c[0]), g = clamp01(c[1]), b = clamp01(c[2]); const m = Math.max(r, g, b, 0.05);
+    r = 235 * r / m; g = 235 * g / m; b = 235 * b / m;
+    for (let dy = 0; dy < dot; dy++) for (let dx = 0; dx < dot; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= S || Y >= S) continue; const j = (Y * S + X) * 4; o[j] = Math.max(o[j], r); o[j + 1] = Math.max(o[j + 1], g); o[j + 2] = Math.max(o[j + 2], b); }
+  }
+  ctx.putImageData(img, 0, 0);
+  const at = (a, rr) => [c0 + Math.cos(a) * rr, c0 - Math.sin(a) * rr];
+  ctx.lineWidth = Math.max(1, S / 400); ctx.strokeStyle = 'rgba(255,255,255,.15)';
+  for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.arc(c0, c0, rad * k / 3, 0, TAU); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(c0 - rad, c0); ctx.lineTo(c0 + rad, c0); ctx.moveTo(c0, c0 - rad); ctx.lineTo(c0, c0 + rad); ctx.stroke();
+  // klin ±5° (albo okno tolerancji) i linia skóry
+  const half = opt.win || 5 * DEG;
+  ctx.fillStyle = 'rgba(255,200,160,.12)'; ctx.beginPath(); ctx.moveTo(c0, c0); ctx.arc(c0, c0, rad, -(SKIN_H + half), -(SKIN_H - half)); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,210,175,.8)'; ctx.beginPath(); ctx.moveTo(c0, c0); ctx.lineTo(...at(SKIN_H, rad)); ctx.stroke();
+  const fs = Math.round(S / 24); ctx.font = `600 ${fs}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  [['R', [0.75, 0, 0]], ['Yl', [0.75, 0.75, 0]], ['G', [0, 0.75, 0]], ['Cy', [0, 0.75, 0.75]], ['B', [0, 0, 0.75]], ['Mg', [0.75, 0, 0.75]]].forEach(([t, c]) => {
+    const q = toYCC(c[0], c[1], c[2]), rr = Math.hypot(q[1], q[2]) / R * rad; if (rr > rad * 1.05) return;
+    const [x, y] = at(Math.atan2(q[2], q[1]), Math.min(rr, rad)); const bx = S / 44;
+    ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.strokeRect(x - bx, y - bx, 2 * bx, 2 * bx);
+    if (!opt.small) { ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.fillText(t, x + (x > c0 ? 1 : -1) * bx * 2.3, y); }
+  });
+  if (!opt.small) { ctx.fillStyle = 'rgba(255,215,185,.95)'; const [x, y] = at(SKIN_H, rad * 0.93); ctx.fillText('skóra', x - fs * 1.8, y); }
+  (opt.marks || []).forEach((m) => {
+    const [x0, y0] = [c0 + m.b0 / R * rad, c0 - m.r0 / R * rad], [x1, y1] = [c0 + m.b1 / R * rad, c0 - m.r1 / R * rad];
+    ctx.strokeStyle = m.col; ctx.fillStyle = m.col; ctx.lineWidth = Math.max(1.5, S / 260);
+    ctx.beginPath(); ctx.arc(x0, y0, S / 90, 0, TAU); ctx.stroke();
+    if (Math.hypot(x1 - x0, y1 - y0) > 2) {
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      const a = Math.atan2(y1 - y0, x1 - x0), L = S / 45;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - L * Math.cos(a - 0.45), y1 - L * Math.sin(a - 0.45)); ctx.lineTo(x1 - L * Math.cos(a + 0.45), y1 - L * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+    }
+  });
+}
+
+/* ---------- widget 1: looki obok siebie ---------- */
+const big = N.$('#big'), bigScope = N.$('#bigScope'), tilesBox = N.$('#tiles');
+const inTO = N.$('#lTO'), inGF = N.$('#lGF'), inWM = N.$('#lWM'), inProt = N.$('#prot'), showMask = N.$('#showMask');
+const LOOKS = [
+  { key: 'orig', name: 'Bez looku', P: () => ({}) },
+  { key: 'to', name: 'Teal & orange', P: (v) => ({ to: v.to }) },
+  { key: 'gf', name: 'Zielony film', P: (v) => ({ gf: v.gf }) },
+  { key: 'wm', name: 'Ciepły', P: (v) => ({ wm: v.wm }) },
+  { key: 'all', name: 'Wszystkie razem', P: (v) => ({ to: v.to, gf: v.gf, wm: v.wm }) },
+];
+let sel = 1, cardBig = null, cardSmall = null, cardW = 0;
+const vals = () => ({ to: +inTO.value / 100, gf: +inGF.value / 100, wm: +inWM.value / 100, prot: +inProt.value / 100 });
+// kafelki tworzone raz
+const tiles = LOOKS.map((L, i) => {
+  const b = document.createElement('button'), t = document.createElement('span'), cv = document.createElement('canvas'), sc = document.createElement('canvas'), v = document.createElement('span');
+  b.type = 'button'; t.className = 't'; t.textContent = L.name; v.className = 'v'; sc.className = 'sc';
+  cv.setAttribute('aria-label', 'Miniatura: ' + L.name); sc.setAttribute('aria-label', 'Mały wektorskop: ' + L.name);
+  b.append(t, cv, sc, v); b.onclick = () => { sel = i; render(); };
+  tilesBox.appendChild(b);
+  return { b, cv, sc, v };
+});
+function ensureCards() {
+  const W = N.clamp(N.workW(big.parentElement, 900, 420), 420, 900);
+  if (W !== cardW || !cardBig) { cardW = W; cardBig = makeCard(W, Math.round(W * 0.56)); cardSmall = makeCard(300, 168); }
+}
+const MARKCOLS = ['', '#ffd1b0', '#ffc59a', '#f3a874', '#d98a55', '#c0703d', '#a85a2c', '#7fb6ff', '#8fe07a'];
+function render() {
+  schedule('w1', () => {
+    ensureCards();
+    const v = vals(), GC = GCOL();
+    LOOKS.forEach((L, i) => {
+      const P = Object.assign(L.P(v), { prot: v.prot }), t = tiles[i];
+      const o = applyLook(cardSmall, P); paint(t.cv, cardSmall, o.CB, o.CR);
+      drawScope(t.sc, cardSmall, o.CB, o.CR, { small: true });
+      const st = regionStats(cardSmall, o.CB, o.CR), d = meanAbs(skinDevs(st)) / DEG;
+      t.v.innerHTML = `<span class="dot" style="--c:${GC[grade(d)]}"></span>skóra śr. ${N.fmt(d, 1)}° od linii`;
+      t.b.classList.toggle('on', i === sel);
+    });
+    // duży podgląd
+    const L = LOOKS[sel], P = Object.assign(L.P(v), { prot: v.prot }), o = applyLook(cardBig, P);
+    paint(big, cardBig, o.CB, o.CR, showMask.checked ? 1 : 0);
+    N.fit(big, 0.6);
+    const st = regionStats(cardBig, o.CB, o.CR);
+    const marks = st.map((s, k) => (s && k ? { b0: s.b0, r0: s.r0, b1: s.b1, r1: s.r1, col: MARKCOLS[k] } : null)).filter(Boolean);
+    drawScope(bigScope, cardBig, o.CB, o.CR, { marks });
+    N.$('#bigCap').textContent = L.name + (showMask.checked ? ' · maska ochrony skóry (jasne = chronione)' : '') + (v.prot ? ` · ochrona ${Math.round(v.prot * 100)}%` : '');
+    table(st, GC);
+  });
+}
+function table(st, GC) {
+  const sw = (y, b, r) => { const c = fromYCC(y, b, r); return `rgb(${toB(c[0])},${toB(c[1])},${toB(c[2])})`; };
+  let html = '<tr><th>Karnacja</th><th>od linii: przed → po</th><th>nasyc.</th></tr>';
+  const devs = [];
+  for (let k = 1; k <= 6; k++) {
+    const s = st[k]; if (!s) continue;
+    const d0 = wrap(s.h0 - SKIN_H), d1 = wrap(s.h1 - SKIN_H), g = grade(d1 / DEG); devs.push(d1 / DEG);
+    html += `<tr><td><span class="sw" style="background:${sw(s.y, s.b1, s.r1)}"></span>${SKINS[k - 1][0]}</td><td>${degS(d0)} → <b style="color:${GC[g]}">${degS(d1)}</b></td><td>×${N.fmt(s.c1 / s.c0, 2)}</td></tr>`;
+  }
+  html += '<tr><th>Pamięciowe</th><th>zmiana odcienia</th><th>nasyc.</th></tr>';
+  [[7, 'niebo'], [8, 'trawa']].forEach(([k, nm]) => {
+    const s = st[k]; if (!s) return;
+    const d = wrap(s.h1 - s.h0), g = grade(d / DEG, 10, 20);
+    html += `<tr><td><span class="sw" style="background:${sw(s.y, s.b1, s.r1)}"></span>${nm}</td><td><b style="color:${GC[g]}">${degS(d)}</b></td><td>×${N.fmt(s.c1 / s.c0, 2)}</td></tr>`;
+  });
+  N.$('#skinTab').innerHTML = html;
+  const worst = devs.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0), sat = st.slice(1, 7).filter(Boolean).map((s) => s.c1 / s.c0), mxSat = Math.max(...sat), mnSat = Math.min(...sat);
+  const parts = [];
+  if (Math.abs(worst) > 10) parts.push(`najgorzej skóra odjechała o ${Math.round(Math.abs(worst))}° w stronę ${worst > 0 ? 'żółci i zieleni' : 'czerwieni i magenty'}`);
+  else if (Math.abs(worst) > 5) parts.push(`skóra odjechała do ${Math.round(Math.abs(worst))}°: na pojedynczym zdjęciu przejdzie, w serii obok innych będzie widać`);
+  else parts.push('wszystkie karnacje mieszczą się w ±5° od linii');
+  if (mxSat > 1.35) parts.push(`nasycenie skóry wzrosło do ×${N.fmt(mxSat, 2)}, więc twarze robią się pomarańczowe`);
+  if (mnSat < 0.7) parts.push(`najsłabsza karnacja straciła kolor (×${N.fmt(mnSat, 2)}) i szarzeje`);
+  N.$('#verdict').innerHTML = 'Werdykt: ' + parts.join('; ') + '.';
+}
+N.bind(inTO, (v) => v + '%', render);
+N.bind(inGF, (v) => v + '%', render);
+N.bind(inWM, (v) => v + '%', render);
+N.bind(inProt, (v) => v + '%', render);
+showMask.addEventListener('change', render);
+
+/* ---------- widget 2: mapa odcienia skóry na zdjęciach ---------- */
+const mapsBox = N.$('#maps'), inTol = N.$('#tol'), inCmin = N.$('#cmin'), withLook = N.$('#withLook'), statsBox = N.$('#mapStats');
+let mode = 'color', imgs = [], preps = [];
+function shrink(im, w2) {
+  if (im.w <= w2) return im;
+  const h2 = Math.max(1, Math.round(im.h * w2 / im.w)), out = N.makeImage(w2, h2), s = im.d, o = out.d;
+  for (let y = 0; y < h2; y++) {
+    const y0 = Math.floor(y * im.h / h2), y1 = Math.max(y0 + 1, Math.floor((y + 1) * im.h / h2));
+    for (let x = 0; x < w2; x++) {
+      const x0 = Math.floor(x * im.w / w2), x1 = Math.max(x0 + 1, Math.floor((x + 1) * im.w / w2));
+      let r = 0, g = 0, b = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += s[i]; g += s[i + 1]; b += s[i + 2]; }
+      const k = 1 / ((y1 - y0) * (x1 - x0)), j = (y * w2 + x) * 3; o[j] = r * k; o[j + 1] = g * k; o[j + 2] = b * k;
+    }
+  }
+  return out;
+}
+function prepPhoto(im, cnt) {
+  const s = shrink(im, cnt === 1 ? 900 : cnt === 2 ? 640 : 480), n = s.w * s.h;
+  const A = { w: s.w, h: s.h, Y: new Float32Array(n), CB: new Float32Array(n), CR: new Float32Array(n), src: im };
+  for (let p = 0, i = 0; p < n; p++, i += 3) { const q = toYCC(N.linToSrgb(clamp01(s.d[i])), N.linToSrgb(clamp01(s.d[i + 1])), N.linToSrgb(clamp01(s.d[i + 2]))); A.Y[p] = q[0]; A.CB[p] = q[1]; A.CR[p] = q[2]; }
+  return A;
+}
+// statystyka okna skóry: udział, średni kąt i rozrzut (przed), średni kąt po looku, ile pikseli wyszło poza okno
+function windowStats(A, CB, CR, tol, cmin) {
+  let n = 0, sb = 0, sr = 0, cx = 0, cy = 0, sb1 = 0, sr1 = 0, out = 0;
+  for (let p = 0; p < A.Y.length; p++) {
+    const c = Math.hypot(A.CB[p], A.CR[p]), y = A.Y[p];
+    if (c < cmin || c > 0.3 || y < 0.06 || y > 0.96) continue;
+    const h = Math.atan2(A.CR[p], A.CB[p]); if (Math.abs(wrap(h - SKIN_H)) > tol) continue;
+    n++; sb += A.CB[p]; sr += A.CR[p]; cx += Math.cos(h); cy += Math.sin(h); sb1 += CB[p]; sr1 += CR[p];
+    if (Math.abs(wrap(Math.atan2(CR[p], CB[p]) - SKIN_H)) > tol) out++;
+  }
+  if (!n) return { share: 0, n: 0 };
+  const Rl = Math.hypot(cx, cy) / n;
+  return { share: n / A.Y.length, n, h0: Math.atan2(sr, sb), h1: Math.atan2(sr1, sb1), spread: Math.sqrt(-2 * Math.log(Math.max(1e-6, Rl))), out: out / n };
+}
+function paintMap(cv, A, CB, CR, tol, cmin) {
+  const { w, h } = A; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(w, h), o = img.data;
+  const GC = [[60, 200, 90], [235, 185, 40], [235, 70, 60]];
+  for (let p = 0, j = 0; p < w * h; p++, j += 4) {
+    const y = A.Y[p], c = Math.hypot(A.CB[p], A.CR[p]), h0 = Math.atan2(A.CR[p], A.CB[p]);
+    const inside = c >= cmin && c <= 0.3 && y >= 0.06 && y <= 0.96 && Math.abs(wrap(h0 - SKIN_H)) <= tol;
+    if (!inside) { const g = toB(0.06 + y * 0.3); o[j] = o[j + 1] = o[j + 2] = g; o[j + 3] = 255; continue; }
+    if (mode === 'dev') {
+      const d = Math.abs(wrap(Math.atan2(CR[p], CB[p]) - SKIN_H)) / DEG, col = GC[d <= 5 ? 0 : d <= 10 ? 1 : 2], k = 0.35 + 0.75 * y;
+      o[j] = Math.min(255, col[0] * k); o[j + 1] = Math.min(255, col[1] * k); o[j + 2] = Math.min(255, col[2] * k);
+    } else { const q = fromYCC(y, CB[p], CR[p]); o[j] = toB(q[0]); o[j + 1] = toB(q[1]); o[j + 2] = toB(q[2]); }
+    o[j + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function renderMaps() {
+  if (!preps.length) return;
+  schedule('w2', () => {
+    const tol = +inTol.value * DEG, cmin = +inCmin.value / 100, nI = preps.length, v = vals();
+    const P = withLook.checked ? { to: v.to, gf: v.gf, wm: v.wm, prot: v.prot } : null;
+    const panels = N.compareGrid(mapsBox, nI, { extra: (fig) => { const c = document.createElement('canvas'); c.className = 'sc plain'; fig.appendChild(c); } });
+    statsBox.innerHTML = '';
+    preps.forEach((A, k) => {
+      const { fig, canvas, cap } = panels[k];
+      fig.style.setProperty('--c', N.cmpColor(k));
+      cap.innerHTML = '<b></b><span></span>'; cap.firstChild.textContent = N.cmpLetter(k); cap.lastChild.textContent = A.src.isScene ? 'Przykładowa scena' : (A.src.name || '');
+      cap.style.display = nI > 1 ? '' : 'none';
+      canvas.setAttribute('aria-label', 'Mapa pikseli o odcieniu skóry');
+      const o = P ? applyLook(A, P) : { CB: A.CB, CR: A.CR };
+      paintMap(canvas, A, o.CB, o.CR, tol, cmin);
+      N.fit(canvas, nI === 1 ? 0.6 : 0.42);
+      drawScope(fig.querySelector("canvas.sc"), A, o.CB, o.CR, { small: nI > 1, win: tol });
+      const ws = windowStats(A, o.CB, o.CR, tol, cmin); A.ws = ws; A.look = !!P;
+      const d = document.createElement('div');
+      d.innerHTML = (nI > 1 ? `<span class="lt" style="--c:${N.cmpColor(k)}">${N.cmpLetter(k)}</span>` : '') + (ws.n
+        ? `odcień skóry: <b>${N.fmt(ws.share * 100, 1)}%</b> kadru, średnio <b>${degS(wrap(ws.h0 - SKIN_H))}</b> od linii, rozrzut ±${Math.round(ws.spread / DEG)}°` + (P ? ` · po looku <b>${degS(wrap(ws.h1 - SKIN_H))}</b>, poza oknem ${N.fmt(ws.out * 100, 0)}%` : '')
+        : 'brak pikseli w oknie skóry przy tych ustawieniach');
+      statsBox.appendChild(d);
+    });
+    showYours();
+  });
+}
+function yourLines(im, st) {
+  const A = preps.find((a) => a.src === im); if (!A || !A.ws) return [];
+  const ws = A.ws, L = [];
+  if (!ws.n || ws.share < 0.005) { L.push('Pikseli w odcieniu skóry prawie nie ma. Na takim zdjęciu (krajobraz, miasto nocą) możesz kręcić odcieniami śmielej: nie ma twarzy, która zdradzi przesunięcie.'); return L; }
+  const d0 = wrap(ws.h0 - SKIN_H) / DEG;
+  L.push(`W oknie skóry leży <b>${N.fmt(ws.share * 100, 1)}%</b> kadru. Średni odcień: ${degS(d0 * DEG)} od linii, ${Math.abs(d0) <= 5 ? 'czyli na linii' : d0 > 0 ? 'w stronę żółci (złote światło, piasek, drewno albo żółtawy balans)' : 'w stronę czerwieni i magenty (rumieńce, różowe światło albo za ciepły tint)'}.`);
+  L.push(ws.spread / DEG > 9 ? `Rozrzut ±${Math.round(ws.spread / DEG)}° jest szeroki: w oknie są pewnie różne rzeczy (skóra i tło w podobnym kolorze) albo mieszane światło. Maska koloru złapie tu więcej niż twarz.` : `Rozrzut ±${Math.round(ws.spread / DEG)}° jest wąski: to jedna, spójna grupa kolorów. Maska koloru w Camera Raw zadziała tu czysto.`);
+  if (st.skin > 0.02) L.push(`Ostrzejsze kryterium „skóry” z analizy zdjęcia (odcień, umiarkowane nasycenie, R &gt; G &gt; B) obejmuje ${N.fmt(st.skin * 100, 1)}% kadru.`);
+  if (A.look) L.push(`Z lookiem „Wszystkie razem” średnia przesuwa się do ${degS(wrap(ws.h1 - SKIN_H))}, a ${N.fmt(ws.out * 100, 0)}% tych pikseli wypada z okna. ${ws.out > 0.3 ? 'Ten look wymaga ochrony skóry albo maski.' : 'Skóra w większości zostaje w oknie.'}`);
+  if (im.meta && im.meta.icc && /p3/i.test(im.meta.icc)) L.push('Plik ma profil Display P3 (typowe dla S23+). Przeglądarka pokazuje go w swoim zarządzaniu kolorem; kąty liczone są z wartości po dekodowaniu, więc mogą różnić się o kilka stopni od pomiaru w Photoshopie.');
+  return L;
+}
+function showYours() {
+  const el = N.$('#yours'); N.yourPhoto(el, imgs, yourLines);
+  const own = imgs.filter((im) => !im.isScene).length;
+  el.classList.toggle('wide', own > 1); el.classList.toggle('cols', own > 1); el.style.setProperty('--n', Math.max(1, own));
+}
+N.$$('#modeRow [data-mode]').forEach((b) => (b.onclick = () => { mode = b.dataset.mode; N.$$('#modeRow [data-mode]').forEach((x) => x.classList.toggle('on', x === b)); renderMaps(); }));
+N.bind(inTol, (v) => '±' + v + '°', renderMaps);
+N.bind(inCmin, (v) => v + '%', renderMaps);
+withLook.addEventListener('change', renderMaps);
+[inTO, inGF, inWM, inProt].forEach((i) => i.addEventListener('input', () => { if (withLook.checked) renderMaps(); }));
+N.multiPicker(N.$('#pick'), (list) => { imgs = list; preps = list.map((im) => prepPhoto(im, list.length)); renderMaps(); }, { max: 3 });
+
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); renderMaps(); }, 150); });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
+render();
+</script>
+</body>
+</html>

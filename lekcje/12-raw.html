@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAW od środka</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  /* trzy sposoby pokazania tych samych liczb, obok siebie */
+  .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .tri figure,.duo figure,.mos figure{margin:0;min-width:0;display:grid;gap:4px;align-content:start}
+  .tri figcaption,.duo figcaption,.mos figcaption{font-size:.8rem;color:var(--muted);line-height:1.35}
+  .tri figcaption b,.duo figcaption b,.mos figcaption b{color:var(--ink)}
+  .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .duo canvas.crop,.mos canvas{image-rendering:pixelated}
+  .mos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.1fr);gap:12px;align-items:start}
+  .mos .txt{font-size:.88rem}
+  .panel canvas.plain{background:transparent}
+  .srcrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.tri{grid-template-columns:1fr 1fr}.mos{grid-template-columns:1fr 1fr}.mos .txt{grid-column:1/-1}}
+  @media (max-width:520px){.tri,.duo{grid-template-columns:1fr}}
+  /* tabela plików obok siebie */
+  table.insp{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+  table.insp th,table.insp td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  table.insp th{background:var(--soft);white-space:nowrap;font-weight:600}
+  table.insp thead th{white-space:normal}
+  table.insp thead i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c);margin-right:6px}
+  table.insp td.hi{background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+  #files .cmp canvas{background:#000}
+  #files .cmp canvas.plain{background:transparent}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #yours.wide > h2,#yours.wide > p{grid-column:1/-1}
+  .how3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ol,.how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  @media (max-width:1400px){.how3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>RAW: surowe, liniowe dane</h1>
+  <p class="lead">RAW to nie zdjęcie, tylko pomiar: jedna liczba na piksel, policzona prosto z fotonów. Wygląda ciemno i płasko, bo nikt jeszcze nie nałożył na nią krzywej. Za to ma zapas, którego JPEG już nie ma.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, co naprawdę robisz w Camera Raw</h2>
+    <p>W telefonie RAW to przełącznik: w Lightroomie mobile tryb <i>Professional</i> z DNG, w Samsungu tryb Pro albo Expert RAW. Snapseed po otwarciu DNG pokazuje narzędzie <i>RAW Develop</i>. Zwykle widzisz różnicę dopiero wtedy, gdy mocno pociągniesz cienie albo niebo.</p>
+    <p>Twoje ARW z a6300 to 12-bitowe dane z matrycy. Camera Raw robi z nich obraz w kilku krokach: odejmuje czarny punkt, składa kolory z mozaiki, ustawia balans bieli i nakłada krzywą. Gdy wiesz, że suwak <i>Exposure</i> w RAW to w zasadzie mnożenie liczb, rozumiesz, dlaczego wyciągnięcie +2 EV z ARW wygląda czysto, a z JPEG-a robi się z tego papka.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Ślady ze studia kontra gotowa płyta</h2>
+    <p>RAW to <b>surowe ślady z sesji nagraniowej</b>: każdy mikrofon osobno, bez korektora, bez kompresora, bez masteringu. Ciche partie są naprawdę ciche, więc całość brzmi płasko i matowo. Za to możesz potem zrobić z nimi wszystko.</p>
+    <p>JPEG to <b>gotowa płyta po masteringu</b>. Ktoś już zdecydował o głośności, barwie i dynamice, a potem zapisał to w mniejszej rozdzielczości. Brzmi dobrze od razu, ale jeśli chcesz mocno podgłośnić cichy fragment, wychodzi szum i chropowatość.</p>
+    <p>Mozaika to ten sam pomysł: <b>każdy mikrofon słyszy jeden instrument</b>. Każdy piksel matrycy widzi tylko czerwień, tylko zieleń albo tylko błękit. Pełny kolor powstaje dopiero w miksie, czyli przy demozaikowaniu.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Zobacz: te same liczby pokazane na trzy sposoby</h2>
+    <div class="split">
+      <div class="view">
+        <div class="srcrow"><span class="note">Źródło symulacji:</span><select id="srcA"></select><span class="note" id="srcNoteA"></span></div>
+        <div class="tri" id="tri"></div>
+        <div class="mos">
+          <figure><canvas id="mosC" aria-label="Wycinek mozaiki: jedna liczba na piksel"></canvas><figcaption><b>Co jest w pliku</b>: wycinek mozaiki, jeden kolor na piksel (powiększenie ×8)</figcaption></figure>
+          <figure><canvas id="demC" aria-label="Ten sam wycinek po demozaikowaniu"></canvas><figcaption><b>Po demozaikowaniu</b>: pełny kolor zgadnięty z sąsiadów</figcaption></figure>
+          <div class="txt">
+            <p>W pliku RAW nie ma trzech kanałów. Pod każdym pikselem leży filtr, zwykle w układzie RGGB (dwa zielone na jeden czerwony i jeden niebieski). Program musi zgadnąć dwie brakujące barwy z sąsiadów. To <b>tablica + zgadywanie pomiędzy</b> (op 7), więcej w <a href="02-bayer.html">lekcji 2</a>.</p>
+            <p class="note">Mozaika jest tu pokazana z krzywą, żeby było coś widać. W pliku to po prostu liczby od 0 do 4095.</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Ekspozycja przy zdjęciu</span><input type="range" id="evA" min="-3" max="2" step="0.25" value="0"><output></output></label>
+        </div>
+        <div class="row">
+          <label class="note"><input type="checkbox" id="blk"> pokaż bez odjęcia czarnego punktu</label>
+          <label class="note"><input type="checkbox" id="tint" checked> zabarw mozaikę wg filtra</label>
+        </div>
+        <div class="readout" id="readA" style="margin-top:0"></div>
+        <h3>Histogram RAW na osi liniowej</h3>
+        <canvas id="hLin" class="plain" aria-label="Histogram surowych danych, oś liniowa"></canvas>
+        <h3>Ten sam histogram w stopniach (EV)</h3>
+        <canvas id="hEv" class="plain" aria-label="Histogram surowych danych, oś w stopniach"></canvas>
+        <p class="note" style="margin:0">Pomarańczowe tło to najjaśniejszy stopień. Na osi liniowej zajmuje połowę wykresu, bo ma połowę wszystkich kodów (2048 z 4096). Na osi w stopniach każdy stopień ma tę samą szerokość, jak w oku i w histogramie Camera Raw.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: niedoświetl i wyciągnij w RAW oraz w JPEG</h2>
+    <div class="split">
+      <div class="view">
+        <div class="duo" id="duo"></div>
+        <p class="note" style="margin:0">Obie kolumny zaczynają od tego samego pomiaru z matrycy, z tym samym szumem. Lewa wywołuje dane 12-bitowe dopiero po korekcie. Prawa najpierw robi z nich 8-bitowy JPEG z krzywą aparatu, a dopiero potem go rozjaśnia, tak jak w edytorze. Pod spodem wycinek ciemnego fragmentu powiększony ×3.</p>
+      </div>
+      <div class="panel">
+        <div class="srcrow"><span class="note">Źródło:</span><select id="srcB"></select></div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Ekspozycja przy zdjęciu</span><input type="range" id="shot" min="-4" max="2" step="0.25" value="-2"><output></output></label>
+          <label class="ctrl"><span>Exposure w wywołaniu</span><input type="range" id="push" min="-3" max="4" step="0.25" value="2"><output></output></label>
+          <label class="ctrl"><span>Szum matrycy</span><input type="range" id="noise" min="0" max="2" step="0.1" value="1"><output></output></label>
+        </div>
+        <div class="row"><button class="btn" id="bEq">Wyrównaj: korekta = −ekspozycja</button></div>
+        <div class="readout" id="readB" style="margin-top:0"></div>
+        <p class="note" id="noteB" style="margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="files">
+    <h2>Na Twoim zdjęciu: co jest w środku pliku</h2>
+    <p>Wczytaj 1–3 pliki, najlepiej różne: ARW z a6300, DNG z S23+ i zwykły JPG. Apka czyta nagłówki i pokazuje obok siebie, co w nich siedzi. Pliki nie opuszczają Twojego komputera.</p>
+    <div id="picker"></div>
+    <div id="thumbs"></div>
+    <div class="scroll"><table class="insp" id="insp"></table></div>
+    <p class="note" style="margin:6px 0 0"><b>Uczciwie:</b> przeglądarka nie umie wywołać RAW-a. Z ARW i z większości DNG apka bierze <b>osadzony podgląd JPEG</b>, który aparat zapisał w środku pliku, więc wszystkie obrazki i statystyki niżej są z podglądu z krzywą aparatu. Wyjątek: nieskompresowany DNG (i nieskompresowany TIFF). Z niego apka czyta prawdziwe surowe liczby i wtedy w tabeli pojawia się histogram surowych danych.</p>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">RAW w Twoim zestawie</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300</h3>
+        <ul>
+          <li><b>Menu → Jakość</b>: RAW albo RAW+JPEG. ARW z a6300 jest zawsze skompresowany (12 bitów). Opcji RAW bez kompresji, którą mają nowsze Sony, tu nie ma.</li>
+          <li><b>Profil obrazu</b> (PP, Creative Style, także S-Log2) zmienia tylko JPEG i podgląd. Surowe dane w ARW wyglądają tak samo przy każdym profilu.</li>
+          <li>Histogram i zebra na ekranie liczą się z podglądu, nie z RAW. W RAW zostaje zwykle trochę zapasu w światłach. Więcej w <a href="09-pomiar-ettr-slog.html">lekcji 9 (ETTR)</a>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ul>
+          <li><b>Aparat → Pro</b>, w ustawieniach włącz zapis RAW: dostajesz DNG z jednej klatki, z mozaiką.</li>
+          <li><b>Expert RAW</b> składa kilka klatek w jedną. Zwykle zapisuje DNG <i>liniowy</i> (już po demozaikowaniu, trzy liczby na piksel). Sprawdź w tabeli powyżej, co zapisał Twój telefon.</li>
+          <li>JPG z telefonu to gotowa płyta po masteringu: 8 bitów, Display P3, już wyostrzony i odszumiony.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2 i Photoshop 2021</h3>
+        <ul>
+          <li>Pierwszy wybór to <b>Profile</b> (Adobe Color, Adobe Standard, Camera Matching…). To krzywa i kolory, które ACR nakłada na liniowe dane. Odpowiada „krzywej aparatu” z widgetu.</li>
+          <li><b>Exposure</b> działa na danych liniowych w zasadzie jak gałka głośności (Camera Raw dodaje tylko łagodne dociśnięcie świateł). <b>Highlights</b> i <b>Whites</b> wyciągają to, co jest w zapasie ponad bielą podglądu.</li>
+          <li>Otwierasz jako <b>Smart Object</b>: dwuklik na miniaturze wraca do surowych danych z tymi samymi ustawieniami.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Color.io</h3>
+        <ul>
+          <li>W Twoim workflow Color.io dostaje <b>16-bitowy TIFF</b> z Camera Raw, czyli już wywołany obraz. Decyzje o ekspozycji i światłach zapadają w ACR.</li>
+          <li>W <i>input color space</i> wybierz przestrzeń, w której zapisałeś TIFF (np. Adobe RGB). Nie zgaduj na oko: zły wybór psuje Color Match i presety.</li>
+          <li>Telefonowy odpowiednik: Snapseed <i>RAW Develop</i> to taki mini-Camera Raw. Dopiero po nim nakładasz filtry, jak w Color.io.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Mnożenie, schodki i logarytm</h2>
+    <span class="op">op 3 · Mnożenie</span><span class="op">op 10 · Schodki</span><span class="op">op 2 · Logarytm</span><span class="op">op 4 · Krzywa</span>
+    <p><b>Liniowe dane to mnożenie</b> (op 3). Dwa razy więcej światła daje dwa razy większą liczbę. Suwak Exposure w RAW mnoży wszystkie liczby przez to samo, jak gałka głośności na całym śladzie. Nic się nie zniekształca, dopóki nie uderzysz w sufit.</p>
+    <p><b>12 bitów to 4096 schodków</b> (op 10). Najjaśniejszy stopień, od połowy sufitu do sufitu, zajmuje połowę z nich: 2048. Kolejny w dół ma 1024, potem 512 i tak dalej. Dziesiąty stopień w dół ma już tylko 4 schodki. Dlatego cienie w RAW szumią i dlatego ETTR, czyli naświetlanie „do prawej”, daje czystsze cienie: przesuwasz tony tam, gdzie schodków jest dużo.</p>
+    <p><b>Histogram w stopniach to logarytm</b> (op 2). Liczy, ile razy coś jest jaśniejsze, zamiast o ile. Tak samo działa skala decybeli: każde −6 dB to połowa amplitudy, tak jak każdy stopień w dół to połowa światła. <b>Krzywa aparatu</b> (op 4) to mastering: podnosi średnie tony i łagodnie dociska światła, jak kompresor z miękkim kolanem.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">liczba w pliku  = czarny punkt + światło · wzmocnienie   (obcięte do punktu nasycenia)
+dane liniowe   = (liczba − czarny punkt) / (nasycenie − czarny punkt)     → 0..1
+Exposure +N EV = dane · 2^N
+
+kody na stopień k (12 bitów, od góry): 2048, 1024, 512, … = 4096 / 2^k
+stopień piksela = log2(dane)       (0 = sufit, −1 = połowa, −2 = ćwierć…)</div>
+      <p class="note">W Sony czarny punkt zwykle nie jest zerem. Często podaje się 512 w skali 14-bitowej, czyli ok. 128 w 12-bitowej. Jeśli Twój plik ma te liczby w nagłówku, tabela wyżej je pokaże.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł B, nić „Ton”</h2>
+    <p>Ogniwa: <b>Matryca</b> i <b>Plik</b>. Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="02-bayer.html">2. Filtr Bayera</a>: skąd mozaika i jak powstaje pełny kolor.</li>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w stopniach EV</a>: stopień to podwojenie, czyli jedna kolumna histogramu w EV.</li>
+      <li><a href="09-pomiar-ettr-slog.html">9. Pomiar, ETTR, S-Log2</a>: jak wykorzystać zapas RAW przy naświetlaniu.</li>
+      <li><a href="13-gamma.html">13. Gamma</a>: krzywa, która robi z liniowych danych obraz dla oka.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: co się dzieje, gdy schodków jest za mało.</li>
+      <li><a href="15-kolejnosc.html">15. Kolejność kroków</a>: co dzieje się z danymi po wywołaniu.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="2">
+      <p>Dlaczego surowe dane pokazane wprost na ekranie wyglądają ciemno i płasko?</p>
+      <div class="opts"><button>Bo matryca jest mniej czuła niż oko</button><button>Bo RAW ma tylko 12 bitów</button><button>Bo są liniowe: brakuje im krzywej (gammy i krzywej aparatu), którą dopiero nakłada program</button></div>
+      <p class="expl">Szara karta 18% w danych liniowych to ok. 13% sufitu. Bez krzywej ekran pokaże ją jako kod ok. 32 z 255, czyli prawie czerń. Krzywa przesuwa ją w okolice połowy skali.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Ile z 4096 kodów 12-bitowego RAW-a przypada na najjaśniejszy stopień?</p>
+      <div class="opts"><button>2048, czyli połowa</button><button>Około 340, bo 4096 / 12 stopni</button><button>256</button></div>
+      <p class="expl">Najjaśniejszy stopień to wartości od połowy sufitu do sufitu, a to połowa liczb. Na każdy kolejny stopień w dół zostaje o połowę mniej.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>Wczytałeś ARW do tej apki. Co ona naprawdę analizuje?</p>
+      <div class="opts"><button>Surowe 12-bitowe dane z matrycy</button><button>Osadzony w pliku podgląd JPEG z krzywą i kolorami aparatu</button><button>Plik XMP z Camera Raw</button></div>
+      <p class="expl">Przeglądarka nie rozpakuje skompresowanych danych Sony ani nie zrobi demozaikowania. Bierze więc gotowy podgląd JPEG, który aparat zapisał w środku pliku. W a6300 ma on 1616×1080.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(12);
+
+/* ================= model aparatu (wspólny dla obu widgetów) =================
+   Dane RAW: 12 bitów, 0..4095 po odjęciu czarnego punktu. K: ile surowej skali daje światło bieli sceny
+   przy poprawnej ekspozycji (szara karta 18% ląduje ok. 3 EV pod sufitem, jak w typowym aparacie). */
+const M = 4095, K = 0.7, BL = 128, WL = 1 / K;   // BL: czarny punkt w skali 12-bitowej (Sony: 512 w 14-bitowej)
+const pow2 = (e) => Math.pow(2, e);
+/* krzywa aparatu: łagodne ramię w światłach (biel sceny W -> 1), potem sRGB, potem lekka S-krzywa */
+function camTone(x) {
+  if (x <= 0) return 0;
+  let t = x * (1 + x / (WL * WL)) / (1 + x); if (t > 1) t = 1;
+  const v = N.linToSrgb(t);
+  return N.clamp(v + 0.3 * (v * v * (3 - 2 * v) - v));
+}
+// nasycenie po krzywej (jak profil aparatu), wartości 0..1 na kanał
+function satBoost(r, g, b, s) { const y = 0.2126 * r + 0.7152 * g + 0.0722 * b; return [N.clamp(y + s * (r - y)), N.clamp(y + s * (g - y)), N.clamp(y + s * (b - y))]; }
+// tablica: surowy kod 0..4095 -> wartość 0..1 po krzywej aparatu, z mnożnikiem korekty
+function devLUT(push) { const t = new Float32Array(M + 1), m = pow2(push) / M / K; for (let c = 0; c <= M; c++) t[c] = camTone(c * m); return t; }
+// mozaika RGGB: który kanał leży pod pikselem (x, y)
+const cfa = (x, y) => (y & 1 ? (x & 1 ? 2 : 1) : (x & 1 ? 1 : 0));
+
+/* zmniejszenie obrazu (średnia z bloków w świetle liniowym), cache na obrazie */
+function thumb(im, tw) {
+  if (im.w <= tw) return im;
+  im._th = im._th || {};
+  if (im._th[tw]) return im._th[tw];
+  const th = Math.max(1, Math.round(im.h * tw / im.w)), t = N.makeImage(tw, th), sx = im.w / tw, sy = im.h / th;
+  for (let y = 0; y < th; y++) {
+    const y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+    for (let x = 0; x < tw; x++) {
+      const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx));
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += im.d[i]; g += im.d[i + 1]; b += im.d[i + 2]; n++; }
+      const o = (y * tw + x) * 3; t.d[o] = r / n; t.d[o + 1] = g / n; t.d[o + 2] = b / n;
+    }
+  }
+  return (im._th[tw] = t);
+}
+/* zapis bajtów RGB (Uint8ClampedArray w*h*3) na canvas */
+function putRGB(cv, w, h, rgb) {
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
+  for (let p = 0, i = 0, j = 0; p < w * h; p++, i += 3, j += 4) { o[j] = rgb[i]; o[j + 1] = rgb[i + 1]; o[j + 2] = rgb[i + 2]; o[j + 3] = 255; }
+  ctx.putImageData(out, 0, 0);
+}
+/* powiększony wycinek (najbliższy sąsiad) */
+function putCrop(cv, w, rgb, cx, cy, cw, ch, z) {
+  const W = cw * z, H = ch * z, big = new Uint8ClampedArray(W * H * 3);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const s = ((cy + ((y / z) | 0)) * w + cx + ((x / z) | 0)) * 3, o = (y * W + x) * 3;
+    big[o] = rgb[s]; big[o + 1] = rgb[s + 1]; big[o + 2] = rgb[s + 2];
+  }
+  putRGB(cv, W, H, big);
+}
+/* deterministyczny szum (ten sam przy każdym przeliczeniu) */
+function noiseField(n) {
+  let s = 12345; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const a = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let u = r(); if (u < 1e-9) u = 1e-9; a[i] = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+  return a;
+}
+const pctTxt = (x) => (x < 0.001 && x > 0 ? '<0,1' : N.fmt(x * 100, x < 0.1 ? 1 : 0)) + '%';
+const evTxt = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + N.fmt(Math.abs(v), 2) + ' EV';
+
+/* ================= źródła: scena + wczytane zdjęcia ================= */
+let sources = [];   // [{label, im}]
+const SW = () => ((window.innerWidth || 1366) >= 1200 ? 640 : 480);
+function sceneSrc() { const s = N.scene(SW(), Math.round(SW() * 0.625)); s.isScene = true; s.name = 'Przykładowa scena'; return s; }
+sources = [{ label: 'Przykładowa scena', im: sceneSrc() }];
+function fillSelects() {
+  ['srcA', 'srcB'].forEach((id) => {
+    const sel = N.$('#' + id), keep = sel.value;
+    sel.innerHTML = sources.map((s, i) => `<option value="${i}">${N.esc(s.label)}</option>`).join('');
+    sel.value = sources[+keep] ? keep : '0';
+  });
+}
+const srcIm = (id) => { const s = sources[+N.$('#' + id).value] || sources[0]; return thumb(s.im, SW()); };
+
+/* ================= widget A: liniowo / gamma / krzywa aparatu ================= */
+const tri = N.$('#tri');
+const VIEWS = [
+  { k: 'lin', name: 'Liniowo', sub: 'liczby z matrycy wprost na ekran' },
+  { k: 'gam', name: 'Z gammą', sub: 'tylko krzywa sRGB, bez „przepisu” aparatu' },
+  { k: 'cam', name: 'Z krzywą aparatu', sub: 'gamma + S-krzywa + nasycenie, zapis 8-bit jak JPEG' },
+];
+const figs = VIEWS.map((v) => {
+  const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+  cv.setAttribute('aria-label', 'Podgląd: ' + v.name); fig.append(cv, cap); tri.appendChild(fig);
+  return { v, cv, cap };
+});
+let evA = 0, showBL = false, tint = true, rafA = 0;
+const camLUT0 = devLUT(0);
+function renderA() {
+  cancelAnimationFrame(rafA);
+  rafA = requestAnimationFrame(() => {
+    const im = srcIm('srcA'), w = im.w, h = im.h, n = w * h, d = im.d, gain = K * pow2(evA) * M;
+    const codes = new Uint16Array(n * 3);
+    for (let i = 0; i < n * 3; i++) { const c = Math.round(d[i] * gain); codes[i] = c > M ? M : c < 0 ? 0 : c; }
+    // trzy podglądy
+    const lin = new Uint8ClampedArray(n * 3), gam = new Uint8ClampedArray(n * 3), cam = new Uint8ClampedArray(n * 3);
+    const shown = (c) => (showBL ? (BL + c * (M - BL) / M) / M : c / M);   // bez odjęcia czarnego punktu: czerń = 128
+    const tLin = new Uint8ClampedArray(M + 1), tGam = new Uint8ClampedArray(M + 1);
+    for (let c = 0; c <= M; c++) { tLin[c] = Math.round(255 * shown(c)); tGam[c] = Math.round(255 * N.linToSrgb(shown(c))); }
+    for (let p = 0, i = 0; p < n; p++, i += 3) {
+      lin[i] = tLin[codes[i]]; lin[i + 1] = tLin[codes[i + 1]]; lin[i + 2] = tLin[codes[i + 2]];
+      gam[i] = tGam[codes[i]]; gam[i + 1] = tGam[codes[i + 1]]; gam[i + 2] = tGam[codes[i + 2]];
+      const s = satBoost(camLUT0[codes[i]], camLUT0[codes[i + 1]], camLUT0[codes[i + 2]], 1.15);
+      cam[i] = Math.round(s[0] * 255); cam[i + 1] = Math.round(s[1] * 255); cam[i + 2] = Math.round(s[2] * 255);
+    }
+    const g18 = Math.min(M, Math.round(0.18 * gain));
+    const grey = { lin: tLin[g18], gam: tGam[g18], cam: Math.round(camLUT0[g18] * 255) };
+    const rgbOf = { lin, gam, cam };
+    figs.forEach(({ v, cv, cap }) => {
+      putRGB(cv, w, h, rgbOf[v.k]); N.fit(cv, 0.34);
+      cap.innerHTML = `<b>${v.name}</b> · ${v.sub}<br>szara karta 18% → kod <b>${grey[v.k]}</b> z 255`;
+    });
+    // mozaika: jedna liczba na piksel
+    const cw = 40, ch = 25, z = 8;
+    let cx, cy;
+    if (im.isScene) { cx = Math.round(0.34 * w - cw / 2); cy = Math.round(0.42 * h - ch / 2); }
+    else { cx = Math.round(w / 2 - cw / 2); cy = Math.round(h / 2 - ch / 2); }
+    cx = N.clamp(cx, 0, w - cw) & ~1; cy = N.clamp(cy, 0, h - ch) & ~1;
+    const mos = new Uint8ClampedArray(w * h * 3);
+    for (let y = cy; y < cy + ch; y++) for (let x = cx; x < cx + cw; x++) {
+      const i = (y * w + x) * 3, k = cfa(x, y), v = tGam[codes[i + k]];
+      if (tint) { mos[i] = k === 0 ? v : 0; mos[i + 1] = k === 1 ? v : 0; mos[i + 2] = k === 2 ? v : 0; }
+      else mos[i] = mos[i + 1] = mos[i + 2] = v;
+    }
+    putCrop(N.$('#mosC'), w, mos, cx, cy, cw, ch, z);
+    putCrop(N.$('#demC'), w, gam, cx, cy, cw, ch, z);
+    // histogram surowych danych: z mozaiki (jedna liczba na piksel)
+    const hl = new Float64Array(128), he = new Float64Array(48); let top = 0, clip = 0, tot = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const c = codes[(y * w + x) * 3 + cfa(x, y)]; tot++;
+      hl[c >> 5]++;
+      if (c >= 2048) top++;
+      if (c >= M) clip++;
+      if (c > 0) { const e = Math.log2(c / M); if (e > -12) he[Math.min(47, Math.floor((e + 12) * 4))]++; }
+    }
+    drawHist(N.$('#hLin'), hl, false); drawHist(N.$('#hEv'), he, true);
+    N.$('#readA').innerHTML = `<span>W najjaśniejszym stopniu: <b>${pctTxt(top / tot)}</b> pikseli, a ma on 2048 z 4096 kodów</span>` +
+      `<span>Na suficie (przepalone): <b>${pctTxt(clip / tot)}</b></span>` +
+      `<span>Szara karta: <b>${N.fmt(Math.log2(Math.max(1, g18) / M), 1)} EV</b> pod sufitem</span>`;
+  });
+}
+function drawHist(cv, bins, ev) {
+  const W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 360, 240, 520)), H = Math.round(W * 0.42);
+  const ctx = N.chart(cv, W, H), PL = 6, PR = 6, PT = 6, PB = 22, pw = W - PL - PR, ph = H - PT - PB;
+  const muted = N.css('--muted'), line = N.css('--line');
+  ctx.font = '11px system-ui, sans-serif';
+  // najjaśniejszy stopień
+  ctx.fillStyle = N.css('--t1'); ctx.globalAlpha = 0.16;
+  if (ev) ctx.fillRect(PL + pw * 11 / 12, PT, pw / 12, ph); else ctx.fillRect(PL + pw / 2, PT, pw / 2, ph);
+  ctx.globalAlpha = 1;
+  // podziałka
+  ctx.strokeStyle = line; ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.lineWidth = 1;
+  const ticks = ev ? [-12, -10, -8, -6, -4, -2, 0].map((e) => [(e + 12) / 12, e === 0 ? '0' : '−' + -e])
+                   : [0, 1024, 2048, 3072, 4096].map((c) => [c / 4096, c.toLocaleString('pl-PL')]);
+  for (const [t, s] of ticks) { const x = PL + pw * t; ctx.beginPath(); ctx.moveTo(x, PT); ctx.lineTo(x, PT + ph); ctx.stroke(); ctx.fillText(s, N.clamp(x, PL + 14, W - 14), H - 6); }
+  // słupki (pierwiastek, żeby rzadkie tony też było widać)
+  let mx = 0; for (const b of bins) mx = Math.max(mx, Math.sqrt(b));
+  ctx.fillStyle = N.css('--t3');
+  const bw = pw / bins.length;
+  for (let k = 0; k < bins.length; k++) { const hh = mx ? Math.sqrt(bins[k]) / mx * ph : 0; ctx.fillRect(PL + k * bw, PT + ph - hh, Math.max(1, bw - 0.5), hh); }
+  ctx.fillStyle = muted; ctx.textAlign = 'right';
+  ctx.fillText(ev ? 'stopnie pod sufitem' : 'kod surowy (12 bitów)', W - PR, PT + 11);
+}
+N.bind('#evA', evTxt, (v) => { evA = v; renderA(); });
+N.$('#blk').onchange = (e) => { showBL = e.target.checked; renderA(); };
+N.$('#tint').onchange = (e) => { tint = e.target.checked; renderA(); };
+N.$('#srcA').onchange = () => { renderA(); srcNote(); };
+function srcNote() { const s = sources[+N.$('#srcA').value]; N.$('#srcNoteA').textContent = s && !s.im.isScene ? 'symulacja z podglądu JPEG odkodowanego do światła liniowego' : ''; }
+
+/* ================= widget B: zapas RAW vs JPEG ================= */
+const duo = N.$('#duo');
+const PATHS = [
+  { k: 'raw', name: 'RAW 12 bit', sub: 'korekta na surowych danych, krzywa na końcu' },
+  { k: 'jpg', name: 'JPEG 8 bit', sub: 'krzywa aparatu i 8 bitów, potem korekta' },
+];
+const cols = PATHS.map((p) => {
+  const fig = document.createElement('figure'), cv = document.createElement('canvas'), crop = document.createElement('canvas'), cap = document.createElement('figcaption');
+  crop.className = 'crop'; cv.setAttribute('aria-label', 'Wynik: ' + p.name); crop.setAttribute('aria-label', 'Wycinek cienia ×3: ' + p.name);
+  fig.append(cv, crop, cap); duo.appendChild(fig); return { p, cv, crop, cap };
+});
+let shot = -2, push = 2, nz = 1, rafB = 0, field = null;
+const S2L = N.S2L;
+// ciemny, ale nie czarny fragment kadru do powiększenia
+function pickCrop(im, cw, ch) {
+  if (im._crop && im._crop.cw === cw) return im._crop;
+  let best = null, bd = 1e9;
+  for (let y = 0; y + ch <= im.h; y += ch >> 1) for (let x = 0; x + cw <= im.w; x += cw >> 1) {
+    let s = 0;
+    for (let yy = y; yy < y + ch; yy += 3) for (let xx = x; xx < x + cw; xx += 3) { const i = (yy * im.w + xx) * 3; s += N.luma(im.d[i], im.d[i + 1], im.d[i + 2]); }
+    const m = s / (Math.ceil(ch / 3) * Math.ceil(cw / 3)), dd = Math.abs(Math.log2(Math.max(m, 1e-5) / 0.04));
+    if (dd < bd) { bd = dd; best = { x, y }; }
+  }
+  return (im._crop = { cw, x: best ? best.x : 0, y: best ? best.y : 0 });
+}
+function renderB() {
+  cancelAnimationFrame(rafB);
+  rafB = requestAnimationFrame(() => {
+    const im = srcIm('srcB'), w = im.w, h = im.h, n = w * h, d = im.d;
+    if (!field || field.length < n * 3) field = noiseField(n * 3);
+    const gain = K * pow2(shot);
+    const codes = new Uint16Array(n * 3);
+    for (let i = 0; i < n * 3; i++) {
+      const v = d[i] * gain, sig = nz * Math.sqrt(0.00002 + 0.0003 * Math.max(0, v));   // szum odczytu + szum fotonów
+      const c = Math.round(Math.min(1, v + sig * field[i]) * M); codes[i] = c < 0 ? 0 : c;
+    }
+    const dev = devLUT(push), cam = camLUT0, mul = pow2(push);
+    const raw8 = new Uint8ClampedArray(n * 3), jpg8 = new Uint8ClampedArray(n * 3);
+    // JPEG: tablica kod 8-bit -> kod 8-bit po korekcie w edytorze (odkoduj sRGB, pomnóż, zakoduj)
+    const editLUT = new Uint8ClampedArray(256);
+    for (let c = 0; c < 256; c++) editLUT[c] = Math.round(255 * N.linToSrgb(Math.min(1, S2L[c] * mul)));
+    let clipR = 0, clipJ = 0;
+    for (let p = 0, i = 0; p < n; p++, i += 3) {
+      const a = satBoost(dev[codes[i]], dev[codes[i + 1]], dev[codes[i + 2]], 1.15);
+      raw8[i] = Math.round(a[0] * 255); raw8[i + 1] = Math.round(a[1] * 255); raw8[i + 2] = Math.round(a[2] * 255);
+      const b = satBoost(cam[codes[i]], cam[codes[i + 1]], cam[codes[i + 2]], 1.15);
+      jpg8[i] = editLUT[Math.round(b[0] * 255)]; jpg8[i + 1] = editLUT[Math.round(b[1] * 255)]; jpg8[i + 2] = editLUT[Math.round(b[2] * 255)];
+      if (raw8[i + 1] >= 254) clipR++;
+      if (jpg8[i + 1] >= 254) clipJ++;
+    }
+    const cw = Math.min(110, w >> 2), ch = Math.round(cw * 0.6), cr = pickCrop(im, cw, ch);
+    const lv = (rgb) => { const s = new Set(); for (let y = cr.y; y < cr.y + ch; y++) for (let x = cr.x; x < cr.x + cw; x++) s.add(rgb[(y * w + x) * 3 + 1]); return s.size; };
+    const res = { raw: { rgb: raw8, clip: clipR / n, lv: lv(raw8) }, jpg: { rgb: jpg8, clip: clipJ / n, lv: lv(jpg8) } };
+    cols.forEach(({ p, cv, crop, cap }) => {
+      const r = res[p.k];
+      putRGB(cv, w, h, r.rgb); N.fit(cv, 0.4);
+      putCrop(crop, w, r.rgb, cr.x, cr.y, cw, ch, 3);
+      cap.innerHTML = `<b>${p.name}</b> · ${p.sub}<br>poziomów zieleni w wycinku: <b>${r.lv}</b> · białe (≥254): <b>${pctTxt(r.clip)}</b>`;
+    });
+    // ile surowych kodów miały cienie w wycinku
+    const rc = new Set(), jc = new Set();
+    for (let y = cr.y; y < cr.y + ch; y++) for (let x = cr.x; x < cr.x + cw; x++) { const c = codes[(y * w + x) * 3 + 1]; rc.add(c); jc.add(Math.round(cam[c] * 255)); }
+    N.$('#readB').innerHTML = `<span>Wynik: <b>${evTxt(shot + push)}</b> względem poprawnej ekspozycji</span>` +
+      `<span>Cień w wycinku: <b>${rc.size}</b> różnych surowych kodów zieleni, w JPEG tylko <b>${jc.size}</b></span>`;
+    N.$('#noteB').innerHTML = shot <= -1 && push >= 1
+      ? 'Niedoświetlenie i wyciągnięcie: RAW ma w cieniach wiele schodków, więc po pomnożeniu zostaje ziarno, ale gładkie. JPEG ma ich kilka, więc po rozjaśnieniu tony skaczą plamami. Do tego JPEG z aparatu zwykle jest odszumiony, co zamienia szum w „akwarelę”.'
+      : shot >= 0.75 && push <= -0.75
+      ? 'Prześwietlenie i ściągnięcie: w JPEG biel jest już ucięta na 255, więc po ściągnięciu staje się płaską szarością. W RAW między bielą JPEG a sufitem matrycy był jeszcze zapas (tu ok. 0,5 EV, w prawdziwych aparatach zwykle 0,5–1 EV).'
+      : 'Ustaw np. −2 EV przy zdjęciu i +2 EV w wywołaniu albo +1 i −1 i porównaj obie kolumny.';
+  });
+}
+N.bind('#shot', evTxt, (v) => { shot = v; renderB(); });
+N.bind('#push', evTxt, (v) => { push = v; renderB(); });
+N.bind('#noise', (v) => (v === 0 ? 'brak' : N.fmt(v, 1) + '×'), (v) => { nz = v; renderB(); });
+N.$('#srcB').onchange = renderB;
+N.$('#bEq').onclick = () => { const p = N.$('#push'); p.value = -shot; p.dispatchEvent(new Event('input')); };
+
+/* ================= pliki użytkownika: co jest w środku ================= */
+const DEEP = new Map();   // nazwa -> wynik deepInspect (albo Promise)
+const COMP = { 1: 'brak (dane wprost)', 5: 'LZW (bezstratna)', 6: 'JPEG (stary zapis)', 7: 'JPEG bezstratny', 8: 'ZIP (bezstratna)', 32773: 'PackBits', 32767: 'Sony, skompresowany (lekko stratny)', 32769: 'Sony, upakowany', 34892: 'JPEG stratny (DNG 1.4)', 52546: 'JPEG XL' };
+const PHOTO = { 2: 'RGB', 32803: 'mozaika (CFA): jedna liczba na piksel', 34892: 'liniowy (LinearRaw): trzy liczby na piksel, już po demozaikowaniu', 6: 'YCbCr' };
+const first = (v) => (Array.isArray(v) ? v[0] : v);
+// mały czytnik nieskompresowanych danych (paski albo kafle, 8/16 bitów)
+function rawReader(dv, f, le) {
+  const w = f[0x100], h = f[0x101], bps = first(f[0x102]) || 16, spp = f[0x115] || 1, comp = f[0x103] || 1;
+  if (comp !== 1 || !(bps === 16 || bps === 8) || !w || !h) return null;
+  const B = bps / 8, L = dv.byteLength; let at;
+  if (f[0x144] !== undefined) {
+    const tw = f[0x142], tl = f[0x143], to = [].concat(f[0x144]), across = Math.ceil(w / tw), tb = tw * tl * spp * B;
+    if (!tw || !tl || (to.length > 1 && to[1] - to[0] !== tb)) return null;
+    at = (x, y, c) => to[0] + (Math.floor(y / tl) * across + Math.floor(x / tw)) * tb + (((y % tl) * tw + (x % tw)) * spp + c) * B;
+  } else {
+    const so = [].concat(f[0x111] || []), rps = f[0x116] || h, rb = w * spp * B;
+    if (!so.length || (so.length > 1 && so[1] - so[0] !== Math.min(rps, h) * rb)) return null;
+    at = (x, y, c) => so[0] + y * rb + (x * spp + c) * B;
+  }
+  if (at(w - 1, h - 1, spp - 1) + B > L) return null;
+  return { w, h, spp, bps, read: B === 2 ? (x, y, c) => dv.getUint16(at(x, y, c), le) : (x, y, c) => dv.getUint8(at(x, y, c)) };
+}
+async function deepInspect(file) {
+  const out = { name: file.name };
+  try {
+    try { out.meta = (await N.inspectFile(file)).meta; } catch (e) { out.meta = { name: file.name, size: file.size, kind: /dng$/i.test(file.name) ? 'DNG' : 'TIFF' }; out.err = e.message; }
+    const buf = await file.arrayBuffer(), dv = new DataView(buf), b0 = dv.byteLength > 8 ? dv.getUint16(0) : 0;
+    if (b0 !== 0x4949 && b0 !== 0x4d4d) return out;
+    const le = b0 === 0x4949, ifds = N.parseTiff(dv, 0) || [];
+    const anyTag = (t) => { for (const f of ifds) if (f[t] !== undefined) return f[t]; };
+    let rawF = null;
+    for (const f of ifds) if ((f[0x106] === 32803 || f[0x106] === 34892) && (!rawF || f[0x100] * f[0x101] > rawF[0x100] * rawF[0x101])) rawF = f;
+    if (!rawF && out.meta.kind === 'TIFF') rawF = ifds[0];
+    if (rawF && rawF[0xc612] === undefined && anyTag(0xc612) !== undefined) out.meta.dng = true;
+    if (!rawF) return out;
+    out.comp = rawF[0x103] || 1; out.photo = rawF[0x106]; out.spp = rawF[0x115] || 1;
+    out.bps = first(rawF[0x102]); out.w = rawF[0x100]; out.h = rawF[0x101];
+    const bl = rawF[0xc61a] !== undefined ? rawF[0xc61a] : anyTag(0xc61a) !== undefined ? anyTag(0xc61a) : anyTag(0x7310);
+    const wl = rawF[0xc61d] !== undefined ? rawF[0xc61d] : anyTag(0xc61d) !== undefined ? anyTag(0xc61d) : anyTag(0x787f);
+    if (bl !== undefined) out.black = [].concat(bl).reduce((a, b) => a + b, 0) / [].concat(bl).length;
+    if (wl !== undefined) out.white = first(wl);
+    const pat = rawF[0x828e] || anyTag(0x828e);
+    if (Array.isArray(pat) && pat.length === 4) out.cfa = pat.map((k) => 'RGB'[k] || '?').join('');
+    const be = anyTag(0xc62a); if (be !== undefined) out.baseExp = first(be);
+    if (out.meta.kind === 'TIFF') return out;
+    // nieskompresowane surowe dane: weź próbkę prawdziwych liczb
+    const rd = rawReader(dv, rawF, le);
+    if (rd) {
+      const black = out.black || 0, white = out.white || (2 ** rd.bps - 1), span = Math.max(1, white - black);
+      let step = Math.max(1, Math.floor(Math.sqrt(rd.w * rd.h / 250000))); if (!(step & 1)) step++;   // nieparzysty krok: wszystkie kolory mozaiki
+      const he = new Float64Array(56); let tot = 0, top = 0, clip = 0, mx = 0;
+      for (let y = 0; y < rd.h; y += step) for (let x = 0; x < rd.w; x += step) for (let c = 0; c < rd.spp; c++) {
+        const v = (rd.read(x, y, c) - black) / span; tot++;
+        if (v >= 0.5) top++; if (v >= 0.995) clip++; if (v > mx) mx = v;
+        if (v > 0) { const e = Math.log2(v); if (e > -14) he[Math.min(55, Math.floor((e + 14) * 4))]++; }
+      }
+      // wycinek ze środka
+      const cw = 40, ch = 25, cx = ((rd.w >> 1) - cw / 2) & ~1, cy = ((rd.h >> 1) - ch / 2) & ~1, crop = new Uint8ClampedArray(cw * ch * 3);
+      const pt = out.cfa ? [...out.cfa].map((ch2) => 'RGB'.indexOf(ch2)) : [0, 1, 1, 2];
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+        const o = (y * cw + x) * 3;
+        if (rd.spp >= 3) for (let c = 0; c < 3; c++) crop[o + c] = Math.round(255 * N.linToSrgb(N.clamp((rd.read(cx + x, cy + y, c) - black) / span)));
+        else { const k = pt[((cy + y) & 1) * 2 + ((cx + x) & 1)], v = Math.round(255 * N.linToSrgb(N.clamp((rd.read(cx + x, cy + y, 0) - black) / span))); crop[o + k] = v; }
+      }
+      out.raw = { he, top: top / tot, clip: clip / tot, max: mx, crop, cw, ch };
+    }
+  } catch (e) { out.err = e.message; }
+  return out;
+}
+const pickerEl = N.$('#picker');
+// przechwyć pliki, zanim multiPicker wyczyści pole (faza capture idzie przed onchange pola)
+pickerEl.addEventListener('change', (e) => {
+  const files = [...((e.target && e.target.files) || [])];
+  files.forEach((f) => {
+    const p = deepInspect(f).then((info) => { DEEP.set(f.name, info); showFiles(); });
+    DEEP.set(f.name, p);
+  });
+}, true);
+let fileList = [];
+function showFiles() {
+  const list = fileList, n = list.length;
+  const panels = N.compareGrid(N.$('#thumbs'), n, { extra: (fig) => { const c = document.createElement('canvas'); c.className = 'plain rawh'; fig.appendChild(c); } });
+  list.forEach((im, i) => {
+    const { canvas, cap, fig } = panels[i], t = thumb(im, 420);
+    N.show(canvas, t); canvas.setAttribute('aria-label', 'Podgląd pliku ' + (im.name || ''));
+    fig.style.setProperty('--c', N.cmpColor(i));
+    cap.innerHTML = `<b style="--c:${N.cmpColor(i)}">${N.cmpLetter(i)}</b><span>${im.isScene ? 'Przykładowa scena' : N.shortName(im.name, 40)}</span>`;
+    const info = DEEP.get(im.name), hc = fig.querySelector('canvas.rawh');
+    if (hc) {
+      hc.style.display = info && info.raw ? '' : 'none';
+      if (info && info.raw) drawHistReal(hc, info.raw);
+    }
+  });
+  N.$('#insp').innerHTML = tableHTML(list);
+  const y = N.$('#yours'); N.yourPhoto(y, list, yourLines);
+  y.classList.toggle('wide', list.filter((im) => !im.isScene).length > 1);
+}
+function drawHistReal(cv, raw) {
+  const W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 300, 200, 480)), H = Math.round(W * 0.4);
+  const ctx = N.chart(cv, W, H), pw = W - 12, ph = H - 26, bins = raw.he;
+  ctx.fillStyle = N.css('--t1'); ctx.globalAlpha = 0.16; ctx.fillRect(6 + pw * 13 / 14, 4, pw / 14, ph); ctx.globalAlpha = 1;
+  let mx = 0; for (const b of bins) mx = Math.max(mx, Math.sqrt(b));
+  ctx.fillStyle = N.css('--t3'); const bw = pw / bins.length;
+  for (let k = 0; k < bins.length; k++) { const hh = mx ? Math.sqrt(bins[k]) / mx * ph : 0; ctx.fillRect(6 + k * bw, 4 + ph - hh, Math.max(1, bw - 0.5), hh); }
+  ctx.fillStyle = N.css('--muted'); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+  [-14, -10, -6, -2, 0].forEach((e) => ctx.fillText(e ? '−' + -e : '0', 6 + pw * (e + 14) / 14, H - 6));
+  ctx.textAlign = 'left'; ctx.fillText('prawdziwe surowe dane, stopnie pod sufitem', 8, 15);
+}
+function tableHTML(list) {
+  const rows = [
+    ['Typ pliku', (im, m, x) => (im.isScene ? 'wygenerowana scena (nie plik)' : N.esc(m.kind) + (m.dng ? ' (Adobe DNG)' : ''))],
+    ['Aparat', (im, m) => N.esc([m.make, m.model].filter(Boolean).join(' ').replace(/^(\w+) \1/i, '$1')) || '—'],
+    ['Rozmiar pliku', (im, m) => (m.size ? N.fmt(m.size / 1048576, 1) + ' MB' : '—')],
+    ['Surowe dane', (im, m, x) => (x && x.w && m.kind !== 'TIFF' ? `${x.w}×${x.h} (${N.fmt(x.w * x.h / 1e6, 1)} Mpx)` : m.kind === 'JPEG' || m.kind === 'PNG' ? 'brak: obraz już wywołany' : m.w ? `${m.w}×${m.h}` : '—')],
+    ['Bity na wartość', (im, m, x) => (m.rawBits || (x && x.bps) ? `${m.rawBits || x.bps} (${(2 ** (m.rawBits || x.bps)).toLocaleString('pl-PL')} poziomów)` : m.bits ? `${m.bits} (${(2 ** m.bits).toLocaleString('pl-PL')} poziomów)` : '—')],
+    ['Układ danych', (im, m, x) => (x && x.photo ? (PHOTO[x.photo] || 'kod ' + x.photo) + (x.cfa && x.photo === 32803 ? `, wzór ${x.cfa}` : '') : m.kind === 'JPEG' || m.kind === 'PNG' ? 'trzy kanały RGB, z krzywą' : '—')],
+    ['Kompresja', (im, m, x) => (x && x.comp ? COMP[x.comp] || 'kod ' + x.comp : m.kind === 'JPEG' ? 'JPEG (stratna)' : m.kind === 'PNG' ? 'deflate (bezstratna)' : '—')],
+    ['Czarny / biały punkt', (im, m, x) => (x && (x.black !== undefined || x.white !== undefined) ? `${x.black !== undefined ? N.fmt(x.black, 0) : '?'} / ${x.white !== undefined ? x.white : '?'}` : '—')],
+    ['Podgląd JPEG w środku', (im, m) => (m.preview ? `${m.preview.w}×${m.preview.h}` : '—')],
+    ['Profil / przestrzeń', (im, m) => N.esc(m.icc || m.colorSpace || '—')],
+    ['Co widzi ta apka', (im, m, x) => (x && x.raw ? '<b>prawdziwe surowe liczby</b> (próbka) + podgląd do obrazka' : m.preview ? 'tylko osadzony podgląd JPEG' : m.kind === 'TIFF' ? 'piksele TIFF w 8 bitach' : 'piksele pliku w 8 bitach')],
+  ];
+  const head = '<thead><tr><th></th>' + list.map((im, i) => `<th style="--c:${N.cmpColor(i)}"><i>${N.cmpLetter(i)}</i>${im.isScene ? 'Przykładowa scena' : N.shortName(im.name, 30)}</th>`).join('') + '</tr></thead>';
+  const body = rows.map(([lab, fn]) => '<tr><th>' + lab + '</th>' + list.map((im) => {
+    const info = DEEP.get(im.name), x = info && !(info instanceof Promise) ? info : null, m = im.meta || (x && x.meta) || {};
+    if (im.isScene) return lab === 'Typ pliku' ? `<td>${fn(im, m, x)}</td>` : lab === 'Bity na wartość' ? '<td>32-bit float (symulacja)</td>' : '<td>—</td>';
+    const v = fn(im, m, x);
+    return `<td${lab === 'Co widzi ta apka' && x && x.raw ? ' class="hi"' : ''}>${v}</td>`;
+  }).join('') + '</tr>').join('');
+  return head + '<tbody>' + body + '</tbody>';
+}
+function yourLines(im, st, meta) {
+  const L = [], x0 = DEEP.get(im.name), x = x0 && !(x0 instanceof Promise) ? x0 : null;
+  if (im.isScene) {
+    L.push('Scena jest wygenerowana w świetle liniowym, bez pliku. Wczytaj ARW, DNG albo JPG, a tu pojawi się opis jego wnętrza.');
+    L.push(`W danych liniowych mediana sceny to ${N.fmt(st.medianLin * 100, 1)}% bieli, czyli ok. ${N.fmt(-Math.log2(Math.max(st.medianLin, 1e-4)), 1)} EV pod nią. Na ekranie bez krzywej byłaby prawie czarna.`);
+    return L;
+  }
+  const kind = meta && meta.kind;
+  if (kind === 'ARW') {
+    L.push(`To ARW${meta.rawBits ? `, ${meta.rawBits}-bitowy` : ''}${x && x.comp ? `, kompresja: ${COMP[x.comp] || 'kod ' + x.comp}` : ''}. Surowe dane są w pliku, ale przeglądarka ich nie rozpakuje, więc obrazek i liczby niżej pochodzą z podglądu ${meta.preview ? meta.preview.w + '×' + meta.preview.h : 'JPEG'}.`);
+    if (x && x.comp === 32767) L.push('Kompresja Sony najpierw zapisuje wartości w mniejszej liczbie kroków, a potem różnice w małych blokach. Na zwykłych zdjęciach tego nie widać. Przy bardzo ostrych, kontrastowych krawędziach (np. latarnia na tle nocnego nieba) i mocnym wyciąganiu cieni mogą wyjść drobne artefakty.');
+  } else if (kind === 'DNG') {
+    const lin = x && x.photo === 34892;
+    L.push(`To DNG${x && x.bps ? `, ${x.bps} bitów na wartość` : ''}. ${lin ? 'Dane są liniowe, ale już po demozaikowaniu (trzy liczby na piksel). Tak zwykle zapisuje Expert RAW, który składa kilka klatek w jedną.' : x && x.photo === 32803 ? 'Dane to mozaika z matrycy (jedna liczba na piksel), czyli prawdziwy RAW z jednej klatki.' : ''}`);
+    if (x && x.raw) {
+      L.push(`Ten DNG jest nieskompresowany, więc apka przeczytała prawdziwe surowe liczby. W najjaśniejszym stopniu leży <b>${pctTxt(x.raw.top)}</b> wartości, na suficie <b>${pctTxt(x.raw.clip)}</b>. ${x.raw.top < 0.05 ? 'Mało: zdjęcie jest naświetlone ostrożnie i zostawia zapas w światłach, ale cienie dostały mniej schodków.' : x.raw.clip > 0.01 ? 'Część wartości dotknęła sufitu: tych świateł nie odzyskasz nawet z RAW.' : 'Dobre wykorzystanie skali bez przepaleń.'}`);
+    } else if (x && x.comp && x.comp !== 1) L.push(`Dane są skompresowane (${COMP[x.comp] || 'kod ' + x.comp}), więc apka pokazuje osadzony podgląd ${meta.preview ? meta.preview.w + '×' + meta.preview.h : 'JPEG'}.`);
+    if (x && x.baseExp) L.push(`Plik prosi o korektę bazową ${N.fmt(x.baseExp, 2)} EV (BaselineExposure). Camera Raw doda ją po cichu, zanim pokaże obraz: telefon celowo naświetlił „ciemniej”, żeby chronić światła.`);
+  } else if (kind === 'JPEG' || kind === 'PNG') {
+    L.push(`To ${kind} ${meta.bits || 8}-bitowy: gotowy obraz z krzywą, bez surowych danych. Każda wartość to już kod dla ekranu, nie liczba fotonów.`);
+    if (meta.icc && /P3/i.test(meta.icc)) L.push('Profil Display P3: to typowe dla S23+. Krzywa jest taka sama jak w sRGB, szerszy jest tylko zakres barw.');
+  } else if (kind === 'TIFF') {
+    L.push(`To TIFF${x && x.bps ? ` ${x.bps}-bitowy` : ''}${x && x.comp ? `, kompresja: ${COMP[x.comp] || x.comp}` : ''}. Jeśli to eksport z Camera Raw, ma już krzywą: to wywołany obraz, a nie RAW.`);
+  }
+  // statystyki z podglądu przeliczone na „gdyby to było liniowo”
+  if (im._top === undefined) { let c = 0; const d = im.d; for (let i = 0; i < d.length; i += 3) if (N.luma(d[i], d[i + 1], d[i + 2]) >= 0.5) c++; im._top = c / (im.w * im.h); }
+  L.push(`W ${x && x.raw ? 'podglądzie' : 'tym obrazie'} odkodowanym do światła liniowego mediana to ok. <b>${N.fmt(-Math.log2(Math.max(st.medianLin, 1e-4)), 1)} EV</b> pod bielą, a w najjaśniejszym stopniu leży <b>${pctTxt(im._top)}</b> pikseli. Ten stopień ma połowę wszystkich kodów, więc im mniej pikseli tam trafia, tym mniej schodków dostaje reszta kadru.`);
+  if (st.clipHi > 0.005 && (kind === 'ARW' || kind === 'DNG')) L.push(`Na podglądzie ${pctTxt(st.clipHi)} pikseli jest białych. W RAW część z nich może mieć jeszcze rysunek: sprawdź w Camera Raw suwakiem Highlights i podglądem przepaleń (klawisz O).`);
+  else if (st.clipHi > 0.005) L.push(`${pctTxt(st.clipHi)} pikseli jest białych. W ${kind} tego nie odzyskasz, bo nad 255 nic nie ma.`);
+  return L;
+}
+N.multiPicker(pickerEl, (list) => {
+  fileList = list;
+  sources = [{ label: 'Przykładowa scena', im: sources[0].im }].concat(list.filter((im) => !im.isScene).map((im, i) => ({ label: N.cmpLetter(i) + ': ' + im.name, im })));
+  fillSelects(); srcNote(); showFiles(); renderA(); renderB();
+}, { max: 3, maxW: 900 });
+
+let rsT = 0;
+window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { renderA(); renderB(); showFiles(); }, 150); });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderA); } catch (e) {}
+</script>
+</body>
+</html>

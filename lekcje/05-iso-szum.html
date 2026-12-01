@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISO i szum</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .rowlab{font-size:.85rem;color:var(--muted);margin:2px 0 -4px}
+  .rowlab b{color:var(--ink)}
+  #isoRow figcaption span,#autoRow figcaption span,#ysGrid figcaption span{white-space:normal}
+  #isoRow figure.best canvas{outline:3px solid var(--ok);outline-offset:2px}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .presets .btn{padding:3px 10px;font-size:.85rem}
+  .chk{display:flex;gap:8px;align-items:center;font-size:.9rem}
+  table.rd{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+  table.rd th,table.rd td{border-top:1px solid var(--line);padding:3px 4px;text-align:right;vertical-align:top}
+  table.rd th:first-child,table.rd td:first-child{text-align:left}
+  table.rd th{color:var(--muted);font-weight:600}
+  table.rd i{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:4px}
+  .verdict{font-size:.9rem;background:var(--soft);border-radius:10px;padding:8px 12px}
+  .verdict p{margin:0 0 4px}.verdict p:last-child{margin:0}
+  #ysGrid canvas.zoom{image-rendering:pixelated;background:#000}
+  #ysGrid .zl{font-size:.78rem;color:var(--muted)}
+  #ysBox.box{margin:0}
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
+    .howto .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
+  }
+  .howto h3{margin-top:6px}
+  .howto ul{margin:0;padding-left:20px}
+  .howto li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>ISO i szum</h1>
+  <p class="lead">Szum nie bierze się z ISO. Bierze się z tego, że do piksela wpadło za mało światła. ISO tylko podkręca głośność tego, co już wpadło, razem z szumem.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, kiedy podbić ISO, a kiedy nie warto</h2>
+    <p>W telefonie szumu prawie nie widzisz, bo aparat składa kilka klatek i odszumia, zanim zobaczysz zdjęcie. W Lightroom mobile jest suwak Redukcja szumów, w Snapseedzie i VSCO raczej dodajesz ziarno, niż je usuwasz. Na a6300 w RAW dostajesz szum „na surowo” i sam decydujesz, ile go zdjąć w Camera Raw.</p>
+    <p>Ta lekcja odpowiada na pytania z Twoich notatek: czy Auto ISO do 6400 to dobry pomysł, czy lepiej zrobić ciemniejsze zdjęcie i rozjaśnić je w Camera Raw, i dlaczego cienie szumią zawsze pierwsze.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Deszcz na dachu i gałka wzmacniacza</h2>
+    <p><b>Szum fotonowy.</b> Światło przychodzi porcjami, jak krople deszczu na dach. Nawet w równym deszczu na jedną dachówkę spadnie raz 100 kropel, raz 90, raz 110. Ten rozrzut to szum. Im więcej kropel, tym mniejszy jest w stosunku do całości: przy 100 kroplach waha się o ok. 10 (10%), przy 10 000 o ok. 100 (1%). Rozrzut rośnie jak <b>pierwiastek</b> z liczby kropel, a sygnał rośnie wprost, więc więcej światła zawsze daje czystszy obraz.</p>
+    <p><b>Szum odczytu.</b> Elektronika, która liczy te krople, sama trochę szumi, jak przedwzmacniacz mikrofonowy bez sygnału. Przy jasnych tonach tego nie słychać, ale w cichych fragmentach, czyli w cieniach, wychodzi na wierzch.</p>
+    <p><b>ISO to gałka głośności.</b> Podkręcasz ją po nagraniu: muzyka i szum taśmy rosną razem. Na a6300 jest jeden haczyk: wzmacniacz w aparacie dodaje mniej własnego szumu niż późniejsze rozjaśnianie pliku. Dlatego w ciemności podniesienie ISO do ok. 800 realnie pomaga. Powyżej tego zysk jest już mały, a każdy stopień ISO zabiera stopień zapasu na światła.</p>
+  </section>
+
+  <section class="widget" id="w1">
+    <h2>Pokręć: ta sama scena przy ISO 100, 800 i 6400</h2>
+    <div class="split">
+      <div class="view">
+        <p class="rowlab"><b>Ta sama ilość światła</b> (ten sam czas i przysłona), różne ISO w aparacie. Potem każde zdjęcie wyrównane do tej samej jasności w Camera Raw, tak jak przy 100% powiększenia.</p>
+        <div id="isoRow"></div>
+        <p class="rowlab"><b>Dla porównania: aparat dobiera czas.</b> Każde ISO naświetlone „poprawnie”, więc przy wyższym ISO aparat skraca czas i wpada mniej światła. To jest zwykłe doświadczenie „wyższe ISO = więcej szumu”.</p>
+        <div id="autoRow"></div>
+        <p class="note" style="margin:0">Zielona ramka: ISO, które aparat wybrałby do tego światła. Białe plamy w górnym rzędzie to przepalenia: przy za wysokim ISO wzmacniacz obcina światła. Model uproszczony: szum fotonowy, szum odczytu przed i po wzmacniaczu, 12-bitowy przetwornik. Liczby elektronów to typowy rząd wielkości dla piksela 4 µm, a nie pomiar konkretnego egzemplarza.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Światło</span><input type="range" id="lt" min="-9" max="0" step="0.5" value="-5"><output></output></label>
+          <label class="ctrl"><span>Piksel</span><input type="range" id="px" min="0.8" max="6" step="0.1" value="3.9"><output></output></label>
+        </div>
+        <div class="presets" role="group" aria-label="Wielkość piksela">
+          <span class="note">Piksel:</span>
+          <button class="btn" data-px="1">S23+ 1,0 µm</button>
+          <button class="btn" data-px="2">S23+ łączony 2,0 µm</button>
+          <button class="btn" data-px="3.9">a6300 3,9 µm</button>
+          <button class="btn" data-px="6">pełna klatka 24 Mpx</button>
+        </div>
+        <h3>Camera Raw → Detail</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Luminance</span><input type="range" id="nrl" min="0" max="100" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Color</span><input type="range" id="nrc" min="0" max="100" step="1" value="25"><output></output></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="clipShow"> pokaż przepalenia na czerwono</label>
+        <canvas id="snr" class="plain" aria-label="Wykres stosunku sygnału do szumu w zależności od jasności tonu"></canvas>
+        <table class="rd" id="rd"></table>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Na Twoich zdjęciach: ile szumu jest w cieniach</h2>
+    <p class="note">Wczytaj 1–3 zdjęcia (JPG, ARW, DNG, PNG), najlepiej to samo miejsce przy różnym ISO. Szukam płaskich, ciemnych fragmentów (niebo nocą, cień na ścianie) i mierzę, jak bardzo piksele drżą wokół średniej. Ramki na miniaturze pokazują, gdzie mierzyłem, a obok jest wycinek 4× z najbardziej typowego z nich. Pliki nie opuszczają Twojego urządzenia.</p>
+    <div id="ysPick"></div>
+    <div class="split" style="margin-top:12px">
+      <div class="view"><div id="ysGrid"></div></div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Rozjaśnij</span><input type="range" id="ysPush" min="0" max="4" step="0.25" value="0"><output></output></label>
+          <label class="ctrl"><span>Luminance</span><input type="range" id="ysNr" min="0" max="100" step="1" value="0"><output></output></label>
+        </div>
+        <p class="note" style="margin:0">Suwaki działają na wszystkie zdjęcia naraz. „Rozjaśnij” to jak Exposure w Camera Raw: wyciąga cienie i razem z nimi szum.</p>
+        <div id="ysBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="box wide howto">
+    <h2 data-k="Jak to zrobić">Jak to zrobić</h2>
+    <div class="cols">
+      <div>
+        <h3>Sony a6300</h3>
+        <ul>
+          <li><b>ISO AUTO</b> z górną granicą 3200–6400 i minimalnym czasem (ISO AUTO Min. SS), tak jak masz w notatkach. Ostre, zaszumione zdjęcie da się uratować, poruszone już nie.</li>
+          <li>W ciemnym wnętrzu <b>nie zostawiaj ISO 100</b> z myślą „rozjaśnię w Camera Raw”: przy dużym rozjaśnieniu wychodzi szum odczytu. Od ok. ISO 800 wyżej a6300 zachowuje się w dużej mierze „ISO-invariant”: ISO 6400 i ISO 1600 rozjaśnione o 2 EV dają podobny szum, ale niższe ISO zostawia więcej zapasu na światła (lampy, okna).</li>
+          <li><b>Naświetlaj jasno, ale bez przepaleń</b> (więcej w lekcji 9 o ETTR). Każdy stopień światła więcej to ok. 3 dB czystszy obraz.</li>
+          <li>„High ISO NR” w menu działa tylko na JPEG. Plik ARW zostaje bez odszumiania, więc w Camera Raw zobaczysz prawdziwy szum.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ul>
+          <li>Zwykły aparat i <b>Expert RAW</b> składają kilka klatek w jedną. To uśrednianie: przy 8 klatkach szum spada ok. 2,8 raza (pierwiastek z 8), dlatego nocne zdjęcia z telefonu są tak gładkie.</li>
+          <li>W trybie <b>Pro</b> ustawiasz ISO ręcznie. Piksel ma 1,0 µm, a w zdjęciu 12 Mpx cztery piksele są łączone w jeden o boku 2,0 µm. Trzymaj ISO nisko, a w ciemności podpieraj telefon i wydłużaj czas.</li>
+          <li>JPG z telefonu jest już odszumiony i wyostrzony. Mocny suwak Luminance w Camera Raw zrobi z niego „plastik”.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2 i Photoshop</h3>
+        <ul>
+          <li><b>Detail → Noise Reduction</b>. Najpierw ustaw podgląd na 100%. <b>Color</b> (domyślnie 25 dla RAW) usuwa kolorowe kropki. Prawie zawsze wystarczy 25–40.</li>
+          <li><b>Luminance</b> wygładza ziarno jasności. Zacznij od 10–30 dla ISO 1600–6400. <b>Luminance Detail</b> oddaje część szczegółu, <b>Luminance Contrast</b> mikrokontrast. Za dużo daje efekt wosku.</li>
+          <li>Odszumiaj <b>przed</b> wyostrzaniem i gradingiem (lekcja 15). Tak masz w swoim workflow, w kroku 3. Wersja 13.2 nie ma jeszcze przycisku AI Denoise, który pojawił się w nowszych Camera Raw.</li>
+          <li>W Photoshopie: Filter → Camera Raw Filter (ten sam panel) albo słabszy Filter → Noise → Reduce Noise. Color.io nie odszumia, ma za to Texture (ziarno): drobne ziarno potrafi ukryć resztki szumu.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Pierwiastek, mnożenie i decybele</h2>
+    <span class="op">op 3 · Mnożenie</span><span class="op">op 2 · Logarytm</span><span class="op">op 9 · Statystyka</span>
+    <p><b>Statystyka.</b> Szum to rozrzut wokół średniej, czyli to, co pokazuje analizator, gdy mierzy „drżenie” sygnału. Dla światła ten rozrzut jest równy pierwiastkowi z liczby fotonów. Czterokrotnie więcej światła to tylko dwukrotnie większy szum, więc obraz jest dwa razy czystszy.</p>
+    <p><b>Mnożenie.</b> ISO mnoży sygnał razem z szumem, który już w nim jest. Tak jak gałka głośności: nie poprawia nagrania, tylko je podgłaśnia. Jedyna korzyść z ISO w aparacie: wzmocnienie następuje przed częścią elektroniki, która dokłada własny szum, więc ten dodatek wypada stosunkowo mniejszy.</p>
+    <p><b>Logarytm.</b> Stosunek sygnału do szumu (SNR) podaje się w decybelach, jak w audio: 20 dB to sygnał 10 razy większy od szumu, 40 dB to 100 razy. Każde podwojenie światła to ok. +3 dB, bo szum fotonowy rośnie wolniej niż sygnał. Taśma magnetofonowa miała ok. 60 dB, płyta CD ok. 96 dB. Cień na zdjęciu z ISO 6400 bywa poniżej 10 dB.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">e = liczba elektronów (≈ fotonów) w pikselu
+szum fotonowy = √e
+szum odczytu  = √( r_przed² + (r_po / g)² )      g = ISO / 100
+SNR = e / √( e + szum_odczytu² )
+SNR w dB = 20 · log₁₀(SNR)
+
+przykład: e = 100  → szum 10 → SNR 10 → 20 dB
+          e = 400  → szum 20 → SNR 20 → 26 dB  (2 stopnie więcej światła: +6 dB)
+
+w modelu: r_przed = 1,6 e⁻, r_po = 4,5 e⁻, pełna studnia 15 000 e⁻ przy 3,9 µm
+piksel 2× większy (bok) → 4× więcej światła → SNR 2× wyższy (+6 dB)</div>
+      <p class="note">r_przed i r_po to szum elektroniki przed i za wzmacniaczem ISO. Gdy g rośnie, druga część maleje i od pewnego ISO zostaje tylko r_przed. To właśnie jest „ISO-invariance”.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł A, nici „Ilość światła” i „Detal”</h2>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: ISO to trzecie pokrętło ekspozycji, ale jako jedyne nie zmienia ilości światła.</li>
+      <li>3. Wielkość matrycy i crop 1,5×: większa matryca to więcej światła z tego samego kadru, więc mniej szumu.</li>
+      <li>9. Pomiar światła, ETTR, S-Log2: jak naświetlać, żeby cienie dostały jak najwięcej fotonów.</li>
+      <li>10. Fotografia obliczeniowa w telefonie: składanie klatek jako uśrednianie szumu.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: przy mocnym rozjaśnieniu ciemnego pliku obok szumu wychodzą schodki.</li>
+      <li>15. Kolejność: szum → ostrzenie → kolor. Dlaczego odszumiasz najpierw.</li>
+      <li><a href="36-duchy-dlugi-czas.html">36. Długi czas</a> i <a href="41-hdr-bracketing.html">41. HDR</a>: łączenie wielu klatek też uśrednia szum.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Dlaczego na zdjęciu z ISO 3200 najbardziej szumią cienie?</p>
+      <div class="opts"><button>Bo ISO wzmacnia cienie mocniej niż światła</button><button>Bo do ciemnych miejsc wpadło najmniej fotonów, więc szum jest tam największy w stosunku do sygnału</button><button>Bo JPEG kompresuje cienie mocniej</button></div>
+      <p class="expl">ISO mnoży wszystkie tony tak samo. Ale cień dostał np. 30 fotonów, a jasne niebo 3000. Szum fotonowy to pierwiastek: 5,5 przy 30 (18%) i 55 przy 3000 (1,8%). Do tego w cieniu szum odczytu jest porównywalny z samym sygnałem.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Ciemny koncert, czas i przysłona już na granicy. Ustawiasz ISO 6400 albo ISO 1600 i rozjaśniasz o 2 EV w Camera Raw. Co wybrać na a6300?</p>
+      <div class="opts"><button>ISO 6400, bo zawsze daje mniej szumu niż rozjaśnianie</button><button>ISO 100 i +6 EV w Camera Raw, bo ISO dodaje szum</button><button>Szum będzie podobny. ISO 1600 zostawia 2 stopnie zapasu na reflektory, więc ma przewagę</button></div>
+      <p class="expl">Powyżej ok. ISO 800 a6300 jest w dużej mierze ISO-invariant: liczba fotonów jest ta sama, a szum odczytu już prawie nie spada. Za to każdy stopień ISO więcej obcina stopień świateł. Za to ISO 100 i +6 EV to już przesada, bo wtedy szum odczytu wychodzi mocno.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Dwa razy więcej światła na piksel (czas 1/30 zamiast 1/60). Co dzieje się ze stosunkiem sygnału do szumu w cieniach?</p>
+      <div class="opts"><button>Rośnie o ok. 3 dB, bo sygnał rośnie 2×, a szum fotonowy tylko ok. 1,4×</button><button>Rośnie o 6 dB, bo światła jest 2× więcej</button><button>Nie zmienia się, bo szum też rośnie</button></div>
+      <p class="expl">Szum fotonowy rośnie z pierwiastkiem: 2× więcej fotonów to ok. 1,41× większy szum. Stosunek poprawia się ok. 1,41×, czyli o 3 dB. Dopiero 4× więcej światła daje 2× czystszy obraz (+6 dB).</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(5);
+
+/* ================= model matrycy ================= */
+// Uproszczony model piksela a6300: pełna studnia ok. 15 000 e⁻ przy 3,9 µm, szum odczytu przed wzmacniaczem 1,6 e⁻,
+// za wzmacniaczem 4,5 e⁻ (liczone przy ISO 100), przetwornik 12-bitowy. Przy „poprawnej” ekspozycji ISO 100
+// wartość sceny 1,4 (ok. 3 stopnie nad szarością 18%) wypełnia studnię.
+const FWC0 = 15000, PITCH0 = 3.9, VCLIP = 1.4, RU = 1.6, RD = 4.5, ADC = 4096;
+const ISOS = [100, 800, 6400];
+function sensor(pitch, iso, L) {
+  const area = (pitch / PITCH0) ** 2, fwc = FWC0 * area, g = iso / 100;
+  const k = fwc / VCLIP * Math.pow(2, L);              // elektronów na jednostkę jasności sceny
+  const read = Math.sqrt(RU * RU + (RD / g) ** 2);
+  return { fwc, g, k, read, clipE: fwc / g, q: fwc / g / ADC };
+}
+// SNR dla tonu sceny v (liniowo); null, gdy ton jest przepalony
+function snrAt(v, S) {
+  const e = v * S.k;
+  if (e >= S.clipE) return null;
+  return e / Math.sqrt(e + S.read * S.read + S.q * S.q / 12);
+}
+const dB = (x) => 20 * Math.log10(Math.max(x, 1e-6));
+
+/* tablica liczb gaussowskich (losujemy raz; każdy panel ma swoje przesunięcie, żeby szum nie migotał przy suwakach) */
+const GN = 1 << 19, GM = GN - 1, G = new Float32Array(GN);
+for (let i = 0; i < GN; i++) G[i] = N.gauss();
+
+/* symulacja: scena liniowa -> bajty sRGB (po wyrównaniu jasności), maska przepaleń */
+function simulate(sc, S, seed, showClip) {
+  const n = sc.w * sc.h, d = sc.d, out = new Float32Array(n * 3), clip = new Uint8Array(n);
+  const k = S.k, inv = 1 / k, q = S.q, r2 = S.read * S.read;
+  let off = (seed * 104729) & GM, nClip = 0;
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    let c = 0;
+    for (let ch = 0; ch < 3; ch++) {
+      const e = d[i + ch] * k;
+      if (e >= S.clipE) { c = 1; continue; }
+      let m = e + G[(off++) & GM] * Math.sqrt(e + r2);
+      m = Math.round(m / q) * q;                       // schodki 12-bitowego przetwornika
+      out[i + ch] = N.lin8(m * inv) / 255;              // od razu do przestrzeni wyświetlania (0..1)
+    }
+    if (c) { clip[p] = 1; nClip++; out[i] = 1; out[i + 1] = showClip ? 0.1 : 1; out[i + 2] = showClip ? 0.1 : 1; }
+  }
+  return { out, clip, clipShare: nClip / n };
+}
+
+/* odszumianie jak w Camera Raw (w uproszczeniu): Luminance = filtr zachowujący krawędzie na jasności,
+   Color = rozmycie samego koloru (różnic R−Y i B−Y). Działa na wartościach 0..1 w przestrzeni wyświetlania. */
+const SW = []; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) SW.push(Math.exp(-(dx * dx + dy * dy) / 4.5));
+function denoise(buf, w, h, lum, col, skip) {
+  if (!lum && !col) return buf;
+  const n = w * h, Y = new Float32Array(n), Cr = new Float32Array(n), Cb = new Float32Array(n);
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const y = 0.2126 * buf[i] + 0.7152 * buf[i + 1] + 0.0722 * buf[i + 2];
+    Y[p] = y; Cr[p] = buf[i] - y; Cb[p] = buf[i + 2] - y;
+  }
+  let Yo = Y;
+  if (lum) {
+    const tau = 0.015 + lum / 100 * 0.2, LUT = new Float32Array(257);
+    for (let k = 0; k <= 256; k++) LUT[k] = Math.exp(-((k / 256) ** 2) / (tau * tau));
+    Yo = new Float32Array(n);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const p = y * w + x, c = Y[p];
+      if (skip && skip[p]) { Yo[p] = c; continue; }
+      let s = 0, ws = 0, k = 0;
+      for (let dy = -2; dy <= 2; dy++) {
+        const yy = y + dy < 0 ? 0 : y + dy >= h ? h - 1 : y + dy;
+        for (let dx = -2; dx <= 2; dx++, k++) {
+          const xx = x + dx < 0 ? 0 : x + dx >= w ? w - 1 : x + dx, v = Y[yy * w + xx];
+          const a = Math.min(256, Math.abs(v - c) * 256 | 0), wt = SW[k] * LUT[a];
+          s += v * wt; ws += wt;
+        }
+      }
+      const f = s / ws, mix = Math.min(1, lum / 60);
+      Yo[p] = c + (f - c) * mix;
+    }
+  }
+  let R = Cr, B = Cb;
+  if (col) { const r = Math.max(1, Math.round(col / 100 * 6)); R = boxBlur(Cr, w, h, r); B = boxBlur(Cb, w, h, r); }
+  const out = new Float32Array(n * 3);
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const y = Yo[p], r = y + R[p], b = y + B[p], g = (y - 0.2126 * r - 0.0722 * b) / 0.7152;
+    out[i] = r; out[i + 1] = g; out[i + 2] = b;
+  }
+  return out;
+}
+function boxBlur(a, w, h, r) {
+  const t = new Float32Array(a.length), o = new Float32Array(a.length), n = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    let s = 0; const row = y * w;
+    for (let k = -r; k <= r; k++) s += a[row + N.clamp(k, 0, w - 1)];
+    for (let x = 0; x < w; x++) { t[row + x] = s / n; s += a[row + Math.min(w - 1, x + r + 1)] - a[row + Math.max(0, x - r)]; }
+  }
+  for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let k = -r; k <= r; k++) s += t[N.clamp(k, 0, h - 1) * w + x];
+    for (let y = 0; y < h; y++) { o[y * w + x] = s / n; s += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; }
+  }
+  return o;
+}
+function paint(cv, buf, w, h) {
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d'), id = ctx.createImageData(w, h), o = id.data;
+  for (let p = 0, i = 0, j = 0; p < w * h; p++, i += 3, j += 4) {
+    o[j] = buf[i] * 255; o[j + 1] = buf[i + 1] * 255; o[j + 2] = buf[i + 2] * 255; o[j + 3] = 255;
+  }
+  ctx.putImageData(id, 0, 0);
+}
+
+/* ================= widget 1 ================= */
+const lt = N.$('#lt'), pxS = N.$('#px'), nrl = N.$('#nrl'), nrc = N.$('#nrc'), clipShow = N.$('#clipShow');
+const isoRow = N.$('#isoRow'), autoRow = N.$('#autoRow');
+let L = -5, pitch = 3.9, nrL = 0, nrC = 25, raf = 0;
+const sceneCache = {};
+function sceneAt(w) { const h = Math.round(w * 0.625); return sceneCache[w] || (sceneCache[w] = N.scene(w, h)); }
+const tTxt = (stops) => { const t = 1 / 60 / Math.pow(2, stops); return N.fmtTime(t); };   // czas przy bazowym 1/60 s
+const evTxt = (x) => (x > 0.05 ? '+' : x < -0.05 ? '−' : '±') + N.fmt(Math.abs(x), 1) + ' EV';
+const bestIso = () => 100 * Math.pow(2, -L);
+
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const pw = Math.round(N.clamp((isoRow.clientWidth || 900) / 3 * Math.min(1.5, window.devicePixelRatio || 1), 220, 520) / 4) * 4;
+    const sc = sceneAt(pw), show = clipShow.checked;
+    const big = N.compareGrid(isoRow, 3), small = N.compareGrid(autoRow, 3);
+    const bi = ISOS.reduce((b, v) => (Math.abs(Math.log2(v / bestIso())) < Math.abs(Math.log2(b / bestIso())) ? v : b), ISOS[0]);
+    ISOS.forEach((iso, k) => {
+      // górny rząd: to samo światło L, różne wzmocnienie
+      const S = sensor(pitch, iso, L), sim = simulate(sc, S, k + 1, show);
+      paint(big[k].canvas, denoise(sim.out, sc.w, sc.h, nrL, nrC, sim.clip), sc.w, sc.h);
+      big[k].canvas.dataset.fitvh = '0.36'; N.fit(big[k].canvas, 0.36);
+      big[k].fig.style.setProperty('--c', N.cmpColor(k));
+      big[k].fig.classList.toggle('best', iso === bi);
+      const push = -L - Math.log2(iso / 100);
+      big[k].cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span><strong style="color:var(--ink)">ISO ${iso}</strong> w aparacie, ${evTxt(push)} w Camera Raw${sim.clipShare > 0.002 ? ` · przepalone ${N.fmt(sim.clipShare * 100, sim.clipShare < 0.1 ? 1 : 0)}%` : ''}</span>`;
+      big[k].canvas.setAttribute('aria-label', `Symulacja ISO ${iso} przy świetle ${N.fmt(L, 1)} EV`);
+      // dolny rząd: każde ISO naświetlone poprawnie (mniej światła przy wyższym ISO)
+      const sw = Math.max(160, Math.round(pw * 0.6 / 4) * 4), ss = sceneAt(sw);
+      const La = -Math.log2(iso / 100), Sa = sensor(pitch, iso, La), sa = simulate(ss, Sa, k + 7, show);
+      paint(small[k].canvas, denoise(sa.out, ss.w, ss.h, nrL, nrC, sa.clip), ss.w, ss.h);
+      small[k].canvas.dataset.fitvh = '0.22'; N.fit(small[k].canvas, 0.22);
+      small[k].fig.style.setProperty('--c', N.cmpColor(k));
+      small[k].cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span>ISO ${iso}, czas ${tTxt(-La)}: ${iso === 100 ? 'pełne światło' : Math.pow(2, -La) + '× mniej światła'}</span>`;
+    });
+    drawSnr(); readouts(bi);
+  });
+}
+
+/* wykres SNR od jasności tonu */
+function drawSnr() {
+  const cv = N.$('#snr'), W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 340, 260, 460)), H = Math.round(W * 0.7);
+  const ctx = N.chart(cv, W, H), ink = N.css('--ink'), muted = N.css('--muted'), line = N.css('--line');
+  const x0 = 34, x1 = W - 8, y0 = 10, y1 = H - 30, X = (st) => x0 + (st + 9) / 12 * (x1 - x0), Y = (db) => y1 - (db + 10) / 55 * (y1 - y0);
+  ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = muted; ctx.strokeStyle = line; ctx.lineWidth = 1;
+  for (let db = -10; db <= 45; db += 10) { ctx.beginPath(); ctx.moveTo(x0, Y(db)); ctx.lineTo(x1, Y(db)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(db + ' dB', x0 - 3, Y(db) + 3); }
+  ctx.textAlign = 'center';
+  for (let st = -8; st <= 3; st += 2) { ctx.beginPath(); ctx.moveTo(X(st), y1); ctx.lineTo(X(st), y1 + 3); ctx.stroke(); ctx.fillText((st > 0 ? '+' : '') + st, X(st), y1 + 13); }
+  ctx.fillText('ton sceny w stopniach od szarości 18%', (x0 + x1) / 2, H - 4);
+  // linia 0 dB: szum = sygnał
+  ctx.strokeStyle = N.css('--bad'); ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = N.css('--bad'); ctx.textAlign = 'left'; ctx.fillText('szum = sygnał', x0 + 4, Y(0) - 3);
+  // karty sceny
+  [[0.01, 'czarna'], [0.18, 'szara'], [0.9, 'biała']].forEach(([v, lab]) => {
+    const x = X(Math.log2(v / 0.18)); ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+    ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.fillText(lab, x, y0 + 8);
+  });
+  // granica: tylko szum fotonowy (idealna elektronika)
+  const plot = (fn, col, w, dash) => {
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); let on = false;
+    for (let k = 0; k <= 240; k++) {
+      const st = -9 + k / 20, s = fn(0.18 * Math.pow(2, st));
+      if (s === null) { if (on) { ctx.stroke(); ctx.beginPath(); on = false; } continue; }
+      const yy = Math.max(y0, Math.min(y1, Y(dB(s))));
+      on ? ctx.lineTo(X(st), yy) : ctx.moveTo(X(st), yy); on = true;
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  const S0 = sensor(pitch, 100, L);
+  plot((v) => Math.sqrt(v * S0.k), muted, 1.2, [2, 3]);
+  ISOS.forEach((iso, k) => plot((v) => snrAt(v, sensor(pitch, iso, L)), N.cmpColor(k), 2.2));
+  ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText('kropki: sam szum fotonowy', x0 + 4, y0 + 22);
+}
+
+function readouts(bi) {
+  const rows = ISOS.map((iso, k) => {
+    const S = sensor(pitch, iso, L), black = snrAt(0.01, S), grey = snrAt(0.18, S);
+    const head = Math.log2(S.clipE / (0.9 * S.k));
+    return `<tr><td><i style="--c:${N.cmpColor(k)}"></i>ISO ${iso}</td><td>${black === null ? 'przep.' : N.fmt(dB(black), 0) + ' dB'}</td><td>${grey === null ? 'przep.' : N.fmt(dB(grey), 0) + ' dB'}</td><td>${head < 0 ? '<span style="color:var(--bad)">' + evTxt(head) + '</span>' : evTxt(head)}</td></tr>`;
+  });
+  N.$('#rd').innerHTML = '<tr><th>SNR</th><th>czarna karta</th><th>szara</th><th>zapas nad białą</th></tr>' + rows.join('');
+  const S = ISOS.map((iso) => sensor(pitch, iso, L)), b = S.map((s) => snrAt(0.01, s));
+  const gain1 = b[0] !== null && b[1] !== null ? dB(b[1]) - dB(b[0]) : null, gain2 = b[1] !== null && b[2] !== null ? dB(b[2]) - dB(b[1]) : null;
+  const P = [];
+  P.push(`Przy tym świetle aparat wybrałby ok. <b>ISO ${Math.round(bestIso())}</b>${bestIso() > 6400 ? ' (a6300 ma do 25 600, ale tu już tylko z ratunku)' : ''}. Do czarnej karty wpada ok. <b>${N.fmt(0.01 * S[0].k, S[0].k * 0.01 < 10 ? 1 : 0)}</b> elektronów, do szarej ok. ${Math.round(0.18 * S[0].k)}.`);
+  if (gain1 !== null) P.push(`ISO 100 → 800: cienie czystsze o <b>${N.fmt(gain1, 1)} dB</b>. ISO 800 → 6400: już tylko o <b>${N.fmt(gain2 ?? 0, 1)} dB</b>${gain2 === null ? ' (ISO 6400 przepala czarną kartę)' : ''}. Powyżej ok. ISO 800 podbijanie w aparacie i w Camera Raw daje prawie to samo.`);
+  if (L > -3) P.push('Światła jest dużo: wyższe ISO tylko przepala. To sytuacja na ISO 100–200.');
+  P.push(`Mniej światła o 1 stopień to ok. −3 dB we wszystkich trzech naraz. Szum robi brak światła, a ISO decyduje tylko o drobnej różnicy i o przepaleniach.`);
+  N.$('#verdict').innerHTML = P.map((p) => `<p>${p}</p>`).join('');
+}
+
+N.bind(lt, (v) => (v === 0 ? '0 EV (pełne)' : '−' + N.fmt(-v, 1) + ' EV'), (v) => { L = v; render(); });
+N.bind(pxS, (v) => N.fmt(v, 1) + ' µm', (v) => { pitch = v; N.$$('[data-px]').forEach((b) => b.classList.toggle('on', Math.abs(+b.dataset.px - v) < 0.05)); render(); });
+N.bind(nrl, (v) => String(v), (v) => { nrL = v; render(); });
+N.bind(nrc, (v) => String(v), (v) => { nrC = v; render(); });
+clipShow.addEventListener('change', render);
+N.$$('[data-px]').forEach((b) => (b.onclick = () => { pxS.value = b.dataset.px; pxS.dispatchEvent(new Event('input')); }));
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); drawYs(); }, 150); });
+render();
+
+/* ================= Na Twoich zdjęciach ================= */
+// Szacowanie szumu: bloki 8×8, w każdym miara Immerkæra (filtr Laplace’a, który prawie nie widzi łagodnych przejść).
+// W płaskim bloku zostaje sam szum. Bloki z teksturą dają za dużo, więc bierzemy 15. percentyl w każdym paśmie tonów.
+const BANDS = [['cienie', 10, 70], ['półtony', 70, 170], ['światła', 170, 240]];
+function noiseStats(im) {
+  if (im._ns) return im._ns;
+  const { w, h, d } = im, Yc = new Float32Array(w * h);
+  for (let p = 0, i = 0; p < w * h; p++, i += 3) Yc[p] = 255 * N.linToSrgb(N.clamp(N.luma(d[i], d[i + 1], d[i + 2])));
+  const B = 8, blocks = [];
+  for (let by = 0; by + B <= h; by += B) for (let bx = 0; bx + B <= w; bx += B) {
+    let s = 0, mx = 0, a = 0;
+    for (let y = by; y < by + B; y++) for (let x = bx; x < bx + B; x++) { const v = Yc[y * w + x]; s += v; if (v > mx) mx = v; }
+    if (mx >= 250) continue;
+    for (let y = by + 1; y < by + B - 1; y++) for (let x = bx + 1; x < bx + B - 1; x++) {
+      const p = y * w + x;
+      a += Math.abs(4 * Yc[p] - 2 * (Yc[p - 1] + Yc[p + 1] + Yc[p - w] + Yc[p + w]) + Yc[p - w - 1] + Yc[p - w + 1] + Yc[p + w - 1] + Yc[p + w + 1]);
+    }
+    blocks.push({ x: bx, y: by, m: s / (B * B), s: Math.sqrt(Math.PI / 2) / 6 * a / ((B - 2) * (B - 2)) });
+  }
+  const bands = BANDS.map(([name, lo, hi]) => {
+    const bl = blocks.filter((b) => b.m >= lo && b.m < hi).sort((a, b) => a.s - b.s);
+    if (bl.length < 8) return { name, n: bl.length };
+    const sig = Math.max(0.05, bl[Math.floor(bl.length * 0.15)].s), mean = bl.slice(0, Math.ceil(bl.length * 0.3)).reduce((a, b) => a + b.m, 0) / Math.ceil(bl.length * 0.3);
+    const lin = N.srgbToLin(mean / 255), slope = (N.srgbToLin(Math.min(255, mean + 1) / 255) - N.srgbToLin(Math.max(0, mean - 1) / 255)) / 2;
+    const snr = lin / Math.max(1e-6, sig * slope);
+    const picks = bl.slice(0, Math.max(1, Math.floor(bl.length * 0.15)));
+    return { name, n: bl.length, sig, mean, snr, db: dB(snr), picks: picks.slice(0, 60), ref: picks[picks.length - 1] };
+  });
+  return (im._ns = { bands, n: blocks.length });
+}
+// przykładowa scena dostaje szum jak a6300 przy ISO 3200 i świetle −5 EV, żeby było co mierzyć
+function noisyScene(im) {
+  if (im._noisy) return im;
+  const S = sensor(3.9, 3200, -5), r2 = S.read * S.read, d = im.d;
+  let off = 999;
+  for (let i = 0; i < d.length; i++) {
+    const e = d[i] * S.k;
+    if (e >= S.clipE) { d[i] = S.clipE / S.k; continue; }
+    d[i] = Math.max(0, Math.round((e + G[(off++) & GM] * Math.sqrt(e + r2)) / S.q) * S.q / S.k);
+  }
+  im._noisy = true; return im;
+}
+
+const ysGrid = N.$('#ysGrid'), ysPush = N.$('#ysPush'), ysNr = N.$('#ysNr');
+let ysList = [], push = 0, ysNrV = 0, ysRaf = 0;
+function shrinkLin(im, tw) {   // zmniejszony obraz liniowy (średnia z bloków), cache
+  im._sm = im._sm || {};
+  if (im._sm[tw]) return im._sm[tw];
+  if (im.w <= tw) return (im._sm[tw] = { w: im.w, h: im.h, d: im.d, s: 1 });
+  const th = Math.max(1, Math.round(im.h * tw / im.w)), d = new Float32Array(tw * th * 3), sx = im.w / tw, sy = im.h / th;
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) {
+    const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx)), y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += im.d[i]; g += im.d[i + 1]; b += im.d[i + 2]; n++; }
+    const o = (y * tw + x) * 3; d[o] = r / n; d[o + 1] = g / n; d[o + 2] = b / n;
+  }
+  return (im._sm[tw] = { w: tw, h: th, d, s: im.w / tw });
+}
+function drawYs() {
+  cancelAnimationFrame(ysRaf);
+  ysRaf = requestAnimationFrame(() => {
+    if (!ysList.length) return;
+    const n = ysList.length, gain = Math.pow(2, push);
+    const panels = N.compareGrid(ysGrid, n, { extra: (fig) => {
+      const z = document.createElement('canvas'); z.className = 'zoom'; const l = document.createElement('span'); l.className = 'zl';
+      fig.append(z, l);
+    } });
+    const tw = Math.round(N.clamp((ysGrid.clientWidth || 700) / n * Math.min(1.5, window.devicePixelRatio || 1), 200, 720));
+    ysList.forEach((im, k) => {
+      const P = panels[k], ns = noiseStats(im), sm = shrinkLin(im, tw);
+      P.fig.style.setProperty('--c', N.cmpColor(k));
+      P.cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span></span>`;
+      P.cap.lastChild.textContent = (im.isScene ? 'Przykładowa scena (szum jak ISO 3200)' : im.name) + (im.meta && im.meta.iso ? ' · ISO ' + im.meta.iso : '');
+      N.show(P.canvas, sm, { exposure: gain });
+      // ramki: gdzie mierzono szum w cieniach (albo w półtonach, gdy cieni brak)
+      const band = ns.bands[0].picks ? ns.bands[0] : ns.bands[1];
+      const ctx = P.canvas.getContext('2d');
+      if (band && band.picks) {
+        ctx.strokeStyle = N.cmpColor(k); ctx.lineWidth = Math.max(1, sm.w / 400);
+        band.picks.forEach((b) => ctx.strokeRect(b.x / sm.s, b.y / sm.s, 8 / sm.s, 8 / sm.s));
+      }
+      P.canvas.dataset.fitvh = n > 1 ? '0.34' : '0.46'; N.fit(P.canvas, +P.canvas.dataset.fitvh);
+      // wycinek 48×48 px w pełnej rozdzielczości roboczej, powiększony 4×
+      const z = P.fig.querySelector('canvas.zoom'), zl = P.fig.querySelector('.zl');
+      if (band && band.ref) {
+        const C = 48, cx = N.clamp(band.ref.x + 4 - C / 2, 0, Math.max(0, im.w - C)) | 0, cy = N.clamp(band.ref.y + 4 - C / 2, 0, Math.max(0, im.h - C)) | 0;
+        const cw = Math.min(C, im.w), ch = Math.min(C, im.h), buf = new Float32Array(cw * ch * 3);
+        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) for (let c = 0; c < 3; c++) buf[(y * cw + x) * 3 + c] = N.lin8(im.d[((cy + y) * im.w + cx + x) * 3 + c] * gain) / 255;
+        paint(z, denoise(buf, cw, ch, ysNrV, 0), cw, ch);
+        z.style.width = Math.min(cw * 4, 220) + 'px'; z.style.display = '';
+        zl.textContent = `wycinek ${cw}×${ch} px z ${band.name === 'cienie' ? 'cienia' : 'półtonu'}, powiększony 4×`;
+      } else { z.style.display = 'none'; zl.textContent = 'Brak płaskich ciemnych fragmentów do pomiaru.'; }
+    });
+    yourBox();
+  });
+}
+const fmtDb = (b) => (b && b.db !== undefined ? `<b>${N.fmt(b.db, 0)} dB</b> (σ ≈ ${N.fmt(b.sig, 1)} kodu)` : 'za mało płaskich miejsc');
+function ysLines(im) {
+  const ns = noiseStats(im), [sh, mid, hi] = ns.bands, m = im.meta || {}, L2 = [];
+  if (im.isScene) L2.push('Scena nie ma EXIF. Dodałem do niej szum, jaki dałaby a6300 przy ISO 3200 w świetle −5 EV, żeby pomiar miał co mierzyć.');
+  else if (m.iso) L2.push(`EXIF: <b>ISO ${m.iso}</b>${m.t ? ', ' + N.fmtTime(m.t) : ''}${m.f ? ', f/' + N.fmt(m.f, 1) : ''}. ${m.iso >= 3200 ? 'To wysokie ISO, czyli mało światła: szum w cieniach jest tu spodziewany.' : m.iso >= 800 ? 'Średnie ISO: szum powinien być widoczny dopiero w cieniach przy 100%.' : 'Niskie ISO: dużo światła, szum zwykle niewidoczny.'}`);
+  else L2.push('W pliku nie ma ISO w EXIF (eksport bez metadanych albo zrzut ekranu).');
+  L2.push(`Stosunek sygnału do szumu: cienie ${fmtDb(sh)}, półtony ${fmtDb(mid)}, światła ${fmtDb(hi)}. ${sh.db !== undefined && mid.db !== undefined && sh.db < mid.db ? 'Cienie szumią bardziej niż półtony, tak jak na wykresie wyżej.' : ''}`);
+  const ref = sh.db !== undefined ? sh.db : mid.db;
+  if (ref !== undefined) L2.push(ref < 18 ? 'Szum w cieniach jest wyraźny. W Camera Raw zacznij od Luminance 25–40 i Color 25–40, patrząc na 100%.'
+    : ref < 26 ? 'Szum jest widoczny przy 100%, na ekranie w całości raczej nie. Luminance 10–25 zwykle wystarczy.'
+    : 'Obraz jest czysty. Luminance 0–10, a resztę możesz zostawić jako naturalne ziarno.');
+  if (m.kind === 'ARW' || m.kind === 'DNG') L2.push(`Uczciwie: mierzę wbudowany podgląd JPEG (${m.preview ? m.preview.w + '×' + m.preview.h : 'zmniejszony'}), już odszumiony przez aparat i zmniejszony. Prawdziwy szum RAW przy 100% w Camera Raw będzie większy.`);
+  else if (m.kind === 'JPEG' && /samsung/i.test(m.make || '')) L2.push('JPG z telefonu jest już po składaniu klatek i odszumianiu, więc pomiar pokazuje, ile szumu zostawił Samsung, a nie ile miała matryca.');
+  else if (!im.isScene) L2.push(`Zdjęcie analizuję w ${im.w} px szerokości. Zmniejszanie uśrednia szum, więc przy pełnej rozdzielczości będzie go więcej.`);
+  return L2;
+}
+function yourBox() {
+  const el = N.$('#ysBox');
+  N.yourPhoto(el, ysList, ysLines);
+  const own = ysList.filter((im) => !im.isScene && im.meta && im.meta.iso && noiseStats(im).bands[0].db !== undefined);
+  if (own.length > 1) {
+    const a = own[0], parts = own.slice(1).map((b) => {
+      const ia = ysList.indexOf(a), ib = ysList.indexOf(b), r = b.meta.iso / a.meta.iso, exp = Math.sqrt(r);
+      const meas = noiseStats(b).bands[0].sig / noiseStats(a).bands[0].sig;
+      return `${N.cmpLetter(ib)} ma ISO ${N.fmt(r, r < 10 ? 1 : 0)}× ${r >= 1 ? 'wyższe' : 'niższe'} niż ${N.cmpLetter(ia)} (${N.fmt(Math.abs(Math.log2(r)), 1)} stopnia). Jeśli wyższe ISO wzięło się z mniejszej ilości światła, szum powinien urosnąć ok. ${N.fmt(exp, 1)}× (pierwiastek). Zmierzyłem ${N.fmt(meas, 1)}×.`;
+    });
+    el.insertAdjacentHTML('beforeend', `<p class="note">${parts.join(' ')} Różnice biorą się z odszumiania w aparacie, z innej jasności cieni i z tego, że płaskie miejsca na różnych zdjęciach są różne.</p>`);
+  }
+}
+N.multiPicker(N.$('#ysPick'), (list) => { ysList = list.map((im) => (im.isScene ? noisyScene(im) : im)); drawYs(); }, { max: 3, maxW: 1200 });
+N.bind(ysPush, (v) => '+' + N.fmt(v, 2) + ' EV', (v) => { push = v; drawYs(); });
+N.bind(ysNr, (v) => String(v), (v) => { ysNrV = v; drawYs(); });
+</script>
+</body>
+</html>

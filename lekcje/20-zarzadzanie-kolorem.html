@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zarządzanie kolorem</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  /* łańcuch: źródła → Camera Raw → Photoshop ⇄ Color.io → eksport → Instagram */
+  .chain{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(64px,.55fr) minmax(0,1fr) minmax(64px,.55fr) minmax(0,1fr) minmax(64px,.55fr) minmax(0,1fr) minmax(64px,.55fr) minmax(0,1fr) minmax(64px,.55fr) minmax(0,1fr);align-items:center;margin:0 0 16px}
+  .chain .src{display:grid;gap:8px}
+  .node{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0;line-height:1.3}
+  .node b{display:block;font-size:.9rem}
+  .node span{display:block;font-size:.74rem;color:var(--muted);overflow-wrap:anywhere}
+  .node:hover{border-color:var(--accent)}
+  .node:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .node.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+  .node.bad{border-color:var(--bad)}
+  .arrow{position:relative;text-align:center;font-size:.7rem;line-height:1.25;color:var(--muted);padding:0 4px 16px;min-width:0;overflow-wrap:anywhere}
+  .arrow::after{content:"";position:absolute;left:4px;right:10px;bottom:7px;border-top:2px solid var(--line)}
+  .arrow::before{content:"";position:absolute;right:3px;bottom:3px;border:5px solid transparent;border-left:8px solid var(--line)}
+  .arrow.two::before{border-left-color:var(--line)}
+  .arrow.two > i{position:absolute;left:0;bottom:3px;border:5px solid transparent;border-right:8px solid var(--line)}
+  .arrow.ok{color:var(--ok)} .arrow.ok::after{border-color:var(--ok)} .arrow.ok::before{border-left-color:var(--ok)} .arrow.ok > i{border-right-color:var(--ok)}
+  .arrow.bad{color:var(--bad);font-weight:650} .arrow.bad::after{border-color:var(--bad);border-top-style:dashed} .arrow.bad::before{border-left-color:var(--bad)} .arrow.bad > i{border-right-color:var(--bad)}
+  @media (max-width:1100px){
+    .chain{grid-template-columns:1fr;gap:0}
+    .chain .src{grid-template-columns:1fr 1fr}
+    .arrow{padding:4px 0 4px 26px;text-align:left}
+    .arrow::after{left:11px;right:auto;top:0;bottom:0;border-top:0;border-left:2px solid var(--line)}
+    .arrow::before{display:none} .arrow.two > i{display:none}
+    .arrow.ok::after{border-color:var(--ok)} .arrow.bad::after{border-left-style:dashed;border-color:var(--bad)}
+  }
+  /* scenariusze: rząd na zdjęcie, kolumna na scenariusz */
+  .scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+  .scen .rowlab{grid-column:1/-1;font-size:.82rem;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:2px}
+  .scen .rowlab i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c)}
+  .scen figure{margin:0;min-width:0;display:grid;gap:4px;align-content:start;padding:4px;border:2px solid transparent;border-radius:10px;cursor:pointer}
+  .scen figure:hover{border-color:var(--line)}
+  .scen figure.sel{border-color:var(--accent)}
+  .scen figcaption{font-size:.8rem;color:var(--muted);line-height:1.35}
+  .scen figcaption b{color:var(--ink)}
+  .scen figcaption .tg{display:inline-block;font-size:.72rem;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px;color:var(--bg);background:var(--c)}
+  #node h3{margin:0 0 4px;font-size:1rem;letter-spacing:0;text-transform:none;color:var(--ink)}
+  #node h4{margin:10px 0 2px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+  #node h4.s{color:var(--ok)} #node h4.e{color:var(--bad)}
+  #node ul{margin:0;padding-left:18px;font-size:.9rem}
+  #node li{margin:3px 0}
+  #scenTxt{font-size:.9rem;background:var(--soft);border-radius:10px;padding:8px 10px}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #yours.wide > h2,#yours.wide > p{grid-column:1/-1}
+  /* checklista i instrukcje w kolumnach */
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:6px}
+  .cols > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .cols h3{margin:0 0 6px;font-size:.95rem}
+  .cols ol,.cols ul{margin:0;padding-left:18px}
+  .cols li{margin:3px 0}
+  .check label{display:grid;grid-template-columns:20px 1fr;gap:6px;align-items:start;font-size:.9rem;margin:5px 0;cursor:pointer}
+  .check input{margin-top:4px;accent-color:var(--ok)}
+  .check label:has(input:checked) span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--ok)}
+  .p3steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+  .p3steps > div{background:var(--soft);border-radius:10px;padding:10px 12px}
+  .p3steps h3{margin:0 0 6px;font-size:.95rem}
+  .p3steps ol{margin:0;padding-left:18px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Zarządzanie kolorem w Twoim zestawie</h1>
+  <p class="lead">Liczby RGB same nic nie znaczą. Kolor powstaje dopiero wtedy, gdy program wie, w jakiej przestrzeni te liczby zapisano. Ta lekcja przechodzi cały Twój łańcuch: telefon i a6300, Camera Raw, Photoshop, Color.io, eksport i Instagram.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby kolor z Color.io dojechał na Instagram bez zmian</h2>
+    <p>W telefonie nie musiałeś o tym myśleć. Snapseed, VSCO i Lightroom mobile same pilnują przestrzeni: biorą zdjęcie z galerii i zapisują wynik tak, żeby Instagram pokazał go poprawnie. Na PC robisz to sam. Twój plik po drodze zmienia program cztery razy, a w każdym miejscu można zgubić informację, w jakiej przestrzeni są liczby.</p>
+    <p>Kiedy to się stanie, nic nie wybucha. Zdjęcie po prostu wychodzi bledsze albo bardziej przesycone niż w Color.io, a Ty poprawiasz grading, choć wina leży w ustawieniach. Po tej lekcji poznasz po wyglądzie błędu, w którym ogniwie go szukać.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Nuty i strój instrumentu</h2>
+    <p>Liczby RGB są jak zapis nutowy dla instrumentu transponującego. Ta sama nuta na papierze zabrzmi inaczej na klarnecie B i inaczej na saksofonie Es. Żeby muzyk zagrał to, co miał na myśli kompozytor, nad nutami musi stać informacja o stroju. Profil ICC w pliku to właśnie ta informacja.</p>
+    <p>Są dwa sposoby, żeby się pomylić. Jeśli <b>zgubisz informację o stroju</b>, muzyk zagra nuty „jak są” na swoim instrumencie i wyjdzie fałsz (brak profilu). Jeśli ktoś już przepisał nuty na Twój instrument, a Ty <b>przepiszesz je drugi raz</b>, też wyjdzie fałsz (podwójna konwersja). Dobra praca polega na tym, żeby transponować dokładnie raz, w dobrym miejscu, i zawsze dopisywać strój.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: Twój łańcuch i trzy scenariusze</h2>
+    <div class="chain" id="chain" role="group" aria-label="Łańcuch zarządzania kolorem. Kliknij ogniwo, żeby zobaczyć ustawienia."></div>
+    <div class="split">
+      <div class="view">
+        <div id="picker"></div>
+        <div class="scen" id="grid"></div>
+        <p class="note" style="margin:0">Trzy wersje tego samego zdjęcia stoją obok siebie: tak dojdzie na ekran odbiorcy, gdy łańcuch jest dobry, gdy obraz zostanie przeliczony dwa razy i gdy po drodze zgubi się profil. Kliknij wersję, a na łańcuchu u góry zaświeci się ogniwo, w którym powstał błąd. Wczytaj 2–3 zdjęcia, np. JPG z S23+ i eksport z Color.io, a każde dostanie swój rząd.</p>
+      </div>
+      <div class="panel">
+        <h3>Przestrzeń wymiany (Camera Raw → PS ⇄ Color.io)</h3>
+        <div class="row" id="spaceBtns">
+          <button class="btn" data-s="p3">Display P3</button>
+          <button class="btn on" data-s="adobe">Adobe RGB</button>
+          <button class="btn" data-s="pro">ProPhoto RGB</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Nasycenie źródła</span><input type="range" id="sat" min="0" max="100" step="5" value="0"><output></output></label>
+        </div>
+        <p class="note" style="margin:0">Suwak podbija nasycenie zdjęcia przed łańcuchem, jak po mocnym gradingu. Im mocniejsze kolory, tym bardziej widać każdy błąd.</p>
+        <div id="scenTxt"></div>
+        <div id="node"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2>Checklista ustawień: zrób raz, sprawdzaj co jakiś czas</h2>
+    <p class="note">Zaznaczenia zapamiętuje ta przeglądarka. Kolejność kolumn odpowiada łańcuchowi.</p>
+    <div class="cols check" id="check">
+      <div>
+        <h3>Telefon i aparat</h3>
+        <label><input type="checkbox" data-c="s1"><span>S23+: wiem, że JPG są w Display P3, a DNG nie mają przestrzeni.</span></label>
+        <label><input type="checkbox" data-c="s2"><span>S23+: Tryb ekranu „Naturalny”, gdy oceniam kolory na telefonie.</span></label>
+        <label><input type="checkbox" data-c="s3"><span>a6300: pamiętam, że Przestrzeń barw w menu (sRGB/AdobeRGB) dotyczy tylko JPEG.</span></label>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2</h3>
+        <label><input type="checkbox" data-c="c1"><span>Workflow Options → Color Space: Adobe RGB (1998) albo Display P3.</span></label>
+        <label><input type="checkbox" data-c="c2"><span>Color Depth: 16 Bits/Channel.</span></label>
+        <label><input type="checkbox" data-c="c3"><span>Open in Photoshop as Smart Objects zaznaczone.</span></label>
+      </div>
+      <div>
+        <h3>Photoshop 2021</h3>
+        <label><input type="checkbox" data-c="p1"><span>Color Settings → Working RGB: ta sama przestrzeń co w Camera Raw.</span></label>
+        <label><input type="checkbox" data-c="p2"><span>Policies → RGB: Preserve Embedded Profiles.</span></label>
+        <label><input type="checkbox" data-c="p3"><span>Ask When Opening i Ask When Pasting przy niezgodności, Ask When Opening przy braku profilu.</span></label>
+        <label><input type="checkbox" data-c="p4"><span>Na pasku stanu widać Document Profile.</span></label>
+      </div>
+      <div>
+        <h3>Color.io</h3>
+        <label><input type="checkbox" data-c="i1"><span>Input color space = przestrzeń TIFF-a z Photoshopa.</span></label>
+        <label><input type="checkbox" data-c="i2"><span>Plik wracający do PS eksportuję w tej samej przestrzeni, 16 bit.</span></label>
+        <label><input type="checkbox" data-c="i3"><span>Po zmianie input space generuję Color Match od nowa.</span></label>
+      </div>
+      <div>
+        <h3>Eksport i Instagram</h3>
+        <label><input type="checkbox" data-c="e1"><span>Export As: Convert to sRGB i Embed Color Profile.</span></label>
+        <label><input type="checkbox" data-c="e2"><span>JPEG 8 bit, szerokość 1080 px (lekcja 34).</span></label>
+        <label><input type="checkbox" data-c="e3"><span>Instagram: włączone przesyłanie w najwyższej jakości.</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Brak profilu Display P3 w Twoim Windowsie</h2>
+    <p>W folderze kolorów Windowsa masz tylko sRGB i RSWOP. Dla zdjęć z telefonu to nie problem: każdy JPG z S23+ ma profil P3 <b>osadzony w pliku</b>, a Photoshop i przeglądarka czytają go z pliku. Profil w systemie jest potrzebny dopiero wtedy, gdy chcesz <b>wybrać</b> Display P3 jako przestrzeń roboczą albo cel konwersji. Masz trzy drogi, od najprostszej:</p>
+    <div class="p3steps">
+      <div>
+        <h3>1. Sprawdź, co już ma Photoshop</h3>
+        <ol>
+          <li>Photoshop instaluje własne profile we wspólnym folderze Adobe, nie w folderze Windowsa. Dlatego Adobe RGB działa, choć Windows go „nie ma”.</li>
+          <li>Otwórz Edit → Convert to Profile i rozwiń listę Destination Space. Jeśli jest tam Display P3, nic nie instalujesz.</li>
+          <li>Tę samą listę zobaczysz w Edit → Color Settings → Working Spaces → RGB.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>2. Zbuduj profil w samym Photoshopie</h3>
+        <ol>
+          <li>Edit → Color Settings → RGB → <b>Custom RGB…</b></li>
+          <li>Name: „Display P3 (PS)”. Gamma: 2.20. White Point: 6500°K (D65).</li>
+          <li>Primaries: Custom. Red x 0,680 y 0,320; Green x 0,265 y 0,690; Blue x 0,150 y 0,060.</li>
+          <li>OK, potem na tej samej liście <b>Save RGB…</b>. Photoshop zapisze plik .icc.</li>
+          <li>Uczciwie: prawdziwy Display P3 ma krzywą sRGB, a tu jest czysta gamma 2,2. Różnica dotyczy tylko najgłębszych cieni, ale profil nie jest identyczny z tym z telefonu. Przy wymianie z Color.io bezpieczniej użyć Adobe RGB.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>3. Dodaj gotowy profil do Windowsa</h3>
+        <ol>
+          <li>Bierz plik .icc tylko z zaufanego źródła: od organizacji ICC (twórcy standardu), z komputera Apple albo z oprogramowania producenta monitora. Omijaj strony z „paczkami profili do pobrania”.</li>
+          <li>Prawy klik na plik .icc → <b>Zainstaluj profil</b>. Albo: Win+R → <code>colorcpl</code> → Wszystkie profile → Dodaj.</li>
+          <li>Uruchom Photoshopa ponownie, żeby zobaczył nowy profil.</li>
+          <li>Nie ustawiaj tego profilu jako profilu monitora. Profil monitora opisuje Twój ekran, a nie przestrzeń pracy (lekcja 23).</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Mikser 3×3 i krzywa: przepisanie nut na inny instrument</h2>
+    <span class="op">op 6 · Mikser 3×3</span><span class="op">op 4 · Krzywa</span>
+    <p><b>Konwersja</b> z jednej przestrzeni do drugiej to dwa ruchy. Najpierw program zdejmuje krzywą (gammę), żeby wrócić do liniowego światła. Potem przepuszcza trzy kanały przez <b>mikser 3×3</b>: każde nowe R, G i B to mieszanka starych R, G i B w ustalonych proporcjach. To jak mikser, w którym każdy z trzech wyjściowych śladów dostaje trochę z każdego wejścia. Na końcu nakłada krzywą przestrzeni docelowej.</p>
+    <p>Z P3 do sRGB mikser „rozciąga” kanały: mocna czerwień P3 w liczbach sRGB wychodzi ponad 100%, więc zostaje ucięta. Z sRGB do P3 mikser kanały ściska, bo ten sam kolor zajmuje w szerszej przestrzeni mniejsze liczby.</p>
+    <p><b>Przypisanie profilu</b> nie miksuje niczego. Liczby zostają, zmienia się tylko instrument, na którym je zagrasz. Dlatego brak profilu daje blade kolory: małe liczby z szerokiej przestrzeni zagrane na wąskim sRGB. A podwójna konwersja daje przesycenie: liczby już przeliczone na sRGB ktoś czyta jako szerszą przestrzeń i przelicza drugi raz.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">konwersja X → sRGB (dla każdego piksela):
+  1. liniowo_X = krzywa_X⁻¹(kod)          (zdjęcie gammy)
+  2. liniowo_sRGB = M · liniowo_X          (M = macierz 3×3)
+  3. kod_sRGB = krzywa_sRGB(liniowo_sRGB), przycięte do 0..1
+
+M = (sRGB→XYZ)⁻¹ · [adaptacja bieli] · (X→XYZ)
+Display P3 → sRGB:  R' =  1,225·R − 0,225·G + 0,000·B
+                    G' = −0,042·R + 1,042·G + 0,000·B
+                    B' = −0,020·R − 0,079·G + 1,098·B
+
+brak profilu:       kolor = sRGB(kod_X)              (bez kroku 2)
+podwójna konwersja: kolor = M · krzywa_X⁻¹(kod_sRGB)  (krok 2 drugi raz)</div>
+      <p class="note">ProPhoto RGB ma biel D50, więc w kroku 2 dochodzi adaptacja bieli (metoda Bradforda). Adobe RGB ma gammę 2,2 (dokładnie 563/256), ProPhoto 1,8, a sRGB i Display P3 tę samą krzywą sRGB.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł C, nić „Kolor”</h2>
+    <p>Ogniwa: <b>Eksport</b> oraz <b>Ekran / druk</b>. Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="18-gamut.html">18. Gamut na diagramie</a>: jak duże są trójkąty sRGB, P3, Adobe RGB i ProPhoto.</li>
+      <li><a href="19-konwersja-przypisanie.html">19. Konwersja a przypisanie profilu</a>: dwa przyciski w Photoshopie, które robią zupełnie co innego.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: dlaczego wymiana między programami ma 16 bitów.</li>
+      <li><a href="23-monitor-d65.html">23. Monitor, D65 i Instagram</a>: ostatnie ogniwo, czyli ekran, na którym to oceniasz.</li>
+      <li><a href="34-eksport.html">34. Eksport na sieć</a>: rozmiar, jakość JPEG i wyostrzanie na wyjście.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Eksportujesz z Color.io TIFF-a w sRGB. Photoshop pyta o brak profilu, a Ty przypisujesz mu Adobe RGB (swoją przestrzeń roboczą). Co zobaczysz?</p>
+      <div class="opts"><button>Bledsze kolory</button><button>Mocniejsze, przesycone kolory</button><button>Nic się nie zmieni, bo obie przestrzenie mają tę samą biel</button></div>
+      <p class="expl">Liczby sRGB czytane jako szerszy Adobe RGB oznaczają mocniejsze kolory. To scenariusz „podwójna konwersja”. Poprawnie: przypisz sRGB, czyli przestrzeń, w której Color.io naprawdę zapisał plik.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>JPG z S23+ ma osadzony profil Display P3, a w Windowsie nie ma pliku Display P3 .icc. Czy Photoshop pokaże go poprawnie?</p>
+      <div class="opts"><button>Tak, profil jest w samym pliku, a polityka Preserve Embedded Profiles go użyje</button><button>Nie, najpierw trzeba zainstalować profil w systemie</button><button>Tylko jeśli przestrzeń robocza to sRGB</button></div>
+      <p class="expl">Osadzony profil jedzie razem z plikiem. Profil w systemie jest potrzebny dopiero wtedy, gdy chcesz wybrać P3 jako przestrzeń roboczą albo cel konwersji.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>W Export As zaznaczasz Convert to sRGB, choć dokument już jest w sRGB. Co się stanie?</p>
+      <div class="opts"><button>Kolory zbledną, bo to podwójna konwersja</button><button>Kolory się przesycą</button><button>Nic: konwersja sRGB → sRGB nie zmienia liczb</button></div>
+      <p class="expl">Konwersja do tej samej przestrzeni to pusty przebieg. Podwójna konwersja szkodzi tylko wtedy, gdy przeliczone liczby dostają potem zły profil i są przeliczane jeszcze raz.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(20);
+
+// ==core==
+/* Przestrzenie: prymarne xy, biel, krzywa ('srgb' albo wykładnik gammy). */
+const D65 = [0.3127, 0.3290], D50 = [0.3457, 0.3585];
+const SP = {
+  srgb:  { name: 'sRGB',             r: [0.64, 0.33],     g: [0.30, 0.60],     b: [0.15, 0.06],     w: D65, tf: 'srgb' },
+  p3:    { name: 'Display P3',       r: [0.680, 0.320],   g: [0.265, 0.690],   b: [0.150, 0.060],   w: D65, tf: 'srgb' },
+  adobe: { name: 'Adobe RGB',        r: [0.64, 0.33],     g: [0.21, 0.71],     b: [0.15, 0.06],     w: D65, tf: 563 / 256 },
+  pro:   { name: 'ProPhoto RGB',     r: [0.7347, 0.2653], g: [0.1596, 0.8404], b: [0.0366, 0.0001], w: D50, tf: 1.8 },
+};
+const xyY = ([x, y]) => [x / y, 1, (1 - x - y) / y];
+const mv = (m, v) => [m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2], m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2], m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]];
+const mm = (a, b) => a.map((row) => [0, 1, 2].map((j) => row[0] * b[0][j] + row[1] * b[1][j] + row[2] * b[2][j]));
+function inv3(m) {
+  const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+  const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+  return [[A / det, -(b * i - c * h) / det, (b * f - c * e) / det], [B / det, (a * i - c * g) / det, -(a * f - c * d) / det], [C / det, -(a * h - b * g) / det, (a * e - b * d) / det]];
+}
+function rgbToXyz(sp) {
+  const R = xyY(sp.r), G = xyY(sp.g), B = xyY(sp.b), P = [[R[0], G[0], B[0]], [R[1], G[1], B[1]], [R[2], G[2], B[2]]];
+  const S = mv(inv3(P), xyY(sp.w));
+  return P.map((row) => row.map((v, j) => v * S[j]));
+}
+const BRAD = [[0.8951, 0.2664, -0.1614], [-0.7502, 1.7135, 0.0367], [0.0389, -0.0685, 1.0296]];
+function bradford(src, dst) {
+  const s = mv(BRAD, xyY(src)), d = mv(BRAD, xyY(dst));
+  return mm(inv3(BRAD), mm([[d[0] / s[0], 0, 0], [0, d[1] / s[1], 0], [0, 0, d[2] / s[2]]], BRAD));
+}
+/* macierz: liniowe RGB przestrzeni X → liniowe sRGB */
+function toSrgbM(sp) {
+  let M = rgbToXyz(sp);
+  if (sp.w !== D65) M = mm(bradford(sp.w, D65), M);
+  return mm(inv3(rgbToXyz(SP.srgb)), M);
+}
+const TO_S = {}, FROM_S = {};
+for (const k in SP) { TO_S[k] = toSrgbM(SP[k]); FROM_S[k] = inv3(TO_S[k]); }
+const enc = (sp, v) => (v <= 0 ? 0 : v >= 1 ? 1 : sp.tf === 'srgb' ? N.linToSrgb(v) : Math.pow(v, 1 / sp.tf));
+const dec = (sp, v) => (v <= 0 ? 0 : v >= 1 ? 1 : sp.tf === 'srgb' ? N.srgbToLin(v) : Math.pow(v, sp.tf));
+const cl = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+/* Jeden piksel (liniowe sRGB, 0..1) przez łańcuch. kind: good | double | noprof. X: klucz przestrzeni wymiany.
+   Zwraca [r,g,b] liniowe sRGB tak, jak zobaczy je odbiorca, oraz flagę przycięcia. */
+function through(kind, X, r, g, b, out) {
+  const sp = SP[X];
+  let clip = false;
+  if (kind === 'double') {
+    // liczby już w sRGB (kod), ale opisane jako X → drugi raz przeliczone do sRGB
+    const s = [dec(sp, enc(SP.srgb, r)), dec(sp, enc(SP.srgb, g)), dec(sp, enc(SP.srgb, b))];
+    const o = mv(TO_S[X], s);
+    clip = o.some((v) => v > 1.0005 || v < -0.0005);
+    out[0] = cl(o[0]); out[1] = cl(o[1]); out[2] = cl(o[2]);
+    return clip;
+  }
+  // zapis w X (kody 0..1)
+  const x = mv(FROM_S[X], [r, g, b]);
+  clip = x.some((v) => v > 1.0005 || v < -0.0005);
+  const E = [enc(sp, x[0]), enc(sp, x[1]), enc(sp, x[2])];
+  if (kind === 'noprof') { out[0] = dec(SP.srgb, E[0]); out[1] = dec(SP.srgb, E[1]); out[2] = dec(SP.srgb, E[2]); return false; }
+  const o = mv(TO_S[X], [dec(sp, E[0]), dec(sp, E[1]), dec(sp, E[2])]);
+  out[0] = cl(o[0]); out[1] = cl(o[1]); out[2] = cl(o[2]);
+  return clip;
+}
+// ==/core==
+
+/* ---------- łańcuch ---------- */
+const NODES = [
+  { id: 's23', t: 'Galaxy S23+', sub: 'JPG w Display P3 · DNG',
+    set: ['Zwykłe zdjęcia JPG są zapisane w <b>Display P3</b>. Plik ma osadzony profil „DCI-P3 D65 Gamut with sRGB Transfer”: trójkąt P3, biel D65 i krzywa taka jak w sRGB.',
+      'Tryb Pro i Expert RAW zapisują <b>DNG</b>, czyli surowe dane bez wybranej przestrzeni. Przestrzeń wybierzesz dopiero w Camera Raw.',
+      'JPG zamiast HEIF: Aparat → Ustawienia → Zaawansowane opcje zdjęć → Formaty zdjęć (nazwy zależą od wersji One UI).',
+      'Do oceny kolorów: Ustawienia → Wyświetlacz → Tryb ekranu → <b>Naturalny</b>. Tryb Żywy celowo podbija nasycenie.'],
+    err: ['JPG w P3 wysłany przez komunikator albo program, który gubi profil: kolory blakną (scenariusz „brak profilu”).',
+      'Ocena na telefonie w trybie Żywy z włączonym Komfortem dla oczu: widzisz mocniejsze i cieplejsze kolory niż odbiorcy (lekcja 23).'] },
+  { id: 'a63', t: 'Sony a6300', sub: 'ARW 12 bit, bez przestrzeni',
+    set: ['ARW to surowe dane z matrycy <b>bez przestrzeni barw</b>. Kolor powstaje dopiero w Camera Raw, z profilu aparatu (np. Adobe Standard, Camera Standard).',
+      'Menu → Przestrzeń barw (sRGB / AdobeRGB) dotyczy tylko JPEG i podglądu w pliku. Camera Raw tego ustawienia nie używa.',
+      'Profil obrazu, np. S-Log2, zmienia podgląd i JPEG, ale nie surowe dane. Camera Raw go nie nakłada.'],
+    err: ['AdobeRGB w aparacie i JPG oglądane w programie bez zarządzania kolorem: blade kolory.',
+      'Ocena koloru po szarym podglądzie S-Log2: podgląd wygląda płasko, a RAW wcale taki nie jest.'] },
+  { id: 'acr', t: 'Camera Raw 13.2', sub: 'Workflow Options',
+    set: ['Pod podglądem kliknij niebieski napis z przestrzenią i bitami (np. „Adobe RGB (1998) – 8 bit – …”). Otworzy się okno <b>Workflow Options</b>.',
+      'Color Space: <b>Adobe RGB (1998)</b> albo <b>Display P3</b>, jeśli jest na liście i tak pracujesz z Color.io. ProPhoto RGB jest jeszcze szersze, ale wymaga 16 bitów i programów, które je dobrze obsługują.',
+      'Color Depth: <b>16 Bits/Channel</b>.',
+      'Zaznacz <b>Open in Photoshop as Smart Objects</b> (krok 5 Twojego workflow).'],
+    err: ['8 bitów na wyjściu z Camera Raw: po mocnym gradingu niebo dostaje pasy (lekcja 14).',
+      'sRGB w Workflow Options: najmocniejsze zielenie i czerwienie z RAW przycinasz już na starcie.'] },
+  { id: 'ps', t: 'Photoshop 2021', sub: 'Working RGB · Color Settings',
+    set: ['Edit → Color Settings (Shift+Ctrl+K). Working Spaces → RGB: <b>Adobe RGB (1998)</b>, albo Display P3, jeśli go masz.',
+      'Color Management Policies → RGB: <b>Preserve Embedded Profiles</b>.',
+      'Zaznacz Profile Mismatches: <b>Ask When Opening</b> i <b>Ask When Pasting</b>, oraz Missing Profiles: <b>Ask When Opening</b>.',
+      'Na pasku stanu u dołu okna wybierz <b>Document Profile</b>. Wtedy zawsze widzisz, w jakiej przestrzeni jest plik.'],
+    err: ['W oknie niezgodności wybór „Discard the embedded profile” albo przypisanie złego profilu: liczby zostają, a kolory się zmieniają (scenariusze obok).',
+      'Mylenie Edit → <b>Assign Profile</b> (zmienia znaczenie liczb) z Edit → <b>Convert to Profile</b> (przelicza liczby, kolor zostaje). Więcej w lekcji 19.'] },
+  { id: 'cio', t: 'Color.io', sub: 'Input / output color space',
+    set: ['Oficjalny workflow Color.io z Photoshopem używa <b>Display P3</b>. Bez profilu P3 w systemie bezpieczną przestrzenią wymiany jest <b>Adobe RGB</b>.',
+      '<b>Input color space</b> ustaw dokładnie na przestrzeń pliku, który wczytujesz (TIFF 16 bit z Photoshopa: Adobe RGB albo Display P3).',
+      'Po zmianie input color space wygeneruj Color Match od nowa, bo działa na końcu potoku.',
+      'Export → Color Management: „Same as Preview” albo wybrana przestrzeń. Plik wracający do Photoshopa eksportuj w tej samej przestrzeni wymiany, jako TIFF albo PNG 16 bit.'],
+    err: ['Input sRGB dla pliku w Adobe RGB: obraz wygląda blado, więc „ratujesz” go gradingiem, a po powrocie do PS wychodzi przesycony.',
+      'Eksport z Color.io w sRGB, a w Photoshopie przypisany profil roboczy Adobe RGB: przesycenie (podwójna konwersja).',
+      'Gdy Photoshop zgłasza brak profilu przy pliku z Color.io, <b>przypisz</b> (Assign) przestrzeń ustawioną na wyjściu Color.io. Nie konwertuj.'] },
+  { id: 'exp', t: 'Eksport', sub: 'sRGB · 8 bit · profil w pliku',
+    set: ['File → Export → <b>Export As</b>: JPG, zaznacz <b>Convert to sRGB</b> i <b>Embed Color Profile</b>, szerokość 1080 px.',
+      'Albo ręcznie: Edit → Convert to Profile → sRGB IEC61966-2.1, Image → Mode → 8 Bits/Channel i zapis.',
+      'W Color.io: Export → JPG, Color Management: sRGB.',
+      'Konwersja sRGB → sRGB nic nie psuje. Drugie „Convert to sRGB” to pusty przebieg.'],
+    err: ['Eksport w Adobe RGB albo P3 na Instagram: część aplikacji pokaże go dobrze, część blado.',
+      'Odznaczone Embed Color Profile przy pliku spoza sRGB: scenariusz „brak profilu”.'] },
+  { id: 'ig', t: 'Instagram', sub: 'sRGB · nowa kompresja',
+    set: ['Zakładaj, że odbiorca zobaczy <b>sRGB</b>. Aplikacja na iPhonie potrafi zachować szerszy gamut P3, ale na Androidzie i w przeglądarce nie masz nad tym kontroli.',
+      'Instagram zawsze kompresuje plik od nowa i skaluje go do szerokości 1080 px.',
+      'W aplikacji: Ustawienia → Wykorzystanie danych i jakość multimediów → przesyłanie w najwyższej jakości (nazwa zależy od wersji aplikacji).'],
+    err: ['Wysłanie pliku w P3 albo Adobe RGB z nadzieją, że wszędzie wyjdzie tak samo.',
+      'Ocena w trybie ciemnym na pełnej jasności: zdjęcie wydaje się jaśniejsze i bardziej kontrastowe niż na monitorze (lekcja 23).'] },
+];
+/* strzałki między kolumnami: [źródła→CR, CR→PS, PS⇄Color.io, →eksport, eksport→IG] */
+const ARROWS = [
+  (X) => 'DNG / ARW: surowe dane',
+  (X) => `${SP[X].name}, 16 bit`,
+  (X) => `TIFF 16 bit, ${SP[X].name}`,
+  (X) => `konwersja ${SP[X].name} → sRGB`,
+  (X) => 'JPEG sRGB + profil',
+];
+const SCEN = [
+  { k: 'good', t: 'Dobry łańcuch', tok: '--ok', fault: [] },
+  { k: 'double', t: 'Podwójna konwersja', tok: '--bad', fault: [2], lab: 'sRGB opisane jako ' },
+  { k: 'noprof', t: 'Brak profilu', tok: '--warn', fault: [4], lab: 'bez profilu: czytane jako sRGB' },
+];
+let X = 'adobe', satBoost = 0, selNode = 3, selScen = 1;
+
+const chainEl = N.$('#chain');
+function buildChain() {
+  const btn = (i) => `<button class="node" type="button" data-n="${i}"><b>${NODES[i].t}</b><span>${NODES[i].sub}</span></button>`;
+  const arr = (i, two) => `<div class="arrow${two ? ' two' : ''}" data-a="${i}">${two ? '<i></i>' : ''}<span></span></div>`;
+  chainEl.innerHTML = `<div class="src">${btn(0)}${btn(1)}</div>${arr(0)}${btn(2)}${arr(1)}${btn(3)}${arr(2, true)}${btn(4)}${arr(3)}${btn(5)}${arr(4)}${btn(6)}`;
+  N.$$('.node', chainEl).forEach((b) => (b.onclick = () => { selNode = +b.dataset.n; drawChain(); }));
+}
+function drawChain() {
+  const sc = SCEN[selScen];
+  N.$$('.arrow', chainEl).forEach((a) => {
+    const i = +a.dataset.a, bad = sc.fault.includes(i);
+    a.classList.toggle('bad', bad); a.classList.toggle('ok', !bad && sc.k === 'good');
+    let t = ARROWS[i](X);
+    if (bad && sc.k === 'double') t = sc.lab + SP[X].name;
+    if (bad && sc.k === 'noprof') t = `${SP[X].name} ${sc.lab}`;
+    a.querySelector('span').textContent = t;
+  });
+  N.$$('.node', chainEl).forEach((b) => {
+    const n = +b.dataset.n;
+    b.classList.toggle('on', n === selNode);
+    b.classList.toggle('bad', (sc.k === 'double' && n === 4) || (sc.k === 'noprof' && n === 5));
+  });
+  const nd = NODES[selNode];
+  N.$('#node').innerHTML = `<h3>${nd.t}</h3><h4 class="s">Ustawienia</h4><ul>${nd.set.map((s) => `<li>${s}</li>`).join('')}</ul><h4 class="e">Typowe błędy</h4><ul>${nd.err.map((s) => `<li>${s}</li>`).join('')}</ul>`;
+  const nm = SP[X].name;
+  const txt = {
+    good: `<b>Dobry łańcuch.</b> Każdy program wie, w jakiej przestrzeni są liczby. Z Camera Raw do Color.io obraz jedzie w ${nm}, a do sRGB przelicza go dopiero eksport, raz. Ten obraz jest punktem odniesienia dla dwóch pozostałych.`,
+    double: `<b>Podwójna konwersja.</b> Color.io już przeliczył obraz do sRGB, ale Photoshop dostał go jako ${nm} (przypisał profil roboczy) i przy eksporcie przelicza do sRGB drugi raz. Liczby sRGB czytane jako szersza przestrzeń oznaczają mocniejsze kolory: wychodzi przesycenie, a najmocniejsze miejsca się przycinają.`,
+    noprof: `<b>Brak profilu.</b> Plik w ${nm} wyszedł bez osadzonego profilu, więc odbiorca czyta liczby jak sRGB. Ten sam kolor ma w szerszej przestrzeni mniejsze liczby, więc obraz blaknie.${X === 'pro' ? ' ProPhoto ma do tego inną krzywą (gamma 1,8), więc zmienia się też jasność półtonów.' : ''}`,
+  };
+  N.$('#scenTxt').innerHTML = txt[SCEN[selScen].k] + ' <span class="note">Kliknij ogniwo łańcucha, żeby zobaczyć jego ustawienia.</span>';
+}
+buildChain();
+
+/* ---------- obrazy ---------- */
+const grid = N.$('#grid');
+let imgList = [], raf = 0, gridKey = '';
+const small = new WeakMap();
+function shrinkF(im, tw) {   // zmniejszony obraz liniowy (średnia z bloków), cache
+  if (im.w <= tw) return im;
+  let m = small.get(im); if (!m) small.set(im, (m = {}));
+  if (m[tw]) return m[tw];
+  const th = Math.max(1, Math.round(im.h * tw / im.w)), d = new Float32Array(tw * th * 3), sx = im.w / tw, sy = im.h / th;
+  for (let y = 0; y < th; y++) {
+    const y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+    for (let x = 0; x < tw; x++) {
+      const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx));
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += Math.min(1, im.d[i]); g += Math.min(1, im.d[i + 1]); b += Math.min(1, im.d[i + 2]); n++; }
+      const o = (y * tw + x) * 3; d[o] = r / n; d[o + 1] = g / n; d[o + 2] = b / n;
+    }
+  }
+  return (m[tw] = { w: tw, h: th, d });
+}
+/* średnie nasycenie (w kodach sRGB) i jasność, do podpisów */
+function measure(px) {
+  let s = 0, l = 0, n = 0;
+  for (let j = 0; j < px.length; j += 8) {
+    const r = px[j], g = px[j + 1], b = px[j + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    s += mx > 8 ? (mx - mn) / mx : 0; l += 0.2126 * r + 0.7152 * g + 0.0722 * b; n++;
+  }
+  return { sat: s / n, lum: l / n };
+}
+function buildGrid() {
+  const key = imgList.map((im) => im.name).join('|');
+  if (key === gridKey) return;
+  gridKey = key; grid.innerHTML = '';
+  imgList.forEach((im, k) => {
+    if (imgList.length > 1) {
+      const lab = document.createElement('div'), i = document.createElement('i'), sp = document.createElement('span');
+      lab.className = 'rowlab'; lab.style.setProperty('--c', N.cmpColor(k)); i.textContent = N.cmpLetter(k); sp.textContent = (im.name || '').slice(0, 60);
+      lab.append(i, sp); grid.appendChild(lab);
+    }
+    SCEN.forEach((sc, s) => {
+      const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+      fig.dataset.s = s; fig.dataset.k = k; fig.style.setProperty('--c', N.css(sc.tok));
+      cv.setAttribute('aria-label', `${sc.t}${imgList.length > 1 ? ', zdjęcie ' + N.cmpLetter(k) : ''}`);
+      fig.append(cv, cap); fig.onclick = () => { selScen = s; drawChain(); markSel(); };
+      grid.appendChild(fig);
+    });
+  });
+}
+function markSel() { N.$$('figure', grid).forEach((f) => f.classList.toggle('sel', +f.dataset.s === selScen)); }
+
+N.multiPicker(N.$('#picker'), (list) => { imgList = list; render(); }, { max: 3 });
+
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    drawChain();
+    if (!imgList.length) return;
+    buildGrid(); markSel();
+    const tw = Math.round(N.clamp((grid.clientWidth || 600) / 3 * Math.min(1.5, window.devicePixelRatio || 1), 160, 640) / 20) * 20;
+    const figs = N.$$('figure', grid), boost = 1 + satBoost / 100 * 1.2, o3 = [0, 0, 0];
+    imgList.forEach((im, k) => {
+      const sm = shrinkF(im, tw), n = sm.w * sm.h, res = [];
+      SCEN.forEach((sc, s) => {
+        const fig = figs[k * 3 + s]; if (!fig) return;
+        const cv = fig.querySelector('canvas'), cap = fig.querySelector('figcaption');
+        cv.width = sm.w; cv.height = sm.h;
+        const ctx = cv.getContext('2d'), out = ctx.createImageData(sm.w, sm.h), o = out.data, d = sm.d;
+        let clip = 0;
+        for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
+          let r = Math.min(1, d[i]), g = Math.min(1, d[i + 1]), b = Math.min(1, d[i + 2]);
+          if (boost !== 1) { const y = N.luma(r, g, b); r = cl(y + (r - y) * boost); g = cl(y + (g - y) * boost); b = cl(y + (b - y) * boost); }
+          if (through(sc.k, X, r, g, b, o3)) clip++;
+          o[j] = N.lin8(o3[0]); o[j + 1] = N.lin8(o3[1]); o[j + 2] = N.lin8(o3[2]); o[j + 3] = 255;
+        }
+        ctx.putImageData(out, 0, 0);
+        N.fit(cv, imgList.length > 1 ? 0.3 : 0.5);
+        res[s] = Object.assign(measure(o), { clip: clip / n });
+      });
+      // podpisy względem dobrego łańcucha
+      const ref = res[0];
+      SCEN.forEach((sc, s) => {
+        const fig = figs[k * 3 + s]; if (!fig || !res[s]) return;
+        const r = res[s], ds = ref.sat > 0.01 ? (r.sat / ref.sat - 1) * 100 : 0, dl = r.lum - ref.lum;
+        let line;
+        if (s === 0) line = `nasycenie średnio <b>${Math.round(ref.sat * 100)}%</b>, jasność ${Math.round(ref.lum)}${r.clip > 0.002 ? `; ${N.fmt(r.clip * 100, 1)}% pikseli poza ${SP[X].name}` : ''}`;
+        else line = `nasycenie <b>${ds >= 0 ? '+' : '−'}${Math.abs(Math.round(ds))}%</b>, jasność ${dl >= 0 ? '+' : '−'}${Math.abs(Math.round(dl))}${r.clip > 0.002 ? `, przycięte <b>${N.fmt(r.clip * 100, 1)}%</b>` : ''}`;
+        fig.querySelector('figcaption').innerHTML = `<span class="tg">${sc.t}</span>${line}`;
+      });
+      im._res = res;
+    });
+    drawYours();
+  });
+}
+
+/* ---------- Na Twoim zdjęciu ---------- */
+function yourLines(im, st, meta) {
+  const L = [], nm = SP[X].name;
+  if (!meta) L.push('Przykładowa scena powstała w liniowym sRGB, więc zachowuje się jak dobrze opisany plik sRGB.');
+  else {
+    const icc = meta.icc || '', kind = meta.kind;
+    if (kind === 'ARW' || kind === 'DNG') {
+      L.push(`To plik ${kind}: surowe dane nie mają przestrzeni barw. Widzisz wbudowany podgląd JPEG${meta.colorSpace ? ` (aparat oznaczył go jako ${meta.colorSpace})` : ''}. Przestrzeń wybierzesz w Camera Raw, w Workflow Options.`);
+      if (kind === 'ARW') L.push('Ustawienie Przestrzeń barw w menu a6300 zmienia tylko JPEG i ten podgląd, nie surowe dane.');
+    } else if (/P3/i.test(icc)) L.push(`Plik ma osadzony profil „${N.esc(icc)}”, czyli Display P3${/samsung/i.test(meta.make || '') ? ', tak jak zapisuje go Twój S23+' : ''}. Photoshop z polityką Preserve Embedded Profiles otworzy go poprawnie, nawet bez profilu P3 w Windowsie. Przed wysłaniem na Instagram przelicz go do sRGB.`);
+    else if (/adobe ?rgb/i.test(icc)) L.push(`Plik ma profil „${N.esc(icc)}”. Z profilem wszystko gra, ale bez niego wyglądałby jak środkowy lub prawy podgląd z ustawieniem Adobe RGB. Na sieć przelicz go do sRGB.`);
+    else if (/prophoto/i.test(icc)) L.push(`Plik ma profil „${N.esc(icc)}”. To bardzo szeroka przestrzeń: bez profilu wyglądałby najgorzej ze wszystkich. Na sieć koniecznie do sRGB.`);
+    else if (/srgb/i.test(icc)) L.push(`Plik ma profil „${N.esc(icc)}”, czyli jest gotowy na sieć. Jeśli przypiszesz mu inną przestrzeń, zobaczysz środkowy podgląd: przesycenie.`);
+    else if (icc) L.push(`Plik ma profil „${N.esc(icc)}”. Sprawdź w Photoshopie (pasek stanu → Document Profile), czy to ta przestrzeń, której się spodziewasz.`);
+    else L.push(`Plik <b>nie ma osadzonego profilu</b>${meta.colorSpace ? ` (EXIF mówi: ${meta.colorSpace})` : ''}. Przeglądarka i Instagram przyjmą sRGB. Jeśli to eksport z Color.io w ${nm}, odbiorca zobaczy prawy podgląd.${kind === 'PNG' ? ' Przy PNG sprawdź w Color.io i w Export As, czy profil jest dołączany.' : ''}`);
+  }
+  const r = im._res;
+  if (r) {
+    const pct = (a, b) => { const v = Math.round((a.sat / Math.max(0.001, b.sat) - 1) * 100); return (v >= 0 ? '+' : '−') + Math.abs(v); };
+    L.push(`Na tym zdjęciu przy wymianie w ${nm}: podwójna konwersja zmienia nasycenie o <b>${pct(r[1], r[0])}%</b>, brak profilu o <b>${pct(r[2], r[0])}%</b>.${r[1].clip > 0.01 ? ` Przy podwójnej konwersji ${N.fmt(r[1].clip * 100, 1)}% pikseli wypada poza zakres i się przycina: tam przepadają przejścia tonalne.` : ''}`);
+    if (st.meanSat < 0.2) L.push('Zdjęcie jest dość spokojne w kolorze, więc błędy są subtelne. Przesuń suwak nasycenia: po mocnym gradingu te same błędy robią się oczywiste.');
+  }
+  return L;
+}
+function drawYours() {
+  const el = N.$('#yours'); if (!el) return;
+  N.yourPhoto(el, imgList, yourLines);
+  el.classList.toggle('wide', imgList.filter((im) => !im.isScene).length > 1);
+}
+
+/* ---------- sterowanie ---------- */
+N.$$('#spaceBtns .btn').forEach((b) => (b.onclick = () => {
+  X = b.dataset.s; N.$$('#spaceBtns .btn').forEach((x) => x.classList.toggle('on', x === b)); render();
+}));
+N.bind('#sat', (v) => '+' + v + '%', (v) => { satBoost = v; render(); });
+
+/* checklista: zapamiętana w tej przeglądarce */
+const CK = 'nauczyciel.l20.check';
+let ck = {}; try { ck = JSON.parse(localStorage.getItem(CK)) || {}; } catch (e) { ck = {}; }
+N.$$('#check input').forEach((c) => {
+  c.checked = !!ck[c.dataset.c];
+  c.addEventListener('change', () => { ck[c.dataset.c] = c.checked; try { localStorage.setItem(CK, JSON.stringify(ck)); } catch (e) {} });
+});
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(render, 150); });
+render();
+</script>
+</body>
+</html>

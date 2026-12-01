@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cztery aparaty</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .cams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  @media (max-width:1100px){.cams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:560px){.cams{grid-template-columns:1fr}}
+  .cams figure{margin:0;min-width:0;display:grid;gap:4px;align-content:start;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--soft)}
+  .cams figcaption{font-size:.84rem;line-height:1.3}
+  .cams figcaption b{display:block;color:var(--c)}
+  .cams figcaption span{color:var(--muted)}
+  .cams .st{font-size:.82rem;min-height:2.6em;color:var(--ink);line-height:1.3}
+  .widget .cams canvas{background:var(--card)}
+  #tl{width:100%;height:auto;display:block}
+  .phases{display:grid;gap:5px;font-size:.86rem}
+  .phases div{border-left:3px solid var(--c);padding-left:8px;line-height:1.3}
+  .phases b{color:var(--c)}
+  table.cmp4{border-collapse:collapse;width:100%;font-size:.9rem}
+  table.cmp4 th,table.cmp4 td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+  table.cmp4 thead th{background:var(--soft)}
+  table.cmp4 tbody th{background:var(--soft);white-space:nowrap;font-weight:650}
+  table.cmp4 thead th i{font-style:normal;display:block;height:4px;border-radius:2px;background:var(--c);margin-bottom:4px}
+  .colsW{display:grid;gap:4px 28px;align-items:start}
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
+    .colsW{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  .colsW h3{margin-top:4px}
+  .colsW ol,.colsW ul{padding-left:20px;margin:4px 0}
+  .colsW li{margin:3px 0}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #yours.wide > h2,#yours.wide > p{grid-column:1/-1}
+  #ysGrid figcaption .who{margin-left:auto;color:var(--ink);font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+  <h1>Cztery aparaty, jedna zasada</h1>
+  <p class="lead">Analog, lustrzanka, Twój Sony a6300 i Galaxy S23+ to ta sama ciemna skrzynka z otworem i światłoczułą płaszczyzną z tyłu. Różnią się tym, jak pokazują Ci kadr, kto otwiera światłu drogę i gdzie powstaje kolor.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, co zrobił aparat, a co zostało dla Ciebie</h2>
+    <p>W telefonie naciskasz spust, a gotowe zdjęcie jest już „zrobione”: jasne cienie, ładne niebo, kolor. W Snapseedzie czy VSCO poprawiałeś coś, co procesor telefonu już raz przeliczył. Z a6300 i plikiem ARW jest odwrotnie: aparat zapisuje surowe światło, a cały kolor i ton robisz sam w Camera Raw. Kiedy wiesz, w którym miejscu drogi światła powstaje obraz, wiesz też, czego oczekiwać od pliku i ile pracy Cię czeka.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Mikrofon, taśma i studio</h2>
+    <p>Każdy aparat to <b>camera obscura</b>: ciemne pudełko, otwór (obiektyw z przysłoną), zasłona, która na chwilę wpuszcza światło (migawka), i płaszczyzna, która to światło zapisuje (film albo matryca).</p>
+    <p>Pomyśl o nagraniu. Analog to nagranie na taśmę: brzmienie zależy od taśmy, a kopię robisz w studiu (wywołanie, skan). Lustrzanka i bezlusterkowiec nagrywają „na sucho” do pliku RAW, a miks robisz sam. Telefon nagrywa kilkanaście podejść, sam wybiera najlepsze kawałki, skleja je i od razu oddaje zmiksowany utwór. Lustro w lustrzance przypomina odsłuch z konsolety: słyszysz (widzisz) sygnał prosto z obiektywu, ale na czas nagrania odsłuch się wyłącza.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Naciśnij spust: cztery przekroje obok siebie</h2>
+    <div class="split">
+      <div class="view">
+        <div class="cams" id="cams"></div>
+        <canvas id="tl" class="plain" aria-label="Oś czasu: co robi każdy aparat po naciśnięciu spustu"></canvas>
+        <p class="note" style="margin:0">Przekroje uproszczone i nie w skali. Czasy też nie są w skali: lustro podnosi się w kilkadziesiąt milisekund, a cała sekwencja przy 1/125 s trwa krócej niż mrugnięcie. Żółty klin to światło. W lewym górnym rogu każdego przekroju widzisz to, co widzi Twoje oko w wizjerze albo na ekranie.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Naciśnij spust</span><input type="range" id="t" min="0" max="1000" step="1" value="0"><output></output></label>
+        </div>
+        <div class="row">
+          <button class="btn on" id="play">▶ Odtwórz</button>
+          <button class="btn" id="slow">Wolno</button>
+          <button class="btn" id="zero">Od początku</button>
+        </div>
+        <h3>Co się teraz dzieje</h3>
+        <div class="phases" id="phases"></div>
+        <p class="note" style="margin:0">Przesuwaj suwak powoli. Zwróć uwagę na trzy różnice: kiedy wizjer robi się czarny, czym jest „pierwsza kurtyna” i gdzie zapala się gwiazdka <b>★ kolor</b>, czyli miejsce, w którym z liczb albo z chemii powstaje kolor zdjęcia.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="box wide">
+    <h2>Porównanie w jednej tabeli</h2>
+    <div class="scroll"><table class="cmp4" id="tab">
+      <thead><tr><th></th>
+        <th style="--c:var(--t1)"><i></i>Lustrzanka analogowa</th>
+        <th style="--c:var(--t2)"><i></i>Lustrzanka cyfrowa</th>
+        <th style="--c:var(--t3)"><i></i>Bezlusterkowiec (Twój a6300)</th>
+        <th style="--c:var(--t4)"><i></i>Telefon (Twój S23+)</th></tr></thead>
+      <tbody>
+        <tr><th>Co widzisz w wizjerze</th>
+          <td>Obraz optyczny: światło z obiektywu odbite lustrem i pryzmatem. W chwili zdjęcia czerń.</td>
+          <td>To samo, obraz optyczny. Ekspozycji i balansu bieli nie widać, dopóki nie obejrzysz zdjęcia.</td>
+          <td>Mały ekran OLED (wizjer elektroniczny) z obrazem prosto z matrycy. Widzisz ekspozycję i kolor przed zdjęciem, a powiększenie pomaga ostrzyć Minoltę ręcznie.</td>
+          <td>Ekran z podglądem już po obróbce. Podgląd nie gaśnie, ale zapisane zdjęcie bywa inne niż podgląd, bo powstaje z kilku klatek.</td></tr>
+        <tr><th>Gdzie powstaje kolor</th>
+          <td>W warstwach emulsji filmu, potem przy wywołaniu i skanowaniu. Każdy film ma swój „look”.</td>
+          <td>Na matrycy z filtrem Bayera zapisują się trzy rodzaje jasności. Kolor liczy procesor (JPEG) albo Ty w Camera Raw (RAW).</td>
+          <td>Jak w lustrzance cyfrowej. W ARW kolor jeszcze nie istnieje: robisz go w Camera Raw (lekcja 2).</td>
+          <td>Filtr Bayera, potem procesor obrazu telefonu i algorytmy Samsunga. JPG jest gotowym miksem. DNG z Expert RAW też jest już złożony z wielu klatek.</td></tr>
+        <tr><th>Ile prób na jedno zdjęcie</th>
+          <td>Jedna klatka.</td>
+          <td>Jedna klatka.</td>
+          <td>Jedna klatka (w serii do ok. 11 kl./s, ale każda osobno).</td>
+          <td>Zwykle kilka do kilkunastu klatek złożonych w jedną. Ile dokładnie, zależy od trybu i światła; Samsung tego nie publikuje.</td></tr>
+        <tr><th>Koszt klatki</th>
+          <td>Orientacyjnie 3–5 zł (film, wywołanie, skan). Na rolce 36 klatek, więc każda jest decyzją.</td>
+          <td>Prawie zero (zużycie migawki).</td>
+          <td>Prawie zero (zużycie migawki).</td>
+          <td>Zero, nie ma mechanicznej migawki.</td></tr>
+        <tr><th>Migawka i przysłona</th>
+          <td>Mechaniczna migawka szczelinowa z dwiema kurtynami. Przysłona w obiektywie domyka się w chwili zdjęcia.</td>
+          <td>Jak w analogu.</td>
+          <td>Mechaniczna druga kurtyna, a pierwszą może zastąpić elektronika (e-Front Curtain Shutter). Przysłonę Minolty ustawiasz pierścieniem i ona już tak zostaje.</td>
+          <td>Tylko elektronika: matryca jest czytana linia po linii. Przysłona stała, f/1,8 w głównym aparacie.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Na Twoich zdjęciach: który aparat i gdzie powstał kolor</h2>
+    <div class="split">
+      <div class="view">
+        <div id="ysPick"></div>
+        <div id="ysGrid"></div>
+        <p class="note" style="margin:0">Wczytaj obok siebie zdjęcie z telefonu i z a6300 (JPG, DNG, ARW albo PNG). Suwaki po prawej powiększają ten sam fragment we wszystkich naraz. Porównaj fakturę: telefon zwykle wygładza szum i dociąga ostrość, bo składa kilka klatek, a podgląd z ARW pokazuje jedną klatkę z matrycy APS-C.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Powiększenie</span><input type="range" id="zm" min="1" max="8" step="0.25" value="1"><output></output></label>
+          <label class="ctrl"><span>Poziomo</span><input type="range" id="zx" min="0" max="100" step="1" value="50"><output></output></label>
+          <label class="ctrl"><span>Pionowo</span><input type="range" id="zy" min="0" max="100" step="1" value="50"><output></output></label>
+        </div>
+        <div class="readout" id="ysRead" style="margin-top:0"></div>
+        <p class="note" style="margin:0">Rozpoznaję aparat po metadanych EXIF (producent i model). Skan z filmu zwykle ma w EXIF nazwę skanera albo nie ma go wcale, a gotowy eksport PNG często nie ma żadnych danych.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2>Jak to zrobić: ten sam kadr czterema aparatami</h2>
+    <div class="colsW">
+      <div><h3 style="color:var(--t1)">Analog (np. korpus Minolty do Twoich szkieł)</h3>
+        <ol><li>Ustaw ISO światłomierza na czułość filmu (np. 400).</li><li>Przysłona pierścieniem, czas pokrętłem, ostrość ręcznie w wizjerze.</li><li>Zdjęcie, naciąg dźwignią: kolejna klatka.</li><li>Kolor wybrałeś, kupując film; skan dostajesz zwykle jako JPG.</li></ol></div>
+      <div><h3 style="color:var(--t2)">Lustrzanka cyfrowa</h3>
+        <ol><li>Kadr w optycznym wizjerze: nie widać w nim ekspozycji.</li><li>Zdjęcie, potem kontrola na ekranie i histogramie.</li><li>Zapis RAW, kolor w Camera Raw, tak jak z a6300.</li></ol></div>
+      <div><h3 style="color:var(--t3)">Sony a6300 z Minoltą</h3>
+        <ol><li>Menu: <i>Release w/o Lens</i> na <i>Enable</i>, inaczej z adapterem bez styków aparat nie zrobi zdjęcia.</li><li>Tryb A albo M; w wizjerze od razu widać jasność.</li><li>Ostrzenie: powiększenie (Focus Magnifier) i Peaking.</li><li>Zapis RAW (ARW); kolor robisz w Camera Raw 13.2, potem Photoshop i Color.io.</li></ol></div>
+      <div><h3 style="color:var(--t4)">Galaxy S23+</h3>
+        <ol><li>Zwykły tryb Foto: JPG po całej obróbce telefonu, gotowy do Snapseeda.</li><li>Tryb Pro z zapisem RAW: DNG z mniejszą ingerencją telefonu.</li><li>Expert RAW: DNG złożony z kilku klatek, czyli więcej rozpiętości i mniej szumu, ale już przeliczony.</li><li>DNG otwierasz w Camera Raw tak samo jak ARW.</li></ol></div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Uśrednianie klatek, czyli dlaczego telefon robi kilka prób</h2>
+    <span class="op">op 5 · Średnia ważona</span><span class="op">op 9 · Statystyka</span>
+    <p><b>Średnia ważona.</b> Telefon składa kilka klatek w jedną, a każdej daje inną wagę: ostrej więcej, poruszonej mniej, prześwietlonej w niebie zero. To jak miks kilku podejść wokalu, w którym przy każdej frazie suwak podbija najlepsze nagranie.</p>
+    <p><b>Statystyka szumu.</b> Szum w każdej klatce jest przypadkowy, a obraz jest taki sam. Po zsumowaniu obraz rośnie równo, a szum częściowo się znosi. Cztery klatki dają mniej więcej dwa razy mniej szumu, szesnaście cztery razy. To ta sama zasada, co przy nagraniu czterech identycznych ścieżek: głos rośnie mocniej niż szum. Dlatego mała matryca telefonu może dać czysty obraz, a pojedyncza klatka z niej szumiałaby wyraźnie bardziej niż klatka z a6300.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">obraz = (w1·klatka1 + w2·klatka2 + … ) / (w1 + w2 + …)
+
+szum po uśrednieniu n równych klatek = szum jednej klatki / √n
+   n = 4  → szum ×0,5   (o 1 stopień czyściej)
+   n = 16 → szum ×0,25  (o 2 stopnie czyściej)</div>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł A, początek nici „Droga światła”</h2>
+    <p>To pierwsza lekcja: rozkłada aparat na części, którym poświęcone są kolejne lekcje.</p>
+    <ul>
+      <li><a href="02-bayer.html">2. Filtr Bayera</a>: co dokładnie dzieje się w miejscu oznaczonym ★ na matrycy.</li>
+      <li><a href="03-matryca-crop.html">3. Wielkość matrycy i crop</a>: dlaczego Minolta 50 mm na a6300 daje kadr jak 75 mm.</li>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: przysłona, czas i ISO, czyli trzy gałki ilości światła.</li>
+      <li><a href="07-glebia-ostrosci.html">7. Głębia ostrości</a>: ręczne ostrzenie Minolty na a6300.</li>
+      <li><a href="44-pinhole.html">44. Pinhole</a>: camera obscura w czystej postaci, bez obiektywu.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Dlaczego w wizjerze lustrzanki w chwili zdjęcia robi się czarno, a w telefonie podgląd nie gaśnie?</p>
+      <div class="opts"><button>Bo lustrzanka oszczędza baterię</button><button>Bo lustro musi się podnieść, żeby światło doszło do matrycy, a do wizjera nic już nie trafia</button><button>Bo pryzmat się zamyka</button></div>
+      <p class="expl">Lustro kieruje światło albo do wizjera, albo (podniesione) do migawki i matrycy. Nigdy w oba miejsca naraz. Telefon nie ma lustra: matryca cały czas wysyła obraz na ekran.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Otwierasz ARW z a6300 w Camera Raw. Gdzie powstanie kolor tego zdjęcia?</p>
+      <div class="opts"><button>W aparacie, w chwili zdjęcia</button><button>W filtrze obiektywu Minolty</button><button>W Camera Raw: plik ma tylko jasności spod filtrów R, G i B, a kolor liczy program</button></div>
+      <p class="expl">RAW to surowe pomiary z matrycy. Kolor powstaje dopiero przy wywołaniu: demozaikowanie, balans bieli, profil kolorów. Podgląd w aparacie to tylko JPEG zrobiony przez aparat „na szybko”.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Telefon w ciemnym pokoju robi zdjęcie z mniejszym szumem, niż sugeruje jego mała matryca. Co jest głównym powodem?</p>
+      <div class="opts"><button>Składa kilka klatek, a szum przy uśrednianiu częściowo się znosi</button><button>Ma większą przysłonę niż a6300 z każdym obiektywem</button><button>Matryca telefonu jest bardziej czuła niż APS-C</button></div>
+      <p class="expl">Uśrednienie 4 klatek zmniejsza szum mniej więcej dwukrotnie. Pojedyncza klatka z małej matrycy szumi więcej, bo dostaje mniej światła (lekcja 3).</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(1);
+
+/* ================= model czasu: co robi każdy aparat w chwili t (0..1) ================= */
+const CAMS = [
+  { k: 'film', name: 'Lustrzanka analogowa', sub: 'lustro, pryzmat, film 35 mm', col: '--t1' },
+  { k: 'dslr', name: 'Lustrzanka cyfrowa', sub: 'lustro, pryzmat, matryca', col: '--t2' },
+  { k: 'mirr', name: 'Bezlusterkowiec', sub: 'Sony a6300 + Minolta na adapterze', col: '--t3' },
+  { k: 'phone', name: 'Telefon', sub: 'Galaxy S23+', col: '--t4' },
+];
+const seg = (t, a, b) => N.clamp((t - a) / (b - a));
+const ease = (x) => x * x * (3 - 2 * x);
+const PRESS = 0.08;
+// fazy na osi czasu [od, do, etykieta, opis w panelu]
+const PH = {
+  film: [[0, PRESS, 'podgląd', 'Lustro w dół: widzisz kadr optycznie, przez pryzmat.'],
+    [PRESS, 0.22, 'lustro ↑', 'Lustro idzie w górę, przysłona domyka się do ustawionej wartości. W wizjerze czerń.'],
+    [0.25, 0.4, '1. kurtyna', 'Pierwsza kurtyna migawki zjeżdża i odsłania film.'],
+    [0.4, 0.55, 'naświetlanie', 'Film dostaje światło. Powstaje obraz utajony, jeszcze niewidoczny.'],
+    [0.55, 0.7, '2. kurtyna', 'Druga kurtyna zasłania film. Koniec naświetlania.'],
+    [0.72, 0.84, 'lustro ↓', 'Lustro wraca, przysłona się otwiera, w wizjerze znów obraz.'],
+    [0.86, 1, 'przewiń film', 'Dźwignia naciągu: film przesuwa się o klatkę, migawka się napina. Kolor powstanie w laboratorium.']],
+  dslr: [[0, PRESS, 'podgląd', 'Lustro w dół: kadr widać optycznie, matryca jest zasłonięta.'],
+    [PRESS, 0.22, 'lustro ↑', 'Lustro w górę, przysłona domyka się. W wizjerze czerń.'],
+    [0.25, 0.4, '1. kurtyna', 'Pierwsza kurtyna odsłania matrycę.'],
+    [0.4, 0.55, 'naświetlanie', 'Piksele zbierają światło spod filtrów R, G, B.'],
+    [0.55, 0.7, '2. kurtyna', 'Druga kurtyna zasłania matrycę.'],
+    [0.72, 0.84, 'lustro ↓ + odczyt', 'Lustro wraca. Matryca jest odczytywana do procesora.'],
+    [0.86, 1, 'zapis', 'Procesor zapisuje RAW i/lub liczy kolor do JPEG.']],
+  mirr: [[0, PRESS, 'podgląd EVF', 'Migawka otwarta, matryca cały czas wysyła obraz do wizjera elektronicznego.'],
+    [PRESS, 0.22, 'stop podglądu', 'Podgląd się zatrzymuje, matryca przygotowuje się do zdjęcia. W wizjerze przerwa.'],
+    [0.25, 0.4, 'el. 1. kurtyna', 'Pierwsza kurtyna jest elektroniczna: matryca zaczyna zbierać światło linia po linii.'],
+    [0.4, 0.55, 'naświetlanie', 'Piksele zbierają światło spod filtrów R, G, B.'],
+    [0.55, 0.7, '2. kurtyna', 'Mechaniczna druga kurtyna zasłania matrycę.'],
+    [0.72, 0.84, 'odczyt', 'Odczyt matrycy do procesora, zapis ARW.'],
+    [0.86, 0.97, 'migawka otwiera', 'Migawka wraca do pozycji otwartej, podgląd w wizjerze rusza.']],
+  phone: [[0, PRESS, 'bufor', 'Matryca nagrywa klatki bez przerwy do bufora, jeszcze zanim dotkniesz spustu.'],
+    [PRESS, 0.36, 'kolejne klatki', 'Dotyk spustu: telefon bierze klatki z bufora i dokłada kilka nowych.'],
+    [0.4, 0.75, 'łączenie', 'Procesor wyrównuje klatki i składa je w jedną: mniej szumu, więcej rozpiętości.'],
+    [0.75, 0.9, 'kolor, HDR', 'Demozaikowanie, balans bieli, krzywa, ostrzenie, „ulepszenia” sceny.'],
+    [0.9, 1, 'zapis JPG', 'Gotowy JPG w Display P3. Podgląd na ekranie ani razu nie zgasł.']],
+};
+function phaseOf(k, t) {
+  const L = PH[k]; let best = L[0];
+  for (const p of L) if (t >= p[0]) best = p;
+  return best;
+}
+// ile naświetlenia dostał rząd u (0 = góra, 1 = dół) do chwili t; 1 = pełne naświetlenie
+const expoRow = (u, t) => Math.max(0, Math.min(t, 0.55 + 0.15 * u) - (0.25 + 0.15 * u)) / 0.3;
+function stateOf(k, t) {
+  const s = { t };
+  if (k === 'film' || k === 'dslr') {
+    s.mirror = ease(seg(t, PRESS, 0.2)) * (1 - ease(seg(t, 0.72, 0.84)));
+    s.stop = ease(seg(t, 0.1, 0.2)) * (1 - ease(seg(t, 0.72, 0.8)));
+    s.c1 = t < 0.86 ? seg(t, 0.25, 0.4) : 0;     // 1 = pierwsza kurtyna odjechała
+    s.c2 = t < 0.86 ? seg(t, 0.55, 0.7) : 0;     // 1 = druga kurtyna zasłoniła
+    s.view = s.mirror < 0.5;                      // obraz w wizjerze
+  } else if (k === 'mirr') {
+    s.mirror = 0; s.stop = 0;
+    s.c1 = 1;                                     // mechanicznej pierwszej kurtyny nie używamy (e-Front Curtain)
+    s.e1 = seg(t, 0.25, 0.4);                     // linia startu (elektroniczna)
+    s.c2 = t < 0.86 ? seg(t, 0.55, 0.7) : 1 - seg(t, 0.86, 0.97);
+    s.view = t < PRESS || t > 0.97;
+  } else {
+    s.view = true;
+  }
+  return s;
+}
+
+/* ================= rysowanie przekrojów (jednostki logiczne 300 × 270) ================= */
+const LW = 300, LH = 270;
+const C = () => ({ ink: N.css('--ink'), muted: N.css('--muted'), line: N.css('--line'), soft: N.css('--soft'), card: N.css('--card'),
+  acc: N.css('--accent'), warn: N.css('--warn'), light: 'rgba(255,196,40,0.42)', lightS: 'rgba(255,196,40,0.9)' });
+function poly(ctx, pts, fill, stroke, lw = 1) {
+  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function line(ctx, x1, y1, x2, y2, col, lw = 1, dash) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = col; ctx.lineWidth = lw;
+  ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]);
+}
+function label(ctx, txt, x, y, col, align = 'left', size = 9.5, bold) {
+  ctx.font = `${bold ? '700 ' : ''}${size}px system-ui,"Segoe UI",sans-serif`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.fillText(txt, x, y);
+}
+function lensShape(ctx, x, y, rx, ry, c) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fillStyle = 'rgba(140,190,230,0.35)'; ctx.fill(); ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.stroke(); }
+function eye(ctx, x, y, c) {
+  ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.quadraticCurveTo(x, y - 8, x + 9, y); ctx.quadraticCurveTo(x, y + 8, x - 9, y);
+  ctx.strokeStyle = c.ink; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x - 2, y, 3, 0, 7); ctx.fillStyle = c.ink; ctx.fill();
+}
+// miniatura „co widzi oko”: mała scena albo czerń
+function inset(ctx, on, kind, c, t) {
+  const x = 6, y = 6, w = 64, h = 42;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  if (on) {
+    const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#5f8fcf'); g.addColorStop(0.62, '#f0c98a'); g.addColorStop(0.62, '#2f5a2a'); g.addColorStop(1, '#244420');
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.arc(x + w * 0.75, y + h * 0.42, 4, 0, 7); ctx.fill();
+    ctx.fillStyle = '#a32820'; ctx.fillRect(x + w * 0.3, y + h * 0.48, 7, 13);
+    ctx.fillStyle = '#d9a07a'; ctx.beginPath(); ctx.arc(x + w * 0.3 + 3.5, y + h * 0.42, 3.5, 0, 7); ctx.fill();
+    if (kind === 'evf' || kind === 'screen') {   // elektroniczny obraz: piksele i odczyty
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      for (let yy = y; yy < y + h; yy += 3) ctx.fillRect(x, yy, w, 1);
+      label(ctx, kind === 'evf' ? 'ISO 400  1/125' : '● 1×', x + 3, y + h - 5, '#fff', 'left', 7);
+    } else {
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, 6, 0, 7); ctx.stroke();
+    }
+  } else { ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); label(ctx, 'czarno', x + w / 2, y + h / 2, '#888', 'center', 8); }
+  ctx.restore();
+  ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.strokeRect(x, y, w, h);
+  label(ctx, kind === 'screen' ? 'ekran' : kind === 'evf' ? 'wizjer (EVF)' : 'wizjer optyczny', x, y + h + 8, c.muted, 'left', 8.5);
+}
+// matryca / film jako pionowy pasek z naświetleniem rząd po rzędzie
+function plane(ctx, x, y0, y1, w, t, kind, c) {
+  const n = 14, hh = (y1 - y0) / n;
+  for (let r = 0; r < n; r++) {
+    const e = expoRow((r + 0.5) / n, Math.min(t, 0.71));
+    ctx.fillStyle = kind === 'film' ? `rgb(${60 + 150 * e},${45 + 90 * e},${30 + 20 * e})` : `rgb(${40 + 40 * e},${60 + 110 * e},${90 + 150 * e})`;
+    ctx.fillRect(x, y0 + r * hh, w, hh + 0.5);
+  }
+  ctx.strokeStyle = c.ink; ctx.lineWidth = 1; ctx.strokeRect(x, y0, w, y1 - y0);
+}
+function star(ctx, x, y, on, c) {
+  label(ctx, '★ kolor', x, y, on ? c.warn : c.line, 'center', 9.5, true);
+}
+// kurtyny migawki: x, zakres y, c1 (pierwsza odjechała), c2 (druga zasłoniła)
+function curtains(ctx, x, y0, y1, c1, c2, c, mech1 = true) {
+  const H = y1 - y0;
+  ctx.fillStyle = c.ink;
+  if (mech1 && c1 < 1) ctx.fillRect(x - 1.5, y0 + H * c1, 3, H * (1 - c1));   // pierwsza: odsłania od góry
+  if (c2 > 0) { ctx.fillStyle = c.muted; ctx.fillRect(x - 1.5, y0, 3, H * c2); }   // druga: zasłania od góry
+}
+
+function drawSLR(ctx, s, c, film) {
+  const Y = 150, t = s.t;
+  // światło przed obiektywem
+  poly(ctx, [[0, 112], [18, 120], [18, 180], [0, 188]], c.light);
+  // obiektyw
+  ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.strokeRect(18, 112, 70, 76);
+  lensShape(ctx, 28, Y, 5, 31, c); lensShape(ctx, 74, Y, 5, 27, c);
+  const g = N.lerp(30, 12, s.stop);
+  line(ctx, 52, 113, 52, Y - g, c.ink, 2.5); line(ctx, 52, Y + g, 52, 187, c.ink, 2.5);
+  label(ctx, 'obiektyw', 53, 200, c.muted, 'center');
+  label(ctx, s.stop > 0.5 ? 'przysłona domknięta' : 'przysłona', 53, 106, c.muted, 'center', 8);
+  // korpus i pryzmat
+  ctx.strokeStyle = c.ink; ctx.lineWidth = 1.4; ctx.strokeRect(88, 96, 162, 112);
+  poly(ctx, [[112, 96], [128, 54], [196, 54], [212, 96]], c.soft, c.ink, 1.4);
+  label(ctx, 'pryzmat', 162, 66, c.muted, 'center');
+  line(ctx, 112, 99, 212, 99, c.muted, 2);  // matówka
+  // okular i oko
+  ctx.strokeStyle = c.ink; ctx.strokeRect(212, 62, 14, 16); eye(ctx, 246, 70, c);
+  // lustro (zawias u góry)
+  const hx = 170, hy = 124, Lm = 70, ang = N.lerp(135, 192, s.mirror) * Math.PI / 180;
+  const mx = hx + Lm * Math.cos(ang), my = hy + Lm * Math.sin(ang);
+  // promienie: góra 118→128 na matrycy, dół 182→172
+  const top = (x) => 118 + 10 * (x - 88) / 150, bot = (x) => 182 - 10 * (x - 88) / 150;
+  if (s.mirror < 0.15) {
+    // przecięcie promieni z lustrem: lustro to odcinek hinge → (mx,my)
+    const hit = (f) => { // szukaj x, gdzie promień f(x) przecina lustro
+      for (let x = 90; x < 200; x += 0.5) { const u = (x - hx) / (mx - hx); const ym = hy + u * (my - hy); if (u >= 0 && u <= 1 && Math.abs(f(x) - ym) < 0.8) return [x, f(x)]; }
+      return [140, f(140)];
+    };
+    const A = hit(top), B = hit(bot);
+    poly(ctx, [[88, 118], A, B, [88, 182]], c.light);
+    poly(ctx, [A, [A[0], 99], [B[0], 99], B], c.light);
+    // przez pryzmat do okularu
+    ctx.strokeStyle = c.light; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo((A[0] + B[0]) / 2, 99); ctx.lineTo(160, 60); ctx.lineTo(212, 70); ctx.lineTo(236, 70); ctx.stroke();
+  } else {
+    // lustro podniesione: światło do migawki
+    const xs = 228;
+    poly(ctx, [[88, 118], [xs, top(xs)], [xs, bot(xs)], [88, 182]], c.light);
+    // przez szczelinę: rzędy, które są odsłonięte
+    const y0 = 128, H = 44, a = s.c2, b = s.c1;
+    if (b > a) poly(ctx, [[xs, y0 + H * a - 2], [238, y0 + H * a], [238, y0 + H * b], [xs, y0 + H * b + 2]], c.lightS);
+  }
+  line(ctx, hx, hy, mx, my, c.acc, 3);
+  label(ctx, 'lustro', s.mirror > 0.5 ? 120 : 112, s.mirror > 0.5 ? 108 : 172, c.acc, 'center');
+  // migawka i film/matryca
+  curtains(ctx, 230, 124, 176, s.c1, s.c2, c);
+  label(ctx, 'migawka', 230, 186, c.muted, 'center', 8);
+  plane(ctx, 237, 128, 172, 5, t, film ? 'film' : 'sensor', c);
+  label(ctx, film ? 'film' : 'matryca', 262, 150, c.ink, 'left', 9);
+  if (film) {
+    star(ctx, 268, 132, t > 0.4, c);
+    const fr = t > 0.93 ? 13 : 12;
+    label(ctx, `klatka ${fr}/36`, 165, 228, t > 0.86 ? c.warn : c.muted, 'center', 9.5, t > 0.86);
+    if (t > 0.86) label(ctx, 'wywołanie i skan w laboratorium', 165, 244, c.muted, 'center', 8.5);
+  } else {
+    // procesor i karta
+    const busy = t > 0.72 && t < 0.98;
+    ctx.fillStyle = busy ? c.acc : c.soft; ctx.fillRect(176, 186, 40, 16); ctx.strokeStyle = c.ink; ctx.strokeRect(176, 186, 40, 16);
+    label(ctx, 'procesor', 196, 194, busy ? c.card : c.ink, 'center', 8);
+    line(ctx, 239, 172, 239, 194, c.muted, 1, [2, 2]); line(ctx, 239, 194, 216, 194, c.muted, 1, [2, 2]);
+    if (t > 0.72 && t < 0.86) { const u = seg(t, 0.72, 0.86); ctx.fillStyle = c.acc; ctx.beginPath(); ctx.arc(u < 0.5 ? 239 : N.lerp(239, 216, (u - 0.5) * 2), u < 0.5 ? N.lerp(172, 194, u * 2) : 194, 3, 0, 7); ctx.fill(); }
+    star(ctx, 196, 222, t > 0.84, c);
+    label(ctx, 'RAW: kolor dopiero w Camera Raw', 165, 244, c.muted, 'center', 8.5);
+  }
+  inset(ctx, s.view, 'ovf', c, t);
+}
+
+function drawMirrorless(ctx, s, c) {
+  const Y = 150, t = s.t;
+  poly(ctx, [[0, 112], [10, 120], [10, 180], [0, 188]], c.light);
+  // Minolta
+  ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2; ctx.strokeRect(10, 114, 58, 72);
+  lensShape(ctx, 20, Y, 5, 30, c); lensShape(ctx, 58, Y, 4.5, 26, c);
+  line(ctx, 40, 115, 40, Y - 22, c.ink, 2.5); line(ctx, 40, Y + 22, 40, 185, c.ink, 2.5);
+  label(ctx, 'Minolta', 39, 198, c.muted, 'center');
+  label(ctx, 'przysłona (ręcznie)', 39, 106, c.muted, 'center', 8);
+  // adapter (kreskowany)
+  ctx.save(); ctx.beginPath(); ctx.rect(68, 118, 46, 64); ctx.clip();
+  ctx.strokeStyle = c.line; ctx.lineWidth = 1; for (let k = -70; k < 60; k += 6) { ctx.beginPath(); ctx.moveTo(68 + k, 118); ctx.lineTo(68 + k + 64, 182); ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = c.muted; ctx.strokeRect(68, 118, 46, 64);
+  label(ctx, 'adapter', 91, 192, c.muted, 'center', 8.5);
+  // korpus: niski, z wizjerem w lewym górnym rogu z tyłu
+  ctx.strokeStyle = c.ink; ctx.lineWidth = 1.4; ctx.strokeRect(114, 100, 132, 108);
+  ctx.strokeRect(196, 78, 50, 22);
+  // światło do matrycy (blisko bagnetu)
+  const top = (x) => 118 + 12 * (x - 68) / 72, bot = (x) => 182 - 12 * (x - 68) / 72;
+  const xs = 134;
+  const y0 = 130, H = 40;
+  if (s.c2 < 1) {
+    poly(ctx, [[68, 118], [xs, top(xs)], [xs, bot(xs)], [68, 182]], c.light);
+    poly(ctx, [[xs, y0 + H * s.c2 - 1], [140, y0 + H * s.c2], [140, y0 + H], [xs, y0 + H + 1]], c.lightS);
+  } else poly(ctx, [[68, 118], [xs, top(xs)], [xs, bot(xs)], [68, 182]], c.light);
+  curtains(ctx, 136, 126, 174, 1, s.c2, c, false);
+  label(ctx, 'migawka', 136, 184, c.muted, 'center', 8);
+  // matryca: przed zdjęciem świeci „na żywo”, potem naświetlanie rząd po rzędzie
+  if (t < PRESS || t > 0.97) {
+    ctx.fillStyle = `rgb(60,${150 + 40 * Math.sin(t * 90)},230)`; ctx.fillRect(141, 130, 5, 40); ctx.strokeStyle = c.ink; ctx.strokeRect(141, 130, 5, 40);
+  } else plane(ctx, 141, 130, 170, 5, t, 'sensor', c);
+  if (s.e1 > 0 && s.e1 < 1) line(ctx, 139, 130 + 40 * s.e1, 149, 130 + 40 * s.e1, c.warn, 2);
+  label(ctx, 'matryca', 152, 122, c.ink, 'left', 9);
+  // procesor
+  const busy = (t > 0.72 && t < 0.86) || t < PRESS || t > 0.97;
+  ctx.fillStyle = busy ? c.acc : c.soft; ctx.fillRect(160, 182, 44, 16); ctx.strokeStyle = c.ink; ctx.strokeRect(160, 182, 44, 16);
+  label(ctx, 'procesor', 182, 190, busy ? c.card : c.ink, 'center', 8);
+  // przewody: matryca → procesor → EVF
+  line(ctx, 146, 170, 146, 190, c.muted, 1, [2, 2]); line(ctx, 146, 190, 160, 190, c.muted, 1, [2, 2]);
+  line(ctx, 204, 186, 214, 186, c.muted, 1, [2, 2]); line(ctx, 214, 186, 214, 100, c.muted, 1, [2, 2]);
+  if (busy) { const u = (t * 7) % 1; ctx.fillStyle = c.acc; ctx.beginPath(); ctx.arc(214, N.lerp(186, 100, u), 2.5, 0, 7); ctx.fill(); }
+  // wizjer elektroniczny: mikroekran + okular + oko
+  ctx.fillStyle = s.view ? '#8fb7e8' : '#000'; ctx.fillRect(202, 81, 4, 16);
+  lensShape(ctx, 236, 89, 3, 9, c); eye(ctx, 266, 89, c);
+  label(ctx, 'EVF', 216, 72, c.muted, 'center', 8);
+  // ekran z tyłu
+  ctx.fillStyle = s.view ? 'rgba(143,183,232,0.8)' : c.soft; ctx.fillRect(246, 112, 3, 84);
+  star(ctx, 182, 216, t > 0.84, c);
+  label(ctx, 'ARW: kolor robisz w Camera Raw', 165, 244, c.muted, 'center', 8.5);
+  inset(ctx, s.view, 'evf', c, t);
+}
+
+function drawPhone(ctx, s, c) {
+  const t = s.t;
+  // telefon w przekroju: cienka płytka, aparat z tyłu (od strony obiektu), ekran do Ciebie
+  ctx.strokeStyle = c.ink; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(150, 24, 22, 226, 6) : ctx.rect(150, 24, 22, 226); ctx.stroke();
+  ctx.strokeRect(143, 46, 7, 36);   // wyspa aparatu
+  // światło
+  poly(ctx, [[0, 40], [144, 56], [144, 72], [0, 88]], c.light);
+  poly(ctx, [[144, 56], [160, 59], [160, 69], [144, 72]], c.lightS);
+  lensShape(ctx, 147, 64, 1.6, 9, c); lensShape(ctx, 152, 64, 1.4, 7, c); lensShape(ctx, 156, 64, 1.2, 6, c);
+  // matryca (mała) z odczytem linia po linii
+  ctx.fillStyle = '#3f6fb0'; ctx.fillRect(160, 58, 3, 12); ctx.strokeStyle = c.ink; ctx.lineWidth = 1; ctx.strokeRect(160, 58, 3, 12);
+  const rl = (t * 14) % 1; line(ctx, 158, 58 + 12 * rl, 165, 58 + 12 * rl, c.warn, 1.6);
+  label(ctx, 'obiektyw f/1,8 (stała)', 140, 34, c.muted, 'right', 8);
+  label(ctx, 'mała matryca', 140, 96, c.ink, 'right', 9);
+  label(ctx, 'czytana linia po linii', 140, 107, c.muted, 'right', 8);
+  // ISP
+  const merging = t > 0.4 && t < 0.9;
+  ctx.fillStyle = merging ? c.acc : c.soft; ctx.fillRect(153, 132, 16, 26); ctx.strokeStyle = c.ink; ctx.strokeRect(153, 132, 16, 26);
+  label(ctx, 'procesor (ISP)', 140, 145, c.ink, 'right', 9);
+  line(ctx, 162, 70, 162, 132, c.muted, 1, [2, 2]);
+  // bufor klatek: 8 pól
+  const n = 8, bx = 18, by = 196, bw = 13;
+  label(ctx, 'bufor klatek', bx, by - 10, c.muted, 'left', 8.5);
+  const frozen = t > 0.36;
+  const cur = Math.floor(t * 30) % n;
+  const used = merging || t >= 0.9 ? Math.max(0, n - Math.floor(seg(t, 0.4, 0.75) * n)) : n;
+  for (let i = 0; i < n; i++) {
+    const x = bx + i * (bw + 3), age = (cur - i + n) % n;
+    let col = frozen ? (i < used ? c.acc : c.soft) : `rgba(80,140,220,${0.85 - age * 0.09})`;
+    if (!frozen && t > PRESS && age < 2) col = c.warn;
+    ctx.fillStyle = col; ctx.fillRect(x, by, bw, 12); ctx.strokeStyle = c.muted; ctx.strokeRect(x, by, bw, 12);
+  }
+  if (merging) {   // klatki lecą do procesora
+    const u = seg(t, 0.4, 0.75);
+    for (let k = 0; k < 3; k++) { const v = (u * 3 + k / 3) % 1; ctx.fillStyle = c.acc; ctx.globalAlpha = 0.8; ctx.fillRect(N.lerp(bx + 60, 154, v), N.lerp(by, 145, v), 6, 5); }
+    ctx.globalAlpha = 1;
+  }
+  line(ctx, 150, 158, bx + 64, by - 2, c.muted, 1, [2, 2]);
+  // ekran i oko
+  ctx.fillStyle = 'rgba(143,183,232,0.85)'; ctx.fillRect(172, 30, 3, 214);
+  eye(ctx, 246, 140, c);
+  label(ctx, 'ekran', 180, 250, c.muted, 'left', 8.5);
+  star(ctx, 112, 162, t > 0.75, c);
+  label(ctx, t >= 0.9 ? 'JPG gotowy: kolor już zrobiony' : 'kolor liczy telefon', 85, 232, t >= 0.9 ? c.warn : c.muted, 'center', 8.5, t >= 0.9);
+  inset(ctx, true, 'screen', c, t);
+}
+
+/* ================= składanie widoku ================= */
+const camsEl = N.$('#cams');
+const figs = CAMS.map((cam) => {
+  const fig = document.createElement('figure'); fig.style.setProperty('--c', `var(${cam.col})`);
+  const cv = document.createElement('canvas'); cv.className = 'plain';
+  cv.setAttribute('aria-label', 'Przekrój: ' + cam.name);
+  const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${cam.name}</b><span>${cam.sub}</span>`;
+  const st = document.createElement('div'); st.className = 'st';
+  fig.append(cap, cv, st); camsEl.appendChild(fig);
+  return { cam, cv, st };
+});
+let T = 0, raf = 0;
+function drawAll() {
+  const c = C();
+  figs.forEach(({ cam, cv, st }) => {
+    const W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth - 12) || 280, 200, 520)), H = Math.round(W * LH / LW);
+    const ctx = N.chart(cv, W, H); ctx.scale(W / LW, W / LW);
+    const s = stateOf(cam.k, T);
+    if (cam.k === 'film' || cam.k === 'dslr') drawSLR(ctx, s, c, cam.k === 'film');
+    else if (cam.k === 'mirr') drawMirrorless(ctx, s, c);
+    else drawPhone(ctx, s, c);
+    st.textContent = phaseOf(cam.k, T)[3];
+  });
+  N.$('#phases').innerHTML = CAMS.map((cam) => `<div style="--c:var(${cam.col})"><b>${cam.name}:</b> ${phaseOf(cam.k, T)[2]}</div>`).join('');
+  drawTimeline(c);
+}
+function drawTimeline(c) {
+  const cv = N.$('#tl'), W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 600, 300, 1800)), rowH = 20, H = CAMS.length * rowH + 22;
+  const ctx = N.chart(cv, W, H), x0 = Math.min(150, W * 0.28), x1 = W - 6, X = (t) => x0 + (x1 - x0) * t;
+  CAMS.forEach((cam, r) => {
+    const y = r * rowH + 2, col = N.css(cam.col);
+    label(ctx, cam.name, x0 - 6, y + rowH / 2 - 1, c.ink, 'right', 11);
+    PH[cam.k].forEach(([a, b, lab]) => {
+      const on = T >= a && T < b + 1e-9;
+      ctx.fillStyle = col; ctx.globalAlpha = on ? 0.9 : 0.22; ctx.fillRect(X(a) + 1, y + 2, X(b) - X(a) - 2, rowH - 5); ctx.globalAlpha = 1;
+      if (X(b) - X(a) > 48) { ctx.save(); ctx.beginPath(); ctx.rect(X(a) + 1, y, X(b) - X(a) - 2, rowH); ctx.clip(); label(ctx, lab, X(a) + 4, y + rowH / 2 - 1, on ? c.card : c.ink, 'left', 10); ctx.restore(); }
+    });
+  });
+  const yb = CAMS.length * rowH + 4;
+  line(ctx, X(PRESS), 0, X(PRESS), yb, c.ink, 1, [3, 3]);
+  label(ctx, 'spust', X(PRESS) + 3, yb + 9, c.ink, 'left', 10);
+  ctx.fillStyle = c.acc; ctx.fillRect(X(T) - 1, 0, 2.5, yb);
+  label(ctx, 'czas →', x1, yb + 9, c.muted, 'right', 10);
+}
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawAll); }
+
+const tIn = N.bind('#t', (v) => (v < PRESS * 1000 ? 'przed' : Math.round(v / 10) + '%'), (v) => { T = v / 1000; render(); });
+let playing = 0, speed = 1;
+function play(sp) {
+  speed = sp; const start = Date.now(), from = T >= 0.999 ? 0 : T, dur = 3600 * sp;
+  const id = ++playing;
+  N.$('#play').classList.toggle('on', sp === 1); N.$('#slow').classList.toggle('on', sp !== 1);
+  const step = () => {
+    if (id !== playing) return;
+    const t = Math.min(1, from + (Date.now() - start) / dur);
+    tIn.value = Math.round(t * 1000); tIn.dispatchEvent(new Event('input'));
+    if (t < 1) requestAnimationFrame(step); else { playing++; }
+  };
+  requestAnimationFrame(step);
+}
+N.$('#play').onclick = () => play(1);
+N.$('#slow').onclick = () => play(3);
+N.$('#zero').onclick = () => { playing++; tIn.value = 0; tIn.dispatchEvent(new Event('input')); };
+tIn.addEventListener('pointerdown', () => { playing++; });
+
+/* ================= Twoje zdjęcia ================= */
+function whichCam(im) {
+  const m = im.meta;
+  if (!m) return { k: 'scene', name: 'scena wygenerowana' };
+  const mk = (m.make || '') + ' ' + (m.model || '');
+  if (/sony/i.test(mk)) return { k: 'mirr', name: /6300/.test(mk) ? 'Sony a6300' : 'aparat Sony' };
+  if (/samsung/i.test(mk)) return { k: 'phone', name: /S91|S23/i.test(mk) ? 'Galaxy S23+' : 'telefon Samsung' };
+  if (/apple|iphone|google|pixel|xiaomi|huawei|oneplus|oppo|motorola/i.test(mk)) return { k: 'phone', name: 'telefon' };
+  if (/noritsu|frontier|epson|plustek|coolscan|scan|pakon|imacon|hasselblad flex/i.test(mk)) return { k: 'film', name: 'skan z filmu' };
+  if (/canon|nikon|pentax|olympus|fujifilm|panasonic|leica/i.test(mk)) return { k: 'dslr', name: 'aparat ' + (m.make || '') };
+  if (m.kind === 'PNG') return { k: 'none', name: 'eksport PNG (bez danych aparatu)' };
+  return { k: 'none', name: 'nieznany (brak EXIF)' };
+}
+const ysGrid = N.$('#ysGrid');
+let ysList = [];
+const srcCache = new WeakMap();
+function srcCanvas(im) {   // pełny obraz na płótnie poza ekranem, liczony raz
+  if (srcCache.has(im)) return srcCache.get(im);
+  const c = document.createElement('canvas'); N.show(c, im); srcCache.set(im, c); return c;
+}
+let zm = 1, zx = 0.5, zy = 0.5, ysRaf = 0;
+function renderYs() {
+  cancelAnimationFrame(ysRaf);
+  ysRaf = requestAnimationFrame(() => {
+    const n = ysList.length, panels = N.compareGrid(ysGrid, n);
+    ysList.forEach((im, i) => {
+      const { fig, canvas: cv, cap } = panels[i], who = whichCam(im);
+      fig.style.setProperty('--c', N.cmpColor(i));
+      cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span></span><span class="who"></span>`;
+      cap.children[1].textContent = im.isScene ? 'Przykładowa scena' : im.name; cap.children[2].textContent = who.name;
+      const src = srcCanvas(im), sw = im.w / zm, sh = im.h / zm;
+      const sx = N.clamp(zx * im.w - sw / 2, 0, im.w - sw), sy = N.clamp(zy * im.h - sh / 2, 0, im.h - sh);
+      const DW = Math.round(N.clamp(N.workW(fig, 1100, 300), 300, 1100)), DH = Math.round(DW * im.h / im.w);
+      cv.width = DW; cv.height = DH;
+      const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = zm < 3;
+      ctx.drawImage(src, sx, sy, sw, sh, 0, 0, DW, DH);
+      cv.setAttribute('aria-label', `Zdjęcie ${N.cmpLetter(i)}: ${who.name}`);
+      N.fit(cv, n > 1 ? 0.55 : 0.68);
+    });
+    N.$('#ysRead').innerHTML = zm > 1 ? `<span>Widzisz <b>${N.fmt(100 / zm, 0)}%</b> szerokości kadru, ×${N.fmt(zm, 2)}.</span>` : '<span>Cały kadr. Powiększ, żeby porównać fakturę.</span>';
+  });
+}
+N.bind('#zm', (v) => '×' + N.fmt(v, 2), (v) => { zm = v; renderYs(); });
+N.bind('#zx', (v) => v + '%', (v) => { zx = v / 100; renderYs(); });
+N.bind('#zy', (v) => v + '%', (v) => { zy = v / 100; renderYs(); });
+
+function yourLines(im, st, m) {
+  const who = whichCam(im), L = [];
+  const R = N.fmt(st.rangeStops, 1);
+  if (who.k === 'scene') {
+    L.push('To scena wygenerowana w przeglądarce: żaden aparat jej nie zrobił, więc nie ma tu drogi światła. Wczytaj zdjęcie z telefonu i z a6300 obok siebie.');
+    L.push(`Rozpiętość tonów (od 2% do 98% pikseli): ${R} stopnia.`);
+    return L;
+  }
+  L.push(`Aparat: <b>${N.esc(who.name)}</b> → w widgecie to przekrój „${who.k === 'mirr' ? 'Bezlusterkowiec' : who.k === 'phone' ? 'Telefon' : who.k === 'film' ? 'Lustrzanka analogowa' : who.k === 'dslr' ? 'Lustrzanka cyfrowa albo bezlusterkowiec' : 'nie wiadomo'}”.`);
+  if (who.k === 'mirr') {
+    if (m.kind === 'ARW') L.push('To ARW, więc kolor jeszcze nie powstał. To, co widzisz, to wbudowany podgląd JPEG, który aparat policzył „na szybko” (u Ciebie 1616×1080). Prawdziwy kolor zrobisz w Camera Raw.');
+    else L.push('To JPEG z aparatu: kolor policzył procesor a6300 według ustawień Creative Style i balansu bieli. Z ARW miałbyś pełną kontrolę.');
+    if (!m.f) L.push('Brak przysłony i ogniskowej w EXIF: obiektyw na adapterze bez styków (Minolta). Aparat nie wie, jakie szkło ma przed sobą.');
+  } else if (who.k === 'phone') {
+    if (m.kind === 'DNG') L.push('To DNG z telefonu. Jeśli powstał w Expert RAW, jest już złożony z kilku klatek i częściowo przeliczony; w trybie Pro bywa bliżej pojedynczej klatki. Kolor ostatecznie robisz w Camera Raw.');
+    else L.push(`To ${m.kind} z telefonu: kolor, krzywą i ostrzenie zrobił już procesor telefonu, zwykle z kilku klatek naraz.${m.icc ? ' Profil: ' + N.esc(m.icc) + '.' : ''}`);
+    if (m.focal35) {
+      const f = m.focal35, lens = f < 18 ? 'szeroki (13 mm ekw.)' : f < 40 ? 'główny (23 mm ekw., 50 Mpix)' : 'tele (69 mm ekw.)';
+      L.push(`Obiektyw według EXIF: ${f} mm ekw., czyli aparat ${lens}.`);
+    }
+    if (st.clipHi < 0.005 && st.rangeStops > 6) L.push(`Mało przepaleń (${N.fmt(st.clipHi * 100, 1)}%) przy rozpiętości ${R} stopnia: to możliwy ślad łączenia klatek (HDR). Jedna klatka z tak małej matrycy rzadko trzyma i niebo, i cienie.`);
+  } else if (who.k === 'film') {
+    L.push('Skan z filmu: kolor powstał w emulsji i przy wywołaniu, a skaner dołożył swoją interpretację (krzywą i balans). Plik to „zdjęcie zdjęcia”.');
+  } else if (who.k === 'none') {
+    L.push('Bez danych o aparacie nie da się powiedzieć, gdzie powstał kolor. Gotowe eksporty PNG zwykle tracą EXIF.');
+  }
+  L.push(`Tony: klucz <b>${st.key}</b>, rozpiętość ${R} stopnia, przepalone ${N.fmt(st.clipHi * 100, 1)}%.`);
+  return L;
+}
+N.multiPicker(N.$('#ysPick'), (list) => {
+  ysList = list;
+  renderYs();
+  const el = N.$('#yours');
+  N.yourPhoto(el, list, yourLines);
+  el.classList.toggle('wide', list.filter((im) => !im.isScene).length > 1);
+}, { max: 3, maxW: Math.max(N.defaultW(), 1400) });
+
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
+new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); renderYs(); }, 150); });
+render();
+</script>
+</body>
+</html>
