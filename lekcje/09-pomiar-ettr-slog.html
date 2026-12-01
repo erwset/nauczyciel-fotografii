@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomiar światła, ETTR, S-Log2</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .split.w9{grid-template-columns:minmax(0,1fr) clamp(280px,26%,400px)}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.split.w9{grid-template-columns:1fr}}
+  .cmp figure canvas.h{background:transparent;border-radius:4px;margin-inline:auto}
+  #mGrid figure > canvas:first-child{cursor:crosshair}
+  .rowlab{font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:650;margin:2px 0 -4px}
+  .crops{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .crops canvas{image-rendering:pixelated;border-radius:4px}
+  .crops span{font-size:.74rem;color:var(--muted);display:block;text-align:center}
+  .mtab{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+  .mtab td,.mtab th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .mtab th{color:var(--muted);font-weight:600}
+  .mtab td b{color:var(--ink)}
+  .mtab i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c)}
+  #scInfo{min-height:4.5em}
+  .ck{display:flex;gap:8px;align-items:center;font-size:.9rem}
+  .ctrl select{grid-column:span 2;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:3px 6px}
+  .how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ol,.how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pomiar światła, ETTR i S-Log2</h1>
+  <p class="lead">Światłomierz nie wie, co fotografujesz. Każdą scenę próbuje zrobić „średnio szarą”. Tu zobaczysz, kiedy ma rację, kiedy się myli i jak to wykorzystać: od kompensacji EV po naświetlanie „w prawo” i profil S-Log2.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Bo śnieg wychodzi szary, a kot zielonkawo-szary</h2>
+    <p>W aparacie telefonu dotykasz twarzy na ekranie i obraz się rozjaśnia. To jest <b>pomiar punktowy</b> z blokadą ekspozycji, tylko bez nazwy. Na a6300 ten sam wybór masz w menu Metering Mode: Multi, Center i Spot. Kiedy wiesz, co każdy z nich liczy, wiesz też, w którą stronę kręcić kompensacją, zanim zrobisz zdjęcie, a nie po fakcie w Snapseedzie.</p>
+    <p>Druga połowa lekcji to pytanie, jak naświetlić plik do dalszej obróbki: ETTR dla RAW i S-Log2 dla wideo. Oba triki dają mniej szumu i więcej miejsca na grading w Camera Raw i Color.io.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Normalizacja głośności</h2>
+    <p>Spotify ustawia każdy utwór na podobną średnią głośność. Cicha kołysanka zostaje podgłośniona, ciężki metal ściszony. Światłomierz robi to samo ze światłem: każdą scenę sprowadza do <b>średniej szarości, ok. 18% odbicia</b>. Biały śnieg to „metal”, więc zostaje ściszony do szarości. Czarny kot to „kołysanka”, więc zostaje podgłośniony do szarości.</p>
+    <p><b>ETTR</b> (expose to the right) to dobre ustawienie wzmocnienia na wejściu. Nagrywasz tak głośno, jak się da, zanim zacznie przesterowywać, a w miksie ściszasz. Szum taśmy zostaje wtedy daleko pod muzyką. <b>S-Log2</b> to nagrywanie przez mocny kompresor: cała dynamika zmieści się w małej liczbie bitów, ale potem trzeba ją z powrotem rozciągnąć.</p>
+  </section>
+
+  <section class="widget" id="w1">
+    <h2>Pokręć: trzy światłomierze obok siebie, ta sama scena</h2>
+    <div class="split w9">
+      <div class="view">
+        <div id="mGrid"></div>
+        <p class="note" style="margin:0">Każdy panel pokazuje zdjęcie z ekspozycją, którą wybrał dany tryb pomiaru (plus Twoja kompensacja). Niebieskie pola i okręgi pokazują, gdzie tryb patrzy. Pomarańczowy krzyżyk w matrycy to strefa uznana za zbyt jasną i potraktowana ostrożniej. <b>Kliknij w dowolny panel, żeby przenieść punkt pomiaru punktowego</b>, tak jak celujesz środkiem kadru i blokujesz ekspozycję przyciskiem AEL. Pod spodem histogram; czerwony pasek po prawej to przepalenia.</p>
+      </div>
+      <div class="panel">
+        <h3>Scena</h3>
+        <div class="row" id="scSel">
+          <button class="btn on" data-sc="snow">Śnieg</button>
+          <button class="btn" data-sc="cat">Czarny kot</button>
+          <button class="btn" data-sc="back">Pod światło</button>
+          <button class="btn" data-sc="scene">Przykładowa scena</button>
+        </div>
+        <p class="note" id="scInfo"></p>
+        <div class="ctrls">
+          <label class="ctrl"><span>Kompensacja</span><input type="range" id="comp" min="-3" max="3" step="0.3333333" value="0"><output></output></label>
+        </div>
+        <label class="ck"><input type="checkbox" id="ovl" checked> Pokaż, gdzie mierzy każdy tryb</label>
+        <div class="row"><button class="btn" id="spotC">Punkt pomiaru na środek</button><button class="btn" id="fixM">Popraw matrycę kompensacją</button></div>
+        <table class="mtab" id="mTab"></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="w2">
+    <h2>Pokręć: ETTR i S-Log2. Nagraj głośno, ścisz w miksie</h2>
+    <div class="split w9">
+      <div class="view">
+        <p class="rowlab">W aparacie: podgląd, zebra i histogram</p>
+        <div id="capGrid"></div>
+        <p class="rowlab">Po obróbce: ta sama jasność końcowa</p>
+        <div id="devGrid"></div>
+        <p class="note" style="margin:0">A: zwykła ekspozycja według matrycy. B: ETTR, czyli więcej światła (dłuższy czas albo jaśniejsza przysłona, <b>nie</b> wyższe ISO), a potem Exposure w dół w Camera Raw. C: wideo S-Log2 z a6300 (ISO od 800, 8 bitów), potem rozciągnięte z powrotem. Lupy pod spodem: cień w podcieniu i gładkie niebo, powiększone 3× z podbitym kontrastem. Szum jest celowo przesadzony, żeby było go widać na małym podglądzie.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>ETTR (B)</span><input type="range" id="ettr" min="0" max="3" step="0.3333333" value="1"><output></output></label>
+          <label class="ctrl"><span>S-Log2 (C)</span><input type="range" id="over" min="0" max="2.6666667" step="0.3333333" value="0"><output></output></label>
+          <label class="ctrl"><span>Zebra</span><select id="zeb"><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="95">95%</option><option value="100" selected>100%</option><option value="101">100+</option></select></label>
+          <label class="ctrl"><span>Bity wideo</span><select id="bits"><option value="8" selected>8 bitów (a6300, XAVC S)</option><option value="10">10 bitów (dla porównania)</option></select></label>
+        </div>
+        <label class="ck"><input type="checkbox" id="codec" checked> Kodek wygładza drobny szum (jak kompresja wideo)</label>
+        <div class="row"><button class="btn" id="toZebra">ETTR: do granicy przepaleń</button><button class="btn" id="slogRec">S-Log2: +1,7 EV</button></div>
+        <table class="mtab" id="eTab"></table>
+        <p class="note" id="eNote" style="margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Na Twoim zdjęciu: histogram, przepalenia i zapas w prawo</h2>
+    <div class="split w9">
+      <div class="view">
+        <div id="ysPick"></div>
+        <div id="ysGrid"></div>
+      </div>
+      <div class="panel">
+        <p class="note" style="margin:0">Wczytaj 1–3 zdjęcia (JPG, ARW, DNG, PNG). Suwak działa na wszystkie naraz: zobaczysz, co by się stało przy innej ekspozycji. Paski zebry pokazują piksele, w których któryś kanał dobił do maksimum.</p>
+        <div class="ctrls">
+          <label class="ctrl"><span>Inna ekspozycja</span><input type="range" id="ysComp" min="-2" max="2" step="0.3333333" value="0"><output></output></label>
+        </div>
+        <label class="ck"><input type="checkbox" id="ysZeb" checked> Zebra na przepaleniach</label>
+        <table class="mtab" id="ysTab"></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Twoje aparaty i programy</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300 + Minolta</h3>
+        <ul>
+          <li><b>Tryb pomiaru:</b> Menu → Metering Mode: <b>Multi</b> (matryca, na co dzień), <b>Center</b> (centralnie ważony), <b>Spot</b> (punktowy, małe kółko w środku kadru). Minolta na adapterze nie przeszkadza: aparat mierzy światło na matrycy, przy przysłonie, którą ustawiłeś na pierścieniu.</li>
+          <li><b>Śnieg, plaża, biała ściana:</b> kompensacja +1 do +2 EV. <b>Czarny kot, noc, ciemny garnitur:</b> −1 do −2 EV. <b>Pod światło:</b> Spot na twarz, przytrzymaj AEL, skadruj.</li>
+          <li><b>Histogram:</b> przycisk DISP przełącza widoki, jeden z nich ma histogram. <b>Zebra:</b> Menu → ustawienia własne → Zebra, poziom 70–100 albo 100+. Do ETTR w zdjęciach ustaw 100+ (albo 95) i dodawaj ekspozycję, aż pojawią się paski na ważnych jasnych miejscach, potem cofnij o 1/3 stopnia.</li>
+          <li>Histogram i zebra liczą się z podglądu JPEG, a nie z RAW. Plik ARW ma zwykle jeszcze trochę zapasu w światłach, ale nie licz na więcej niż kilka dziesiątych stopnia.</li>
+          <li><b>S-Log2:</b> Picture Profile <b>PP7</b> (S-Log2 i S-Gamut). PP8 i PP9 to S-Log3. Najniższe ISO z S-Log2 to 800. Do wideo naświetlaj ok. +1 do +2 EV ponad wskazanie światłomierza i nagrywaj z zebrą ok. 95–100, żeby nie przepalić świateł.</li>
+          <li><b>Do zdjęć RAW wyłącz Picture Profile.</b> Profil nie zmienia danych RAW, tylko podgląd i JPEG, ale blokuje ISO poniżej 800 i pokazuje płaski, trudny do oceny obraz.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Telefon S23+ i analog</h3>
+        <ul>
+          <li><b>Aparat w telefonie:</b> dotknięcie ekranu ustawia ostrość i pomiar w tym miejscu. Przytrzymanie blokuje je (AE/AF lock). Suwak jasności obok to kompensacja EV.</li>
+          <li><b>Tryb Pro:</b> w ustawieniach pomiaru są: centralnie ważony, matrycowy i punktowy, a obok kompensacja EV. To te same trzy pomysły co w a6300.</li>
+          <li><b>Expert RAW</b> sam składa kilka klatek i chroni światła. ETTR na telefonie ma mniejsze znaczenie, bo szum zbija łączenie klatek (lekcja 10).</li>
+          <li><b>Film negatywowy</b> zachowuje się odwrotnie niż cyfra: znosi prześwietlenie, a niedoświetlenie zabija cienie. Stąd zasada „naświetlaj na cienie”. <b>Slajd</b> jest jak matryca: przepalonych świateł nic nie uratuje, więc „naświetlaj na światła”.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Camera Raw i Color.io</h3>
+        <ul>
+          <li><b>Camera Raw 13.2:</b> zdjęcie zrobione metodą ETTR jest za jasne. Zacznij od <b>Exposure</b> w lewo o tyle, o ile dodałeś w aparacie, potem Highlights. Klawisz <b>O</b> pokazuje przepalone światła, <b>U</b> zatopione cienie (trójkąciki w rogach histogramu robią to samo).</li>
+          <li>Jeśli w Camera Raw po Exposure −1 niebo ma szczegół, a w aparacie było „przepalone” na zebrze, to był zapas RAW-u nad podglądem JPEG.</li>
+          <li><b>Lightroom mobile:</b> ten sam suwak Ekspozycja i podgląd przycinania (przytrzymaj suwak Biele lub Czernie). <b>Snapseed</b> pracuje na JPEG-u, więc po ETTR w JPEG-u przepalonych świateł już nie odzyska.</li>
+          <li><b>Color.io:</b> materiał S-Log2 ustaw jako przestrzeń wejściową <b>Sony S-Log2</b>, zanim zaczniesz grading. Wtedy krzywa logarytmiczna zostanie poprawnie rozwinięta. Prześwietlenie z nagrania ściągnij padem <b>Balance</b> (oś jasności).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Mikser stref, analizator i schodki</h2>
+    <span class="op">op 5 · Średnia ważona</span><span class="op">op 9 · Statystyka</span><span class="op">op 2 · Logarytm</span><span class="op">op 10 · Schodki</span>
+    <p><b>Pomiar to średnia ważona, czyli mikser.</b> Kadr jest podzielony na kawałki, każdy ma swój suwak głośności (wagę). Centralnie ważony ma podniesione suwaki w środku, punktowy to jeden kanał w trybie solo. Aparat liczy z tego „średni poziom” i dobiera ekspozycję tak, żeby ten poziom wypadł na 18%. Matryca w tym modelu uśrednia nie same jasności, ale ich <b>stopnie</b> (logarytmy), jak miernik w decybelach. Dlatego jasne okno nie przekrzykuje jej tak mocno jak zwykłej średniej.</p>
+    <p><b>Histogram i zapas w prawo to analizator.</b> Bierzemy jasność 99,7% najjaśniejszych pikseli i pytamy: ile razy można ją podwoić, zanim dobije do sufitu? Liczba podwojeń to zapas w stopniach.</p>
+    <p><b>Dlaczego ETTR zmniejsza szum.</b> Szum ma dwa źródła: losowość samego światła (rośnie wolniej niż sygnał, jak pierwiastek) i stały szum elektroniki. Więcej światła to sygnał rosnący szybciej niż szum. Kiedy potem ściszasz Exposure, ściszasz jedno i drugie razem, ale przewaga sygnału zostaje.</p>
+    <p><b>S-Log2 i 8 bitów.</b> Krzywa logarytmiczna daje każdemu stopniowi jasności podobną liczbę kodów, ok. 30 z 219 dostępnych w 8-bitowym wideo. Przy gradingu rozciągasz je z powrotem i na gładkim niebie widać schodki (banding). 10 bitów dałoby cztery razy gęstsze schodki.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">pomiar uśredniający:    k = 0,18 / (Σ wᵢ·Yᵢ / Σ wᵢ)          wᵢ = waga strefy, Yᵢ = jasność
+matryca (ten model):    k = 0,18 / 2^( Σ wᵢ·log₂Yᵢ / Σ wᵢ )   strefy o >2 EV nad medianą są przycięte
+odchyłka w stopniach:   EV = log₂(k)
+
+zapas ETTR:             log₂( 1 / jasność percentyla 99,7% )
+
+szum na matrycy:        σ = √( sygnał·g + r² )
+po ETTR o E stopni i ściągnięciu: sygnał ×2^E, potem ÷2^E, σ maleje od ×√2^E (fotony) do ×2^E (elektronika)
+
+S-Log2 (przybliżenie):  y = 0,32 + 0,135 · log₂( (x + 0,06) / 0,24 )
+                        szarość 18% → 32%, biel 90% → 59%
+8 bitów wideo:          kod = 16 + 219·y   (ok. 30 kodów na stopień)</div>
+      <p class="note">Prawdziwy pomiar matrycowy Sony jest tajemnicą producenta (strefy, rozpoznawanie scen, położenie ostrości). Model tutaj pokazuje zasadę, a nie dokładny algorytm.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł A, nić „Ilość światła”</h2>
+    <p>Ogniwa: <b>Scena → Pomiar → Ekspozycja → Zapis</b>. Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: pomiar mówi „ile”, a stopnie mówią, jak to rozłożyć na czas, przysłonę i ISO.</li>
+      <li><a href="05-iso-szum.html">5. ISO i szum</a>: dlaczego więcej światła jest lepsze niż wyższe ISO.</li>
+      <li><a href="12-raw.html">12. RAW</a> i <a href="13-gamma.html">13. Gamma</a>: dane liniowe, w których połowa kodów siedzi w najjaśniejszym stopniu, czyli powód, dla którego ETTR działa.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a> oraz <a href="21-log.html">21. Log</a>: S-Log2 od strony pliku.</li>
+      <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a>: jak czytać wykres, na którym opiera się ETTR.</li>
+      <li><a href="41-hdr-bracketing.html">41. HDR i bracketing</a>: co robić, gdy scena ma więcej stopni, niż zmieści jedna klatka.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Fotografujesz zaśnieżone pole w trybie A z pomiarem Multi i kompensacją 0. Co dostaniesz?</p>
+      <div class="opts"><button>Biały śnieg, bo matryca rozpoznaje śnieg</button><button>Szary, ciemniejszy śnieg; trzeba dodać ok. +1,7 do +2 EV</button><button>Przepalony śnieg; trzeba odjąć 2 EV</button></div>
+      <p class="expl">Światłomierz celuje w średnią szarość. Śnieg odbija ok. 80–90% światła, czyli ponad 2 stopnie więcej niż szarość 18%, więc aparat go ściemnia. Kompensacja w plus przywraca biel.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>Dlaczego zdjęcie RAW zrobione metodą ETTR i potem ściemnione w Camera Raw ma mniej szumu w cieniach?</p>
+      <div class="opts"><button>Bo aparat użył niższego ISO</button><button>Bo do matrycy trafiło więcej światła, a sygnał rośnie szybciej niż szum</button><button>Bo Camera Raw mocniej odszumia jasne pliki</button></div>
+      <p class="expl">Więcej światła oznacza lepszy stosunek sygnału do szumu w każdym miejscu kadru. Ściemnienie w RAW obniża oba tak samo, więc przewaga zostaje. Podbicie ISO nie da tego efektu, bo nie dodaje światła.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Na a6300 masz włączony Picture Profile S-Log2 i robisz zdjęcia w RAW. Co ten profil zmienia?</p>
+      <div class="opts"><button>Zapisuje w ARW krzywą logarytmiczną, więc RAW ma większą rozpiętość</button><button>Nic</button><button>Podgląd i JPEG są płaskie, a ISO nie zejdzie poniżej 800; dane RAW są takie same</button></div>
+      <p class="expl">RAW to surowe dane z matrycy, bez krzywej. Profil działa na podgląd, JPEG i wideo. Jedyny wpływ na RAW to wymuszone ISO 800, czyli więcej szumu niż przy ISO 100.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(9);
+
+/* ================= pomocniki ================= */
+const GP = (() => { const a = new Float32Array(1 << 18); for (let i = 0; i < a.length; i++) a[i] = N.gauss(); return a; })();
+const GM = GP.length - 1;
+const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const lumY = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const evTxt = (e, d = 1) => (Math.abs(e) < 0.05 ? '±0' : (e > 0 ? '+' : '−') + N.fmt(Math.abs(e), d)) + ' EV';
+const pct = (x) => N.fmt(x * 100, x < 0.1 ? 1 : 0) + '%';
+const DPR = () => Math.min(1.5, window.devicePixelRatio || 1);
+const third = (x) => Math.round(x * 3) / 3;
+
+// obraz z funkcji piksela fn(u, v, x, y, out, w, h); out = [r, g, b, maska]
+function paint(w, h, fn) {
+  const im = N.makeImage(w, h), o = [0, 0, 0, 0];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    o[3] = 0; fn(x / w, y / h, x, y, o, w, h);
+    const p = y * w + x, i = p * 3;
+    im.d[i] = o[0]; im.d[i + 1] = o[1]; im.d[i + 2] = o[2]; im.m[p] = o[3];
+  }
+  return im;
+}
+
+/* ================= sceny (liniowe odbicie; poprawna ekspozycja = mnożnik 1, szara karta 0,18 → 18%) ================= */
+function snowPx(u, v, x, y, o, w, h) {
+  let r, g, b, m = 0;
+  const ridge = 0.38 + 0.03 * Math.sin(u * 11 + 1) + 0.012 * Math.sin(u * 37);
+  const forest = ridge + 0.045 + 0.025 * Math.abs(Math.sin(u * 60));
+  if (v < ridge) { const t = v / ridge; r = 0.6 + 0.07 * t; g = 0.63 + 0.06 * t; b = 0.7 + 0.04 * t; }
+  else if (v < forest) { const n = hash((x >> 1) * 7 + (y >> 1) * 131); r = 0.02 + 0.02 * n; g = 0.035 + 0.025 * n; b = 0.03 + 0.02 * n; }
+  else {
+    const t = (v - forest) / (1 - forest), dr = 0.5 + 0.5 * Math.sin(u * 9 + t * 7 + 2 * Math.sin(u * 3));
+    const s = 0.88 - 0.13 * dr * dr * (1 - t * 0.5);
+    r = s * 0.95; g = s * 0.97; b = Math.min(0.95, s * 1.04);
+    const tr = 0.003 + t * 0.002;
+    if (Math.abs(u - 0.3 - t * 0.25) < tr || Math.abs(u - 0.318 - t * 0.27) < tr) { r *= 0.8; g *= 0.82; b *= 0.88; }
+  }
+  const cx = 0.58, hy = 0.5, rx = 0.017, ry = rx * w / h;
+  const ex = (u - cx) / rx, ey = (v - hy) / ry;
+  if (ex * ex + ey * ey < 1) { if (ey < -0.2) { r = 0.3; g = 0.03; b = 0.04; } else { r = 0.42; g = 0.25; b = 0.17; } m = 1; }
+  if (v > hy + ry * 0.9 && v < 0.66 && Math.abs(u - cx) < 0.02 + (v - hy) * 0.05) { r = 0.32; g = 0.035; b = 0.04; m = 1; }
+  if (v >= 0.66 && v < 0.77 && (Math.abs(u - cx + 0.01) < 0.006 || Math.abs(u - cx - 0.012) < 0.006)) { r = 0.03; g = 0.03; b = 0.04; m = 1; }
+  if (u > 0.7 && u < 0.76 && v > 0.82 && v < 0.91) { r = g = b = 0.18; }
+  o[0] = r; o[1] = g; o[2] = b; o[3] = m;
+}
+function catPx(u, v, x, y, o, w, h) {
+  const A = w / h, n = hash((x >> 1) * 13 + (y >> 1) * 157), tex = 0.8 + 0.4 * n;
+  const fold = 0.9 + 0.15 * Math.sin(u * 18 + Math.sin(v * 5) * 2);
+  let r = 0.045 * tex * fold, g = 0.038 * tex * fold, b = 0.034 * tex * fold, m = 0;
+  const bx = (u - 0.5) / 0.25, by = (v - 0.74) / 0.3;
+  const hx = (u - 0.5) * A / 0.2, hy = (v - 0.42) / 0.2;
+  const ear = (c) => v > 0.17 && v < 0.29 && Math.abs(u - c) < (v - 0.17) / 0.12 * 0.045;
+  if (bx * bx + by * by < 1 || hx * hx + hy * hy < 1 || ear(0.43) || ear(0.57)) {
+    const f = 0.011 * (0.7 + 0.6 * hash(x * 3 + y * 977));
+    r = f * 1.05; g = f; b = f * 0.95; m = 1;
+    for (const c of [0.455, 0.545]) {
+      const ex = (u - c) * A / 0.035, ey = (v - 0.4) / 0.03;
+      if (ex * ex + ey * ey < 1) { if (Math.abs(u - c) * A < 0.006) { r = 0.004; g = 0.004; b = 0.004; } else { r = 0.4; g = 0.38; b = 0.04; } }
+    }
+    if (Math.abs(u - 0.5) * A < 0.02 - (v - 0.46) && v > 0.46 && v < 0.48) { r = 0.06; g = 0.025; b = 0.03; }
+    const du = Math.abs(u - 0.5);
+    if (du > 0.035 && du < 0.2) for (const s of [-0.5, 0, 0.5]) if (Math.abs(v - (0.49 + s * (du - 0.035))) < 0.0025) { r = 0.3; g = 0.29; b = 0.27; }
+  }
+  if (u > 0.82 && u < 0.9 && v > 0.8 && v < 0.91) { r = g = b = 0.18; m = 0; }
+  o[0] = r; o[1] = g; o[2] = b; o[3] = m;
+}
+function backPx(u, v, x, y, o, w, h) {
+  const A = w / h;
+  let r = 0.1 * (0.85 + 0.25 * v), g = 0.095 * (0.85 + 0.25 * v), b = 0.085 * (0.85 + 0.25 * v), m = 0;
+  if (u > 0.12 && u < 0.88 && v > 0.05 && v < 0.74) {
+    const t = (v - 0.05) / 0.69;
+    r = 1.6 + 0.6 * t; g = 1.8 + 0.45 * t; b = 2.4 + 0.1 * t;
+    if (u > 0.64 && v > 0.42 + 0.07 * Math.sin(u * 23) + 0.03 * Math.sin(u * 71)) { r = 0.4; g = 0.5; b = 0.32; }
+    if (Math.abs(u - 0.5) < 0.007 || Math.abs(v - 0.39) < 0.01) { r = 0.05; g = 0.05; b = 0.05; }
+  }
+  const hx = (u - 0.5) * A / 0.13, hy = (v - 0.4) / 0.13;
+  if (hx * hx + hy * hy < 1) {
+    if (hy < -0.35 || (Math.abs(hx) > 0.8 && hy < 0.4)) { r = 0.02; g = 0.015; b = 0.012; } else { r = 0.24; g = 0.135; b = 0.095; }
+    m = 1;
+  }
+  if (Math.abs(u - 0.5) * A < 0.045 && v > 0.5 && v < 0.6) { r = 0.2; g = 0.11; b = 0.08; m = 1; }
+  if (v > 0.57 && Math.abs(u - 0.5) < 0.06 + (v - 0.57) * 0.6) { r = 0.06; g = 0.065; b = 0.08; m = 1; }
+  if (v > 0.84) { r = 0.09; g = 0.065; b = 0.045; m = 0; }
+  if (u > 0.18 && u < 0.25 && v > 0.87 && v < 0.95) { r = g = b = 0.18; }
+  o[0] = r; o[1] = g; o[2] = b; o[3] = m;
+}
+const SCENES = {
+  snow: { make: (w, h) => paint(w, h, snowPx), info: 'Śnieg odbija ok. 85% światła, ponad 2 stopnie więcej niż szarość 18%. Każdy tryb, który uśrednia, ściemni go do szarości.' },
+  cat: { make: (w, h) => paint(w, h, catPx), info: 'Czarny kot na ciemnej kanapie: średnio ok. 3% odbicia. Uśrednianie rozjaśni go do szarości i przepali szarą kartę w rogu.' },
+  back: { make: (w, h) => paint(w, h, backPx), info: 'Twarz przed jasnym oknem. Okno jest ok. 4 stopnie jaśniejsze od twarzy. Matryca i środek zrobią sylwetkę; punktowy na twarzy trafi, a okno się przepali.' },
+  scene: { make: (w, h) => N.scene(w, h), info: 'Przykładowa scena ze słońcem w kadrze. Karty: biała, szara 18% i czarna. Poprawna ekspozycja to taka, przy której szara karta ma 18%.' },
+};
+const sceneCache = {};
+function getScene(kind, W) {
+  const key = kind + W;
+  if (!sceneCache[key]) sceneCache[key] = SCENES[kind].make(W, Math.round(W * 0.625));
+  return sceneCache[key];
+}
+
+/* ================= światłomierze (op 5) ================= */
+function lumArr(im) {
+  if (im._Y) return im._Y;
+  const n = im.w * im.h, Yv = new Float32Array(n), d = im.d;
+  for (let p = 0, i = 0; p < n; p++, i += 3) Yv[p] = Math.min(64, lumY(d[i], d[i + 1], d[i + 2]));
+  return (im._Y = Yv);
+}
+const ZX = 8, ZY = 6;
+const kClamp = (k) => N.clamp(k, 1 / 64, 64);
+function meterMatrix(im) {
+  const Yv = lumArr(im), w = im.w, h = im.h, zones = [];
+  for (let zy = 0; zy < ZY; zy++) for (let zx = 0; zx < ZX; zx++) {
+    const x0 = Math.floor(zx * w / ZX), x1 = Math.floor((zx + 1) * w / ZX), y0 = Math.floor(zy * h / ZY), y1 = Math.floor((zy + 1) * h / ZY);
+    let s = 0, n = 0;
+    for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { s += Yv[y * w + x]; n++; }
+    const cx = (zx + 0.5) / ZX - 0.5, cy = (zy + 0.5) / ZY - 0.5;
+    zones.push({ x0, y0, x1, y1, L: Math.log2(Math.max(s / Math.max(1, n), 1e-4)), w: 1 + 1.2 * Math.exp(-(cx * cx + cy * cy) / 0.06) });
+  }
+  const sorted = zones.map((z) => z.L).sort((a, b) => a - b), med = sorted[sorted.length >> 1];
+  let sw = 0, sl = 0;
+  zones.forEach((z) => { z.capped = z.L > med + 2; const L = N.clamp(z.L, med - 4, med + 2); sw += z.w; sl += z.w * L; });
+  return { k: kClamp(0.18 / Math.pow(2, sl / sw)), zones };
+}
+function meterCenter(im) {
+  const Yv = lumArr(im), w = im.w, h = im.h, sg = 0.2 * w;
+  let sw = 0, s = 0, inner = 0;
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+    const dx = x - w / 2, dy = y - h / 2, dd = dx * dx + dy * dy, wt = 0.3 + Math.exp(-dd / (2 * sg * sg));
+    sw += wt; s += wt * Yv[y * w + x]; if (dd < sg * sg) inner += wt;
+  }
+  return { k: kClamp(0.18 / Math.max(s / sw, 1e-4)), r: sg, inner: inner / sw };
+}
+function meterSpot(im, sx, sy) {
+  const Yv = lumArr(im), w = im.w, h = im.h, R = Math.max(3, 0.03 * w), cx = sx * w, cy = sy * h;
+  let s = 0, n = 0;
+  for (let y = Math.max(0, Math.floor(cy - R)); y <= Math.min(h - 1, cy + R); y++)
+    for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.min(w - 1, cx + R); x++)
+      if ((x - cx) ** 2 + (y - cy) ** 2 <= R * R) { s += Yv[y * w + x]; n++; }
+  return { k: kClamp(0.18 / Math.max(s / Math.max(1, n), 1e-4)), R, cx, cy };
+}
+
+/* ================= rysowanie ================= */
+// obraz × k, przycięty na 1 (sufit matrycy), w sRGB; zwraca histogram jasności i ułamek przepaleń
+function renderExp(cv, im, k, zebra) {
+  const w = im.w, h = im.h, d = im.d, n = w * h;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data, hist = new Uint32Array(256);
+  let clip = 0;
+  for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
+    const r = d[i] * k, g = d[i + 1] * k, b = d[i + 2] * k;
+    let R = N.lin8(r), G = N.lin8(g), B = N.lin8(b);
+    const c = r >= 0.995 || g >= 0.995 || b >= 0.995;
+    if (c) clip++;
+    hist[Math.round(0.2126 * R + 0.7152 * G + 0.0722 * B)]++;
+    if (zebra && c) { const x = p % w, y = (p / w) | 0, s = ((x + y) >> 2) & 1 ? 255 : 30; R = G = B = s; }
+    o[j] = R; o[j + 1] = G; o[j + 2] = B; o[j + 3] = 255;
+  }
+  ctx.putImageData(out, 0, 0);
+  return { hist, clip: clip / n, ctx };
+}
+function histFromCodes(codes, step = 4) {   // codes: Uint8ClampedArray RGBA
+  const hist = new Uint32Array(256);
+  for (let j = 0; j < codes.length; j += step) hist[Math.round(0.2126 * codes[j] + 0.7152 * codes[j + 1] + 0.0722 * codes[j + 2])]++;
+  return hist;
+}
+function drawHist(cv, hist, clipFrac, refCanvas, mark) {
+  const iw = (refCanvas && parseFloat(refCanvas.style.width)) || (cv.parentElement && cv.parentElement.clientWidth) || 300;
+  const W = Math.round(N.clamp(iw, 120, 900)), H = 46;
+  cv.style.width = W + 'px';
+  const ctx = N.chart(cv, W, H), bw = W / 256;
+  ctx.fillStyle = N.css('--soft'); ctx.fillRect(0, 0, W, H);
+  let mx = 1; for (let v = 1; v < 255; v++) mx = Math.max(mx, hist[v]);
+  ctx.fillStyle = N.css('--muted');
+  for (let v = 0; v < 256; v++) if (hist[v]) { const hh = Math.max(1, Math.min(1, Math.sqrt(hist[v] / mx)) * (H - 4)); ctx.fillRect(v * bw, H - hh, Math.max(1, bw), hh); }
+  ctx.strokeStyle = N.css('--line'); ctx.lineWidth = 1;
+  for (const q of [0.25, 0.5, 0.75]) { ctx.beginPath(); ctx.moveTo(q * W, 0); ctx.lineTo(q * W, H); ctx.stroke(); }
+  if (mark !== undefined) { ctx.strokeStyle = N.css('--warn'); ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(mark / 255 * W, 0); ctx.lineTo(mark / 255 * W, H); ctx.stroke(); ctx.setLineDash([]); }
+  if (clipFrac > 0.0005) { ctx.fillStyle = N.css('--bad'); ctx.fillRect(W - 4, H - Math.max(4, Math.min(1, Math.sqrt(clipFrac * 20)) * H), 4, H); }
+}
+const addHist = (fig) => { const h = document.createElement('canvas'); h.className = 'plain h'; fig.appendChild(h); fig._h = h; };
+const gridW = (el, cols) => Math.round(N.clamp(((el && el.clientWidth) || 900) / cols * DPR(), 240, 560) / 8) * 8;
+
+/* ================= widget 1: trzy światłomierze ================= */
+const mGrid = N.$('#mGrid'), compEl = N.$('#comp'), ovlEl = N.$('#ovl');
+let scKind = 'snow', spot = { x: 0.5, y: 0.5 }, raf1 = 0, lastM = null;
+const MNAMES = ['Matryca (Multi)', 'Centralnie ważony', 'Punktowy (Spot)'];
+function devWord(e) {
+  if (Math.abs(e) < 0.2) return 'trafione';
+  return (e < 0 ? 'za ciemno o ' : 'za jasno o ') + N.fmt(Math.abs(e), 1) + ' EV';
+}
+function render1() {
+  cancelAnimationFrame(raf1);
+  raf1 = requestAnimationFrame(() => {
+    const W = gridW(mGrid, 3), im = getScene(scKind, W), comp = +compEl.value, cmul = Math.pow(2, comp);
+    const mm = meterMatrix(im), mc = meterCenter(im), ms = meterSpot(im, spot.x, spot.y);
+    lastM = { mm, mc, ms };
+    const ks = [mm.k, mc.k, ms.k];
+    const panels = N.compareGrid(mGrid, 3, { extra: addHist });
+    const rows = [];
+    panels.forEach((P, i) => {
+      const k = ks[i] * cmul, res = renderExp(P.canvas, im, k, false), ctx = res.ctx;
+      if (ovlEl.checked) drawOverlay(ctx, i, im, i === 0 ? mm : i === 1 ? mc : ms);
+      P.canvas.dataset.fitvh = '0.42'; N.fit(P.canvas, 0.42);
+      P.canvas.setAttribute('aria-label', MNAMES[i] + ': podgląd ekspozycji');
+      P.fig.style.setProperty('--c', N.cmpColor(i));
+      const e = Math.log2(k);
+      P.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span>${MNAMES[i]}: ${devWord(e)}</span>`;
+      drawHist(P.fig._h, res.hist, res.clip, P.canvas);
+      rows.push(`<tr style="--c:${N.cmpColor(i)}"><td><i>${N.cmpLetter(i)}</i></td><td>${MNAMES[i]}</td><td>pomiar <b>${evTxt(Math.log2(ks[i]))}</b></td><td>wynik <b>${evTxt(e)}</b><br><span class="note">przepalone ${pct(res.clip)}</span></td></tr>`);
+    });
+    N.$('#mTab').innerHTML = `<tr><th></th><th>Tryb</th><th>Chce</th><th>Z kompensacją</th></tr>` + rows.join('');
+    const fix = -Math.log2(mm.k);
+    N.$('#scInfo').innerHTML = SCENES[scKind].info + (Math.abs(fix) >= 0.3 ? ` Żeby matryca trafiła, potrzebna jest kompensacja ok. <b>${evTxt(third(fix))}</b>.` : ' Tu matryca trafia sama.');
+  });
+}
+function drawOverlay(ctx, kind, im, info) {
+  const lw = Math.max(1, im.w / 300);
+  ctx.save(); ctx.lineWidth = lw;
+  if (kind === 0) {
+    const wm = Math.max(...info.zones.map((z) => z.w));
+    info.zones.forEach((z) => {
+      if (z.capped) {
+        ctx.strokeStyle = 'rgba(255,160,40,.95)'; ctx.lineWidth = lw * 1.5;
+        const mx = (z.x0 + z.x1) / 2, my = (z.y0 + z.y1) / 2, s = Math.min(z.x1 - z.x0, z.y1 - z.y0) * 0.18;
+        ctx.beginPath(); ctx.moveTo(mx - s, my - s); ctx.lineTo(mx + s, my + s); ctx.moveTo(mx + s, my - s); ctx.lineTo(mx - s, my + s); ctx.stroke();
+        ctx.lineWidth = lw;
+      } else { ctx.fillStyle = `rgba(70,150,255,${(0.05 + 0.2 * z.w / wm).toFixed(3)})`; ctx.fillRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0); }
+      ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.strokeRect(z.x0 + 0.5, z.y0 + 0.5, z.x1 - z.x0 - 1, z.y1 - z.y0 - 1);
+    });
+  } else if (kind === 1) {
+    ctx.strokeStyle = 'rgba(90,170,255,.95)'; ctx.fillStyle = 'rgba(70,150,255,.16)';
+    ctx.beginPath(); ctx.arc(im.w / 2, im.h / 2, info.r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([5 * lw, 4 * lw]); ctx.beginPath(); ctx.arc(im.w / 2, im.h / 2, info.r * 2, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  } else {
+    ctx.strokeStyle = 'rgba(90,170,255,1)'; ctx.fillStyle = 'rgba(70,150,255,.25)'; ctx.lineWidth = lw * 1.5;
+    ctx.beginPath(); ctx.arc(info.cx, info.cy, info.R, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(info.cx - info.R * 2, info.cy); ctx.lineTo(info.cx - info.R * 1.2, info.cy); ctx.moveTo(info.cx + info.R * 1.2, info.cy); ctx.lineTo(info.cx + info.R * 2, info.cy);
+    ctx.moveTo(info.cx, info.cy - info.R * 2); ctx.lineTo(info.cx, info.cy - info.R * 1.2); ctx.moveTo(info.cx, info.cy + info.R * 1.2); ctx.lineTo(info.cx, info.cy + info.R * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+mGrid.addEventListener('click', (ev) => {
+  const cv = ev.target && ev.target.closest ? ev.target.closest('figure > canvas:first-child') : null;
+  if (!cv || cv.classList.contains('h')) return;
+  const r = cv.getBoundingClientRect();
+  spot = { x: N.clamp((ev.clientX - r.left) / r.width), y: N.clamp((ev.clientY - r.top) / r.height) };
+  render1();
+});
+N.$$('#scSel .btn').forEach((b) => (b.onclick = () => {
+  scKind = b.dataset.sc; spot = { x: 0.5, y: 0.5 };
+  N.$$('#scSel .btn').forEach((x) => x.classList.toggle('on', x === b)); render1();
+}));
+N.bind(compEl, (v) => evTxt(v), render1);
+ovlEl.addEventListener('change', render1);
+N.$('#spotC').onclick = () => { spot = { x: 0.5, y: 0.5 }; render1(); };
+N.$('#fixM').onclick = () => {
+  if (!lastM) return;
+  compEl.value = String(N.clamp(third(-Math.log2(lastM.mm.k)), -3, 3)); compEl.dispatchEvent(new Event('input'));
+};
+
+/* ================= widget 2: ETTR i S-Log2 ================= */
+function duskPx(u, v, x, y, o, w, h) {
+  const bi = Math.floor(u * 14), top = 0.3 + 0.2 * hash(bi * 3.7 + 1);
+  let r, g, b;
+  if (v < top) { const t = v / 0.52; r = 0.09 + 0.21 * t * t; g = 0.09 + 0.13 * t * t; b = 0.2 - 0.01 * t; }
+  else if (v < 0.76) {
+    const base = 0.8 + 0.4 * hash(bi + 5); r = 0.1 * base; g = 0.095 * base; b = 0.09 * base;
+    const wu = (u * 70) % 1, wv = ((v - top) * 40) % 1, cell = Math.floor(u * 70) * 31 + Math.floor((v - top) * 40) * 7;
+    if (v > top + 0.02 && wu > 0.3 && wu < 0.8 && wv > 0.3 && wv < 0.8) { if (hash(cell) > 0.55) { r = 0.42; g = 0.3; b = 0.15; } else { r = 0.035; g = 0.035; b = 0.04; } }
+  } else {
+    const br = ((Math.floor(v * 60) % 2 ? u * 40 + 0.5 : u * 40) % 1) < 0.08 || (v * 60) % 1 < 0.12;
+    if (u < 0.24) { const t = 0.7 + 0.6 * hash(x * 5 + y * 911); r = 0.016 * t; g = 0.015 * t; b = 0.016 * t; if (br) { r *= 0.5; g *= 0.5; b *= 0.5; } }
+    else { const t = 0.85 + 0.3 * hash(x * 3 + y * 577); r = 0.11 * t; g = 0.1 * t; b = 0.095 * t; if (br) { r *= 0.6; g *= 0.6; b *= 0.6; } }
+  }
+  for (const [lx, ly] of [[0.36, 0.6], [0.72, 0.58]]) {
+    const dd = Math.hypot((u - lx) * w, (v - ly) * h);
+    if (dd < 0.007 * w) { r = 6; g = 5; b = 3.5; } else { const gl = 0.12 * Math.exp(-dd / (0.025 * w)); r += gl; g += gl * 0.8; b += gl * 0.5; }
+  }
+  o[0] = r; o[1] = g; o[2] = b; o[3] = 0;
+}
+const SL = { a: 0.135, c: 0.06, g: 0.32 };
+const slog = (x) => N.clamp(SL.g + SL.a * Math.log2((Math.max(0, x) + SL.c) / (0.18 + SL.c)));
+const islog = (y) => Math.max(0, (0.18 + SL.c) * Math.pow(2, (y - SL.g) / SL.a) - SL.c);
+const NG = 1 / 1200, NR = 0.003;                                // szum: fotony i elektronika (przesadzone)
+const RG = { sh: [0.03, 0.8, 0.21, 0.95], sky: [0.5, 0.04, 0.72, 0.22] };   // lupy: cień w podcieniu, gładkie niebo
+const capGrid = N.$('#capGrid'), devGrid = N.$('#devGrid');
+const ettrEl = N.$('#ettr'), overEl = N.$('#over'), zebEl = N.$('#zeb'), bitsEl = N.$('#bits'), codecEl = N.$('#codec');
+let raf2 = 0, dusk = null, lastRoom = 0;
+function boxBlur3(src, w, h, r) {   // rozmycie pudełkowe, 3 kanały
+  const tmp = new Float32Array(src.length), out = new Float32Array(src.length), n = 2 * r + 1;
+  for (let y = 0; y < h; y++) for (let c = 0; c < 3; c++) {
+    let s = 0; const o = y * w * 3 + c;
+    for (let k = -r; k <= r; k++) s += src[o + N.clamp(k, 0, w - 1) * 3];
+    for (let x = 0; x < w; x++) { tmp[o + x * 3] = s / n; s += src[o + Math.min(w - 1, x + r + 1) * 3] - src[o + Math.max(0, x - r) * 3]; }
+  }
+  for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) {
+    let s = 0; const o = x * 3 + c, st = w * 3;
+    for (let k = -r; k <= r; k++) s += tmp[o + N.clamp(k, 0, h - 1) * st];
+    for (let y = 0; y < h; y++) { out[o + y * st] = s / n; s += tmp[o + Math.min(h - 1, y + r + 1) * st] - tmp[o + Math.max(0, y - r) * st]; }
+  }
+  return out;
+}
+function getDusk(W) {
+  if (dusk && dusk.W === W) return dusk;
+  const im = paint(W, Math.round(W * 0.625), duskPx);
+  const kA = meterMatrix(im).k;
+  // zapas: najjaśniejsze miejsca poza latarniami (percentyl 99,5% kanału max)
+  const n = im.w * im.h, mx = new Float32Array(n);
+  for (let p = 0, i = 0; p < n; p++, i += 3) mx[p] = Math.max(im.d[i], im.d[i + 1], im.d[i + 2]) * kA;
+  const s = Float32Array.from(mx).sort();
+  return (dusk = { W, im, kA, p995: s[Math.floor(0.995 * (n - 1))] });
+}
+// przechwycenie: sygnał na matrycy = scena × mnożnik, + szum, sufit 1. seed = przesunięcie w puli szumu
+function capture(im, mul, seed, noisy) {
+  const d = im.d, s = new Float32Array(d.length);
+  for (let i = 0; i < d.length; i++) {
+    const x = d[i] * mul;
+    s[i] = Math.min(1, noisy ? x + Math.sqrt(x * NG + NR * NR) * GP[(i + seed) & GM] : x);
+  }
+  return s;
+}
+function slogPipe(s, w, h, over, bits, codec) {   // matryca → S-Log2 → (kodek) → bity → z powrotem liniowo
+  let y = new Float32Array(s.length);
+  for (let i = 0; i < s.length; i++) y[i] = slog(8 * s[i]);
+  if (codec) { const bl = boxBlur3(y, w, h, 2); for (let i = 0; i < y.length; i++) y[i] = 0.25 * y[i] + 0.75 * bl[i]; }
+  const lo = bits === 10 ? 64 : 16, rng = bits === 10 ? 876 : 219, top = bits === 10 ? 1023 : 255;
+  const codes = new Float32Array(s.length), fin = new Float32Array(s.length), back = Math.pow(2, -over);
+  for (let i = 0; i < y.length; i++) {
+    const c = Math.min(top, Math.round(lo + rng * y[i])); codes[i] = c / top;
+    fin[i] = islog((c - lo) / rng) * back;
+  }
+  return { codes, fin };
+}
+function putLin(cv, arr, w, h, mul = 1) {
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
+  for (let i = 0, j = 0; j < o.length; i += 3, j += 4) { o[j] = N.lin8(arr[i] * mul); o[j + 1] = N.lin8(arr[i + 1] * mul); o[j + 2] = N.lin8(arr[i + 2] * mul); o[j + 3] = 255; }
+  ctx.putImageData(out, 0, 0); return { ctx, out };
+}
+function putCodes(cv, arr, w, h) {   // wartości 0..1 pokazane wprost (wygląd pliku log bez LUT-a)
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
+  for (let i = 0, j = 0; j < o.length; i += 3, j += 4) { o[j] = arr[i] * 255; o[j + 1] = arr[i + 1] * 255; o[j + 2] = arr[i + 2] * 255; o[j + 3] = 255; }
+  ctx.putImageData(out, 0, 0); return { ctx, out };
+}
+function zebraOn(ctx, out, w, h, thr) {   // paski na pikselach o jasności ≥ progu (kody 0..255)
+  const o = out.data; let n = 0;
+  for (let p = 0, j = 0; p < w * h; p++, j += 4) {
+    const yv = 0.2126 * o[j] + 0.7152 * o[j + 1] + 0.0722 * o[j + 2];
+    if (yv >= thr) { n++; const x = p % w, y = (p / w) | 0; if (((x - y) >> 2) & 1) { o[j] = o[j + 1] = o[j + 2] = 245; } else { o[j] = o[j + 1] = o[j + 2] = 25; } }
+  }
+  ctx.putImageData(out, 0, 0); return n / (w * h);
+}
+function regionStats(fin, clean, w, h, R) {   // szum względny w obszarze i liczba odcieni (bez szumu)
+  const x0 = Math.floor(R[0] * w), y0 = Math.floor(R[1] * h), x1 = Math.floor(R[2] * w), y1 = Math.floor(R[3] * h);
+  let se = 0, sm = 0, n = 0; const lv = new Set();
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = (y * w + x) * 3 + 1, e = fin[i] - clean[i]; se += e * e; sm += clean[i]; n++; lv.add(N.lin8(clean[i]));
+  }
+  return { noise: Math.sqrt(se / n) / Math.max(1e-6, sm / n), levels: lv.size };
+}
+function drawCrop(cv, fin, w, h, R, gain) {   // lupa 3× z podbitym kontrastem wokół średniej
+  const x0 = Math.floor(R[0] * w), y0 = Math.floor(R[1] * h), cw = Math.max(1, Math.floor(R[2] * w) - x0), ch = Math.max(1, Math.floor(R[3] * h) - y0);
+  const src = document.createElement('canvas'); src.width = cw; src.height = ch;
+  const sx = src.getContext('2d'), id = sx.createImageData(cw, ch), o = id.data;
+  let mean = 0;
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) mean += N.lin8(fin[((y0 + y) * w + x0 + x) * 3 + 1]);
+  mean /= cw * ch;
+  for (let y = 0, j = 0; y < ch; y++) for (let x = 0; x < cw; x++, j += 4) {
+    const i = ((y0 + y) * w + x0 + x) * 3;
+    for (let c = 0; c < 3; c++) o[j + c] = 128 + (N.lin8(fin[i + c]) - mean) * gain;
+    o[j + 3] = 255;
+  }
+  sx.putImageData(id, 0, 0);
+  cv.width = cw * 3; cv.height = ch * 3;
+  const cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false; cx.drawImage(src, 0, 0, cw * 3, ch * 3);
+}
+const addCrops = (fig) => {
+  const box = document.createElement('div'); box.className = 'crops';
+  const mk = (t) => { const d = document.createElement('div'), c = document.createElement('canvas'), s = document.createElement('span'); c.className = 'plain'; s.textContent = t; d.append(c, s); box.appendChild(d); return c; };
+  fig._c1 = mk('lupa: cień'); fig._c2 = mk('lupa: niebo'); fig.appendChild(box);
+};
+function render2() {
+  cancelAnimationFrame(raf2);
+  raf2 = requestAnimationFrame(() => {
+    const W = gridW(capGrid, 3), D = getDusk(W), im = D.im, w = im.w, h = im.h, kA = D.kA;
+    const e = +ettrEl.value, over = +overEl.value, bits = +bitsEl.value, codec = codecEl.checked, zl = +zebEl.value;
+    lastRoom = Math.log2(0.995 / Math.max(D.p995, 1e-4));
+    // A: zwykła ekspozycja; B: +e EV, potem ×2^−e; C: S-Log2 (ISO 800 → 3 stopnie mniej światła) +over
+    const sA = capture(im, kA, 0, true), cA = capture(im, kA, 0, false);
+    const sB = capture(im, kA * Math.pow(2, e), 77777, true), cB = capture(im, kA * Math.pow(2, e), 0, false);
+    const mulC = kA * Math.pow(2, over - 3);
+    const sC = capture(im, mulC, 155555, true), cC = capture(im, mulC, 0, false);
+    const pC = slogPipe(sC, w, h, over, bits, codec), qC = slogPipe(cC, w, h, over, bits, codec);
+    const back = Math.pow(2, -e);
+    const fB = new Float32Array(sB.length), fcB = new Float32Array(sB.length);
+    for (let i = 0; i < sB.length; i++) { fB[i] = sB[i] * back; fcB[i] = cB[i] * back; }
+    // rząd 1: w aparacie
+    const cap = N.compareGrid(capGrid, 3, { extra: addHist });
+    const thrPhoto = zl > 100 ? 254.5 : zl / 100 * 255, thrVideo = zl > 100 ? 235.5 : 16 + 2.19 * zl;
+    const caps = [
+      { name: 'Zwykła ekspozycja', r: putLin(cap[0].canvas, sA, w, h), thr: thrPhoto },
+      { name: `ETTR ${evTxt(e)}`, r: putLin(cap[1].canvas, sB, w, h), thr: thrPhoto },
+      { name: `S-Log2, ISO 800, ${evTxt(over)}`, r: putCodes(cap[2].canvas, pC.codes, w, h), thr: thrVideo },
+    ];
+    const zf = [];
+    caps.forEach((c, i) => {
+      const P = cap[i], hist = histFromCodes(c.r.out.data);
+      zf.push(zebraOn(c.r.ctx, c.r.out, w, h, c.thr));
+      P.canvas.dataset.fitvh = '0.3'; N.fit(P.canvas, 0.3);
+      P.fig.style.setProperty('--c', N.cmpColor(i));
+      P.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span>${c.name}</span>`;
+      P.canvas.setAttribute('aria-label', 'Podgląd w aparacie: ' + c.name);
+      drawHist(P.fig._h, hist, 0, P.canvas, c.thr);
+    });
+    // rząd 2: po obróbce
+    const dev = N.compareGrid(devGrid, 3, { extra: addCrops });
+    const fins = [[sA, cA, 'A: bez zmian'], [fB, fcB, `B: Exposure ${evTxt(-e)} w Camera Raw`], [pC.fin, qC.fin, `C: S-Log2 rozwinięty, ${bits} bitów`]];
+    const st = [];
+    fins.forEach(([f, c, name], i) => {
+      const P = dev[i];
+      putLin(P.canvas, f, w, h);
+      P.canvas.dataset.fitvh = '0.3'; N.fit(P.canvas, 0.3);
+      P.fig.style.setProperty('--c', N.cmpColor(i));
+      P.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span>${name}</span>`;
+      P.canvas.setAttribute('aria-label', 'Po obróbce: ' + name);
+      drawCrop(P.fig._c1, f, w, h, RG.sh, 4); drawCrop(P.fig._c2, f, w, h, RG.sky, 4);
+      st.push({ sh: regionStats(f, c, w, h, RG.sh), sky: regionStats(f, c, w, h, RG.sky) });
+    });
+    // przepalenia (bez latarni): ułamek pikseli z kanałem na suficie minus ułamek latarni przy A
+    const clipOf = (s) => { let n = 0; for (let i = 0; i < s.length; i += 3) if (Math.max(s[i], s[i + 1], s[i + 2]) >= 0.999) n++; return n / (s.length / 3); };
+    const base = clipOf(cA), clB = Math.max(0, clipOf(cB) - base), clC = Math.max(0, clipOf(cC) - clipOf(capture(im, kA * Math.pow(2, -3), 0, false)));
+    const rel = (x) => Math.round(x / st[0].sh.noise * 100) + '%';
+    N.$('#eTab').innerHTML = `<tr><th></th><th>Szum w cieniu</th><th>Przepalone</th><th>Odcieni nieba</th></tr>` +
+      st.map((s, i) => `<tr style="--c:${N.cmpColor(i)}"><td><i>${N.cmpLetter(i)}</i></td><td><b>${N.fmt(s.sh.noise * 100, 0)}%</b> <span class="note">(${rel(s.sh.noise)} A)</span></td><td><b>${pct([0, clB, clC][i])}</b></td><td><b>${s.sky.levels}</b></td></tr>`).join('');
+    const notes = [];
+    notes.push(`Przy zwykłej ekspozycji do przepalenia nieba zostało ok. <b>${evTxt(lastRoom)}</b> (latarnie przepalają się zawsze; to małe punkty, ETTR je pomija).`);
+    if (e > lastRoom + 0.2) notes.push(`ETTR ${evTxt(e)} to za dużo: niebo nad dachami dobija do sufitu i tego Camera Raw już nie odzyska.`);
+    else if (e > 0) notes.push(`ETTR ${evTxt(e)}: szum w cieniu spadł do ${rel(st[1].sh.noise)} poziomu A, a światła są całe.`);
+    notes.push(over < 0.9 ? 'S-Log2 bez prześwietlenia: przy ISO 800 matryca dostaje 3 stopnie mniej światła niż A, więc cienie toną w szumie.'
+      : over > 2.2 ? 'S-Log2 mocno prześwietlony: cienie czyste, ale niebo zaczyna się przepalać.'
+      : 'S-Log2 z prześwietleniem ok. +1 do +2 EV: cienie wyraźnie czystsze niż bez prześwietlenia.');
+    if (bits === 8 && st[2].sky.levels < st[0].sky.levels * 0.7) notes.push(`8 bitów: w lupie nieba C ma tylko ${st[2].sky.levels} odcieni zamiast ${st[0].sky.levels}. Schodki to banding (lekcja 14).`);
+    N.$('#eNote').innerHTML = notes.join(' ');
+  });
+}
+N.bind(ettrEl, (v) => evTxt(v), render2);
+N.bind(overEl, (v) => evTxt(v), render2);
+[zebEl, bitsEl, codecEl].forEach((el) => el.addEventListener('change', render2));
+N.$('#toZebra').onclick = () => { ettrEl.value = String(N.clamp(Math.floor(lastRoom * 3) / 3, 0, 3)); ettrEl.dispatchEvent(new Event('input')); };
+N.$('#slogRec').onclick = () => { overEl.value = String(5 / 3); overEl.dispatchEvent(new Event('input')); };
+
+/* ================= Na Twoim zdjęciu ================= */
+const ysGrid = N.$('#ysGrid'), ysComp = N.$('#ysComp'), ysZeb = N.$('#ysZeb');
+let ysList = [], raf3 = 0;
+function ysPrep(im) {
+  if (im._p9) return im._p9;
+  const n = im.w * im.h, mx = new Float32Array(n), d = im.d;
+  for (let p = 0, i = 0; p < n; p++, i += 3) mx[p] = Math.max(d[i], d[i + 1], d[i + 2]);
+  const s = mx.sort();
+  return (im._p9 = { s, p997: s[Math.floor(0.997 * (n - 1))], km: meterMatrix(im).k, kc: meterCenter(im).k, ks: meterSpot(im, 0.5, 0.5).k });
+}
+function clipAt(P, mul) {   // ułamek pikseli, które przy mnożniku mul dobiją do sufitu (wyszukiwanie binarne)
+  const s = P.s, t = 0.995 / mul; let lo = 0, hi = s.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (s[m] < t) lo = m + 1; else hi = m; }
+  return (s.length - lo) / s.length;
+}
+function ysRender() {
+  cancelAnimationFrame(raf3);
+  raf3 = requestAnimationFrame(() => {
+    const n = ysList.length, comp = +ysComp.value, mul = Math.pow(2, comp);
+    const panels = N.compareGrid(ysGrid, n, { extra: addHist });
+    const rows = [];
+    ysList.forEach((im, i) => {
+      const P = panels[i], pr = ysPrep(im), res = renderExp(P.canvas, im, mul, ysZeb.checked);
+      P.canvas.dataset.fitvh = n > 1 ? '0.42' : '0.58'; N.fit(P.canvas, +P.canvas.dataset.fitvh);
+      P.fig.style.setProperty('--c', N.cmpColor(i));
+      P.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span></span>`; P.cap.lastChild.textContent = im.isScene ? 'Przykładowa scena' : (im.name || 'zdjęcie');
+      P.canvas.setAttribute('aria-label', 'Twoje zdjęcie z zebrą: ' + (im.name || ''));
+      drawHist(P.fig._h, res.hist, res.clip, P.canvas);
+      const room = Math.log2(0.995 / Math.max(pr.p997 * mul, 1e-4));
+      rows.push(`<tr style="--c:${N.cmpColor(i)}"><td><i>${N.cmpLetter(i)}</i></td><td>przepalone <b>${pct(res.clip)}</b></td><td>${room > 0.05 ? 'zapas <b>' + evTxt(room) + '</b>' : '<b>brak zapasu</b>'}</td></tr>`);
+    });
+    N.$('#ysTab').innerHTML = rows.join('');
+    N.yourPhoto(N.$('#yours'), ysList, ysLines);
+  });
+}
+function ysLines(im, st, meta) {
+  const P = ysPrep(im), L = [], comp = +ysComp.value, clip0 = clipAt(P, 1);
+  L.push(`Histogram: mediana na kodzie <b>${st.medianCode}</b> z 255, klucz ${st.key}. Przepalone (któryś kanał na maksimum): <b>${pct(clip0)}</b>, czysta czerń: ${pct(st.clipLo)}.`);
+  if (clip0 > 0.003) L.push(`Prawa krawędź jest przekroczona: ${pct(clip0)} kadru nie ma już szczegółu. ${clip0 > 0.03 ? 'To dużo; jeśli to niebo albo skóra, następnym razem odejmij 1/3 do 2/3 stopnia albo włącz zebrę.' : 'Jeśli to tylko lampy albo odblaski, to normalne: ETTR je pomija.'}`);
+  else {
+    const room = Math.log2(0.995 / Math.max(P.p997, 1e-4));
+    L.push(`Zapas do prawej krawędzi: ok. <b>${evTxt(room)}</b> (liczone na 99,7% pikseli). ` + (room > 1 ? 'Przy tym kadrze można było naświetlić jaśniej i ściągnąć w RAW: mniej szumu w cieniach.' : room > 0.35 ? 'To już blisko ETTR.' : 'To praktycznie ETTR: dalej w prawo zaczęłyby się przepalenia.'));
+  }
+  const em = Math.log2(P.km), ec = Math.log2(P.kc), es = Math.log2(P.ks), spread = Math.max(em, ec, es) - Math.min(em, ec, es);
+  L.push(`Gdyby ten kadr zmierzyć od nowa, względem obecnej jasności: matryca chciałaby <b>${evTxt(em)}</b>, centralnie ważony <b>${evTxt(ec)}</b>, punktowy w środku <b>${evTxt(es)}</b>. ` +
+    (spread > 1 ? `Rozrzut ${N.fmt(spread, 1)} EV: w takiej scenie wybór trybu pomiaru naprawdę zmienia zdjęcie.` : 'Wszystkie trzy mówią podobnie, więc scena nie ma pułapek dla światłomierza.') +
+    (em < -0.8 && st.medianLin > 0.25 ? ' Jasny kadr, a matryca chce go ściemnić: to efekt „szarego śniegu”.' : em > 0.8 && st.medianLin < 0.08 ? ' Ciemny kadr, a matryca chce go rozjaśnić: to efekt „szarego kota”.' : ''));
+  if (meta && meta.bias) L.push(`W EXIF jest kompensacja <b>${evTxt(meta.bias)}</b>: ${meta.bias > 0 ? 'świadomie rozjaśniłeś ponad pomiar.' : 'świadomie ściemniłeś pod pomiar, zwykle żeby ratować światła.'}`);
+  if (meta && (meta.kind === 'ARW' || meta.kind === 'DNG')) L.push(`To histogram wbudowanego podglądu JPEG z pliku ${meta.kind}, czyli ten sam, który widzisz na ekranie aparatu. Surowe dane ${meta.rawBits ? meta.rawBits + '-bitowe ' : ''}mają zwykle jeszcze trochę zapasu w światłach.`);
+  else if (meta && meta.kind === 'PNG') L.push('To gotowy eksport, a nie plik z aparatu: histogram mówi o obróbce, a nie o tym, jak naświetliłeś.');
+  else if (meta && meta.kind === 'JPEG' && /samsung|apple|google|xiaomi/i.test(meta.make || '')) L.push('JPEG z telefonu: ekspozycję i krzywą dobrał algorytm, często z kilku klatek. ETTR w telefonie ma sens dopiero w trybie Pro albo Expert RAW.');
+  if (Math.abs(comp) > 0.1) L.push(`Z suwakiem ${evTxt(comp)} przepalonych byłoby <b>${pct(clipAt(P, Math.pow(2, comp)))}</b>.${comp > 0 && clip0 < 0.003 ? ' Tak wyglądałoby ETTR w JPEG-u; w RAW potem byś to ściemnił.' : ''}`);
+  return L;
+}
+N.multiPicker(N.$('#ysPick'), (l) => { ysList = l; ysRender(); }, { max: 3 });
+N.bind(ysComp, (v) => evTxt(v), ysRender);
+ysZeb.addEventListener('change', ysRender);
+
+let rsT = 0;
+window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render1(); render2(); ysRender(); }, 180); });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { render1(); render2(); ysRender(); }); } catch (e) {}
+render1(); render2();
+</script>
+</body>
+</html>

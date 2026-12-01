@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filtr Bayera</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .bay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  @media (max-width:700px){.bay{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .bay figure{margin:0;min-width:0;display:grid;gap:3px;align-content:start;cursor:pointer;border:2px solid transparent;border-radius:10px;padding:3px}
+  .bay figure.on{border-color:var(--accent)}
+  .bay figure canvas{width:100%;max-width:min(100%,38vh);margin-inline:auto;aspect-ratio:1/1;image-rendering:pixelated}
+  .bay figcaption{font-size:.8rem;line-height:1.3;color:var(--muted);min-height:2.6em}
+  .bay figcaption b{color:var(--ink)}
+  .bay figcaption .m{display:block;font-variant-numeric:tabular-nums}
+  .bay figcaption .m i{font-style:normal;color:var(--ink);font-weight:650}
+  #mini{cursor:crosshair;touch-action:none;image-rendering:pixelated;border:1px solid var(--line)}
+  .seg .btn{padding:3px 10px}
+  table.met{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+  table.met th,table.met td{border-bottom:1px solid var(--line);padding:3px 4px;text-align:right}
+  table.met th:first-child,table.met td:first-child{text-align:left}
+  table.met tr.best td{color:var(--ok);font-weight:650}
+  /* Twoje zdjęcia: na każde zdjęcie podgląd całości i 2×2 wycinki */
+  .quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-width:min(100%,72vh);margin-inline:auto;width:100%}
+  .quad div{display:grid;gap:2px;min-width:0}
+  .quad canvas{width:100%;aspect-ratio:1/1;image-rendering:pixelated;border-radius:5px;background:#000}
+  .quad span{font-size:.74rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .quad span i{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+  .colsW{display:grid;gap:4px 28px;align-items:start}
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){.colsW{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+  .colsW h3{margin-top:4px}
+  .colsW ul{padding-left:20px;margin:4px 0}
+  .colsW li{margin:3px 0}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #yours.wide > h2,#yours.wide > p{grid-column:1/-1}
+</style>
+</head>
+<body>
+<main>
+  <h1>Od fotonu do piksela: filtr Bayera</h1>
+  <p class="lead">Matryca nie widzi kolorów. Każdy piksel liczy tylko, ile światła do niego wpadło. Kolor bierze się z maleńkich filtrów nad pikselami i z programu, który potem zgaduje brakujące dwie trzecie informacji.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Bo dwie trzecie koloru w Twoim zdjęciu jest dopowiedziane</h2>
+    <p>Telefon i Lightroom mobile robią to po cichu. W Snapseedzie nigdy nie widziałeś „surowej mozaiki”, bo JPG z telefonu jest już po tym kroku. Kiedy otwierasz ARW z a6300 w Camera Raw, pierwsze, co robi program, to <b>demozaikowanie</b>: z szachownicy czerwonych, zielonych i niebieskich pomiarów składa pełny kolor w każdym pikselu. Stąd biorą się kolorowe tęcze na drobnych wzorach koszul, siatkach i dachówkach (mora) i kolorowe obwódki na cienkich liniach. Kiedy wiesz, skąd się biorą, wiesz, czy to wina zdjęcia, ustawień, czy programu, i którym suwakiem to poprawić.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Trzy mikrofony, każdy słyszy jedno pasmo</h2>
+    <p>Wyobraź sobie salę z mikrofonami ustawionymi w szachownicę. Każdy ma filtr: jeden słyszy tylko basy, dwa tylko środek, jeden tylko górę. Żeby w każdym punkcie sali mieć pełne brzmienie, musisz dopowiedzieć brakujące pasma z sąsiednich mikrofonów. To jest filtr Bayera: na każde cztery piksele w kwadracie 2×2 przypada jeden czerwony (R), dwa zielone (G) i jeden niebieski (B). Zielonych jest dwa razy więcej, bo oko najlepiej widzi szczegół właśnie w zieleni.</p>
+    <p>Czerwony i niebieski są próbkowane co drugi piksel. To jak nagrywanie z dwa razy mniejszą częstotliwością próbkowania: wysokie tony, których nie da się zapisać, nie znikają, tylko <b>udają niższe</b> (aliasing). W obrazie drobne paski udają szersze fale, czyli morę, i dostają kolor, którego nie było: fałszywy kolor. Filtr AA przed matrycą działa jak filtr dolnoprzepustowy przed przetwornikiem w audio: lekko rozmywa, żeby za drobnych szczegółów w ogóle nie wpuścić.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: mozaika i trzy sposoby jej rozwiązania, obok siebie</h2>
+    <div class="split">
+      <div class="view">
+        <div class="bay" id="bay"></div>
+        <p class="note" style="margin:0">Każdy kwadrat w wycinku to jeden piksel matrycy. Górny rząd: co padło na matrycę, co ona naprawdę zapisała (jedna liczba na piksel) i te same liczby w kolorach filtrów. Dolny rząd: trzy programy odtwarzają z tej mozaiki pełny kolor. Kliknij panel, żeby pokazać go na mapie całego obrazu po prawej. Na mapie kliknij albo przeciągnij, żeby przesunąć wycinek.</p>
+      </div>
+      <div class="panel">
+        <div class="row seg" id="srcBtns">
+          <span class="note">Scena:</span>
+          <button class="btn on" data-src="chart">Tablica testowa</button>
+          <button class="btn" data-src="scene">Przykładowa scena</button>
+        </div>
+        <canvas id="mini" class="plain" aria-label="Cały obraz z zaznaczonym wycinkiem. Kliknij, aby przesunąć wycinek."></canvas>
+        <div class="readout" id="miniTxt" style="margin-top:0"></div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Gęstość pasków</span><input type="range" id="fmax" min="0.2" max="0.9" step="0.01" value="0.6"><output></output></label>
+          <label class="ctrl"><span>Filtr AA</span><input type="range" id="aa" min="0" max="1.5" step="0.05" value="0"><output></output></label>
+          <label class="ctrl"><span>Wycinek</span><input type="range" id="cs" min="8" max="48" step="2" value="20"><output></output></label>
+        </div>
+        <div class="row">
+          <label class="note"><input type="checkbox" id="grid" checked> siatka pikseli</label>
+          <button class="btn" data-go="moire">Pokaż morę</button>
+          <button class="btn" data-go="edge">Kolorowe krawędzie</button>
+          <button class="btn" data-go="zone">Koła</button>
+        </div>
+        <h3>Cały obraz: ile błędów</h3>
+        <table class="met" id="met"></table>
+        <p class="note" style="margin:0">„Błąd” to średnia różnica od oryginału (w kodach 0–255). „Fałszywy kolor” to odsetek pikseli, w których pojawiło się wyraźnie więcej koloru niż w oryginale.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Na Twoim zdjęciu: mozaika i rekonstrukcja na wycinku</h2>
+    <div class="split">
+      <div class="view">
+        <div id="ysPick"></div>
+        <div id="ysGrid"></div>
+        <p class="note" style="margin:0">Uczciwie: wgrane zdjęcie jest już po demozaikowaniu i zmniejszone do ekranu. Traktuję każdy jego piksel jak piksel matrycy, przepuszczam go przez filtr Bayera i odtwarzam trzema metodami. Pokazuje to, jak Twoja scena zachowałaby się na matrycy, a nie to, co dokładnie zrobił a6300 czy telefon.</p>
+      </div>
+      <div class="panel">
+        <div class="row seg" id="ysMode">
+          <span class="note">Miejsce:</span>
+          <button class="btn on" data-m="auto">Najdrobniejszy detal</button>
+          <button class="btn" data-m="hand">Wspólne, z suwaków</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Poziomo</span><input type="range" id="yx" min="0" max="100" step="1" value="50"><output></output></label>
+          <label class="ctrl"><span>Pionowo</span><input type="range" id="yy" min="0" max="100" step="1" value="50"><output></output></label>
+          <label class="ctrl"><span>Wycinek</span><input type="range" id="ycs" min="12" max="64" step="2" value="28"><output></output></label>
+        </div>
+        <p class="note" style="margin:0">Tryb „najdrobniejszy detal” sam szuka w każdym zdjęciu miejsca z najdrobniejszym wzorem, bo tam demozaikowanie ma najtrudniej. Ruszenie suwaka przełącza na wspólne miejsce dla wszystkich zdjęć.</p>
+        <div class="readout" id="ysRead" style="margin-top:0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2>Jak to zrobić: mora i fałszywy kolor w praktyce</h2>
+    <div class="colsW">
+      <div><h3>Camera Raw 13.2</h3><ul>
+        <li>Demozaikowanie dzieje się przy otwarciu ARW albo DNG. Nie ma na nie suwaka.</li>
+        <li><b>Enhance</b> (prawy klik na miniaturze albo Ctrl+Shift+D) → <i>Raw Details</i>: staranniejsze demozaikowanie siecią neuronową, mniej mory i fałszywego koloru. Zapisuje nowy DNG. Działa tylko na pliku z mozaiką.</li>
+        <li>Panel Detail → Noise Reduction → <b>Color</b>: zmywa drobne kolorowe plamki, w tym część fałszywego koloru.</li>
+        <li>Pędzel lokalny → <b>Moire Reduction</b>: zamalowujesz tęczę na koszuli albo siatce.</li></ul></div>
+      <div><h3>Photoshop 2021</h3><ul>
+        <li>Photoshop dostaje już gotowy obraz RGB, mozaiki nie widzi.</li>
+        <li>Na morę: kopia warstwy, Filter → Blur → Gaussian Blur (kilka pikseli), tryb mieszania <b>Color</b>, maska tylko na miejscu z tęczą. Rozmywasz sam kolor, a szczegół jasności zostaje.</li></ul></div>
+      <div><h3>Sony a6300</h3><ul>
+        <li>Matryca 24 Mpix z filtrem AA, więc mora zdarza się rzadko, ale na tkaninach i ekranach bywa.</li>
+        <li>W terenie: zmień odległość albo kąt o trochę, a wzór przestanie pasować do siatki pikseli. Domknięcie przysłony do f/11 i dalej też lekko rozmywa (dyfrakcja działa jak filtr AA).</li></ul></div>
+      <div><h3>Galaxy S23+</h3><ul>
+        <li>Główny aparat ma 50 Mpix z filtrem w grupach 2×2 (tzw. quad Bayer) i zwykle łączy 4 piksele w 1, dając 12 Mpix. Demozaikowanie i odszumianie robi telefon.</li>
+        <li>W JPG mory zwykle nie ma, bo telefon ją rozmywa razem z drobnym detalem. Z Expert RAW dostajesz plik już złożony, więc Enhance → Raw Details może być niedostępne.</li></ul></div>
+      <div><h3>Analog i Color.io</h3><ul>
+        <li>Film nie ma regularnej siatki: ziarno jest przypadkowe, więc klasycznej mory nie ma. Może ją dołożyć dopiero skaner.</li>
+        <li>Color.io dostaje od Ciebie TIFF albo JPEG, czyli obraz już po demozaikowaniu. Fałszywy kolor usuwasz wcześniej, w Camera Raw.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Miks sąsiadów i zgadywanie pomiędzy próbkami</h2>
+    <span class="op">op 5 · Średnia ważona</span><span class="op">op 7 · Tablica + zgadywanie pomiędzy</span>
+    <p><b>Tablica i zgadywanie pomiędzy.</b> Mozaika to tablica pomiarów z dziurami: w każdym pikselu brakuje dwóch kolorów. Program dopowiada je z sąsiadów, tak jak sampler dopowiada dźwięk pomiędzy zapisanymi próbkami. <i>Najbliższy sąsiad</i> po prostu kopiuje najbliższą próbkę: szybko, ale schodkowo, jak dźwięk z niską częstotliwością próbkowania bez wygładzania.</p>
+    <p><b>Średnia ważona.</b> <i>Dwuliniowe</i> bierze średnią z dwóch albo czterech sąsiadów, każdego z tą samą wagą, jak miks kilku mikrofonów na równych suwakach. Na gładkich miejscach to działa, ale na krawędzi miesza światło z obu jej stron i robi kolorowe obwódki. <i>Sprytne</i> najpierw sprawdza, w którą stronę obraz zmienia się mniej (poziomo czy pionowo), i daje wagę tylko sąsiadom wzdłuż krawędzi, nie w poprzek. To jak automiks, który wycisza mikrofon zbierający hałas. Do tego czerwony i niebieski dopowiada przez różnicę względem zieleni, której jest najwięcej, więc kolor podąża za detalem z zielonego kanału.</p>
+    <p><b>Aliasing.</b> Czerwony i niebieski piksel powtarza się co 2 piksele. Paski o okresie krótszym niż 4 piksele są dla nich za gęste. Nie znikają, tylko udają szersze fale, jak za wysoki ton w nagraniu z za niską częstotliwością próbkowania, który słychać jako niższy, obcy dźwięk. Żaden program nie odróżni takiej podróbki od prawdziwego wzoru, dlatego filtr AA usuwa za drobny detal, zanim padnie na matrycę.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">układ RGGB:  R G R G …
+             G B G B …
+
+dwuliniowe, zielony w pikselu R:
+  G = (G_lewy + G_prawy + G_górny + G_dolny) / 4
+
+sprytne (Hamilton–Adams), zielony w pikselu R:
+  ΔH = |G_lewy − G_prawy| + |2·R − R_lewy2 − R_prawy2|
+  ΔV = |G_górny − G_dolny| + |2·R − R_górny2 − R_dolny2|
+  jeśli ΔH &lt; ΔV:  G = (G_lewy + G_prawy)/2 + (2·R − R_lewy2 − R_prawy2)/4
+  w przeciwnym razie to samo w pionie
+  czerwony i niebieski: R = G + średnia sąsiednich (R − G)
+
+próbkowanie: R i B co 2 px → najdrobniejszy zapisany okres = 4 px
+             (częstotliwość Nyquista 0,25 cyklu na piksel)</div>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł A, nić „Droga światła”, ogniwo „Matryca”</h2>
+    <ul>
+      <li><a href="01-cztery-aparaty.html">1. Cztery aparaty</a>: miejsce oznaczone ★ to właśnie ten krok.</li>
+      <li><a href="03-matryca-crop.html">3. Wielkość matrycy i crop</a>: ile pikseli i jak dużych mieści matryca.</li>
+      <li><a href="13-gamma.html">13. Gamma</a>: dane z matrycy są liniowe; krzywa przychodzi po demozaikowaniu.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: każda liczba z mozaiki to 12 bitów w ARW z a6300.</li>
+      <li>Dalej w module B: lekcja 12 („RAW: surowe, liniowe dane”) i lekcja 15 („Kolejność: szum → ostrzenie → kolor”).</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Ile pomiarów koloru zapisuje jeden piksel matrycy z filtrem Bayera?</p>
+      <div class="opts"><button>Trzy: R, G i B</button><button>Jeden: tylko jasność spod swojego filtra</button><button>Dwa: zielony i jeden z pozostałych</button></div>
+      <p class="expl">Każdy piksel ma nad sobą jeden filtr i liczy tylko światło, które przez niego przeszło. Dwa brakujące kolory dopowiada demozaikowanie.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Na zdjęciu marynarki w drobną kratkę pojawiły się kolorowe fale, których nie było. Co to jest?</p>
+      <div class="opts"><button>Aberracja chromatyczna obiektywu</button><button>Szum przy wysokim ISO</button><button>Mora i fałszywy kolor: wzór gęstszy, niż siatka filtrów potrafi zapisać</button></div>
+      <p class="expl">Czerwony i niebieski są próbkowane co drugi piksel. Za drobny wzór udaje szerszą falę i dostaje kolor. W Camera Raw pomaga Enhance → Raw Details, pędzel Moire Reduction albo redukcja szumu kolorowego.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Dlaczego metoda „sprytna” robi mniej kolorowych obwódek na krawędziach niż dwuliniowa?</p>
+      <div class="opts"><button>Bo uśrednia sąsiadów wzdłuż krawędzi, a nie w poprzek niej</button><button>Bo ma więcej pikseli</button><button>Bo rozmywa cały obraz mocniej</button></div>
+      <p class="expl">Dwuliniowa miesza jasną i ciemną stronę krawędzi, a każdy kolor robi to w innym miejscu siatki, więc powstaje kolorowa obwódka. Sprytna wybiera kierunek o mniejszej zmianie i trzyma kolor przy zieleni.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(2);
+
+/* ================= rdzeń: mozaika i demozaikowanie (układ RGGB) ================= */
+// który kolor ma filtr nad pikselem (x, y): 0 = R, 1 = G, 2 = B
+const cfa = (x, y) => ((y & 1) === 0 ? ((x & 1) === 0 ? 0 : 1) : ((x & 1) === 0 ? 1 : 2));
+// odbicie na brzegu z zachowaniem parzystości (żeby kolor filtra się zgadzał)
+const rf = (i, n) => (i < 0 ? -i : i >= n ? 2 * n - 2 - i : i);
+function mosaic(rgb, w, h) {
+  const M = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = y * w + x; M[p] = rgb[p * 3 + cfa(x, y)]; }
+  return M;
+}
+function demNearest(M, w, h) {
+  const o = new Float32Array(w * h * 3), g = (x, y) => M[rf(y, h) * w + rf(x, w)];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = (y * w + x) * 3, c = cfa(x, y), x0 = x & ~1, y0 = y & ~1;
+    o[p] = g(x0, y0); o[p + 2] = g(x0 + 1, y0 + 1);
+    o[p + 1] = c === 1 ? g(x, y) : c === 0 ? g(x + 1, y) : g(x - 1, y);
+  }
+  return o;
+}
+function demBilinear(M, w, h) {
+  const o = new Float32Array(w * h * 3), g = (x, y) => M[rf(y, h) * w + rf(x, w)];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = (y * w + x) * 3, c = cfa(x, y), v = g(x, y);
+    const cross = (g(x - 1, y) + g(x + 1, y) + g(x, y - 1) + g(x, y + 1)) / 4;
+    const diag = (g(x - 1, y - 1) + g(x + 1, y - 1) + g(x - 1, y + 1) + g(x + 1, y + 1)) / 4;
+    const hor = (g(x - 1, y) + g(x + 1, y)) / 2, ver = (g(x, y - 1) + g(x, y + 1)) / 2;
+    if (c === 0) { o[p] = v; o[p + 1] = cross; o[p + 2] = diag; }
+    else if (c === 2) { o[p + 2] = v; o[p + 1] = cross; o[p] = diag; }
+    else if ((y & 1) === 0) { o[p + 1] = v; o[p] = hor; o[p + 2] = ver; }   // G w rzędzie R
+    else { o[p + 1] = v; o[p] = ver; o[p + 2] = hor; }                      // G w rzędzie B
+  }
+  return o;
+}
+// „sprytne”: zieleń wzdłuż mniejszego gradientu (Hamilton–Adams), R i B przez różnicę kolorów względem zieleni
+function demSmart(M, w, h) {
+  const g = (x, y) => M[rf(y, h) * w + rf(x, w)], G = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const c = cfa(x, y), v = g(x, y);
+    if (c === 1) { G[y * w + x] = v; continue; }
+    const lh = 2 * v - g(x - 2, y) - g(x + 2, y), lv = 2 * v - g(x, y - 2) - g(x, y + 2);
+    const dH = Math.abs(g(x - 1, y) - g(x + 1, y)) + Math.abs(lh), dV = Math.abs(g(x, y - 1) - g(x, y + 1)) + Math.abs(lv);
+    const gH = (g(x - 1, y) + g(x + 1, y)) / 2 + lh / 4, gV = (g(x, y - 1) + g(x, y + 1)) / 2 + lv / 4;
+    G[y * w + x] = Math.max(0, dH < dV ? gH : dV < dH ? gV : (gH + gV) / 2);
+  }
+  const gg = (x, y) => G[rf(y, h) * w + rf(x, w)];
+  const d = (x, y) => g(x, y) - gg(x, y);   // różnica kolor − zieleń w pikselu, który ten kolor zmierzył
+  const o = new Float32Array(w * h * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = (y * w + x) * 3, c = cfa(x, y), gv = gg(x, y);
+    o[p + 1] = gv;
+    let r, b;
+    if (c === 0) { r = g(x, y); b = gv + (d(x - 1, y - 1) + d(x + 1, y - 1) + d(x - 1, y + 1) + d(x + 1, y + 1)) / 4; }
+    else if (c === 2) { b = g(x, y); r = gv + (d(x - 1, y - 1) + d(x + 1, y - 1) + d(x - 1, y + 1) + d(x + 1, y + 1)) / 4; }
+    else if ((y & 1) === 0) { r = gv + (d(x - 1, y) + d(x + 1, y)) / 2; b = gv + (d(x, y - 1) + d(x, y + 1)) / 2; }
+    else { b = gv + (d(x - 1, y) + d(x + 1, y)) / 2; r = gv + (d(x, y - 1) + d(x, y + 1)) / 2; }
+    o[p] = Math.max(0, r); o[p + 2] = Math.max(0, b);
+  }
+  return o;
+}
+const METHODS = [
+  { k: 'nn', name: 'Najbliższy sąsiad', fn: demNearest, desc: 'kopiuje najbliższy pomiar' },
+  { k: 'bil', name: 'Dwuliniowe', fn: demBilinear, desc: 'równa średnia sąsiadów' },
+  { k: 'smart', name: 'Sprytne (gradient)', fn: demSmart, desc: 'średnia wzdłuż krawędzi' },
+];
+// błąd i fałszywy kolor w kodach sRGB, na obszarze [x0,x1)×[y0,y1)
+const sat8 = (a, i) => { const r = N.lin8(a[i]), g = N.lin8(a[i + 1]), b = N.lin8(a[i + 2]); return Math.max(r, g, b) - Math.min(r, g, b); };
+function metrics(rec, orig, w, x0 = 0, y0 = 0, x1 = w, y1 = orig.length / 3 / w, step = 1) {
+  let err = 0, fc = 0, n = 0;
+  for (let y = y0; y < y1; y += step) for (let x = x0; x < x1; x += step) {
+    const i = (y * w + x) * 3;
+    err += (Math.abs(N.lin8(rec[i]) - N.lin8(orig[i])) + Math.abs(N.lin8(rec[i + 1]) - N.lin8(orig[i + 1])) + Math.abs(N.lin8(rec[i + 2]) - N.lin8(orig[i + 2]))) / 3;
+    if (sat8(rec, i) - sat8(orig, i) > 24) fc++;
+    n++;
+  }
+  return { err: err / (n || 1), fc: fc / (n || 1) };
+}
+
+/* ================= scena na matrycy: tablica testowa albo przykładowa scena ================= */
+const W = 240, H = 150, SS = 4;   // matryca 240×150 pikseli; scena liczona 4× gęściej i uśredniana na piksel
+function chartAt(x, y, fmax) {   // x, y w pikselach matrycy; zwraca liniowe RGB
+  const u = x / W, v = y / H;
+  if (v < 0.5) {
+    if (u < 0.5) {   // pionowe paski, coraz gęstsze w prawo (od okresu ok. 30 px do 1/fmax px)
+      const f0 = 0.03, L = W / 2, ph = 2 * Math.PI * (f0 * x + (fmax - f0) * x * x / (2 * L)), l = 0.02 + 0.76 * (0.5 + 0.5 * Math.cos(ph));
+      return [l, l, l];
+    }
+    const dx = x - 0.75 * W, dy = y - 0.25 * H, k = Math.PI * fmax / (0.25 * H), l = 0.02 + 0.76 * (0.5 + 0.5 * Math.cos(k * (dx * dx + dy * dy)));
+    return [l, l, l];   // koła (płytka strefowa): im dalej od środka, tym gęściej
+  }
+  if (u < 0.5) {
+    let c = [0.03, 0.07, 0.32];                                                    // niebieskie tło
+    if ((x - 26) ** 2 + (y - 112) ** 2 < 15 ** 2) c = [0.62, 0.03, 0.02];             // czerwone koło
+    if (x > 48 && x < 76 && y > 84 && y < 104) c = [0.05, 0.38, 0.06];                // zielony prostokąt
+    if (x > 52 && x < 72 && y > 88 && y < 100 && (Math.floor(x) % 4) < 2) c = [0.5, 0.05, 0.45];   // magentowe paski 2 px
+    if (x > 84 && x < 116 && y > 80 && y < 108 && (x % 3) < 1) c = [0.85, 0.85, 0.85];  // białe linie co 3 px
+    if (y > 118 && y < 146 && x > 44 && x < 116 && (y % 2.5) < 1) c = [0.8, 0.75, 0.1];  // żółte linie co 2,5 px
+    return c;
+  }
+  if (u < 0.75) {   // „tkanina”: ukośne paski czerwień/turkus o okresie 3,2 px
+    const s = 0.5 + 0.5 * Math.cos(2 * Math.PI * (x + y) / 3.2);
+    return [0.05 + 0.6 * s, 0.05 + 0.35 * (1 - s), 0.05 + 0.4 * (1 - s)];
+  }
+  if (v < 0.75) { const t = (y - 0.5 * H) / (0.25 * H); return [0.12 + 0.3 * t, 0.22 + 0.25 * t, 0.55 - 0.1 * t]; }   // gładkie „niebo”
+  const ch = ((Math.floor(x / 2) + Math.floor(y / 2)) & 1) ? 0.75 : 0.02;   // szachownica 2 px (jak druk)
+  return [ch, ch, ch];
+}
+let HR = null, HRkey = '';
+function hiRes(src, fmax) {   // obraz 4× gęstszy + tablica sum (do szybkiego uśredniania dowolnym pudełkiem)
+  const key = src + '|' + (src === 'chart' ? fmax : '');
+  if (HR && HRkey === key) return HR;
+  const w = W * SS, h = H * SS, img = new Float32Array(w * h * 3);
+  if (src === 'chart') {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = chartAt((x + 0.5) / SS, (y + 0.5) / SS, fmax), i = (y * w + x) * 3; img[i] = c[0]; img[i + 1] = c[1]; img[i + 2] = c[2]; }
+  } else { const sc = N.scene(w, h); for (let i = 0; i < img.length; i++) img[i] = Math.min(sc.d[i], 4); }
+  const sat = new Float64Array((w + 1) * (h + 1) * 3);   // suma prostokąta od (0,0)
+  for (let y = 1; y <= h; y++) {
+    let r = 0, g = 0, b = 0;
+    for (let x = 1; x <= w; x++) {
+      const i = ((y - 1) * w + x - 1) * 3; r += img[i]; g += img[i + 1]; b += img[i + 2];
+      const o = (y * (w + 1) + x) * 3, u = ((y - 1) * (w + 1) + x) * 3;
+      sat[o] = sat[u] + r; sat[o + 1] = sat[u + 1] + g; sat[o + 2] = sat[u + 2] + b;
+    }
+  }
+  HRkey = key; HR = { w, h, sat };
+  return HR;
+}
+// światło na matrycy: każdy piksel zbiera światło z pudełka 1 px, a filtr AA poszerza je o aa px w każdą stronę
+function sensorImage(src, fmax, aa) {
+  const hr = hiRes(src, fmax), w = hr.w, h = hr.h, S = hr.sat, out = new Float32Array(W * H * 3), half = (0.5 + aa) * SS;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const cx = (x + 0.5) * SS, cy = (y + 0.5) * SS;
+    const xa = Math.max(0, Math.round(cx - half)), xb = Math.min(w, Math.round(cx + half)), ya = Math.max(0, Math.round(cy - half)), yb = Math.min(h, Math.round(cy + half));
+    const n = (xb - xa) * (yb - ya), p = (y * W + x) * 3;
+    for (let k = 0; k < 3; k++) out[p + k] = (S[(yb * (w + 1) + xb) * 3 + k] - S[(ya * (w + 1) + xb) * 3 + k] - S[(yb * (w + 1) + xa) * 3 + k] + S[(ya * (w + 1) + xa) * 3 + k]) / n;
+  }
+  return out;
+}
+
+/* ================= widget główny ================= */
+let SRC = 'chart', FMAX = 0.6, AA = 0, CS = 20, GRID = true, BIG = 'smart', cx = 76, cy = 36;
+let data = null, dataKey = '';
+function compute() {
+  const key = [SRC, FMAX, AA].join('|');
+  if (data && key === dataKey) return data;
+  const orig = sensorImage(SRC, FMAX, AA), M = mosaic(orig, W, H), rec = {};
+  for (const m of METHODS) rec[m.k] = m.fn(M, W, H);
+  const met = {}; for (const m of METHODS) met[m.k] = metrics(rec[m.k], orig, W);
+  dataKey = key; data = { orig, M, rec, met };
+  return data;
+}
+const PANELS = [
+  { k: 'orig', name: 'Światło na matrycy', sub: 'oryginał, którego nikt nie zapisał' },
+  { k: 'raw', name: 'Co zapisała matryca', sub: 'jedna liczba na piksel (RAW)' },
+  { k: 'cfa', name: 'Mozaika w kolorach filtrów', sub: 'R, G, B w układzie RGGB' },
+  ...METHODS.map((m) => ({ k: m.k, name: m.name, sub: m.desc, method: true })),
+];
+const bay = N.$('#bay');
+const pans = PANELS.map((P) => {
+  const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+  cv.className = 'plain'; cv.setAttribute('aria-label', P.name + ', wycinek powiększony');
+  fig.append(cv, cap); bay.appendChild(fig);
+  fig.addEventListener('click', () => { BIG = P.k; render(); });
+  return { P, fig, cv, cap };
+});
+const tmp = document.createElement('canvas');
+// wycinek (x0,y0,s×s) z tablicy RGB albo mozaiki → płótno powiększone, z siatką i literami filtrów
+function drawCrop(cv, kind, arr, x0, y0, s, w, grid) {
+  tmp.width = s; tmp.height = s;
+  const tctx = tmp.getContext('2d'), id = tctx.createImageData(s, s), o = id.data;
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const X = x0 + x, Y = y0 + y, j = (y * s + x) * 4, p = Y * w + X;
+    if (kind === 'raw') { const v = N.lin8(arr[p]); o[j] = o[j + 1] = o[j + 2] = v; }
+    else if (kind === 'cfa') { const c = cfa(X, Y), v = N.lin8(arr[p]); o[j] = c === 0 ? v : 0; o[j + 1] = c === 1 ? v : 0; o[j + 2] = c === 2 ? v : 0; }
+    else { o[j] = N.lin8(arr[p * 3]); o[j + 1] = N.lin8(arr[p * 3 + 1]); o[j + 2] = N.lin8(arr[p * 3 + 2]); }
+    o[j + 3] = 255;
+  }
+  tctx.putImageData(id, 0, 0);
+  const D = Math.round(N.clamp(((cv.parentElement && cv.parentElement.clientWidth) || 300) * Math.min(2, window.devicePixelRatio || 1), 160, 900));
+  cv.width = D; cv.height = D;
+  const ctx = cv.getContext('2d'), sc = D / s;
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, 0, 0, D, D);
+  if (grid && sc >= 6) {
+    ctx.strokeStyle = 'rgba(128,128,128,0.45)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let k = 1; k < s; k++) { const a = Math.round(k * sc) + 0.5; ctx.moveTo(a, 0); ctx.lineTo(a, D); ctx.moveTo(0, a); ctx.lineTo(D, a); }
+    ctx.stroke();
+  }
+  if (kind === 'cfa' && sc >= 22) {
+    ctx.font = `600 ${Math.round(sc * 0.38)}px system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillText('RGB'[cfa(x0 + x, y0 + y)], (x + 0.5) * sc, (y + 0.5) * sc); }
+  }
+}
+const fp = (x) => N.fmt(x * 100, x < 0.1 ? 1 : 0) + '%';
+let raf = 0;
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+function draw() {
+  const d = compute(), s = CS;
+  const x0 = Math.round(N.clamp(cx - s / 2, 0, W - s)) & ~1, y0 = Math.round(N.clamp(cy - s / 2, 0, H - s)) & ~1;   // parzyste: wycinek zaczyna się od R
+  const best = METHODS.reduce((a, m) => (d.met[m.k].err < d.met[a.k].err ? m : a), METHODS[0]).k;
+  pans.forEach(({ P, fig, cv, cap }) => {
+    fig.classList.toggle('on', P.k === BIG);
+    if (P.k === 'orig') drawCrop(cv, 'rgb', d.orig, x0, y0, s, W, GRID);
+    else if (P.k === 'raw' || P.k === 'cfa') drawCrop(cv, P.k, d.M, x0, y0, s, W, GRID);
+    else drawCrop(cv, 'rgb', d.rec[P.k], x0, y0, s, W, GRID);
+    let html = `<b>${P.name}</b><br>${P.sub}`;
+    if (P.method) { const m = metrics(d.rec[P.k], d.orig, W, x0, y0, x0 + s, y0 + s); html += `<span class="m">w wycinku: błąd <i>${N.fmt(m.err, 1)}</i> · fałszywy kolor <i>${fp(m.fc)}</i></span>`; }
+    cap.innerHTML = html;
+  });
+  drawMini(x0, y0, s);
+  N.$('#met').innerHTML = '<tr><th>Metoda</th><th>Błąd</th><th>Fałszywy kolor</th></tr>' +
+    METHODS.map((m) => `<tr class="${m.k === best ? 'best' : ''}"><td>${m.name}</td><td>${N.fmt(d.met[m.k].err, 1)}</td><td>${fp(d.met[m.k].fc)}</td></tr>`).join('');
+  // co jest w wycinku
+  const mx = x0 + s / 2, my = y0 + s / 2;
+  let txt = `<span>Wycinek <b>${s}×${s}</b> pikseli z <b>${W}×${H}</b>.</span>`;
+  if (SRC === 'chart' && my < H / 2 && mx < W / 2) {
+    const f = 0.03 + (FMAX - 0.03) * mx / (W / 2), per = 1 / f;
+    txt += `<span>Okres pasków tutaj: <b>${N.fmt(per, 1)} px</b>. ${per < 2 ? 'Za gęste nawet dla zieleni: każda metoda tworzy fałszywy wzór.' : per < 4 ? 'Za gęste dla R i B (próbka co 2 px, czyli zapis od 4 px w górę): stąd mora i kolor.' : 'Dość szerokie, by R i B je zapisały: metody się zgadzają.'}</span>`;
+  }
+  if (AA > 0) txt += `<span>Filtr AA rozmywa o ±${N.fmt(AA, 2)} px: mniej fałszywego koloru, ale i mniej ostrości.</span>`;
+  N.$('#miniTxt').innerHTML = txt;
+}
+// mapa całego obrazu: wybrany wariant + ramka wycinka
+const mini = N.$('#mini');
+function drawMini(x0, y0, s) {
+  const d = data, arr = BIG === 'orig' ? d.orig : d.rec[BIG];
+  tmp.width = W; tmp.height = H;
+  const tctx = tmp.getContext('2d'), id = tctx.createImageData(W, H), o = id.data;
+  for (let p = 0; p < W * H; p++) {
+    const j = p * 4;
+    if (BIG === 'raw' || BIG === 'cfa') {
+      const x = p % W, y = (p / W) | 0, v = N.lin8(d.M[p]), c = cfa(x, y);
+      if (BIG === 'raw') o[j] = o[j + 1] = o[j + 2] = v; else { o[j] = c === 0 ? v : 0; o[j + 1] = c === 1 ? v : 0; o[j + 2] = c === 2 ? v : 0; }
+    } else { o[j] = N.lin8(arr[p * 3]); o[j + 1] = N.lin8(arr[p * 3 + 1]); o[j + 2] = N.lin8(arr[p * 3 + 2]); }
+    o[j + 3] = 255;
+  }
+  tctx.putImageData(id, 0, 0);
+  const pw = Math.round(N.clamp((mini.parentElement && mini.parentElement.clientWidth) || 320, 200, 460)), ph = Math.round(pw * H / W);
+  const ctx = N.chart(mini, pw, ph);
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, 0, 0, pw, ph);
+  const k = pw / W;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(x0 * k, y0 * k, s * k, s * k);
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.strokeRect(x0 * k - 1.5, y0 * k - 1.5, s * k + 3, s * k + 3);
+  const P = PANELS.find((q) => q.k === BIG);
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, ph - 18, pw, 18);
+  ctx.fillStyle = '#fff'; ctx.font = '11px system-ui,sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText('Mapa: ' + P.name, 6, ph - 9);
+}
+let dragM = false;
+const miniPos = (e) => { const r = mini.getBoundingClientRect(); cx = N.clamp((e.clientX - r.left) / r.width * W, 0, W); cy = N.clamp((e.clientY - r.top) / r.height * H, 0, H); render(); };
+mini.addEventListener('pointerdown', (e) => { dragM = true; mini.setPointerCapture(e.pointerId); miniPos(e); });
+mini.addEventListener('pointermove', (e) => { if (dragM) miniPos(e); });
+mini.addEventListener('pointerup', () => { dragM = false; });
+mini.addEventListener('pointercancel', () => { dragM = false; });
+
+N.$$('#srcBtns [data-src]').forEach((b) => (b.onclick = () => {
+  SRC = b.dataset.src; N.$$('#srcBtns [data-src]').forEach((x) => x.classList.toggle('on', x === b));
+  if (SRC === 'scene') { cx = 0.34 * W; cy = 0.4 * H; } else { cx = 76; cy = 36; }
+  render();
+}));
+N.$$('[data-go]').forEach((b) => (b.onclick = () => {
+  if (SRC !== 'chart') N.$('#srcBtns [data-src="chart"]').click();
+  const g = b.dataset.go;
+  if (g === 'moire') { cx = 80; cy = 36; } else if (g === 'edge') { cx = 64; cy = 96; } else { cx = 0.75 * W + 26; cy = 0.25 * H + 14; }
+  render();
+}));
+N.bind('#fmax', (v) => 'okres ' + N.fmt(1 / v, 1) + ' px', (v) => { FMAX = v; render(); });
+N.bind('#aa', (v) => (v ? '±' + N.fmt(v, 2) + ' px' : 'brak'), (v) => { AA = v; render(); });
+N.bind('#cs', (v) => v + ' px', (v) => { CS = v; render(); });
+N.$('#grid').addEventListener('change', (e) => { GRID = e.target.checked; render(); });
+
+/* ================= Twoje zdjęcia ================= */
+const ysGrid = N.$('#ysGrid');
+let ysList = [], ysMode = 'auto', yx = 0.5, yy = 0.5, ycs = 28, ysRaf = 0;
+const info = new WeakMap();
+// miejsce z najdrobniejszym wzorem: największa energia różnic sąsiednich pikseli w blokach 24×24
+function findDetail(im) {
+  const w = im.w, h = im.h, d = im.d, B = 24;
+  let best = { e: -1, x: w / 2, y: h / 2 };
+  for (let by = B; by + B < h; by += B / 2) for (let bx = B; bx + B < w; bx += B / 2) {
+    let e = 0;
+    for (let y = by; y < by + B; y += 1) for (let x = bx; x < bx + B; x += 1) {
+      const i = (y * w + x) * 3, l = d[i] + d[i + 1] + d[i + 2], r = d[i + 3] + d[i + 4] + d[i + 5], b2 = d[i + w * 3] + d[i + w * 3 + 1] + d[i + w * 3 + 2];
+      e += Math.abs(Math.sqrt(Math.max(0, l)) - Math.sqrt(Math.max(0, r))) + Math.abs(Math.sqrt(Math.max(0, l)) - Math.sqrt(Math.max(0, b2)));
+    }
+    if (e > best.e) best = { e, x: bx + B / 2, y: by + B / 2 };
+  }
+  return best;
+}
+// liczone raz na zdjęcie: miejsce detalu i bilans błędów na całym obrazie
+function analyse(im) {
+  if (info.has(im)) return info.get(im);
+  const det = findDetail(im), M = mosaic(im.d, im.w, im.h), met = {};
+  const step = im.w * im.h > 300000 ? 2 : 1;
+  for (const m of METHODS) met[m.k] = metrics(m.fn(M, im.w, im.h), im.d, im.w, 0, 0, im.w, im.h, step);
+  const it = { det, met };
+  info.set(im, it); return it;
+}
+function cropRec(im, x0, y0, s) {   // wycinek z marginesem → mozaika → trzy rekonstrukcje
+  const m = 4, X0 = Math.max(0, x0 - m) & ~1, Y0 = Math.max(0, y0 - m) & ~1, X1 = Math.min(im.w, x0 + s + m), Y1 = Math.min(im.h, y0 + s + m);
+  const w = X1 - X0, h = Y1 - Y0, rgb = new Float32Array(w * h * 3);
+  for (let y = 0; y < h; y++) rgb.set(im.d.subarray(((Y0 + y) * im.w + X0) * 3, ((Y0 + y) * im.w + X1) * 3), y * w * 3);
+  const M = mosaic(rgb, w, h), out = { orig: rgb, w, ox: x0 - X0, oy: y0 - Y0 };
+  for (const q of METHODS) out[q.k] = q.fn(M, w, h);
+  return out;
+}
+const QUAD = [['orig', 'Oryginał'], ...METHODS.map((m) => [m.k, m.name])];
+function renderYs() {
+  cancelAnimationFrame(ysRaf);
+  ysRaf = requestAnimationFrame(() => {
+    const n = ysList.length;
+    const panels = N.compareGrid(ysGrid, n, { extra: (fig) => {
+      const q = document.createElement('div'); q.className = 'quad';
+      QUAD.forEach(([k, nm]) => { const dv = document.createElement('div'), c = document.createElement('canvas'), sp = document.createElement('span'); c.className = 'plain'; c.dataset.k = k; c.setAttribute('aria-label', nm); sp.dataset.k = k; dv.append(c, sp); q.appendChild(dv); });
+      fig.appendChild(q);
+    } });
+    const reads = [];
+    ysList.forEach((im, i) => {
+      const { fig, canvas: cv, cap } = panels[i], A = analyse(im);
+      const s = Math.min(ycs, im.w - 2, im.h - 2) & ~1;
+      const px = ysMode === 'auto' ? A.det.x : yx * im.w, py = ysMode === 'auto' ? A.det.y : yy * im.h;
+      const x0 = Math.round(N.clamp(px - s / 2, 0, im.w - s)), y0 = Math.round(N.clamp(py - s / 2, 0, im.h - s));
+      fig.style.setProperty('--c', N.cmpColor(i));
+      cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span></span>`; cap.lastChild.textContent = im.isScene ? 'Przykładowa scena' : im.name;
+      // podgląd całości z ramką
+      N.show(cv, im); N.fit(cv, n > 1 ? 0.26 : 0.32);
+      const ctx = cv.getContext('2d'); ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, im.w / 300); ctx.strokeRect(x0, y0, s, s);
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 1; ctx.strokeRect(x0 - 2, y0 - 2, s + 4, s + 4);
+      const R = cropRec(im, x0, y0, s);
+      N.$$('.quad canvas', fig).forEach((c) => {
+        const k = c.dataset.k, arr = R[k];
+        // wytnij środek bez marginesu do tablicy s×s
+        const a = new Float32Array(s * s * 3);
+        for (let y = 0; y < s; y++) a.set(arr.subarray(((R.oy + y) * R.w + R.ox) * 3, ((R.oy + y) * R.w + R.ox + s) * 3), y * s * 3);
+        drawCrop(c, 'rgb', a, 0, 0, s, s, s <= 32);
+        const sp = N.$(`.quad span[data-k="${k}"]`, fig);
+        if (k === 'orig') sp.textContent = 'Oryginał';
+        else { const m = metrics(a, cropOrig(R, s), s); sp.innerHTML = `${QUAD.find((q) => q[0] === k)[1]} · <i>${fp(m.fc)}</i> fałsz. koloru`; }
+      });
+      reads.push(`<span><b style="color:${N.cmpColor(i)}">${N.cmpLetter(i)}</b> wycinek ${s}×${s} px w miejscu ${Math.round(x0 / im.w * 100)}% × ${Math.round(y0 / im.h * 100)}%</span>`);
+    });
+    N.$('#ysRead').innerHTML = reads.join('');
+    drawYours();
+  });
+}
+function cropOrig(R, s) { const a = new Float32Array(s * s * 3); for (let y = 0; y < s; y++) a.set(R.orig.subarray(((R.oy + y) * R.w + R.ox) * 3, ((R.oy + y) * R.w + R.ox + s) * 3), y * s * 3); return a; }
+function setMode(m) { ysMode = m; N.$$('#ysMode [data-m]').forEach((x) => x.classList.toggle('on', x.dataset.m === m)); renderYs(); }
+N.$$('#ysMode [data-m]').forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
+let ysInit = true;
+N.bind('#yx', (v) => v + '%', (v) => { yx = v / 100; if (!ysInit) setMode('hand'); });
+N.bind('#yy', (v) => v + '%', (v) => { yy = v / 100; if (!ysInit) setMode('hand'); });
+N.bind('#ycs', (v) => v + ' px', (v) => { ycs = v; renderYs(); });
+ysInit = false;
+
+function yourLines(im, st, m) {
+  const A = analyse(im), L = [], mt = A.met;
+  L.push(`Gdyby ta scena padła na matrycę z filtrem Bayera, wyraźny fałszywy kolor pojawiłby się w <b>${fp(mt.nn.fc)}</b> pikseli przy najbliższym sąsiedzie, <b>${fp(mt.bil.fc)}</b> przy dwuliniowym i <b>${fp(mt.smart.fc)}</b> przy sprytnym. Średni błąd: ${N.fmt(mt.nn.err, 1)} → ${N.fmt(mt.bil.err, 1)} → ${N.fmt(mt.smart.err, 1)}.`);
+  const gain = mt.bil.fc > 0 ? 1 - mt.smart.fc / mt.bil.fc : 0;
+  if (mt.bil.fc < 0.004) L.push('Mało drobnego, kontrastowego wzoru: każda metoda poradzi sobie dobrze. Różnice zobaczysz dopiero przy 100% w Camera Raw na krawędziach.');
+  else L.push(`Sprytna metoda usuwa tu ok. ${Math.round(gain * 100)}% fałszywego koloru dwuliniowej. Najtrudniejsze miejsce leży w ok. ${Math.round(A.det.x / im.w * 100)}% szerokości i ${Math.round(A.det.y / im.h * 100)}% wysokości kadru.`);
+  if (m && m.kind === 'ARW') L.push('ARW z a6300: mozaika z 24 Mpix czeka w pliku, a demozaikowanie zrobi Camera Raw przy otwarciu. Jeśli w powiększeniu 100% zobaczysz tęcze, spróbuj Enhance → Raw Details. Podgląd 1616×1080, który tu widzisz, aparat już zdemozaikował sam.');
+  else if (m && m.kind === 'DNG') L.push('DNG z telefonu: jeśli w Camera Raw opcja Enhance → Raw Details jest nieaktywna, plik nie ma już mozaiki (telefon złożył i zdemozaikował go sam, tak bywa przy Expert RAW).');
+  else if (m && /samsung/i.test(m.make || '')) L.push('JPG z S23+: demozaikowanie, odszumianie i ostrzenie zrobił telefon. Tego kroku nie cofniesz, więc mora albo „akwarelowy” drobny detal zostaną w pliku.');
+  else if (m && /sony/i.test(m.make || '')) L.push('JPG z a6300: demozaikował procesor aparatu. Z ARW Camera Raw zrobi to staranniej i z większą kontrolą.');
+  return L;
+}
+function drawYours() {
+  const el = N.$('#yours');
+  N.yourPhoto(el, ysList, yourLines);
+  el.classList.toggle('wide', ysList.filter((im) => !im.isScene).length > 1);
+}
+N.multiPicker(N.$('#ysPick'), (list) => { ysList = list; renderYs(); }, { max: 3 });
+
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); renderYs(); }, 150); });
+render();
+</script>
+</body>
+</html>

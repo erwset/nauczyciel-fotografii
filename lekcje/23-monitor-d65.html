@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor i D65</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  /* trzy „ekrany” obok siebie; rząd na zdjęcie */
+  .scr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+  .scr .rowlab{grid-column:1/-1;font-size:.82rem;color:var(--muted);display:flex;gap:6px;align-items:center;margin-top:4px}
+  .scr .rowlab i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c)}
+  .scr figure{margin:0;min-width:0;display:grid;gap:4px;align-content:start;padding:4px;border:2px solid transparent;border-radius:12px;cursor:pointer}
+  .scr figure:hover{border-color:var(--line)}
+  .scr figure.sel{border-color:var(--accent)}
+  .scr figcaption{font-size:.8rem;color:var(--muted);line-height:1.35}
+  .scr figcaption b{color:var(--ink)}
+  .bezel{background:#0c0c0c;border-radius:8px;padding:7px;display:grid;place-items:center}
+  .bezel.phone{border-radius:18px;padding:9px 7px}
+  .bezel .ui{width:100%;display:grid;gap:4px;padding:6px 5px;border-radius:4px;background:var(--uibg,#000)}
+  .bezel.phone .ui{border-radius:10px}
+  .bezel .ui i{display:block;height:6px;border-radius:3px;width:40%;background:var(--uifg,#555)}
+  .bezel .ui i + i{width:65%}
+  .widget .bezel canvas{border-radius:2px;background:transparent}
+  .scr .comp .bezel{background:#2a2a2a}
+  .scr .tst canvas{width:100%;height:auto;display:block;border-radius:6px}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #yours.wide > h2,#yours.wide > p{grid-column:1/-1}
+  .scrsel .btn{min-width:42px}
+  /* prawdziwy test Twojego ekranu */
+  .real{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px 24px}
+  .real canvas{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:6px}
+  .cols > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .cols h3{margin:0 0 6px;font-size:.95rem}
+  .cols ol,.cols ul{margin:0;padding-left:18px}
+  .cols li{margin:3px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Monitor, D65 i Instagram</h1>
+  <p class="lead">Każdą decyzję o kolorze podejmujesz, patrząc na ekran. Jeśli ekran jest za zimny, za jasny albo podbija kolory, poprawiasz zdjęcie pod niego, a reszta świata zobaczy błąd w drugą stronę.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby nie poprawiać ekranu zamiast zdjęcia</h2>
+    <p>Na telefonie widzisz zdjęcie w Snapseedzie i na Instagramie na tym samym wyświetlaczu, więc różnice ekranu się znoszą. Teraz obrabiasz na monitorze PC, a oglądasz na S23+, i to są dwa różne instrumenty. Monitor prosto z pudełka bywa zimny (niebieskawy) i świeci za jasno. Telefon w trybie „Żywy” podbija nasycenie, a wieczorem Komfort dla oczu robi wszystko żółte.</p>
+    <p>Jeśli zrobisz grading na zimnym monitorze, odruchowo ocieplisz zdjęcie. Na każdym innym ekranie będzie potem za ciepłe. Ta lekcja pokazuje, które błędy ekranu działają jak to, i jak ustawić sprzęt, żeby patrzeć na prawdę.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Monitory studyjne a głośnik w telefonie</h2>
+    <p>Realizator dźwięku miksuje na płaskich monitorach studyjnych, w wytłumionym pokoju i przy ustalonej głośności. Gdyby miksował na głośniku z podbitym basem, odruchowo ściszyłby bas i na każdym innym sprzęcie utwór brzmiałby chudo. Głośnik z „loudness” i podbitymi tonami to telefon w trybie Żywy.</p>
+    <p>Monitor do zdjęć ma swoje „płaskie pasmo”: biel <b>D65</b> (światło dzienne, ok. 6500 K), krzywą gamma około 2,2 i jasność <b>80–120 cd/m²</b>. Ta umowa sprawia, że plik sRGB wygląda tak samo u Ciebie i u odbiorcy. Kalibracja to strojenie ekranu do tej umowy, tak jak kalibracja odsłuchu miernikiem.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: to samo zdjęcie na trzech ekranach</h2>
+    <div class="split">
+      <div class="view">
+        <div id="picker"></div>
+        <div class="scr" id="grid"></div>
+        <p class="note" style="margin:0">Trzy ekrany stoją obok siebie i pokazują ten sam plik. Kliknij ekran, żeby suwakami zmieniać jego błędy. Dolny rząd „po poprawce” pokazuje, co wyślesz w świat, jeśli poprawisz zdjęcie tak, żeby na tym ekranie wyglądało dobrze, a potem ktoś obejrzy je na poprawnym ekranie. Ostatni rząd to test schodków w cieniach (kody 0–20) i pasek szarości.</p>
+        <p class="note" style="margin:0">Symulacja działa na Twoim prawdziwym ekranie, więc jego własne błędy dokładają się do wszystkich trzech. Porównuj ekrany ze sobą, a nie z pamięcią.</p>
+      </div>
+      <div class="panel">
+        <div class="row scrsel" id="scrSel"><span class="note">Ekran:</span></div>
+        <div class="row" id="presets"><span class="note">Ustaw jak:</span></div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Biel (K)</span><input type="range" id="sK" min="4000" max="10000" step="100" value="6500"><output></output></label>
+          <label class="ctrl"><span>Jasność</span><input type="range" id="sNit" min="60" max="1000" step="10" value="110"><output></output></label>
+          <label class="ctrl"><span>Gamma</span><input type="range" id="sGam" min="1.8" max="2.6" step="0.05" value="2.2"><output></output></label>
+          <label class="ctrl"><span>Zgniecione cienie</span><input type="range" id="sCr" min="0" max="20" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Nocne światło</span><input type="range" id="sNi" min="0" max="100" step="5" value="0"><output></output></label>
+          <label class="ctrl"><span>sRGB bez zarządz. na P3</span><input type="range" id="sViv" min="0" max="100" step="5" value="0"><output></output></label>
+        </div>
+        <div class="row">
+          <span class="note">Interfejs wokół zdjęcia:</span>
+          <button class="btn on" id="uiDark">ciemny</button><button class="btn" id="uiLight">jasny</button>
+        </div>
+        <div class="row">
+          <label class="note"><input type="checkbox" id="showComp" checked> pokaż rząd „po poprawce”</label>
+        </div>
+        <div class="readout" id="read" style="margin-top:0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="widget">
+    <h2>Test Twojego prawdziwego ekranu</h2>
+    <p>Tu nic nie jest symulowane: to zwykłe kody sRGB. Przyciemnij światło w pokoju, wyłącz Nocne światło i ustaw stronę na pełny ekran (F11).</p>
+    <div class="real">
+      <div>
+        <canvas id="tLow" class="plain" aria-label="Pola o kodach 0 do 20 na czarnym tle"></canvas>
+        <p class="note" style="margin:6px 0 0">Pola od 1 do 20 na czarnym tle (kod 0). Na dobrze ustawionym monitorze odróżnisz od tła pole 2 lub 3, na pewno 5. Jeśli pierwsze widoczne pole to 8 albo dalej, ekran zgniata cienie (albo jest za ciemny) i dociągniesz cienie za mocno.</p>
+      </div>
+      <div>
+        <canvas id="tHigh" class="plain" aria-label="Pola o kodach 235 do 254 na białym tle"></canvas>
+        <p class="note" style="margin:6px 0 0">Pola od 235 do 254 na białym tle (kod 255). Większość powinna być odróżnialna. Jeśli ostatnie kilka zlewa się z bielą, ekran przycina światła albo ma za wysoki kontrast.</p>
+      </div>
+      <div>
+        <canvas id="tRamp" class="plain" aria-label="Pasek szarości od czerni do bieli"></canvas>
+        <p class="note" style="margin:6px 0 0">Szarość od czerni do bieli. Powinna być neutralna na całej długości. Różowe, zielone albo niebieskie odcinki to zafarb ekranu w tych tonach, a wyraźne stopnie to słaby panel albo brak kalibracji (plus 8 bitów, lekcja 14).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>Instagram: co dzieje się po wysłaniu</h2>
+    <ul>
+      <li><b>Przestrzeń.</b> Bezpiecznie zakładaj sRGB. Aplikacja na iPhonie potrafi zachować szerszy gamut P3 i pokazać go na ekranach P3, ale na Androidzie i w przeglądarce nie masz nad tym kontroli. Plik sRGB z osadzonym profilem wygląda przewidywalnie wszędzie (lekcja 20).</li>
+      <li><b>Kompresja.</b> Instagram zawsze koduje zdjęcie od nowa i skaluje je do szerokości 1080 px. Drobne ziarno i delikatne gradienty cierpią najbardziej (lekcja 34).</li>
+      <li><b>Jasność widza.</b> Większość ludzi ogląda na telefonie z automatyczną jasnością, często kilka razy jaśniej niż Twój monitor. Cienie, które u Ciebie są ledwo czytelne, u nich wciąż będą widoczne. Za to tryb Żywy podbije nasycenie, a Komfort dla oczu wieczorem ociepli każdy kadr. Nie gonisz tych ekranów: robisz poprawnie na poprawnym monitorze.</li>
+      <li><b>Tryb ciemny.</b> Czarny interfejs wokół zdjęcia sprawia, że wydaje się ono jaśniejsze i bardziej kontrastowe niż na białym tle. Przełącz w widgecie interfejs na jasny i ciemny: zdjęcie się nie zmienia, zmienia się Twoja ocena. Przed publikacją sprawdź zdjęcie na telefonie w obu trybach.</li>
+    </ul>
+  </section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Ustaw sprzęt, zanim zaczniesz grading</h2>
+    <div class="cols">
+      <div>
+        <h3>Windows 11</h3>
+        <ol>
+          <li>Ustawienia → System → Ekran → <b>Nocne światło</b>: wyłączone podczas obróbki (albo wyłącz harmonogram).</li>
+          <li>Ten sam ekran: <b>Użyj HDR</b> wyłączone, jeśli monitor nie jest kalibrowany do HDR. Inaczej zdjęcia SDR wyglądają blado.</li>
+          <li>Jeśli masz plik profilu ze swojego kolorymetru, to on jest profilem monitora (Zarządzanie kolorami, <code>colorcpl</code>). Nie ustawiaj tam profilu przestrzeni pracy, np. Adobe RGB.</li>
+          <li>Funkcje typu „dynamiczny kontrast” albo „tryb gier” w menu monitora (OSD) wyłącz. Tryb <b>sRGB</b> w OSD to dobry start bez kolorymetru.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Kolorymetr i kalibracja</h3>
+        <ol>
+          <li>Kolorymetr (np. Calibrite Display albo Datacolor Spyder) mierzy, co naprawdę świeci ekran. Program z kolorymetrem albo darmowy DisplayCAL ustawia ekran i tworzy profil ICC monitora.</li>
+          <li>Cele: biel <b>D65 (6500 K)</b>, gamma <b>2,2</b> (albo krzywa sRGB), jasność <b>80–120 cd/m²</b> przy przyciemnionym pokoju, do 160 przy jasnym.</li>
+          <li>Kalibracja „na oko” wyrówna najwyżej jasność i kontrast (testy obok). Bieli na oko nie ustawisz: wzrok przyzwyczaja się do każdej bieli w kilka minut.</li>
+          <li>Powtarzaj co 1–2 miesiące; ekran z czasem dryfuje.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ol>
+          <li>Ustawienia → Wyświetlacz → <b>Tryb ekranu: Naturalny</b>, gdy oceniasz kolory. Tryb Żywy rozciąga kolory na cały gamut panelu.</li>
+          <li><b>Komfort dla oczu</b> wyłącz na czas oceny (to odpowiednik Nocnego światła i True Tone z iPhone'a).</li>
+          <li>Jasność adaptacyjna zmienia jasność zależnie od światła; przy ocenie zdjęcia ustaw średnią jasność ręcznie.</li>
+          <li>Sprawdź zdjęcie i w trybie ciemnym, i w jasnym.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Photoshop i Color.io</h3>
+        <ol>
+          <li>Photoshop: View → Proof Setup → <b>Internet Standard RGB (sRGB)</b>, potem Ctrl+Y włącza i wyłącza podgląd. Widzisz, jak plik wypadnie po konwersji do sRGB.</li>
+          <li>Tło wokół zdjęcia: neutralna szarość (prawy klik na tle obszaru roboczego). Kolorowe tło przesuwa ocenę koloru.</li>
+          <li>Color.io działa w przeglądarce Electron i korzysta z profilu monitora w systemie. Bez kalibracji widzisz tam to samo przekłamanie co w Photoshopie.</li>
+          <li>Ziarno, halację i ostrość oceniaj w 100%.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Mnożenie, krzywa i mikser: trzy błędy ekranu</h2>
+    <span class="op">op 3 · Mnożenie</span><span class="op">op 4 · Krzywa</span><span class="op">op 6 · Mikser 3×3</span>
+    <p><b>Biel i jasność to mnożenie.</b> Zimny ekran mnoży kanał niebieski mocniej niż czerwony, a Nocne światło odwrotnie. To trzy gałki głośności, każda na jednym kanale. Jasność ekranu to jedna gałka na wszystkie kanały naraz. Dlatego takie błędy łatwo „poprawić” w zdjęciu: wystarczy skręcić gałkę w drugą stronę. I dlatego tak łatwo je wysłać w świat.</p>
+    <p><b>Gamma to krzywa.</b> Wyższa gamma ekranu (np. 2,4–2,6) przyciemnia półtony i ściska cienie, niższa (1,8–2,0) rozjaśnia półtony i spłaszcza obraz. To jak kompresor, który ktoś po cichu ustawił inaczej. Na takim ekranie poprawiasz kontrast i cienie odwrotnie, niż trzeba.</p>
+    <p><b>Tryb Żywy to mikser 3×3.</b> Telefon bierze liczby sRGB i gra je na barwnikach P3, bez przeliczenia. Każdy kanał jest wtedy mocniejszy, czyli bardziej nasycony. To jak puszczenie miksu stereo przez „poszerzacz bazy”: wszystko brzmi efektowniej, ale nieprawdziwie.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">ekran (dla każdego kanału, światło 0..1):
+  sygnał v = kod / 255, zgniecione cienie: v → max(0, (v − k) / (1 − k))
+  światło L = sRGB⁻¹(v) ^ (gamma / 2,2)
+  tryb Żywy:  L → (1 − a)·L + a·M_P3→sRGB·L
+  biel:       L → L · [mR, mG, mB]    (mnożniki z barwy ciała doskonale czarnego)
+  jasność:    L → L · (nity / 110)^0,4   (wrażenie, nie fizyka)
+
+Nocne światło: przesunięcie bieli w miredach (1 000 000 / K) w stronę ok. 2700 K
+poprawka „pod ekran” = te same kroki odwrócone, w odwrotnej kolejności</div>
+      <p class="note">Wykładnik 0,4 przy jasności to przybliżenie tego, jak oko przyzwyczajone do pokoju odbiera jaśniejszy ekran. Wartości bieli w K liczone są z krzywej Plancka (przybliżenie Kima), a 6500 K służy jako punkt zerowy. D65 leży tuż obok tej krzywej, więc to uproszczenie.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł C, nić „Kolor”</h2>
+    <p>Ogniwo: <b>Ekran / druk</b>, czyli ostatnie przed okiem. Łuk na mapie: „Monitor” wraca aż do wywołania, bo każda decyzja w Camera Raw zależy od tego, co pokazuje ekran. Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="11-kelvin-tint.html">11. Barwa światła: Kelvin i tint</a>: te same kelwiny, tylko tu świeci ekran, a nie scena.</li>
+      <li><a href="13-gamma.html">13. Gamma</a>: krzywa, której ekran oczekuje od pliku.</li>
+      <li><a href="18-gamut.html">18. Gamut na diagramie</a>: dlaczego sRGB na panelu P3 wychodzi przesycone.</li>
+      <li><a href="20-zarzadzanie-kolorem.html">20. Zarządzanie kolorem w Twoim zestawie</a>: cały łańcuch przed ekranem.</li>
+      <li><a href="34-eksport.html">34. Eksport na sieć</a>: co robi z plikiem Instagram.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="0">
+      <p>Robisz grading na monitorze ustawionym na 8500 K, bez kalibracji. Jak wypadnie zdjęcie na poprawnym ekranie?</p>
+      <div class="opts"><button>Za ciepłe, bo ocieplałeś je pod niebieskawy ekran</button><button>Za zimne, tak jak monitor</button><button>Tak samo, bo oko i tak się przyzwyczaja</button></div>
+      <p class="expl">Oko przyzwyczaja się do bieli ekranu, ale kolory w zdjęciu wydają Ci się chłodne, więc je ocieplasz. Na ekranie D65 to ocieplenie zostaje. Sprawdź rząd „po poprawce” dla ekranu B.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Pracujesz na monitorze ustawionym na 350 cd/m² w ciemnym pokoju. Co najpewniej zrobisz ze zdjęciem?</p>
+      <div class="opts"><button>Rozjaśnisz je za mocno</button><button>Nic, jasność ekranu nie wpływa na ocenę</button><button>Przyciemnisz je, a cienie u innych utoną</button></div>
+      <p class="expl">Za jasny ekran wszystko pokazuje jaśniej, więc obniżasz ekspozycję i krzywą. Na ekranach o normalnej jasności zdjęcie jest potem za ciemne.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>S23+ w trybie ekranu „Żywy” pokazuje zdjęcie sRGB. Co widzisz?</p>
+      <div class="opts"><button>Dokładnie to, co w pliku, bo telefon ma szeroki gamut</button><button>Mocniejsze kolory niż w pliku, bo liczby sRGB grają na szerszych barwnikach</button><button>Bledsze kolory, bo sRGB jest mniejsze</button></div>
+      <p class="expl">Tryb Żywy celowo pomija dokładne przeliczenie. Tryb Naturalny bliżej trzyma się sRGB i to w nim oceniaj kolory.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(23);
+
+// ==core==
+/* macierz Display P3 → sRGB (liniowo), D65 */
+const M_P3 = [[1.2249, -0.2249, 0], [-0.0421, 1.0421, 0], [-0.0196, -0.0786, 1.0983]];
+const XYZ2S = [[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.2040, 1.0570]];
+/* barwa ciała doskonale czarnego (przybliżenie Kima) → liniowe sRGB */
+function planck(K) {
+  const T = N.clamp(K, 1667, 25000), t = 1 / T, t2 = t * t, t3 = t2 * t;
+  const x = T <= 4000 ? -0.2661239e9 * t3 - 0.2343589e6 * t2 + 0.8776956e3 * t + 0.179910
+    : -3.0258469e9 * t3 + 2.1070379e6 * t2 + 0.2226347e3 * t + 0.240390;
+  const y = T <= 2222 ? -1.1063814 * x ** 3 - 1.34811020 * x * x + 2.18555832 * x - 0.20219683
+    : T <= 4000 ? -0.9549476 * x ** 3 - 1.37418593 * x * x + 2.09137015 * x - 0.16748867
+    : 3.0817580 * x ** 3 - 5.87338670 * x * x + 3.75112997 * x - 0.37001483;
+  const X = x / y, Z = (1 - x - y) / y;
+  return XYZ2S.map((r) => r[0] * X + r[1] + r[2] * Z);
+}
+const P65 = planck(6500);
+/* mnożniki kanałów dla bieli ekranu K (6500 K = 1,1,1), największy = 1 */
+function wpMul(K) {
+  const p = planck(K), m = [p[0] / P65[0], p[1] / P65[1], p[2] / P65[2]], mx = Math.max(...m);
+  return m.map((v) => v / mx);
+}
+const effK = (s) => 1e6 / (1e6 / s.K + (s.night / 100) * (1e6 / 2700 - 1e6 / 6500));
+function inv3(m) {
+  const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+  const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+  return [[A / det, -(b * i - c * h) / det, (b * f - c * e) / det], [B / det, (a * i - c * g) / det, -(a * f - c * d) / det], [C / det, -(a * h - b * g) / det, (a * e - b * d) / det]];
+}
+/* Ekran s → funkcja na kodach 8-bit: (r8,g8,b8,out) → liniowe światło do pokazania na ekranie odniesienia.
+   inverse=true: „poprawka pod ekran” — jaki plik trzeba wysłać, żeby na ekranie s wyglądał jak oryginał;
+   zwraca kody tego pliku pokazane na ekranie poprawnym. */
+function screenFn(s, inverse) {
+  const k = s.crush / 255, g = s.gamma / 2.2, a = s.vivid / 100, f = Math.pow(s.nits / 110, 0.4), w = wpMul(effK(s));
+  const A = [0, 1, 2].map((r) => [0, 1, 2].map((c) => (1 - a) * (r === c ? 1 : 0) + a * M_P3[r][c]));
+  if (!inverse) {
+    const lut = new Float32Array(256);
+    for (let v = 0; v < 256; v++) { const x = Math.max(0, (v / 255 - k) / (1 - k)); lut[v] = Math.pow(N.srgbToLin(x), g); }
+    const m = A.map((row, r) => row.map((v) => v * w[r] * f));   // mikser, potem biel i jasność
+    return (r8, g8, b8, o) => {
+      const R = lut[r8], G = lut[g8], B = lut[b8];
+      o[0] = m[0][0] * R + m[0][1] * G + m[0][2] * B; o[1] = m[1][0] * R + m[1][1] * G + m[1][2] * B; o[2] = m[2][0] * R + m[2][1] * G + m[2][2] * B;
+    };
+  }
+  const Ai = inv3(A), mi = Ai.map((row) => row.map((v, c) => v / (w[c] * f)));
+  const lin = N.S2L;
+  return (r8, g8, b8, o) => {
+    const R = lin[r8], G = lin[g8], B = lin[b8];
+    for (let c = 0; c < 3; c++) {
+      let L = mi[c][0] * R + mi[c][1] * G + mi[c][2] * B;
+      L = L <= 0 ? 0 : L >= 1 ? 1 : L;
+      const x = N.linToSrgb(Math.pow(L, 1 / g));        // sygnał, który ekran zamieni na L
+      o[c] = N.srgbToLin(N.clamp(x * (1 - k) + k));     // kod pliku, pokazany na ekranie poprawnym
+    }
+  };
+}
+/* pierwszy kod (1..30) odróżnialny od czerni: odbicia w pokoju 0,5 cd/m², próg 2% (Weber) */
+function firstVisible(s) {
+  const fn = screenFn(s, false), o = [0, 0, 0], amb = 0.5, lum = (c) => { fn(c, c, c, o); return (0.2126 * o[0] + 0.7152 * o[1] + 0.0722 * o[2]) * 110 * Math.pow(s.nits / 110, 1) / Math.pow(s.nits / 110, 0.4) ; };
+  const L0 = lum(0) + amb;
+  for (let c = 1; c <= 30; c++) if ((lum(c) + amb) / L0 > 1.02) return c;
+  return 31;
+}
+// ==/core==
+
+const PRE = {
+  cal:   { t: 'Skalibrowany', K: 6500, nits: 110, gamma: 2.2, crush: 0, night: 0, vivid: 0 },
+  cold:  { t: 'Zimny i za jasny', K: 8500, nits: 330, gamma: 2.0, crush: 0, night: 0, vivid: 0 },
+  phone: { t: 'Telefon: Żywy + Nocne', K: 7000, nits: 650, gamma: 2.2, crush: 6, night: 60, vivid: 100 },
+  dark:  { t: 'Laptop: ciemny, wysoka gamma', K: 6000, nits: 70, gamma: 2.5, crush: 8, night: 0, vivid: 0 },
+};
+const NAMES = ['Monitor skalibrowany', 'Monitor zimny i za jasny', 'Telefon: P3 i Nocne światło'];
+const screens = [Object.assign({}, PRE.cal), Object.assign({}, PRE.cold), Object.assign({}, PRE.phone)];
+let sel = 1, uiDark = true, showComp = true;
+
+/* ---------- panel ---------- */
+const scrSel = N.$('#scrSel');
+screens.forEach((_, i) => {
+  const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'ABC'[i]; b.dataset.i = i; b.title = NAMES[i];
+  b.onclick = () => selectScreen(i); scrSel.appendChild(b);
+});
+const pr = N.$('#presets');
+for (const key in PRE) {
+  const b = document.createElement('button'); b.className = 'btn'; b.textContent = PRE[key].t; b.dataset.p = key;
+  b.onclick = () => { Object.assign(screens[sel], PRE[key]); syncSliders(); render(); };
+  pr.appendChild(b);
+}
+const SL = [['#sK', 'K', (v) => v + ' K'], ['#sNit', 'nits', (v) => v + ' cd/m²'], ['#sGam', 'gamma', (v) => N.fmt(v, 2)],
+  ['#sCr', 'crush', (v) => (v ? '0–' + v : 'brak')], ['#sNi', 'night', (v) => v + '%'], ['#sViv', 'vivid', (v) => v + '%']];
+let syncing = false;
+SL.forEach(([id, key, fmt]) => N.bind(id, fmt, (v) => { if (syncing) return; screens[sel][key] = v; render(); }));
+function syncSliders() {
+  syncing = true;
+  SL.forEach(([id, key]) => { const e = N.$(id); e.value = screens[sel][key]; e.dispatchEvent(new Event('input')); });
+  syncing = false;
+}
+function selectScreen(i) {
+  sel = i; N.$$('#scrSel .btn').forEach((b) => b.classList.toggle('on', +b.dataset.i === i));
+  syncSliders(); render();
+}
+N.$('#uiDark').onclick = () => { uiDark = true; N.$('#uiDark').classList.add('on'); N.$('#uiLight').classList.remove('on'); render(); };
+N.$('#uiLight').onclick = () => { uiDark = false; N.$('#uiLight').classList.add('on'); N.$('#uiDark').classList.remove('on'); render(); };
+N.$('#showComp').addEventListener('change', (e) => { showComp = e.target.checked; gridKey = ''; render(); });
+
+/* ---------- obrazy ---------- */
+const grid = N.$('#grid');
+let imgList = [], raf = 0, gridKey = '';
+const small = new WeakMap();
+function shrink8(im, tw) {   // zmniejszony obraz jako kody sRGB 8-bit, cache
+  let m = small.get(im); if (!m) small.set(im, (m = {}));
+  if (m[tw]) return m[tw];
+  const W = Math.min(tw, im.w), th = Math.max(1, Math.round(im.h * W / im.w)), d = new Uint8Array(W * th * 3), sx = im.w / W, sy = im.h / th;
+  for (let y = 0; y < th; y++) {
+    const y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+    for (let x = 0; x < W; x++) {
+      const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx));
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += Math.min(1, im.d[i]); g += Math.min(1, im.d[i + 1]); b += Math.min(1, im.d[i + 2]); n++; }
+      const o = (y * W + x) * 3; d[o] = N.lin8(r / n); d[o + 1] = N.lin8(g / n); d[o + 2] = N.lin8(b / n);
+    }
+  }
+  return (m[tw] = { w: W, h: th, d });
+}
+function mkFig(cls, phone) {
+  const fig = document.createElement('figure'), bz = document.createElement('div'), ui = document.createElement('div'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+  fig.className = cls; bz.className = 'bezel' + (phone ? ' phone' : ''); ui.className = 'ui';
+  ui.append(document.createElement('i'), cv, document.createElement('i'));
+  bz.appendChild(ui); fig.append(bz, cap);
+  return fig;
+}
+function buildGrid() {
+  const key = imgList.map((im) => im.name).join('|') + showComp;
+  if (key === gridKey) return;
+  gridKey = key; grid.innerHTML = '';
+  const lab = (txt, k) => {
+    const d = document.createElement('div'), i = document.createElement('i'), sp = document.createElement('span');
+    d.className = 'rowlab'; d.style.setProperty('--c', k >= 0 ? N.cmpColor(k) : N.css('--muted')); i.textContent = k >= 0 ? N.cmpLetter(k) : '·'; sp.textContent = txt;
+    d.append(i, sp); grid.appendChild(d);
+  };
+  imgList.forEach((im, k) => {
+    if (imgList.length > 1 || showComp) lab((imgList.length > 1 ? (im.name || '').slice(0, 50) + ': ' : '') + 'tak to widać na każdym ekranie', imgList.length > 1 ? k : -1);
+    screens.forEach((_, s) => { const f = mkFig('see', s === 2); f.dataset.s = s; f.dataset.k = k; f.onclick = () => selectScreen(s); grid.appendChild(f); });
+    if (showComp) {
+      lab((imgList.length > 1 ? N.cmpLetter(k) + ': ' : '') + 'po poprawce pod dany ekran, oglądane na ekranie poprawnym', imgList.length > 1 ? k : -1);
+      screens.forEach((_, s) => { const f = mkFig('comp', false); f.dataset.s = s; f.dataset.k = k; f.onclick = () => selectScreen(s); grid.appendChild(f); });
+    }
+  });
+  lab('Test schodków 0–20 i szarości (symulacja ekranu)', -1);
+  screens.forEach((_, s) => {
+    const fig = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+    fig.className = 'tst'; fig.dataset.s = s; cv.className = 'plain'; fig.append(cv, cap); fig.onclick = () => selectScreen(s); grid.appendChild(fig);
+  });
+}
+
+N.multiPicker(N.$('#picker'), (list) => { imgList = list; render(); }, { max: 3 });
+
+function paint(cv, sm, fn) {
+  cv.width = sm.w; cv.height = sm.h;
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(sm.w, sm.h), o = out.data, d = sm.d, t = [0, 0, 0];
+  let sum = 0;
+  for (let i = 0, j = 0; i < d.length; i += 3, j += 4) {
+    fn(d[i], d[i + 1], d[i + 2], t);
+    o[j] = N.lin8(t[0]); o[j + 1] = N.lin8(t[1]); o[j + 2] = N.lin8(t[2]); o[j + 3] = 255;
+    sum += 0.2126 * o[j] + 0.7152 * o[j + 1] + 0.0722 * o[j + 2];
+  }
+  ctx.putImageData(out, 0, 0);
+  return { mean: sum / (d.length / 3), data: o };
+}
+function drawTest(cv, s) {
+  const W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 300, 200, 520)), H = Math.round(W * 0.32);
+  const ctx = N.chart(cv, W, H), fn = screenFn(s, false), o = [0, 0, 0];
+  const col = (c) => { fn(c, c, c, o); return `rgb(${N.lin8(o[0])},${N.lin8(o[1])},${N.lin8(o[2])})`; };
+  const top = H * 0.58, n = 11, pw = W / n;
+  ctx.fillStyle = col(0); ctx.fillRect(0, 0, W, top);
+  for (let i = 0; i < n; i++) { const c = i * 2; ctx.fillStyle = col(c); ctx.fillRect(i * pw + pw * 0.18, top * 0.16, pw * 0.64, top * 0.5); }
+  ctx.font = '10px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#888';
+  for (let i = 0; i < n; i++) ctx.fillText(String(i * 2), i * pw + pw / 2, top * 0.9);
+  for (let x = 0; x < W; x++) { const c = Math.round(x / (W - 1) * 255); ctx.fillStyle = col(c); ctx.fillRect(x, top + 4, 1.2, H - top - 4); }
+}
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    if (!N.$('#scrSel .btn.on')) N.$$('#scrSel .btn').forEach((b) => b.classList.toggle('on', +b.dataset.i === sel));
+    if (!imgList.length) return;
+    buildGrid();
+    const cols = 3, tw = Math.round(N.clamp((grid.clientWidth || 600) / cols * Math.min(1.5, window.devicePixelRatio || 1), 160, 600) / 20) * 20;
+    const fns = screens.map((s) => screenFn(s, false)), inv = screens.map((s) => screenFn(s, true));
+    const uibg = uiDark ? '#000' : '#fafafa', uifg = uiDark ? '#3a3a3a' : '#d4d4d4';
+    const see = N.$$('figure.see', grid), comp = N.$$('figure.comp', grid), tst = N.$$('figure.tst', grid);
+    const vh = imgList.length > 1 ? (showComp ? 0.2 : 0.28) : (showComp ? 0.3 : 0.45);
+    imgList.forEach((im, k) => {
+      const sm = shrink8(im, tw);
+      im._means = [];
+      screens.forEach((s, i) => {
+        const f = see[k * 3 + i]; if (!f) return;
+        const cv = f.querySelector('canvas'), ui = f.querySelector('.ui');
+        ui.style.setProperty('--uibg', uibg); ui.style.setProperty('--uifg', uifg);
+        const r = paint(cv, sm, fns[i]); im._means[i] = r.mean;
+        N.fit(cv, vh);
+        f.classList.toggle('sel', i === sel);
+        const kk = Math.round(effK(s) / 100) * 100;
+        f.querySelector('figcaption').innerHTML = `<b>${'ABC'[i]}</b> ${NAMES[i]} · ${kk} K · ${s.nits} cd/m² · γ ${N.fmt(s.gamma, 2)}`;
+        const c = comp[k * 3 + i];
+        if (c) {
+          const cc = c.querySelector('canvas'), r2 = paint(cc, sm, inv[i]); N.fit(cc, vh);
+          c.classList.toggle('sel', i === sel);
+          const base = paint(document.createElement('canvas'), sm, fns[0]);
+          const dl = r2.mean - base.mean;
+          c.querySelector('figcaption').innerHTML = i === 0 && isCal(s) ? 'Ekran poprawny: poprawka niczego nie zmienia.' : `${'ABC'[i]}: poprawione pod ten ekran. Jasność na dobrym ekranie ${dl >= 0 ? '+' : '−'}${Math.abs(Math.round(dl))} kodów${tint(s)}.`;
+        }
+      });
+    });
+    screens.forEach((s, i) => {
+      const f = tst[i]; if (!f) return;
+      drawTest(f.querySelector('canvas'), s);
+      f.classList.toggle('sel', i === sel);
+      const fv = firstVisible(s);
+      f.querySelector('figcaption').innerHTML = fv > 30 ? 'Cienie 0–30 zlewają się w czerń.' : `Pierwszy kod odróżnialny od czerni: <b>${fv}</b>${fv > 6 ? ' (cienie zgniecione)' : ''}`;
+    });
+    drawRead();
+    drawYours();
+  });
+}
+const isCal = (s) => s.K === 6500 && s.nits >= 80 && s.nits <= 120 && Math.abs(s.gamma - 2.2) < 0.01 && !s.crush && !s.night && !s.vivid;
+function tint(s) {   // kierunek poprawki koloru
+  const w = wpMul(effK(s)), d = w[2] - w[0];
+  const parts = [];
+  if (d > 0.04) parts.push(', zdjęcie wyjdzie za ciepłe');
+  else if (d < -0.04) parts.push(', zdjęcie wyjdzie za zimne');
+  if (s.vivid > 20) parts.push(', blade kolory');
+  return parts.join('');
+}
+function drawRead() {
+  const s = screens[sel], o = [0, 0, 0], fn = screenFn(s, false);
+  fn(118, 118, 118, o);   // szara karta 18% w sRGB = kod 118
+  const g = o.map((v) => N.lin8(v));
+  N.$('#read').innerHTML = `<span>Ekran <b>${'ABC'[sel]}</b>: biel <b>${Math.round(effK(s) / 100) * 100} K</b></span>` +
+    `<span>szara karta (kod 118) świeci jak <b>${g.join(' / ')}</b></span>` +
+    `<span>${isCal(s) ? 'ustawienie wzorcowe' : s.nits > 160 ? 'za jasno do obróbki' : s.nits < 80 ? 'ciemno: łatwo przejaskrawić' : 'jasność w normie'}</span>`;
+}
+
+/* ---------- Na Twoim zdjęciu ---------- */
+function yourLines(im, st, meta) {
+  const L = [], it = small.get(im), sm = it && Object.values(it)[0];
+  if (sm) {
+    let dark = 0, sat = 0; const n = sm.w * sm.h, d = sm.d;
+    for (let i = 0; i < d.length; i += 3) {
+      const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+      if (mx <= 20) dark++; if (mx > 40 && (mx - mn) / mx > 0.6) sat++;
+    }
+    L.push(`<b>${N.fmt(dark / n * 100, 1)}%</b> pikseli leży w najgłębszych cieniach (kody 0–20). ${dark / n > 0.08 ? 'To dużo: na ekranie, który zgniata cienie (telefon, tani laptop), ta część kadru zleje się w czerń. Sprawdź ją na skalibrowanym monitorze i na telefonie.' : 'Niewiele, więc zgniatanie cieni na telefonie mało tu zaszkodzi.'}`);
+    L.push(`<b>${N.fmt(sat / n * 100, 1)}%</b> pikseli ma mocno nasycony kolor. ${sat / n > 0.1 ? 'Tryb Żywy na telefonie podbije je jeszcze bardziej; łatwo wtedy uznać, że trzeba zdjąć nasycenie, choć w pliku jest w porządku.' : 'Tryb Żywy zmieni tu głównie ogólny „ton”, a nie pojedyncze plamy koloru.'}`);
+  }
+  if (im._means) {
+    const [a, b, c] = im._means;
+    L.push(`Średnia jasność tego zdjęcia na ekranach A / B / C: <b>${Math.round(a)} / ${Math.round(b)} / ${Math.round(c)}</b> (w kodach). Różnicę między A i B poprawiłbyś krzywą, choć zdjęcie jej nie potrzebuje.`);
+  }
+  if (meta && /P3/i.test(meta.icc || '')) L.push('Plik jest w Display P3. Przeglądarka przelicza go do sRGB, zanim trafi do tej symulacji, więc ekran C pokazuje, co się dzieje, gdy telefon gra sRGB na barwnikach P3. Na Instagram i tak wysyłaj sRGB.');
+  if (!meta) L.push('Wczytaj zdjęcie, które już było na Instagramie, i porównaj ekran C z tym, co widzisz w aplikacji na swoim S23+.');
+  return L;
+}
+function drawYours() {
+  const el = N.$('#yours'); if (!el) return;
+  N.yourPhoto(el, imgList, yourLines);
+  el.classList.toggle('wide', imgList.filter((im) => !im.isScene).length > 1);
+}
+
+/* ---------- prawdziwy test ekranu (bez symulacji) ---------- */
+function drawReal() {
+  const box = (id, fn) => { const cv = N.$('#' + id); const W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 420, 260, 900)); fn(cv, W); };
+  box('tLow', (cv, W) => {
+    const H = Math.round(W * 0.22), ctx = N.chart(cv, W, H), n = 20, pw = W / n;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < n; i++) { const c = i + 1; ctx.fillStyle = `rgb(${c},${c},${c})`; ctx.fillRect(i * pw + pw * 0.12, H * 0.12, pw * 0.76, H * 0.6); }
+    ctx.fillStyle = '#777'; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+    for (let i = 0; i < n; i++) ctx.fillText(String(i + 1), i * pw + pw / 2, H * 0.92);
+  });
+  box('tHigh', (cv, W) => {
+    const H = Math.round(W * 0.22), ctx = N.chart(cv, W, H), n = 20, pw = W / n;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < n; i++) { const c = 235 + i; ctx.fillStyle = `rgb(${c},${c},${c})`; ctx.fillRect(i * pw + pw * 0.12, H * 0.12, pw * 0.76, H * 0.6); }
+    ctx.fillStyle = '#888'; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+    for (let i = 0; i < n; i++) ctx.fillText(String(235 + i), i * pw + pw / 2, H * 0.92);
+  });
+  box('tRamp', (cv, W) => {
+    const H = Math.round(W * 0.22), ctx = N.chart(cv, W, H);
+    for (let x = 0; x < W; x++) { const c = Math.round(x / (W - 1) * 255); ctx.fillStyle = `rgb(${c},${c},${c})`; ctx.fillRect(x, 0, 1.2, H); }
+  });
+}
+drawReal();
+selectScreen(1);
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); drawReal(); }, 150); });
+</script>
+</body>
+</html>

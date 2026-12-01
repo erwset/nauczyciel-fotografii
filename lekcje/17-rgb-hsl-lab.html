@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RGB, HSL, Lab, LCh</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  /* cztery modele obok siebie */
+  .models{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  @media (max-width:1499px){.models{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:560px){.models{grid-template-columns:minmax(0,1fr)}}
+  .mc{background:var(--soft);border-radius:12px;padding:10px 12px;min-width:0;display:grid;gap:8px;align-content:start;border-top:4px solid var(--c)}
+  .mc h3{margin:0;font-size:1rem}
+  .mc .sub{font-size:.8rem;color:var(--muted);line-height:1.35;margin:0}
+  .mc canvas.plane{width:100%;max-width:260px;aspect-ratio:1;height:auto;margin:0 auto;border-radius:8px;touch-action:none;cursor:crosshair;image-rendering:auto;background:#777}
+  .mc .ctrl{grid-template-columns:22px 1fr 50px;gap:8px}
+  .mc .ctrl span{font-weight:700}
+  .mc input[type=range]{-webkit-appearance:none;appearance:none;height:16px;border-radius:8px;border:1px solid var(--line);background:var(--card);margin:0}
+  .mc input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:22px;border-radius:5px;background:#fff;border:2px solid #111;box-shadow:0 0 0 1px #fff;cursor:pointer}
+  .mc input[type=range]::-moz-range-thumb{width:12px;height:20px;border-radius:5px;background:#fff;border:2px solid #111;cursor:pointer}
+  .mc input[type=range]::-moz-range-track{background:transparent}
+  .mc .note{margin:0}
+  .mc.oog{outline:2px dashed var(--warn);outline-offset:-2px}
+  .bigsw{height:120px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:flex-end;justify-content:space-between;padding:8px 10px;font-size:.85rem;color:#fff;text-shadow:0 0 3px #000,0 0 1px #000}
+  .presets .btn{font-size:.84rem;padding:4px 10px}
+  .warn{color:var(--warn);font-weight:650}
+  .pairsw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pairsw div{border-radius:10px;min-height:70px;padding:6px 8px;font-size:.78rem;display:flex;align-items:flex-end}
+  /* przekroje: HSL | LCh | płaszczyzna a-b */
+  .sweeps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .sweeps figure{margin:0;min-width:0;display:grid;gap:4px;align-content:start}
+  .sweeps figcaption{font-size:.82rem;color:var(--muted);line-height:1.35}
+  .sweeps figcaption b{color:var(--ink)}
+  .sweeps .ctrls{margin-top:4px}
+  /* zdjęcia na kanały: rząd na zdjęcie */
+  .lrows{display:grid;gap:12px}
+  .lrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;border-left:3px solid var(--c);padding-left:8px}
+  .lrow .rl{grid-column:1/-1;font-size:.82rem;color:var(--muted);display:flex;gap:6px;align-items:center;min-width:0}
+  .lrow .rl b{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c)}
+  .lrow .rl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lrow figure{margin:0;min-width:0;display:grid;gap:3px;align-content:start}
+  .lrow figcaption{font-size:.74rem;color:var(--muted);text-align:center;line-height:1.25}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+    .sweeps{grid-template-columns:1fr}
+    .lrow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:520px){.lrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:24px}
+  #yours.wide > :not(.yp){grid-column:1/-1}
+  .how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>RGB, HSL, Lab, LCh</h1>
+  <p class="lead">Jeden kolor można zapisać na kilka sposobów, tak jak jedną nutę można zapisać nazwą, częstotliwością albo numerem klawisza. Każdy zapis ułatwia co innego: RGB mówi ekranowi, co zapalić, HSL daje wygodne suwaki, a Lab i LCh liczą tak, jak widzi oko.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, co naprawdę robi suwak „Luminancja”</h2>
+    <p>W Lightroomie mobile masz Mieszanie kolorów (odcień, nasycenie, luminancja), w VSCO narzędzie HSL, w Camera Raw panel Color Mixer, w Color.io Refraction, Density i Radiance Curve. Wszystkie obiecują ruszać „tylko odcień” albo „tylko jasność”. Czy dotrzymują słowa, zależy od tego, w jakim modelu liczą.</p>
+    <p>Gdy rozumiesz modele, wiesz, czemu po podbiciu nasycenia żółty prawie się nie zmienia, a niebieski ciemnieje, i czemu Photoshop w trybie Lab pozwala ostrzyć samą jasność bez kolorowych obwódek.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Ta sama nuta w czterech zapisach</h2>
+    <p><b>RGB</b> to suwaki trzech instrumentów: ile czerwonego, zielonego i niebieskiego światła. Ekran dokładnie tego potrzebuje, ale Ty myślisz inaczej: „trochę cieplej”, „mniej krzykliwie”.</p>
+    <p><b>HSL</b> przestawia te same liczby na pytania ludzkie: jaki odcień (pozycja na kole), jak czysty (nasycenie), jak jasny. Tylko że jego „jasność” to średnia z najmocniejszego i najsłabszego instrumentu, a nie to, co słyszy ucho. Żółty i niebieski przy L = 50% mają tę samą liczbę, a oko widzi żółty dużo jaśniejszy.</p>
+    <p><b>Lab</b> i <b>LCh</b> są zbudowane na pomiarach wzroku. L to jasność, jaką widzisz. W LCh odcień to kąt na kole, jak tonacja na kole kwintowym, a chroma to odległość od szarości. Obrót koła zmienia tonację, ale głośność zostaje.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: jeden kolor, cztery modele</h2>
+    <div class="split">
+      <div class="view">
+        <div class="models" id="models"></div>
+        <p class="note" style="margin:0">Każdy suwak i każde pole edytuje ten sam kolor, a pozostałe modele od razu się przeliczają. Tło suwaka pokazuje, co dostaniesz, przesuwając go dalej. Paski na polach Lab i LCh to kolory, których nie da się zapisać w sRGB: Lab i LCh opisują wszystko, co widzi oko, a RGB tylko to, co mieści się w trójkącie ekranu.</p>
+      </div>
+      <div class="panel">
+        <div class="bigsw" id="bigsw"><span id="hex"></span><span id="oogTxt"></span></div>
+        <div class="readout" id="mainRead" style="margin-top:0"></div>
+        <h3>Gotowe kolory</h3>
+        <div class="row presets" id="presets"></div>
+        <h3>HSL kłamie o jasności</h3>
+        <div class="pairsw" id="pairsw"></div>
+        <p class="note" style="margin:0">Oba pola mają w HSL tę samą jasność L = 50% i pełne nasycenie. Liczba L* z Lab mówi, jak jasne są naprawdę.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h2>Przekrój: jasność stała, zmieniam tylko odcień</h2>
+    <div class="sweeps">
+      <figure><canvas id="swHsl" class="plain" aria-label="Obrót odcienia w HSL"></canvas>
+        <figcaption><b>HSL</b>: S i L stałe. Górny pasek to kolory, dolny to ich jasność dla oka (szarość o tym samym L*). Jasność skacze.</figcaption>
+        <div class="ctrls">
+          <label class="ctrl"><span>HSL L</span><input type="range" id="sL" min="10" max="90" step="1" value="50"><output></output></label>
+          <label class="ctrl"><span>HSL S</span><input type="range" id="sS" min="0" max="100" step="1" value="100"><output></output></label>
+        </div>
+      </figure>
+      <figure><canvas id="swLch" class="plain" aria-label="Obrót odcienia w LCh"></canvas>
+        <figcaption><b>LCh</b>: L* i chroma stałe. Dolny pasek jest równy: oko widzi tę samą jasność. Kreskowane miejsca nie mieszczą się w sRGB.</figcaption>
+        <div class="ctrls">
+          <label class="ctrl"><span>LCh L*</span><input type="range" id="cL" min="10" max="95" step="1" value="65"><output></output></label>
+          <label class="ctrl"><span>LCh C</span><input type="range" id="cC" min="0" max="100" step="1" value="40"><output></output></label>
+        </div>
+      </figure>
+      <figure><canvas id="swAb" class="plain" aria-label="Obie pętle na płaszczyźnie a-b"></canvas>
+        <figcaption><b>Te same dwie pętle z góry</b> (płaszczyzna a–b, szarość w środku). Pętla LCh to okrąg: odcień to kąt, chroma to promień. Pętla HSL jest krzywa i raz podchodzi do środka, raz odjeżdża: nasycenie HSL to nie odległość od szarości.</figcaption>
+      </figure>
+    </div>
+    <div class="readout" id="swRead"></div>
+  </section>
+
+  <section class="widget">
+    <h2>Na Twoim zdjęciu: kanały L, a i b obok siebie</h2>
+    <div class="split">
+      <div class="view">
+        <div id="picker"></div>
+        <div class="lrows" id="lrows"></div>
+        <p class="note" style="margin:0">W każdym rzędzie: zdjęcie, kanał L (sama jasność, tak jak widzi ją oko), kanał a (zieleń ↔ magenta) i kanał b (niebieski ↔ żółty), a na końcu wynik zmian z suwaków. Szare miejsca w kanałach a i b to miejsca bez koloru w tym kierunku.</p>
+      </div>
+      <div class="panel">
+        <h3>Podgląd kanałów</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Wzmocnij a, b</span><input type="range" id="amp" min="1" max="4" step="0.25" value="2"><output></output></label>
+        </div>
+        <h3>Edycja w LCh (ostatnia kolumna)</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Kontrast L</span><input type="range" id="eL" min="-50" max="50" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Chroma</span><input type="range" id="eC" min="0" max="200" step="5" value="100"><output></output></label>
+          <label class="ctrl"><span>Obrót h</span><input type="range" id="eH" min="-180" max="180" step="5" value="0"><output></output></label>
+        </div>
+        <button class="btn" id="eReset" type="button">Wyzeruj</button>
+        <p class="note" style="margin:0">Kontrast L zmienia tylko jasność: kolory zostają. Chroma ×0 daje czarno-biały obraz o jasności widzianej przez oko, a nie średnią z R, G, B. Obrót h kręci kołem odcieni, nie ruszając jasności.</p>
+        <div class="readout" id="phRead" style="margin-top:0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Gdzie siedzą te modele w Twoich programach</h2>
+    <div class="how3">
+      <div>
+        <h3>Telefon: Lightroom mobile, VSCO, Snapseed</h3>
+        <ul>
+          <li><b>LR mobile</b>: Kolor → Mieszanie, osobno odcień, nasycenie i luminancja dla 8 kolorów. To pomysł HSL, ale Adobe liczy luminancję bliżej oka niż czyste HSL, więc żółć i błękit nie ciemnieją tak samo.</li>
+          <li><b>VSCO</b>: narzędzie HSL z kolorowymi kropkami: odcień, nasycenie, jasność dla sześciu barw.</li>
+          <li><b>Snapseed</b> nie ma miksera HSL. Ma Nasycenie i Ciepło w Dostrajaniu obrazu oraz narzędzie Selektywne, które działa na podobny kolor w okolicy punktu.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2 i Photoshop 2021</h3>
+        <ul>
+          <li>Camera Raw: panel <b>Color Mixer</b> w trybie HSL, zakładki Hue, Saturation, Luminance dla 8 kolorów. To ten sam mikser co w LR mobile, tylko na pełnym RAW.</li>
+          <li>Photoshop: kliknij próbnik koloru. <b>Color Picker</b> pokazuje jeden kolor naraz w HSB, Lab, RGB i CMYK, dokładnie jak widget wyżej. HSB to kuzyn HSL (B to jasność najmocniejszego kanału).</li>
+          <li><b>Image → Mode → Lab Color</b>, potem panel Channels: zobaczysz kanały L, a, b. Ostrzenie samego kanału L nie robi kolorowych obwódek. Tryb warstwy <b>Luminosity</b> albo <b>Color</b> daje podobny efekt bez zmiany trybu.</li>
+          <li>Panel Info (F8) → Panel Options: drugi odczyt ustaw na Lab, a zobaczysz L* pod kursorem.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Color.io</h3>
+        <ul>
+          <li><b>Refraction</b> to „filmowy HSL”: sześć punktów odcienia, osobno dla cieni i świateł.</li>
+          <li><b>Density Curve</b> (gęstość w zależności od odcienia) i <b>Radiance Curve</b> (jasność w zależności od odcienia) to krzywe po kole odcieni, czyli po kącie h z LCh. <b>Chroma Curve</b> i <b>Saturation Curve</b> działają na odległości od szarości.</li>
+          <li>Zasada z tej lekcji: jeśli chcesz zmienić kolor bez zmiany „wagi” w kadrze, szukaj narzędzi, które trzymają L* stałe. Radiance zmienia jasność koloru świadomie, Density zmienia nasycenie i gęstość jednocześnie, jak na filmie.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Mikser, kompresor i koło kwintowe</h2>
+    <span class="op">op 6 · Mikser 3×3</span><span class="op">op 4 · Krzywa</span><span class="op">op 8 · Kąt i odległość</span><span class="op">op 5 · Średnia ważona</span>
+    <p><b>RGB → XYZ to mikser 3×3.</b> Najpierw zdejmujesz krzywą gamma (dane liniowe), potem każde wyjście (X, Y, Z) to mieszanka R, G i B z własnymi gałkami. Wiersz Y to jasność: zielony waży ok. 72%, czerwony 21%, niebieski 7%. Stąd żółty (czerwony + zielony) jest jasny, a niebieski ciemny, choć w HSL mają tę samą L.</p>
+    <p><b>XYZ → Lab to krzywa, jak kompresor.</b> Każda składowa przechodzi przez pierwiastek trzeciego stopnia: ciche (ciemne) sygnały są podbijane, głośne ściskane. To podobne do tego, jak oko i gamma traktują jasność. Potem a to różnica „czerwono-zielona”, b to różnica „żółto-niebieska”, tak jak przeciwstawne kanały w mózgu.</p>
+    <p><b>LCh to kąt i odległość.</b> Na płaszczyźnie a–b stań w szarości (środek) i spójrz na kolor. Kierunek to odcień h (stopnie, jak pozycja na kole kwintowym), odległość to chroma C. Obrót o kąt zmienia tonację, odległość to jakby głośność barwy.</p>
+    <p><b>HSL to średnia, a nie pomiar.</b> L w HSL to średnia z najmocniejszego i najsłabszego kanału, bez wag. Średnia ważona z wagami oka (21/72/7%) dałaby dużo lepszą jasność, i to robi Lab.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">liniowe = zdejmij krzywą sRGB z R, G, B
+X = 0,4124·R + 0,3576·G + 0,1805·B
+Y = 0,2126·R + 0,7152·G + 0,0722·B
+Z = 0,0193·R + 0,1192·G + 0,9505·B
+
+f(t) = ∛t  (dla bardzo ciemnych: odcinek prosty)
+L* = 116·f(Y/Yn) − 16
+a* = 500·[f(X/Xn) − f(Y/Yn)]
+b* = 200·[f(Y/Yn) − f(Z/Zn)]          (Xn, Yn, Zn = biel D65)
+
+C = √(a*² + b*²)          h = kąt(a*, b*) w stopniach
+
+HSL:  L = (max + min) / 2
+      S = (max − min) / (1 − |2L − 1|)
+      H = położenie na sześciokącie R → Y → G → C → B → M</div>
+      <p class="note">Photoshop liczy Lab względem bieli D50 (tak jak profile ICC), a ta lekcja względem D65. Dla tego samego koloru a* i b* mogą więc różnić się o kilka jednostek. Sens liczb jest ten sam.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł C, nić „Kolor”, ogniwo: liczby</h2>
+    <p>Lekcja 16 mówi, jak widzi oko. Ta mówi, jak te same wrażenia zapisać liczbami. Łączy się z:</p>
+    <ul>
+      <li><a href="16-jak-widzimy-kolor.html">16. Jak widzimy kolor</a>: L, a, b naśladują czopki i przeciwstawne kanały w mózgu.</li>
+      <li><a href="18-gamut.html">18. Gamut na diagramie</a>: ten sam „kompas wokół bieli”, tylko na diagramie xy.</li>
+      <li><a href="13-gamma.html">13. Gamma</a>: L* to krzywa podobna do gammy, tylko liczona dla oka.</li>
+      <li><a href="25-vectorscope.html">25. Vectorscope</a>: to płaszczyzna a–b w wersji wideo. Kąt to odcień, odległość to nasycenie.</li>
+      <li><a href="29-separacja-gestosc.html">29. Separacja kolorów i gęstość</a>: rozsuwanie odcieni po kącie h i gęstość jako jasność koloru.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="2">
+      <p>W HSL ustawiasz żółty i niebieski: oba S = 100%, L = 50%. Który wygląda jaśniej?</p>
+      <div class="opts"><button>Tak samo jasne, bo L jest równe</button><button>Niebieski</button><button>Żółty, i to dużo: L* ok. 97 wobec ok. 32</button></div>
+      <p class="expl">L w HSL to średnia z najmocniejszego i najsłabszego kanału. Oko waży kanały inaczej: zielony najmocniej, niebieski najsłabiej. Żółty to czerwony + zielony, więc jest jasny. Lab pokazuje to w L*.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Chcesz zmienić odcień zielonej kurtki w kierunku turkusu tak, żeby kurtka nie pociemniała ani nie pojaśniała. Który model najlepiej to opisuje?</p>
+      <div class="opts"><button>LCh: obracasz kąt h przy stałym L* i C</button><button>RGB: zmniejszasz G</button><button>HSL: zmieniasz H przy stałym L</button></div>
+      <p class="expl">W LCh obrót kąta h zostawia jasność widzianą przez oko. W HSL ten sam obrót zmienia L*, bo zielony i turkusowy przy tym samym L z HSL mają inną jasność dla oka.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>W Photoshopie przechodzisz na Lab i ostrzysz tylko kanał L. Co zyskujesz?</p>
+      <div class="opts"><button>Mocniejsze kolory</button><button>Ostrzenie bez kolorowych obwódek, bo kanały a i b zostają nietknięte</button><button>Mniej szumu w kolorach</button></div>
+      <p class="expl">Kolor siedzi w a i b, jasność w L. Ostrzenie samego L wzmacnia krawędzie jasności, nie tworząc przebarwień. Podobny efekt daje warstwa z ostrzeniem w trybie Luminosity.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(17);
+
+// ==PURE==
+const s2l = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+const l2s = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+const RGB2XYZ = [[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522, 0.0721750], [0.0193339, 0.1191920, 0.9503041]];
+const XYZ2RGB = [[3.2404542, -1.5371385, -0.4985314], [-0.9692660, 1.8760108, 0.0415560], [0.0556434, -0.2040259, 1.0572252]];
+const WHITE = [0.95047, 1, 1.08883];
+const mul3 = (m, v) => [m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2], m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2], m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]];
+const EPS = 216 / 24389, KAP = 24389 / 27;
+const fLab = (t) => (t > EPS ? Math.cbrt(t) : (KAP * t + 16) / 116);
+const fLabInv = (t) => { const t3 = t * t * t; return t3 > EPS ? t3 : (116 * t - 16) / KAP; };
+/* liniowe RGB (0..1) -> Lab */
+function linToLab(r, g, b) {
+  const X = mul3(RGB2XYZ, [r, g, b]);
+  const fx = fLab(X[0] / WHITE[0]), fy = fLab(X[1] / WHITE[1]), fz = fLab(X[2] / WHITE[2]);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+const rgbToLab = (c) => linToLab(s2l(c[0]), s2l(c[1]), s2l(c[2]));   // c: zakodowane sRGB 0..1
+/* Lab -> liniowe RGB (bez przycięcia) */
+function labToLin(L, a, b) {
+  const fy = (L + 16) / 116, fx = fy + a / 500, fz = fy - b / 200;
+  return mul3(XYZ2RGB, [WHITE[0] * fLabInv(fx), WHITE[1] * fLabInv(fy), WHITE[2] * fLabInv(fz)]);
+}
+const inGamut = (lin, e = 0.0015) => lin[0] >= -e && lin[1] >= -e && lin[2] >= -e && lin[0] <= 1 + e && lin[1] <= 1 + e && lin[2] <= 1 + e;
+/* Lab -> zakodowane sRGB 0..1 przycięte + flaga */
+function labToRgb(L, a, b) {
+  const lin = labToLin(L, a, b), ok = inGamut(lin);
+  return { rgb: lin.map((v) => l2s(Math.min(1, Math.max(0, v)))), ok, lin };
+}
+const lab2lch = (l) => { const C = Math.hypot(l[1], l[2]); let h = Math.atan2(l[2], l[1]) * 180 / Math.PI; if (h < 0) h += 360; return [l[0], C, h]; };
+const lch2lab = (L, C, h) => [L, C * Math.cos(h * Math.PI / 180), C * Math.sin(h * Math.PI / 180)];
+/* HSL (h w stopniach, s i l 0..1) na zakodowanym sRGB */
+function rgb2hsl(c) {
+  const [r, g, b] = c, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (d < 1e-9) return [NaN, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  return [h, Math.min(1, s), l];
+}
+function hsl2rgb(h, s, l) {
+  const c = (1 - Math.abs(2 * l - 1)) * s, hp = ((h % 360) + 360) % 360 / 60, x = c * (1 - Math.abs(hp % 2 - 1)), m = l - c / 2;
+  const [r, g, b] = hp < 1 ? [c, x, 0] : hp < 2 ? [x, c, 0] : hp < 3 ? [0, c, x] : hp < 4 ? [0, x, c] : hp < 5 ? [x, 0, c] : [c, 0, x];
+  return [r + m, g + m, b + m];
+}
+const HUE_LCH = [[20, 'róże i magenty'], [55, 'czerwienie'], [80, 'pomarańcze i skóra'], [105, 'żółcie'], [150, 'zielenie'], [200, 'turkusy'], [250, 'błękity'], [300, 'niebieskie'], [340, 'fiolety'], [361, 'róże i magenty']];
+const hueNameLch = (h) => HUE_LCH.find(([lim]) => h < lim)[1];
+// ==/PURE==
+
+const toHex = (c) => '#' + c.map((v) => Math.round(255 * N.clamp(v)).toString(16).padStart(2, '0')).join('');
+const rgbCss = (c) => `rgb(${c.map((v) => Math.round(255 * N.clamp(v))).join(',')})`;
+
+/* ---------- wspólny kolor ---------- */
+let LAB = rgbToLab([224 / 255, 172 / 255, 140 / 255]);   // skóra
+let hslSticky = [20, 0.5, 0.5], lchSticky = [70, 25, 50];
+const MODELS = [
+  { id: 'rgb', name: 'RGB', tok: '--t2', sub: 'Ile światła daje każdy subpiksel ekranu (0–255). Tak zapisuje plik i tak myśli monitor.',
+    ch: [['R', 0, 255, 1], ['G', 0, 255, 1], ['B', 0, 255, 1]], plane: ['R', 'G'] },
+  { id: 'hsl', name: 'HSL', tok: '--t1', sub: 'Odcień (kąt), nasycenie, jasność. Suwaki z LR mobile, VSCO i Color Mixer w Camera Raw.',
+    ch: [['H', 0, 360, 1], ['S', 0, 100, 1], ['L', 0, 100, 1]], plane: ['S', 'L'] },
+  { id: 'lab', name: 'Lab', tok: '--t4', sub: 'L* jasność dla oka, a* zieleń ↔ magenta, b* niebieski ↔ żółty. Tryb Lab w Photoshopie.',
+    ch: [['L', 0, 100, 0.5], ['a', -100, 100, 0.5], ['b', -100, 100, 0.5]], plane: ['a', 'b'] },
+  { id: 'lch', name: 'LCh', tok: '--t3', sub: 'Lab we współrzędnych koła: jasność L*, chroma C (odległość od szarości), odcień h (kąt).',
+    ch: [['L', 0, 100, 0.5], ['C', 0, 130, 0.5], ['h', 0, 360, 1]], plane: ['C', 'L'] },
+];
+const box = N.$('#models');
+box.innerHTML = MODELS.map((m) => `<div class="mc" id="mc-${m.id}" style="--c:var(${m.tok})"><h3>${m.name}</h3><p class="sub">${m.sub}</p>` +
+  `<canvas class="plane" width="128" height="128" data-m="${m.id}" aria-label="Pole ${m.name}: ${m.plane[0]} w poziomie, ${m.plane[1]} w pionie"></canvas>` +
+  `<div class="ctrls" style="margin:0">${m.ch.map(([n, a, b, s], k) => `<label class="ctrl"><span>${n}</span><input type="range" min="${a}" max="${b}" step="${s}" data-m="${m.id}" data-k="${k}" aria-label="${m.name} ${n}"><output></output></label>`).join('')}</div>` +
+  `<p class="note" data-n="${m.id}"></p></div>`).join('');
+
+/* wartości modelu z koloru wspólnego */
+function values(id) {
+  const { rgb } = labToRgb(...LAB);
+  if (id === 'rgb') return rgb.map((v) => v * 255);
+  if (id === 'hsl') { const h = rgb2hsl(rgb); return [isNaN(h[0]) ? hslSticky[0] : h[0], h[1] * 100, h[2] * 100]; }
+  if (id === 'lab') return LAB.slice();
+  const c = lab2lch(LAB); return [c[0], c[1], c[1] < 0.6 ? lchSticky[2] : c[2]];
+}
+/* ustaw kolor z modelu */
+function setFrom(id, v) {
+  if (id === 'rgb') LAB = rgbToLab(v.map((x) => x / 255));
+  else if (id === 'hsl') { hslSticky = [v[0], v[1] / 100, v[2] / 100]; LAB = rgbToLab(hsl2rgb(v[0], v[1] / 100, v[2] / 100)); }
+  else if (id === 'lab') LAB = v.slice();
+  else { lchSticky = v.slice(); LAB = lch2lab(v[0], v[1], v[2]); }
+  if (id !== 'hsl') { const h = rgb2hsl(labToRgb(...LAB).rgb); if (!isNaN(h[0])) hslSticky = [h[0], h[1], h[2]]; }
+  if (id !== 'lch') { const c = lab2lch(LAB); if (c[1] >= 0.6) lchSticky = c; }
+  refresh();
+}
+N.$$('.mc input[type=range]').forEach((inp) => inp.addEventListener('input', () => {
+  const id = inp.dataset.m, v = N.$$(`.mc input[data-m="${id}"]`).map((x) => +x.value);
+  setFrom(id, v);
+}));
+
+/* kolor punktu w modelu id przy wartościach v -> {rgb, ok} */
+function colorAt(id, v) {
+  if (id === 'rgb') return { rgb: v.map((x) => x / 255), ok: true };
+  if (id === 'hsl') return { rgb: hsl2rgb(v[0], v[1] / 100, v[2] / 100), ok: true };
+  if (id === 'lab') return labToRgb(v[0], v[1], v[2]);
+  return labToRgb(...lch2lab(v[0], v[1], v[2]));
+}
+const fmtV = (id, k, x) => (id === 'lab' && k > 0 ? (x > 0 ? '+' : '') + N.fmt(x, 1) : id === 'hsl' && k > 0 ? Math.round(x) + '%' : (id === 'hsl' || id === 'lch') && k === (id === 'hsl' ? 0 : 2) ? Math.round(x) + '°' : id === 'rgb' ? String(Math.round(x)) : N.fmt(x, 1));
+function gradient(id, k, v, m) {
+  const [, a, b] = m.ch[k], stops = [];
+  for (let i = 0; i <= 16; i++) {
+    const w = v.slice(); w[k] = a + (b - a) * i / 16;
+    const c = colorAt(id, w); stops.push(`${c.ok ? rgbCss(c.rgb) : rgbCss(c.rgb.map((x) => x * 0.55 + 0.22))} ${N.fmt(i / 16 * 100, 1).replace(',', '.')}%`);
+  }
+  return `linear-gradient(90deg, ${stops.join(', ')})`;
+}
+/* pola 2D */
+const PLANE = 128;
+const planeAxes = {
+  rgb: (v) => ({ x: [0, 255, 0], y: [0, 255, 1] }),
+  hsl: (v) => ({ x: [0, 100, 1], y: [0, 100, 2] }),
+  lab: (v) => ({ x: [-100, 100, 1], y: [-100, 100, 2] }),
+  lch: (v) => ({ x: [0, 130, 1], y: [0, 100, 0] }),
+};
+function drawPlane(cv, id, v) {
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(PLANE, PLANE), o = img.data, ax = planeAxes[id](v);
+  for (let j = 0; j < PLANE; j++) for (let i = 0; i < PLANE; i++) {
+    const w = v.slice();
+    w[ax.x[2]] = ax.x[0] + (ax.x[1] - ax.x[0]) * (i + 0.5) / PLANE;
+    w[ax.y[2]] = ax.y[0] + (ax.y[1] - ax.y[0]) * (1 - (j + 0.5) / PLANE);
+    const c = colorAt(id, w), p = (j * PLANE + i) * 4;
+    let r = c.rgb[0], g = c.rgb[1], b = c.rgb[2];
+    if (!c.ok) { const s = ((i + j) >> 2) & 1 ? 0.62 : 0.5; const y = 0.3 * r + 0.59 * g + 0.11 * b; r = g = b = y * 0.35 + s * 0.65; }
+    o[p] = 255 * r; o[p + 1] = 255 * g; o[p + 2] = 255 * b; o[p + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  // znacznik
+  const cx = (v[ax.x[2]] - ax.x[0]) / (ax.x[1] - ax.x[0]) * PLANE, cy = (1 - (v[ax.y[2]] - ax.y[0]) / (ax.y[1] - ax.y[0])) * PLANE;
+  ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.stroke();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.stroke();
+  if (id === 'lab') { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PLANE / 2, 0); ctx.lineTo(PLANE / 2, PLANE); ctx.moveTo(0, PLANE / 2); ctx.lineTo(PLANE, PLANE / 2); ctx.stroke(); }
+}
+N.$$('canvas.plane').forEach((cv) => {
+  let down = false;
+  const set = (e) => {
+    const id = cv.dataset.m, r = cv.getBoundingClientRect(), u = N.clamp((e.clientX - r.left) / r.width), t = N.clamp(1 - (e.clientY - r.top) / r.height);
+    const v = values(id), ax = planeAxes[id](v);
+    v[ax.x[2]] = ax.x[0] + (ax.x[1] - ax.x[0]) * u; v[ax.y[2]] = ax.y[0] + (ax.y[1] - ax.y[0]) * t;
+    if (id === 'hsl') v[0] = hslSticky[0];
+    if (id === 'lch') v[2] = lchSticky[2];
+    setFrom(id, v);
+  };
+  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); down = true; cv.setPointerCapture(e.pointerId); set(e); });
+  cv.addEventListener('pointermove', (e) => { if (down) set(e); });
+  cv.addEventListener('pointerup', () => (down = false)); cv.addEventListener('pointercancel', () => (down = false));
+});
+
+let raf = 0;
+function refresh() { cancelAnimationFrame(raf); raf = requestAnimationFrame(refreshNow); }
+function refreshNow() {
+  const cur = labToRgb(...LAB), lch = lab2lch(LAB);
+  MODELS.forEach((m) => {
+    const v = values(m.id), card = N.$('#mc-' + m.id);
+    N.$$(`.mc input[data-m="${m.id}"]`).forEach((inp, k) => {
+      inp.value = v[k];
+      inp.style.background = gradient(m.id, k, v, m);
+      const out = inp.parentElement && inp.parentElement.querySelector('output');
+      if (out) out.textContent = fmtV(m.id, k, v[k]);
+    });
+    drawPlane(card.querySelector('canvas.plane'), m.id, v);
+    const isRgbish = m.id === 'rgb' || m.id === 'hsl';
+    card.classList.toggle('oog', isRgbish && !cur.ok);
+    const n = card.querySelector(`[data-n="${m.id}"]`);
+    if (n) n.innerHTML = isRgbish && !cur.ok ? '<span class="warn">Kolor poza sRGB: te liczby to najbliższy kolor, jaki da się zapisać.</span>'
+      : m.id === 'rgb' ? `Zapis szesnastkowy ${toHex(cur.rgb)}.` : m.id === 'hsl' ? `HSL mówi: jasność ${Math.round(v[2])}%. Oko widzi L* = ${Math.round(LAB[0])}.`
+      : m.id === 'lab' ? `a* ${LAB[1] >= 0 ? 'w stronę magenty' : 'w stronę zieleni'}, b* ${LAB[2] >= 0 ? 'w stronę żółci' : 'w stronę niebieskiego'}.`
+      : `Odcień ${Math.round(lch[2])}° (${hueNameLch(lch[2])}), ${N.fmt(lch[1], 0)} jednostek od szarości.`;
+  });
+  const sw = N.$('#bigsw'); sw.style.background = rgbCss(cur.rgb);
+  N.$('#hex').textContent = toHex(cur.rgb);
+  N.$('#oogTxt').textContent = cur.ok ? '' : 'poza sRGB: pokazany najbliższy';
+  N.$('#mainRead').innerHTML = `<span>L* (oko) <b>${N.fmt(LAB[0], 1)}</b></span><span>HSL L <b>${Math.round(values('hsl')[2])}%</b></span><span>chroma <b>${N.fmt(lch[1], 1)}</b></span><span>odcień <b>${Math.round(lch[2])}°</b></span>`;
+}
+
+/* gotowe kolory */
+const PRE = [['Skóra', [224, 172, 140]], ['Niebo', [110, 160, 220]], ['Liść', [70, 130, 50]], ['Czysty żółty', [255, 255, 0]], ['Czysty niebieski', [0, 0, 255]], ['Szary 18%', [118, 118, 118]], ['Neon (poza sRGB)', null]];
+const pr = N.$('#presets');
+PRE.forEach(([n, c]) => {
+  const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = n;
+  b.onclick = () => { if (c) setFrom('rgb', c); else setFrom('lch', [88, 110, 140]); };
+  pr.appendChild(b);
+});
+/* żółty i niebieski przy HSL L = 50% */
+N.$('#pairsw').innerHTML = [['żółty', [255, 255, 0], '#000'], ['niebieski', [0, 0, 255], '#fff']].map(([n, c, ink]) =>
+  `<div style="background:rgb(${c.join(',')});color:${ink}">${n}: HSL L 50%, L* <b>&nbsp;${Math.round(rgbToLab(c.map((x) => x / 255))[0])}</b></div>`).join('');
+
+/* ---------- przekroje odcienia ---------- */
+let sL = 0.5, sS = 1, cL = 65, cC = 40;
+function sweepData() {
+  const hsl = [], lch = [];
+  for (let i = 0; i < 360; i++) {
+    const c1 = hsl2rgb(i, sS, sL), l1 = rgbToLab(c1);
+    hsl.push({ rgb: c1, L: l1[0], ab: [l1[1], l1[2]], ok: true });
+    const lab = lch2lab(cL, cC, i), c2 = labToRgb(...lab), l2 = rgbToLab(c2.rgb);
+    lch.push({ rgb: c2.rgb, L: c2.ok ? cL : l2[0], ab: [lab[1], lab[2]], ok: c2.ok });
+  }
+  return { hsl, lch };
+}
+function drawSweep(cv, data, label) {
+  const par = cv.parentElement, w = Math.round(N.clamp((par && par.clientWidth) || 360, 220, 700)), h = Math.round(N.clamp(w * 0.62, 170, 340));
+  const ctx = N.chart(cv, w, h), s1 = h * 0.2, s2 = h * 0.14, top3 = s1 + s2 + 14, ch = h - top3 - 16, muted = N.css('--muted');
+  const bw = w / 360;
+  data.forEach((d, i) => {
+    ctx.fillStyle = rgbCss(d.rgb); ctx.fillRect(i * bw, 0, bw + 0.6, s1);
+    if (!d.ok) { ctx.fillStyle = 'rgba(0,0,0,.35)'; if ((i >> 2) & 1) ctx.fillRect(i * bw, 0, bw + 0.6, s1); }
+    const g = labToRgb(d.L, 0, 0).rgb; ctx.fillStyle = rgbCss(g); ctx.fillRect(i * bw, s1 + 4, bw + 0.6, s2);
+  });
+  // wykres L* po odcieniu
+  ctx.fillStyle = N.css('--soft'); ctx.fillRect(0, top3, w, ch);
+  ctx.strokeStyle = N.css('--line'); ctx.lineWidth = 1; ctx.font = '10px system-ui, sans-serif'; ctx.fillStyle = muted;
+  for (const L of [0, 25, 50, 75, 100]) { const y = top3 + ch * (1 - L / 100); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); ctx.textAlign = 'left'; ctx.fillText('L* ' + L, 3, y - 2); }
+  ctx.textAlign = 'center';
+  for (let hh = 0; hh <= 360; hh += 60) ctx.fillText(hh + '°', N.clamp(hh * bw, 10, w - 12), h - 3);
+  ctx.lineWidth = 2.2;
+  for (let i = 1; i < 360; i++) {
+    ctx.strokeStyle = data[i].ok ? N.css('--ink') : N.css('--warn');
+    ctx.beginPath(); ctx.moveTo((i - 1 + 0.5) * bw, top3 + ch * (1 - data[i - 1].L / 100)); ctx.lineTo((i + 0.5) * bw, top3 + ch * (1 - data[i].L / 100)); ctx.stroke();
+  }
+}
+function drawAb(cv, D) {
+  const par = cv.parentElement, w = Math.round(N.clamp((par && par.clientWidth) || 360, 220, 520)), h = w;
+  const ctx = N.chart(cv, w, h), R = 130, sc = (w / 2 - 8) / R, X = (a) => w / 2 + a * sc, Y = (b) => h / 2 - b * sc;
+  ctx.fillStyle = N.css('--soft'); ctx.fillRect(0, 0, w, h);
+  // tło: kolory płaszczyzny a-b przy L* = 70 (przycięte), co 6 px
+  const st = 6;
+  for (let y = 0; y < h; y += st) for (let x = 0; x < w; x += st) {
+    const a = (x + st / 2 - w / 2) / sc, b = -(y + st / 2 - h / 2) / sc; if (Math.hypot(a, b) > R) continue;
+    const c = labToRgb(70, a, b); ctx.fillStyle = rgbCss(c.ok ? c.rgb : c.rgb.map((v) => v * 0.4 + 0.33)); ctx.globalAlpha = c.ok ? 0.5 : 0.25; ctx.fillRect(x, y, st, st);
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = N.css('--line'); ctx.lineWidth = 1;
+  for (const r of [25, 50, 75, 100, 125]) { ctx.beginPath(); ctx.arc(w / 2, h / 2, r * sc, 0, 7); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(X(-R), Y(0)); ctx.lineTo(X(R), Y(0)); ctx.moveTo(X(0), Y(-R)); ctx.lineTo(X(0), Y(R)); ctx.stroke();
+  ctx.fillStyle = N.css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('+a magenta', X(R * 0.78), Y(0) - 4); ctx.fillText('−a zieleń', X(-R * 0.8), Y(0) - 4); ctx.fillText('+b żółć', X(0), Y(R * 0.92)); ctx.fillText('−b niebieski', X(0), Y(-R * 0.95));
+  const loop = (pts, col, dash) => {
+    ctx.strokeStyle = N.css('--card'); ctx.lineWidth = 5; ctx.setLineDash([]); ctx.beginPath(); pts.forEach((d, i) => (i ? ctx.lineTo(X(d.ab[0]), Y(d.ab[1])) : ctx.moveTo(X(d.ab[0]), Y(d.ab[1])))); ctx.closePath(); ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.setLineDash(dash); ctx.stroke(); ctx.setLineDash([]);
+  };
+  loop(D.hsl, N.css('--t1'), []);
+  loop(D.lch, N.css('--t3'), [6, 4]);
+  ctx.textAlign = 'left'; ctx.font = '600 11px system-ui, sans-serif';
+  ctx.fillStyle = N.css('--t1'); ctx.fillText('— HSL', 8, 16); ctx.fillStyle = N.css('--t3'); ctx.fillText('- - LCh', 8, 30);
+}
+function drawSweeps() {
+  const D = sweepData();
+  drawSweep(N.$('#swHsl'), D.hsl); drawSweep(N.$('#swLch'), D.lch); drawAb(N.$('#swAb'), D);
+  const Ls = D.hsl.map((d) => d.L), mn = Math.min(...Ls), mx = Math.max(...Ls);
+  const iMn = Ls.indexOf(mn), iMx = Ls.indexOf(mx), oog = D.lch.filter((d) => !d.ok).length / 360;
+  const Cs = D.hsl.map((d) => Math.hypot(d.ab[0], d.ab[1]));
+  N.$('#swRead').innerHTML = `<span>HSL: L* od <b>${Math.round(mn)}</b> (odcień ${iMn}°) do <b>${Math.round(mx)}</b> (${iMx}°), rozrzut <b>${Math.round(mx - mn)}</b></span>` +
+    `<span>HSL: chroma od <b>${Math.round(Math.min(...Cs))}</b> do <b>${Math.round(Math.max(...Cs))}</b> przy „stałym” nasyceniu</span>` +
+    `<span>LCh: L* stałe <b>${cL}</b>, poza sRGB <b>${Math.round(oog * 100)}%</b> odcieni${oog > 0 ? ' (zmniejsz C albo zmień L*)' : ''}</span>`;
+}
+let swReady = false;
+N.bind('#sL', (v) => v + '%', (v) => { sL = v / 100; if (swReady) drawSweeps(); });
+N.bind('#sS', (v) => v + '%', (v) => { sS = v / 100; if (swReady) drawSweeps(); });
+N.bind('#cL', (v) => String(v), (v) => { cL = v; if (swReady) drawSweeps(); });
+N.bind('#cC', (v) => String(v), (v) => { cC = v; if (swReady) drawSweeps(); });
+swReady = true;
+
+/* ---------- zdjęcia: kanały L, a, b ---------- */
+const lrows = N.$('#lrows');
+let pList = [], amp = 2, eL = 0, eC = 1, eH = 0, phReady = false;
+const labCache = new WeakMap();
+const TW = 320;   // szerokość robocza miniatur
+function prepLab(im) {
+  if (labCache.has(im)) return labCache.get(im);
+  const sc = Math.min(1, TW / im.w), w = Math.max(1, Math.round(im.w * sc)), h = Math.max(1, Math.round(im.h * sc));
+  const lab = new Float32Array(w * h * 3);
+  let sL = 0, sA = 0, sB = 0, sC = 0, hi = 0, n = w * h, Ls = new Float32Array(n);
+  const hb = new Float32Array(10);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const sx = Math.min(im.w - 1, Math.floor(x / sc)), sy = Math.min(im.h - 1, Math.floor(y / sc)), i = (sy * im.w + sx) * 3, o = (y * w + x) * 3;
+    const L = linToLab(Math.min(1, im.d[i]), Math.min(1, im.d[i + 1]), Math.min(1, im.d[i + 2]));
+    lab[o] = L[0]; lab[o + 1] = L[1]; lab[o + 2] = L[2];
+    const C = Math.hypot(L[1], L[2]);
+    sL += L[0]; sA += L[1]; sB += L[2]; sC += C; if (C > 40) hi++; Ls[y * w + x] = L[0];
+    if (C > 12) { let hh = Math.atan2(L[2], L[1]) * 180 / Math.PI; if (hh < 0) hh += 360; hb[HUE_LCH.findIndex(([lim]) => hh < lim)] += C; }
+  }
+  Ls.sort();
+  const tot = hb.reduce((a, b) => a + b, 0) || 1;
+  const merged = {}; HUE_LCH.forEach(([, name], k) => (merged[name] = (merged[name] || 0) + hb[k]));
+  const hues = Object.keys(merged).sort((a, b) => merged[b] - merged[a]).filter((k) => merged[k] / tot > 0.12).slice(0, 3);
+  const it = { w, h, lab, mL: sL / n, mA: sA / n, mB: sB / n, mC: sC / n, hiC: hi / n, p05: Ls[Math.floor(n * 0.05)], p95: Ls[Math.floor(n * 0.95)], hues };
+  labCache.set(im, it); return it;
+}
+function putLab(cv, it, fn) {
+  cv.width = it.w; cv.height = it.h;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(it.w, it.h), o = img.data, d = it.lab;
+  for (let p = 0, i = 0, j = 0; p < it.w * it.h; p++, i += 3, j += 4) {
+    const v = fn(d[i], d[i + 1], d[i + 2]);
+    const fy = (v[0] + 16) / 116, X = WHITE[0] * fLabInv(fy + v[1] / 500), Y = fLabInv(fy), Z = WHITE[2] * fLabInv(fy - v[2] / 200);
+    o[j] = N.lin8(3.2404542 * X - 1.5371385 * Y - 0.4985314 * Z);
+    o[j + 1] = N.lin8(-0.9692660 * X + 1.8760108 * Y + 0.0415560 * Z);
+    o[j + 2] = N.lin8(0.0556434 * X - 0.2040259 * Y + 1.0572252 * Z);
+    o[j + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+const COLS = [['zdjęcie', 'src'], ['L: jasność dla oka', 'L'], ['a: zieleń ↔ magenta', 'a'], ['b: niebieski ↔ żółty', 'b'], ['po zmianie w LCh', 'ed']];
+function buildRows() {
+  lrows.innerHTML = pList.map((im, k) => `<div class="lrow" style="--c:${N.cmpColor(k)}"><div class="rl">${pList.length > 1 ? `<b>${N.cmpLetter(k)}</b>` : ''}<span>${N.esc(im.isScene ? 'Przykładowa scena' : im.name)}</span></div>` +
+    COLS.map(([t, c]) => `<figure><canvas class="lc" data-c="${c}" data-r="${k}" aria-label="${t}"></canvas><figcaption>${t}</figcaption></figure>`).join('') + '</div>').join('');
+}
+function rowCanvases(k) {
+  const out = {};
+  N.$$('canvas.lc', lrows).forEach((cv) => { if (+cv.dataset.r === k) out[cv.dataset.c] = cv; });
+  return out;
+}
+function edFn(L, a, b) {
+  const L2 = 50 + (L - 50) * (1 + eL / 100);
+  let A = a * eC, B = b * eC;
+  if (eH) { const c = Math.cos(eH * Math.PI / 180), s = Math.sin(eH * Math.PI / 180); const t = A * c - B * s; B = A * s + B * c; A = t; }
+  return [N.clamp(L2, 0, 100), A, B];
+}
+function drawPhotos(onlyEd) {
+  if (!pList.length) return;
+  const vh = pList.length > 1 ? 0.24 : 0.36;
+  pList.forEach((im, k) => {
+    const it = prepLab(im), cv = rowCanvases(k);
+    if (!onlyEd) {
+      if (cv.src) putLab(cv.src, it, (L, a, b) => [L, a, b]);
+      if (cv.L) putLab(cv.L, it, (L) => [L, 0, 0]);
+      if (cv.a) putLab(cv.a, it, (L, a) => [70, a * amp, 0]);
+      if (cv.b) putLab(cv.b, it, (L, a, b) => [70, 0, b * amp]);
+    }
+    if (cv.ed) putLab(cv.ed, it, edFn);
+    Object.values(cv).forEach((c) => { c.dataset.fitvh = vh; N.fit(c, vh); });
+  });
+  const parts = pList.map((im, k) => { const it = prepLab(im); return `<span>${pList.length > 1 ? N.cmpLetter(k) + ': ' : ''}L* średnio <b>${Math.round(it.mL)}</b>, chroma <b>${Math.round(it.mC)}</b></span>`; });
+  N.$('#phRead').innerHTML = parts.join('');
+  if (!onlyEd) {
+    N.yourPhoto(N.$('#yours'), pList, yourLines);
+    N.$('#yours').classList.toggle('wide', pList.filter((im) => !im.isScene).length > 1);
+  }
+}
+N.multiPicker(N.$('#picker'), (list) => { pList = list; buildRows(); if (phReady) drawPhotos(false); }, { max: 3, maxW: 480 });
+N.bind('#amp', (v) => '×' + N.fmt(v, 2), (v) => { amp = v; if (phReady) drawPhotos(false); });
+N.bind('#eL', (v) => (v > 0 ? '+' : '') + v + '%', (v) => { eL = v; if (phReady) drawPhotos(true); });
+N.bind('#eC', (v) => '×' + N.fmt(v / 100, 2), (v) => { eC = v / 100; if (phReady) drawPhotos(true); });
+N.bind('#eH', (v) => (v > 0 ? '+' : '') + v + '°', (v) => { eH = v; if (phReady) drawPhotos(true); });
+N.$('#eReset').onclick = () => { [['#eL', 0], ['#eC', 100], ['#eH', 0]].forEach(([s, v]) => { N.$(s).value = v; N.$(s).dispatchEvent(new Event('input')); }); };
+phReady = true;
+
+function yourLines(im, st, meta) {
+  const it = prepLab(im), L = [];
+  L.push(`Jasność dla oka: średnio L* <b>${Math.round(it.mL)}</b>, od ${Math.round(it.p05)} do ${Math.round(it.p95)} (5–95% pikseli). Kanał L to dokładnie ta wersja czarno-biała, którą widzi oko, bez wag, które dobierasz ręcznie w miksie cz-b.`);
+  const warm = it.mB > 4, cool = it.mB < -4, mag = it.mA > 4, grn = it.mA < -4;
+  L.push(`Średnie a* = <b>${N.fmt(it.mA, 1)}</b>, b* = <b>${N.fmt(it.mB, 1)}</b>: ${warm || cool || mag || grn ? 'całość lekko przesunięta ' + [warm ? 'w żółć (ciepło)' : cool ? 'w niebieski (chłód)' : '', mag ? 'w magentę' : grn ? 'w zieleń' : ''].filter(Boolean).join(' i ') + '. To zwykle balans bieli albo dominujący kolor sceny.' : 'blisko zera, więc zdjęcie jako całość jest prawie neutralne.'}`);
+  L.push(`Średnia chroma <b>${Math.round(it.mC)}</b>, mocno nasyconych pikseli (C > 40) <b>${N.fmt(it.hiC * 100, it.hiC < 0.1 ? 1 : 0)}%</b>.${it.hues.length ? ` Najwięcej koloru niosą ${it.hues.join(', ')}.` : ''} ${it.hiC > 0.15 ? 'Uważaj na suwak nasycenia: dużo pikseli jest już blisko krawędzi sRGB.' : it.mC < 12 ? 'Paleta jest spokojna, więc jest miejsce na kolor w gradingu.' : ''}`);
+  if (meta && /P3/i.test(meta.icc || '')) L.push('Plik ma profil Display P3. Przeglądarka i ta lekcja liczą go po przeliczeniu do sRGB, więc najmocniejsze kolory mogą wyjść tu odrobinę słabiej niż w pliku (więcej w lekcji 19).');
+  return L;
+}
+
+/* ---------- start ---------- */
+function renderAll() { refreshNow(); drawSweeps(); drawPhotos(false); }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll); } catch (e) {}
+new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(renderAll, 150); });
+renderAll();
+</script>
+</body>
+</html>
