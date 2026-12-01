@@ -295,7 +295,7 @@ function build() {
   // najlepsza pojedyncza klatka: najmniej przyciętych pikseli, przy remisie bliżej ±0
   let best = 0;
   cs.forEach((c, k) => { const d = (c.hi + c.lo) - (cs[best].hi + cs[best].lo); if (d < -1e-4 || (Math.abs(d) <= 1e-4 && Math.abs(evs[k]) < Math.abs(evs[best]))) best = k; });
-  const E = fuse(frames, evs, src.w, src.h), sc = Math.max(1, Math.round(src.w / 420));
+  const E = fuse(frames, evs, src.w, src.h), sc = Math.max(2, Math.round(src.w / 420));   // miniatury co najmniej 2× mniejsze
   const sE = subsample(E, src.w, src.h, sc, Float32Array);
   F = { key, src, evs, frames, E, T: {}, cs, best, sm: { w: sE.w, h: sE.h, E: sE.d, T: {}, best: subsample(frames[best], src.w, src.h, sc, Uint8Array).d } };
   drawStrip(); buildCmp();

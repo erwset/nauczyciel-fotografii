@@ -248,7 +248,7 @@ function paint(cv, img, lut) {
   ctx.putImageData(out, 0, 0);
 }
 let cells = [], built = '', fixedKey = '', listId = 0;
-const gridCols = () => ((grid.clientWidth || 800) >= 860 ? 4 : 2);
+const gridCols = () => ((grid.clientWidth || 800) >= 1100 ? 4 : 2);   // 4 w rzędzie dopiero, gdy każdy ma ok. 270 px
 function build() {   // rząd na zdjęcie, w rzędzie cztery krzywe
   const cols = gridCols(), key = listId + '/' + cols;
   grid.style.setProperty('--cols', cols);

@@ -18,22 +18,27 @@
   .panel .fxg:first-child{border-top:0;padding-top:0}
   .fxg .ctrls,.split > .panel .fxg .ctrls{margin-top:8px}
   .fxg.off .ctrls{opacity:.45}
-  canvas.fxc{cursor:zoom-in;margin-inline:auto}
-  /* widżet A: wykres | zdjęcia (1 zdjęcie: film nad cyfrą); 2–3 zdjęcia: wykres | odczyty, pod spodem zdjęcia */
-  .layH{display:grid;gap:12px 18px;align-items:start}
-  .layH > .chartcol{grid-area:chart;min-width:0} .layH > #gridA{grid-area:imgs;min-width:0} .layH > .info{grid-area:info;min-width:0}
-  .layH.one{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"chart imgs" "info imgs"}
-  .layH.one > #gridA{--cols:1 !important}
-  .layH.multi{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"chart info" "imgs imgs"}
+  canvas.fxc{cursor:crosshair}
+  canvas.fxz{cursor:grab;touch-action:none}
+  /* siatka porównania: wiersz = zdjęcie, kolumny = warianty (wszystko widać naraz) */
+  .cq{container-type:inline-size;min-width:0}
+  .mx{display:grid;gap:10px 12px;align-items:start;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))}
+  .mx figure{display:grid;gap:4px;align-content:start;justify-items:center}
+  .mx figcaption{font-size:.8rem;display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;margin:0}
+  .mx figcaption b{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c,var(--muted))}
+  .mx figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @container (max-width:440px){ .mx.b3{grid-template-columns:minmax(0,1fr)} }
+  /* widżet A: film | cyfra (rząd na zdjęcie) obok wykresu i odczytów */
+  .layH{display:grid;gap:14px 20px;align-items:start;grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}
+  .layH > *{min-width:0}
   .box.yours.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}
   .box.yours.cols > h2,.box.yours.cols > p{grid-column:1 / -1}
   .box.yours.cols .yp{margin-top:4px}
   @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
-    .layH.one,.layH.multi{grid-template-columns:minmax(0,1fr);grid-template-areas:"chart" "imgs" "info"}
-    .layH.one > #gridA{--cols:2 !important}
+    .layH{grid-template-columns:minmax(0,1fr)}
+    .layH > .side{order:-1}
     .box.yours.cols{grid-template-columns:minmax(0,1fr)}
   }
-  canvas.fxc.zoomed{cursor:grab;touch-action:none}
   .stats{display:grid;gap:4px;margin-top:10px;font-size:.88rem;color:var(--muted)}
   .stats div{display:flex;gap:6px;align-items:baseline;min-width:0}
   .stats div > b:first-child{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c)}
@@ -64,7 +69,9 @@
     <div class="split">
       <div class="view">
         <div id="pickA"></div>
-        <div class="layH one" id="layH">
+        <div class="layH" id="layH">
+          <div class="cq"><div id="gridA"></div></div>
+          <div class="side">
           <div class="chartcol">
             <canvas id="hd" class="plain" aria-label="Wykres krzywej charakterystycznej"></canvas>
             <div class="legend">
@@ -74,15 +81,14 @@
             </div>
             <p class="note" style="margin-top:6px">Na samym negatywie oś pionowa to gęstość: im więcej światła, tym ciemniejszy negatyw. Po odbitce albo skanie obraz się odwraca, a krzywa zostaje. Tu od razu rysujemy jasność na wyjściu.</p>
           </div>
-          <div id="gridA"></div>
           <div class="info">
             <div class="stats" id="statsA" aria-live="polite"></div>
-            <p class="note" style="margin-top:8px">Po co porównywać: ta sama krzywa wygląda inaczej na różnych zdjęciach. Ramię pracuje tylko tam, gdzie są bardzo jasne światła, więc na płaskim, pochmurnym kadrze różnicy prawie nie ma, a na zdjęciu pod słońce jest ogromna. Przy 2–3 zdjęciach przełącznik „Pokaż” zmienia wersję na wszystkich naraz.</p>
+            <p class="note" style="margin-top:8px">Po co porównywać: ta sama krzywa wygląda inaczej na różnych zdjęciach. Ramię pracuje tylko tam, gdzie są bardzo jasne światła, więc na płaskim, pochmurnym kadrze różnicy prawie nie ma, a na zdjęciu pod słońce jest ogromna. Przy 2–3 zdjęciach każde ma swój rząd: film i cyfra obok siebie.</p>
+          </div>
           </div>
         </div>
       </div>
       <div class="panel">
-        <div class="row" id="viewRowA"><span class="note">Pokaż:</span><button class="btn on" id="vFilm">film</button><button class="btn" id="vDig">cyfra (twarde ucięcie)</button></div>
         <div class="ctrls">
           <label class="ctrl"><span>Ekspozycja</span><input type="range" id="expA" min="-6" max="9" step="1" value="0"><output></output></label>
           <label class="ctrl"><span>Stopa</span><input type="range" id="toe" min="0" max="100" step="1" value="40"><output></output></label>
@@ -114,13 +120,10 @@
     <div class="split">
       <div class="view">
         <div id="pickB"></div>
-        <div id="gridFx"></div>
-        <div class="row" style="margin-top:0">
-          <button class="btn" id="z100">100%</button>
-          <span class="note" id="zNote">Dotknij obrazu, żeby obejrzeć to miejsce w 100%.</span>
-        </div>
-        <p class="note">Cały kadr jest pomniejszony do szerokości kolumny (skala obok przycisku), a w trybie 100% jeden piksel obrazu roboczego to jeden piksel ekranu. Porównaj ziarno w obu widokach: w pomniejszeniu sąsiednie piksele się uśredniają i ziarno słabnie, a halacja zostaje. Dlatego w Color.io halację, dyfuzję i ziarno ocenia się w 100% powiększenia. Przykładowa scena ma tu dodatkowo trzy lampy na wzgórzu. Na własnym zdjęciu (JPEG) światła są już ucięte na 100%, więc halacja i dyfuzja mają mniej „paliwa” niż w scenie, w której słońce i lampy są wielokrotnie jaśniejsze od bieli; obniż wtedy próg.</p>
-        <p class="note">Po co porównywać: te same ustawienia halacji i ziarna dają mocny efekt na nocnym zdjęciu z lampami i prawie żaden na płaskim, dziennym kadrze. Tak samo działa preset filmowy w Color.io. Przy 2–3 zdjęciach obraz roboczy ma mniej pikseli niż przy jednym, żeby suwaki działały płynnie; widok 100% działa w jednym, wybranym panelu.</p>
+        <div class="cq"><div id="gridFx"></div></div>
+        <p class="note" id="zNote" style="margin:0">Dotknij kadru, żeby wybrać miejsce wycinka 100%.</p>
+        <p class="note">Dwa pierwsze obrazki pokazują cały kadr pomniejszony do szerokości kolumny (skala wyżej), a trzeci to wycinek 100%: jeden piksel obrazu roboczego to jeden piksel ekranu. Ramka na kadrze pokazuje, skąd jest wycinek. Dotknij kadru albo przeciągnij wycinek, żeby go przesunąć. Porównaj ziarno w obu widokach: w pomniejszeniu sąsiednie piksele się uśredniają i ziarno słabnie, a halacja zostaje. Dlatego w Color.io halację, dyfuzję i ziarno ocenia się w 100% powiększenia. Przykładowa scena ma tu dodatkowo trzy lampy na wzgórzu. Na własnym zdjęciu (JPEG) światła są już ucięte na 100%, więc halacja i dyfuzja mają mniej „paliwa” niż w scenie, w której słońce i lampy są wielokrotnie jaśniejsze od bieli; obniż wtedy próg.</p>
+        <p class="note">Po co porównywać: te same ustawienia halacji i ziarna dają mocny efekt na nocnym zdjęciu z lampami i prawie żaden na płaskim, dziennym kadrze. Tak samo działa preset filmowy w Color.io. Przy 2–3 zdjęciach obraz roboczy ma mniej pikseli niż przy jednym, żeby suwaki działały płynnie; każde zdjęcie ma w swoim rzędzie kadr bez efektów, kadr z efektami i własny wycinek 100%.</p>
       </div>
       <div class="panel">
         <div class="fxg" id="gHal">
@@ -304,17 +307,29 @@ const rafs = {};
 const schedule = (key, fn) => { cancelAnimationFrame(rafs[key]); rafs[key] = requestAnimationFrame(fn); };
 const $ = N.$;
 // podpisy paneli i linijki odczytu (nazwy plików zawsze przez textContent)
-function caption(pn, i, name) {
-  pn.cap.style.display = '';
-  pn.fig.style.setProperty('--c', N.cmpColor(i));
-  pn.cap.innerHTML = '<b></b><span></span>';
-  pn.cap.querySelector('b').textContent = N.cmpLetter(i);
-  pn.cap.querySelector('span').textContent = N.shortName(name || '');
+// siatka porównania: rows wierszy (zdjęcia) × cols kolumn (warianty); zwraca [wiersz][kolumna] = {fig, canvas, cap}
+function matrix(box, rows, cols, cls) {
+  box.className = 'mx ' + cls; box.style.setProperty('--cols', cols);
+  const key = rows + 'x' + cols;
+  if (box._key !== key) {
+    box.innerHTML = '';
+    box._rows = Array.from({ length: rows }, () => Array.from({ length: cols }, () => {
+      const fig = document.createElement('figure'), canvas = document.createElement('canvas'), cap = document.createElement('figcaption');
+      fig.append(canvas, cap); box.appendChild(fig); return { fig, canvas, cap };
+    }));
+    box._key = key;
+  }
+  return box._rows;
 }
-function plainCaption(pn, text) {
-  pn.fig.style.removeProperty('--c'); pn.cap.style.display = text ? '' : 'none';
-  pn.cap.innerHTML = '<span></span>'; pn.cap.querySelector('span').textContent = text;
+// podpis komórki: przy 2–3 zdjęciach litera w kolorze serii; nazwa pliku tylko w pierwszej kolumnie
+function label(pn, i, n, text, name) {
+  if (n > 1) pn.fig.style.setProperty('--c', N.cmpColor(i)); else pn.fig.style.removeProperty('--c');
+  pn.cap.innerHTML = (n > 1 ? '<b></b>' : '') + '<span></span>';
+  if (n > 1) pn.cap.querySelector('b').textContent = N.cmpLetter(i);
+  const nm = name ? String(name) : '';
+  pn.cap.querySelector('span').textContent = text + (n > 1 && nm ? ' · ' + (nm.length > 22 ? nm.slice(0, 21) + '…' : nm) : '');
 }
+const fitVH = (n) => (n === 1 ? 0.6 : n === 2 ? 0.36 : 0.27);   // wysokość kadru: 1 zdjęcie wyżej, 3 zdjęcia w trzech rzędach
 function statLine(box, i, n, html) {
   const d = document.createElement('div');
   if (n > 1) { const b = document.createElement('b'); b.textContent = N.cmpLetter(i); b.style.setProperty('--c', N.cmpColor(i)); d.appendChild(b); }
@@ -330,7 +345,7 @@ function showYours(el, list, fn) {
 const isRaw = (m) => !!m && (m.kind === 'ARW' || m.kind === 'DNG');
 // stan widżetu B deklarowany wcześnie, bo zmiana krzywej w widżecie A odświeża też B
 const gridFx = $('#gridFx');
-let Bims = [], zoomIdx = -1, cx = 0.56, cy = 0.45;
+let Bims = [];
 const useCurve = $('#useCurve');
 
 /* ---------- Widget A: krzywa (1–3 zdjęcia) ---------- */
@@ -338,7 +353,8 @@ const P = { t: 0.1, s: 0.2, g: 0.9, b: 0.03 };
 let curveF = makeCurve(P), lutFilm = makeLUT(curveF);
 const lutDig = makeLUT(digital);
 const hdCv = $('#hd'), expA = $('#expA'), gridA = $('#gridA'), statsA = $('#statsA');
-let As = [], sceneA = true, viewFilm = true;
+let As = [], sceneA = true;
+const HEADS_A = ['film: miękkie ramię', 'cyfra: twarde ucięcie'];
 const X0 = -8, X1 = 9;
 const MARKS = [['czerń', 0.01], ['18%', 0.18], ['biel', 0.9], ['słońce', 14]];
 
@@ -405,16 +421,14 @@ function renderA() {
   if (!As.length) return;
   schedule('A', () => {
     const n = As.length, single = n === 1, e = Math.pow(2, +expA.value / 3);
-    $('#viewRowA').style.display = single ? 'none' : '';
-    $('#layH').classList.toggle('one', single); $('#layH').classList.toggle('multi', !single);
-    const panels = N.compareGrid(gridA, single ? 2 : n);
+    const rows = matrix(gridA, n, 2, 'a2');
     statsA.innerHTML = '';
     As.forEach((im, i) => {
       const { w, h, d } = im, np = w * h;
-      // jedno zdjęcie: film | cyfra obok siebie; 2–3 zdjęcia: jedna wersja na panel (przełącznik)
-      const F = target(single ? panels[0].canvas : viewFilm ? panels[i].canvas : null, w, h);
-      const D = target(single ? panels[1].canvas : viewFilm ? null : panels[i].canvas, w, h);
-      const a = F && F.img.data, b = D && D.img.data;
+      // każde zdjęcie: film | cyfra obok siebie, wspólne suwaki
+      rows[i].forEach((p, c) => label(p, i, n, HEADS_A[c], c === 0 ? im.name : ''));
+      const F = target(rows[i][0].canvas, w, h), D = target(rows[i][1].canvas, w, h);
+      const a = F.img.data, b = D.img.data;
       let clipF = 0, clipD = 0;
       for (let p = 0, k = 0, j = 0; p < np; p++, k += 3, j += 4) {
         const r = d[k] * e, g = d[k + 1] * e, bl = d[k + 2] * e;
@@ -422,21 +436,15 @@ function renderA() {
         const dr = N.lin8(r), dg = N.lin8(g), db = N.lin8(bl);
         if (fr >= 254.5 || fg >= 254.5 || fb >= 254.5) clipF++;
         if (dr === 255 || dg === 255 || db === 255) clipD++;
-        if (a) { a[j] = fr; a[j + 1] = fg; a[j + 2] = fb; a[j + 3] = 255; }
-        if (b) { b[j] = dr; b[j + 1] = dg; b[j + 2] = db; b[j + 3] = 255; }
+        a[j] = fr; a[j + 1] = fg; a[j + 2] = fb; a[j + 3] = 255;
+        b[j] = dr; b[j + 1] = dg; b[j + 2] = db; b[j + 3] = 255;
       }
-      const fv = single ? 0.4 : 0.5;   // jedno zdjęcie: film nad cyfrą, oba muszą się zmieścić w wysokości ekranu
-      if (F) { F.ctx.putImageData(F.img, 0, 0); N.fit(F.cv, fv); }
-      if (D) { D.ctx.putImageData(D.img, 0, 0); N.fit(D.cv, fv); }
+      const fv = fitVH(n);
+      F.ctx.putImageData(F.img, 0, 0); N.fit(F.cv, fv);
+      D.ctx.putImageData(D.img, 0, 0); N.fit(D.cv, fv);
       im._clip = { f: clipF / np, d: clipD / np };
       const cf = N.fmt(clipF / np * 100, 1) + '%', cd = N.fmt(clipD / np * 100, 1) + '%';
-      if (single) {
-        plainCaption(panels[0], 'film: miękkie ramię'); plainCaption(panels[1], 'cyfra: twarde ucięcie');
-        statLine(statsA, 0, 1, `Piksele z kanałem na 100%: film <em>${cf}</em>, cyfra <em>${cd}</em>`);
-      } else {
-        caption(panels[i], i, im.name);
-        statLine(statsA, i, n, `kanał na 100%: film <em>${cf}</em>, cyfra <em>${cd}</em>`);
-      }
+      statLine(statsA, i, n, `${single ? 'Piksele z kanałem' : 'kanał'} na 100%: film <em>${cf}</em>, cyfra <em>${cd}</em>`);
     });
     drawChart();
     showYours($('#yoursA'), As, linesA);
@@ -483,9 +491,6 @@ N.$$('[data-pre]').forEach((btn) => btn.addEventListener('click', () => {
   const pr = PRESETS[btn.dataset.pre];
   for (const k in pr) { const el = $('#' + k); el.value = pr[k]; el.dispatchEvent(new Event('input')); }
 }));
-const setView = (f) => { viewFilm = f; $('#vFilm').classList.toggle('on', f); $('#vDig').classList.toggle('on', !f); renderA(); };
-$('#vFilm').onclick = () => setView(true);
-$('#vDig').onclick = () => setView(false);
 
 N.multiPicker($('#pickA'), (list) => {
   As = list; sceneA = list.some((im) => im.isScene);
@@ -537,8 +542,11 @@ function prepB(src, count, idx) {
   const sig = 0.025 * Math.max(w, h), rand = rng(31 + idx);
   const off = document.createElement('canvas'); off.width = w; off.height = h;
   const offCtx = off.getContext('2d');
+  const offO = document.createElement('canvas'); offO.width = w; offO.height = h;   // ta sama krzywa, bez efektów
+  const offOCtx = offO.getContext('2d');
   return {
     w, h, ch, name: src.name, isScene: !!src.isScene, src, cache: {}, off, offCtx, out: offCtx.createImageData(w, h),
+    offO, offOCtx, outO: offOCtx.createImageData(w, h), origT: null, cx: 0.5, cy: 0.5,
     dAll: ch.map((a) => gauss1(a, w, h, sig)),
     dHi: ch.map((a) => gauss1(a.map((v) => Math.min(3, Math.max(0, v - 0.8))), w, h, sig)),
     mean: ch.map((a) => { let s = 0; for (let p = 0; p < n; p++) s += a[p]; return s / n; }),
@@ -550,7 +558,12 @@ function loadB(list) {
   listB = list;
   Bims = list.map((im, i) => prepB(im, list.length, i));
   const thr = $('#halThr'); thr.value = list.every((im) => im.isScene) ? 150 : 85; thr.dispatchEvent(new Event('input'));
-  setZoom(-1);
+  // wycinek 100% startuje na lampach sceny albo w najjaśniejszej dziewiątce własnego zdjęcia (tam widać halację)
+  Bims.forEach((B) => {
+    if (B.isScene) { B.cx = 0.49; B.cy = 0.58; return; }
+    const pos = brightInfo(B, +thr.value / 100).pos; B.cx = (pos % 3 + 0.5) / 3; B.cy = (((pos / 3) | 0) + 0.5) / 3;
+  });
+  renderB();
 }
 
 function halBlur(B) {

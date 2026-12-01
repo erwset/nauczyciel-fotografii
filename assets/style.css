@@ -134,6 +134,10 @@ canvas.fit{max-width:100%;height:auto;margin-inline:auto}
   .split{grid-template-columns:minmax(0,1fr) clamp(320px,24%,460px);gap:24px}
   .split > .panel{max-height:calc(100vh - 24px)}
   .box.wide{height:auto}
+  /* ramka "Na Twoim zdjęciu": cały rząd, zdania w kolumnach gazetowych */
+  main > .box.yours{grid-column:1/-1;height:auto}
+  .box.yours .yp ul{columns:auto 440px;column-gap:32px}
+  .box.yours .yp li{break-inside:avoid}
 }
 
 /* ===== Mniejsze ekrany: telefon i tablet pionowo (wersja "do wyświetlania") ===== */
