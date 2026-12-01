@@ -140,12 +140,12 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Eksport</td><td>Snapseed: Zapisz / Eksportuj; LR mobile: Eksportuj jako (sprawdź); VSCO: zapis do galerii (sprawdź)</td><td>PS: Export As, Save for Web (Legacy); Camera Raw: Save Image</td><td>Export (Ctrl+E)</td><td>export</td></tr>
-        <tr><td>Jakość JPEG</td><td>LR mobile: Jakość (sprawdź)</td><td>Quality (Export As w %, Camera Raw 0–12)</td><td>(sprawdź)</td><td>JPEG quality</td></tr>
-        <tr><td>Rozmiar w pikselach</td><td>LR mobile: Wymiary (sprawdź)</td><td>Image Size; Camera Raw: Resize to Fit</td><td>Small / Original</td><td>resize, long edge</td></tr>
+        <tr><td>Eksport</td><td>Snapseed: Zapisz / Eksportuj; LR mobile: Eksportuj jako… (Export as); VSCO: Save (zapis do galerii)</td><td>PS: Export As, Save for Web (Legacy); Camera Raw: Save Image</td><td>Export (Ctrl+E)</td><td>export</td></tr>
+        <tr><td>Jakość JPEG</td><td>LR mobile: Jakość (Quality)</td><td>Quality (Export As w %, Camera Raw 0–12)</td><td>Quality: Low / Medium / Good / High / Very High / Lossless</td><td>JPEG quality</td></tr>
+        <tr><td>Rozmiar w pikselach</td><td>LR mobile: Wymiary (Dimensions)</td><td>Image Size; Camera Raw: Resize to Fit</td><td>presety Small / Original; pola Width i Height</td><td>resize, long edge</td></tr>
         <tr><td>Wyostrzanie na wyjście</td><td>—</td><td>Camera Raw: Output Sharpening; PS: Smart Sharpen, Unsharp Mask</td><td>—</td><td>output sharpening</td></tr>
-        <tr><td>Konwersja do sRGB</td><td>robią to same</td><td>Convert to sRGB; Camera Raw: Color Space</td><td>Color Management</td><td>convert to sRGB</td></tr>
-        <tr><td>Osadzony profil</td><td>—</td><td>Embed Color Profile</td><td>(sprawdź)</td><td>embedded ICC profile</td></tr>
+        <tr><td>Konwersja do sRGB</td><td>robią to same</td><td>Convert to sRGB; Camera Raw: Color Space</td><td>Output color space: sRGB (w eksporcie Color Management: Same as preview)</td><td>convert to sRGB</td></tr>
+        <tr><td>Osadzony profil</td><td>—</td><td>Embed Color Profile</td><td>— (brak takiej opcji; profil sprawdź po eksporcie w Photoshopie)</td><td>embedded ICC profile</td></tr>
         <tr><td>Kolor w połowie rozdzielczości</td><td>—</td><td>bez osobnego ustawienia</td><td>—</td><td>chroma subsampling 4:2:0</td></tr>
       </tbody></table></div>
     </div>
@@ -215,7 +215,7 @@
       <div>
         <p><b>Plusy Twoich 8-bitowych PNG.</b> Nie ma artefaktów kompresji, więc PNG to dobra kopia „matka”: możesz ją potem zapisać do JPEG w dowolnej jakości i rozmiarze bez strat z poprzedniej kompresji.</p>
         <p><b>Minusy.</b> Plik jest kilka razy większy, a na Instagramie nic na tym nie zyskasz, bo i tak zamieni go na JPEG. PNG 8-bitowy ma dokładnie tyle samo odcieni co JPEG, więc <b>nie chroni przed pasami</b> na niebie (lekcja 14). Jako archiwum do dalszej obróbki lepszy jest PNG 16 bit albo TIFF 16 bit, które Color.io i Photoshop też zapisują.</p>
-        <p><b>Praktycznie:</b> archiwum w 16 bitach, na sieć JPEG sRGB z profilem, 1080 px szerokości, jakość 85–92%. Jeśli niebo łapie pasy, dodaj przed eksportem odrobinę ziarna (np. Texture → Grain w Color.io). Szum rozbija schodki, choć powiększa plik.</p>
+        <p><b>Praktycznie:</b> archiwum w 16 bitach, na sieć JPEG sRGB z profilem, 1080 px szerokości, jakość 85–92%. Jeśli niebo łapie pasy, dodaj przed eksportem odrobinę ziarna (np. Texture → Film Grain Amount w Color.io). Szum rozbija schodki, choć powiększa plik.</p>
       </div>
     </div>
   </section>
@@ -255,8 +255,8 @@
         <h3>Color.io</h3>
         <ol>
           <li>Export (Ctrl+E). Format JPG albo WebP, a do archiwum PNG 16-bit lub TIFF.</li>
-          <li>Color Management: <b>sRGB</b> (nie „Same as Preview”, jeśli podgląd jest w P3).</li>
-          <li>Preset „Small” daje mniejszy plik, „Original” pełny rozmiar. Jeśli nie ustawisz tu dokładnie 1080 px, wyeksportuj Original i przeskaluj w Photoshopie.</li>
+          <li>Przestrzeń pliku ustawiasz przed eksportem: w głównym oknie wybierz Output color space <b>sRGB</b>, a w oknie eksportu zostaw Color Management na „Same as preview”. Na liście Color Management nie ma pozycji sRGB (są Display P3, P3 D65 Gamma 2.6 i przestrzenie do gradingu). Po eksporcie sprawdź profil pliku w Photoshopie.</li>
+          <li>Preset „Small” daje mniejszy plik, „Original” pełny rozmiar. Dokładny rozmiar wpiszesz w polach Width i Height (np. 1080 px szerokości). Jeśli chcesz sam wybrać metodę skalowania i wyostrzyć po zmniejszeniu, wyeksportuj Original i przeskaluj w Photoshopie.</li>
           <li>Ziarno i halację oceniaj w 100% na pliku po przeskalowaniu, bo przy zmniejszaniu ziarno się wygładza.</li>
         </ol>
       </div>
@@ -265,7 +265,7 @@
         <ol>
           <li>Instagram: Ustawienia → Wykorzystanie danych i jakość multimediów → przesyłanie w <b>najwyższej jakości</b>.</li>
           <li>Kadry: pion 4:5 to <b>1080×1350</b>, kwadrat 1080×1080, poziom 1080×566. Nowsze wersje aplikacji pokazują też pion 3:4 (1080×1440).</li>
-          <li>Zdjęcia HEIF z aparatu wysyłaj jako JPG (ustawienie Formaty zdjęć w aparacie), żeby nie było dodatkowej konwersji.</li>
+          <li>Zdjęcia HEIF z aparatu wysyłaj jako JPG (w ustawieniach aparatu, w zaawansowanych opcjach obrazu, wyłącz „Zdjęcia o wysokiej wydajności”; nazwa zależy od wersji One UI), żeby nie było dodatkowej konwersji.</li>
           <li>Plik z PC przerzucaj kablem, przez Quick Share albo chmurę „w oryginale”. Komunikatory często zmniejszają zdjęcia i gubią profil.</li>
         </ol>
       </div>

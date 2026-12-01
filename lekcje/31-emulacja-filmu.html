@@ -61,7 +61,7 @@
     <p>Matryca liczy światło do sufitu, a potem każdy piksel dostaje tę samą maksymalną wartość. To <b>twarde ucięcie</b>: słońce robi się płaską białą plamą, a na jej brzegu często wyskakuje żółty albo cyjanowy pierścień, bo jeden kanał dobił do sufitu wcześniej niż pozostałe.</p>
     <p>Film zbliża się do maksimum coraz wolniej: każdy kolejny stopień światła daje coraz mniejszy przyrost. To <b>ramię</b> krzywej. Na dole jest podobnie: najsłabsze światło dopiero zaczyna działać na emulsję, więc cienie wchodzą łagodnie. To <b>stopa</b>. Pomiędzy leży <b>część prosta</b>, gdzie każdy stopień daje ten sam przyrost, a jej nachylenie to kontrast filmu.</p>
     <p>W dźwięku to dokładnie różnica między taśmą a cyfrą. Przesterowana taśma magnetofonowa zaokrągla szczyty łagodnie i brzmi „ciepło”. Cyfrowe nagranie powyżej 0 dBFS ścina szczyty na płasko i słychać trzask.</p>
-    <p>Filmowe presety w VSCO czy Lightroom mobile zwykle robią dwie rzeczy: podnoszą czerń (matowy dół krzywej) i łagodzą światła. To naśladowanie stopy i ramienia.</p>
+    <p>Filmowe presety w VSCO czy Lightroom mobile zwykle robią dwie rzeczy: podnoszą czerń (matowy dół krzywej) i łagodzą światła. Łagodzenie świateł naśladuje ramię. Podniesiona czerń tylko udaje stopę: prawdziwa stopa to łagodne wejście w cienie, a matowa czerń pochodzi z płaskich skanów (patrz mity niżej).</p>
   </section>
 
   <section class="box how wide" id="how">
@@ -95,7 +95,7 @@
           <text x="160" y="40" font-size="10" fill="currentColor">kończą się</text>
           <text x="122" y="134" font-size="10" fill="var(--muted)" text-anchor="middle">światło w stopniach →</text>
         </svg></figure>
-          <b>Krzywa bierze się z tłumu kryształów</b><p>Przy małej ilości światła reagują tylko największe kryształy, więc przyrost jest powolny: to stopa. Potem włącza się coraz więcej średnich: część prosta. Na końcu zostają już tylko najmniejsze i obraz prawie przestaje gęstnieć: to ramię. Kształt krzywej to po prostu rozkład wielkości kryształów.</p></li>
+          <b>Krzywa bierze się z tłumu kryształów</b><p>Przy małej ilości światła reagują tylko największe kryształy, więc przyrost jest powolny: to stopa. Potem włącza się coraz więcej średnich: część prosta. Na końcu zostają już tylko najmniejsze i obraz prawie przestaje gęstnieć: to ramię. Kształt krzywej wynika głównie z rozkładu wielkości kryształów, a dopracowuje go wywołanie.</p></li>
 
         <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Trzy warstwy barwnikowe filmu kolorowego: niebieska, zielona, czerwona">
           <rect x="30" y="22" width="180" height="22" fill="#3b6fe0" opacity=".75"/>
@@ -160,11 +160,11 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Krzywa filmu</td><td>Snapseed: Krzywe (sprawdź); LR mobile: Krzywa w panelu Światło</td><td>Tone Curve; w PS Curves</td><td>Exposure Curve, Contrast Curve</td><td>characteristic curve, H&amp;D curve</td></tr>
-        <tr><td>Podniesiona czerń</td><td>VSCO: Fade; LR mobile: punkt czerni na krzywej</td><td>lewy dolny punkt Tone Curve</td><td>Shadows &amp; Highlights (punkt czerni)</td><td>lifted blacks, fade, matte</td></tr>
-        <tr><td>Ziarno</td><td>LR mobile: Ziarno (Efekty); VSCO: Grain; Snapseed: Ziarnisty film (sprawdź)</td><td>Effects → Grain</td><td>Texture (Grain Amount, Grain Chroma)</td><td>grain</td></tr>
+        <tr><td>Krzywa filmu</td><td>Snapseed: Krzywe; LR mobile: Krzywa w panelu Światło</td><td>Curve (w starszych wersjach Tone Curve); w PS Curves</td><td>Exposure Curve, Contrast Curve</td><td>characteristic curve, H&amp;D curve</td></tr>
+        <tr><td>Podniesiona czerń</td><td>VSCO: Fade; LR mobile: punkt czerni na krzywej</td><td>lewy dolny punkt krzywej w panelu Curve (tryb Point)</td><td>Shadows &amp; Highlights (punkt czerni)</td><td>lifted blacks, fade, matte</td></tr>
+        <tr><td>Ziarno</td><td>LR mobile: Ziarno (Efekty); VSCO: Grain; Snapseed: Ziarnisty film (Grainy Film)</td><td>Effects → Grain</td><td>Texture (Film Grain Amount, Grain Chroma)</td><td>grain</td></tr>
         <tr><td>Halacja</td><td>—</td><td>—</td><td>Halation</td><td>halation</td></tr>
-        <tr><td>Poświata, mgiełka</td><td>Snapseed: Glamour Glow (sprawdź)</td><td>w przybliżeniu ujemne Clarity; warstwa Screen</td><td>Diffusion</td><td>diffusion, bloom, glow</td></tr>
+        <tr><td>Poświata, mgiełka</td><td>Snapseed: Blask glamour (Glamour Glow)</td><td>w przybliżeniu ujemne Clarity; warstwa Screen</td><td>Diffusion</td><td>diffusion, bloom, glow</td></tr>
         <tr><td>Gotowa emulacja</td><td>filtry VSCO, presety LR mobile</td><td>presety i profile (Profile Browser)</td><td>Presets (np. Kodak Still)</td><td>film emulation, film look</td></tr>
       </tbody></table></div>
     </div>

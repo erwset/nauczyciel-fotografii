@@ -140,9 +140,9 @@
     <div class="cols">
       <div class="part"><h3>Co z tego wynika w praktyce</h3>
         <ul>
-          <li><b>JPG z S23+</b> jest w Display P3. Program, który nie zarządza kolorem, potraktuje go jak sRGB i pokaże bledszy, niż powinien. Photoshop i Color.io czytają profil, więc tam zobaczysz go dobrze.</li>
+          <li><b>JPG z S23+</b> jest w Display P3. Program, który nie zarządza kolorem, potraktuje go jak sRGB i pokaże bledszy, niż powinien. Photoshop czyta profil z pliku, więc tam zobaczysz go dobrze. W Color.io sam wybierasz Display P3 jako przestrzeń wejściową.</li>
           <li><b>a6300</b>: ustawienie sRGB albo Adobe RGB w menu dotyczy tylko JPEG-ów i podglądu. RAW nie ma jeszcze przestrzeni, dostaje ją dopiero w Camera Raw.</li>
-          <li>Szeroka przestrzeń ma sens w środku pracy (16 bitów, TIFF do Color.io). Na końcu, dla sieci, jest jeden cel: sRGB. Zamieniaj świadomie przy eksporcie (Export As z „Convert to sRGB” w PS albo Color Management w eksporcie Color.io).</li>
+          <li>Szeroka przestrzeń ma sens w środku pracy (16 bitów, TIFF do Color.io). Na końcu, dla sieci, jest jeden cel: sRGB. Zamieniaj świadomie przy eksporcie (Export As z „Convert to sRGB” w PS albo Output color space ustawione na sRGB w Color.io).</li>
           <li>Sprawdź w specyfikacji swojego monitora, ile pokrywa sRGB i DCI-P3. Jeśli tylko ok. 100% sRGB, kolory spoza sRGB oceniasz na ślepo, więc nie podkręcaj nasycenia „aż wygląda dobrze”.</li>
           <li>Druk ma inny kształt gamutu niż ekran: część turkusów wychodzi poza sRGB, a jasne, czyste niebieskie i czerwienie ekranu są poza zasięgiem farb. Przy wydruku pytaj drukarnię o profil.</li>
         </ul>
@@ -162,11 +162,11 @@
       <div class="tw"><table class="names">
         <thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead>
         <tbody>
-          <tr><td>Przestrzeń barw pliku</td><td>— (LR mobile: opcje eksportu, sprawdź)</td><td>ACR: opcje przepływu pracy › Color Space; PS: Edit › Convert to Profile, Assign Profile</td><td>input / output color space</td><td>color space, ICC profile</td></tr>
-          <tr><td>Kolory spoza przestrzeni</td><td>—</td><td>PS: View › Gamut Warning</td><td>— (sprawdź)</td><td>out of gamut, gamut warning</td></tr>
+          <tr><td>Przestrzeń barw pliku</td><td>— (LR mobile: Eksportuj jako… → Więcej opcji → Przestrzeń kolorów)</td><td>ACR: opcje przepływu pracy › Color Space; PS: Edit › Convert to Profile, Assign Profile</td><td>input / output color space</td><td>color space, ICC profile</td></tr>
+          <tr><td>Kolory spoza przestrzeni</td><td>—</td><td>PS: View › Gamut Warning</td><td>— (ostrzeżenia o gamucie nie ma; przycięte tony pokazuje Scopes & Histograms → Clipping Zones)</td><td>out of gamut, gamut warning</td></tr>
           <tr><td>Podgląd docelowego ekranu lub druku</td><td>—</td><td>PS: View › Proof Setup, Proof Colors</td><td>—</td><td>soft proofing</td></tr>
           <tr><td>Sposób dopasowania przy konwersji</td><td>—</td><td>PS: Convert to Profile › Intent (Perceptual, Relative Colorimetric…)</td><td>—</td><td>rendering intent</td></tr>
-          <tr><td>Zamiana na sRGB przy zapisie</td><td>(sprawdź)</td><td>PS: Export As › Convert to sRGB</td><td>Export › Color Management</td><td>convert to sRGB</td></tr>
+          <tr><td>Zamiana na sRGB przy zapisie</td><td>LR mobile: przy eksporcie Przestrzeń kolorów sRGB (ustawienie domyślne); Snapseed, VSCO: —</td><td>PS: Export As › Convert to sRGB</td><td>Output color space: sRGB</td><td>convert to sRGB</td></tr>
           <tr><td>Przesuwanie koloru w stronę krawędzi</td><td>Saturation; LR mobile i ACR także Vibrance</td><td>ACR: Saturation, Vibrance; PS: Hue/Saturation</td><td>Saturation Curve, Chroma Curve</td><td>saturation, chroma</td></tr>
         </tbody>
       </table></div>

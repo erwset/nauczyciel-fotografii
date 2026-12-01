@@ -42,7 +42,7 @@
   <section class="box why">
     <h2 data-k="Po co ci to">Żeby wiedzieć, gdzie w Twoim workflow stoi każdy krok</h2>
     <p>W Snapseedzie każde narzędzie ląduje na <b>stosie zmian</b> i działa w tej kolejności, w jakiej je dodałeś. Jeśli najpierw dasz <i>Szczegóły → Wyostrzanie</i>, a potem filtr z ziarnem, ostrzenie nie dotknie ziarna. Odwrotnie, dotknie. W Lightroomie mobile kolejność jest stała: nieważne, który suwak ruszysz pierwszy.</p>
-    <p>Na PC masz oba światy naraz. <b>Camera Raw</b> działa jak Lightroom: stała kolejność. <b>Photoshop</b> działa jak Snapseed: warstwy i filtry inteligentne liczą się od dołu do góry. Color.io siedzi gdzieś pomiędzy. W Twoim workflow plik przechodzi przez wszystkie trzy programy, więc kolejność ustalasz Ty.</p>
+    <p>Na PC masz oba światy naraz. <b>Camera Raw</b> działa jak Lightroom: stała kolejność. <b>Photoshop</b> działa jak Snapseed: warstwy i filtry inteligentne liczą się od dołu do góry. Color.io działa jak Camera Raw: panele liczą się w stałej kolejności, od góry listy do dołu. W Twoim workflow plik przechodzi przez wszystkie trzy programy, więc kolejność ustalasz Ty.</p>
   </section>
 
   <section class="box intuition">
@@ -127,7 +127,7 @@
     <div class="cols">
       <div class="part"><h3>Co z tego wynika w praktyce</h3>
         <ul>
-          <li><b>a6300 na ISO 3200–6400</b>: w Camera Raw zacznij od suwaka Color, dopiero potem ostrożnie Luminance. Oceniaj w 100%, na fragmencie z cieniem i z drobną fakturą.</li>
+          <li><b>a6300 na ISO 3200–6400</b>: w Camera Raw zacznij od suwaka Color Noise Reduction, dopiero potem ostrożnie Noise Reduction (w starszych wersjach: Color i Luminance). Oceniaj w 100%, na fragmencie z cieniem i z drobną fakturą.</li>
           <li><b>JPG z S23+</b> jest już odszumiony i wyostrzony przez telefon, często mocno. Nie odszumiaj go drugi raz i nie dokładaj dużego ostrzenia, bo wyjdą obwódki.</li>
           <li><b>Minolty na pełnym otworze</b> mają miękki, świecący rysunek. To cecha szkła, a nie brak ostrzenia. Próba „wyostrzenia” jej do zera podbija tylko szum i obwódki.</li>
           <li>Suwaki <b>Clarity</b> i <b>Texture</b> w Camera Raw (Struktura w Snapseedzie, Przejrzystość w LR mobile) to też rodzaj ostrzenia, tylko w szerszym zakresie. Traktuj je jak ostrzenie: na odszumionym obrazie i z umiarem.</li>
@@ -150,11 +150,11 @@
       <div class="tw"><table class="names">
         <thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead>
         <tbody>
-          <tr><td>Odszumianie jasności</td><td>Snapseed: —; LR mobile: Detail › Noise Reduction; VSCO (sprawdź)</td><td>ACR: Detail › Noise Reduction; PS: Filter › Noise › Reduce Noise</td><td>— (sprawdź)</td><td>luminance noise reduction</td></tr>
-          <tr><td>Odszumianie koloru</td><td>LR mobile: Color Noise Reduction</td><td>ACR: Detail › Color</td><td>— (sprawdź)</td><td>color (chroma) noise reduction</td></tr>
-          <tr><td>Wyostrzanie</td><td>Snapseed: Details › Sharpening; LR mobile: Detail › Sharpening; VSCO: Sharpen</td><td>ACR: Detail › Sharpening; PS: Smart Sharpen, Unsharp Mask</td><td>Texture › Acutance (sprawdź)</td><td>sharpening</td></tr>
+          <tr><td>Odszumianie jasności</td><td>Snapseed: —; LR mobile: Szczegół › Redukcja szumu (Noise Reduction); VSCO: —</td><td>ACR: Detail › Noise Reduction; PS: Filter › Noise › Reduce Noise</td><td>—</td><td>luminance noise reduction</td></tr>
+          <tr><td>Odszumianie koloru</td><td>LR mobile: Szczegół › Redukcja szumu kolorów (Color Noise Reduction)</td><td>ACR: Detail › Color Noise Reduction</td><td>—</td><td>color (chroma) noise reduction</td></tr>
+          <tr><td>Wyostrzanie</td><td>Snapseed: Details › Sharpening; LR mobile: Detail › Sharpening; VSCO: Sharpen</td><td>ACR: Detail › Sharpening; PS: Smart Sharpen, Unsharp Mask</td><td>Texture › Film Acutance (lokalny kontrast krawędzi; klasycznego wyostrzania nie ma)</td><td>sharpening</td></tr>
           <tr><td>Ochrona gładkich miejsc przed ostrzeniem</td><td>LR mobile: Masking</td><td>ACR: Masking (z Alt)</td><td>—</td><td>sharpening mask</td></tr>
-          <tr><td>Kontrast średnich szczegółów</td><td>Snapseed: Structure; LR mobile: Clarity, Texture</td><td>ACR: Clarity, Texture</td><td>— (sprawdź)</td><td>clarity, local contrast</td></tr>
+          <tr><td>Kontrast średnich szczegółów</td><td>Snapseed: Structure; LR mobile: Clarity, Texture</td><td>ACR: Clarity, Texture</td><td>— (najbliżej: Texture › Film Acutance; Spotlight › Pop działa tylko w obszarze Spotlight)</td><td>clarity, local contrast</td></tr>
           <tr><td>Kolejność kroków</td><td>Snapseed: stos zmian; LR mobile: stała</td><td>ACR: stała; PS: warstwy od dołu do góry</td><td>stała kolejność paneli</td><td>processing order, pipeline</td></tr>
           <tr><td>Ziarno</td><td>LR mobile: Grain; VSCO: Grain</td><td>ACR: Effects › Grain</td><td>Texture</td><td>grain</td></tr>
         </tbody>
@@ -243,9 +243,9 @@
         <h3>Camera Raw 13.2: panel Detail</h3>
         <ul>
           <li>Kolejność jest wpisana w program. Możesz najpierw ustawić kolory, a potem Detail: ACR i tak policzy wszystko według swojego schematu. Odszumianie i wyostrzanie działają tam wcześnie, blisko surowych danych. Adobe nie publikuje całego schematu.</li>
-          <li><b>Noise Reduction</b>: <i>Color</i> (domyślnie 25 dla RAW) usuwa kolorowe plamki, <i>Luminance</i> (domyślnie 0) wygładza ziarno jasności. <i>Detail</i> i <i>Contrast</i> pod nimi oddają część faktury.</li>
-          <li><b>Sharpening</b>: domyślnie Amount 40, Radius 1,0, Detail 25, Masking 0. Przytrzymaj <b>Alt</b> na suwaku Masking: białe miejsca dostaną ostrzenie, czarne (niebo, skóra) nie. To prosty sposób, żeby nie ostrzyć szumu.</li>
-          <li>Nowe „Denoise AI” pojawiło się w późniejszych wersjach Camera Raw. W 13.2 masz suwaki.</li>
+          <li><b>Odszumianie</b>: <i>Color Noise Reduction</i> (domyślnie 25 dla RAW; w starszych wersjach „Color”) usuwa kolorowe plamki, <i>Noise Reduction</i> (domyślnie 0; dawniej „Luminance”) wygładza ziarno jasności. <i>Detail</i> i <i>Contrast</i> pod nimi oddają część faktury.</li>
+          <li><b>Sharpening</b>: domyślnie 40 (w starszych wersjach ten suwak nazywał się Amount), a po rozwinięciu trójkąta obok: Radius 1,0, Detail 25, Masking 0. Przytrzymaj <b>Alt</b> na suwaku Masking: białe miejsca dostaną ostrzenie, czarne (niebo, skóra) nie. To prosty sposób, żeby nie ostrzyć szumu.</li>
+          <li>Przycisk „Denoise” (odszumianie AI) pojawił się dopiero w Camera Raw 15.3 (2023). W 13.2 masz suwaki.</li>
         </ul>
       </div>
       <div>

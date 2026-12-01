@@ -149,8 +149,8 @@
         <tr><td>Złożenie serii w jeden plik</td><td>—</td><td>Merge to HDR (Camera Raw), Merge to HDR Pro (Photoshop)</td><td>—</td><td>HDR merge</td></tr>
         <tr><td>Usuwanie duchów przy fuzji</td><td>—</td><td>Deghost</td><td>—</td><td>deghosting</td></tr>
         <tr><td>Wyrównanie klatek z ręki</td><td>—</td><td>Align Images</td><td>—</td><td>alignment</td></tr>
-        <tr><td>Ściskanie świateł i cieni</td><td>LR mobile: Światła, Cienie (sprawdź); Snapseed: Dostrajanie zdjęcia (sprawdź)</td><td>Highlights, Shadows</td><td>Exposure Curve, Contrast Curve</td><td>tone mapping (globalne)</td></tr>
-        <tr><td>„Efekt HDR” z jednego zdjęcia</td><td>Snapseed: HDR Scape</td><td>—</td><td>—</td><td>pseudo-HDR, local tone mapping</td></tr>
+        <tr><td>Ściskanie świateł i cieni</td><td>LR mobile: Światło → Światła, Cienie; Snapseed: Dostrajanie obrazu → Światła, Cienie</td><td>Highlights, Shadows</td><td>Exposure Curve, Contrast Curve</td><td>tone mapping (globalne)</td></tr>
+        <tr><td>„Efekt HDR” z jednego zdjęcia</td><td>Snapseed: Wygląd HDR (HDR Scape)</td><td>—</td><td>—</td><td>pseudo-HDR, local tone mapping</td></tr>
         <tr><td>Mapowanie w aparacie do JPEG</td><td>—</td><td>— (w a6300: Auto HDR, DRO)</td><td>—</td><td>in-camera HDR</td></tr>
       </tbody></table></div>
     </div>
@@ -161,7 +161,7 @@
           <p>Le Gray kopiował dwa negatywy, bo ówczesne emulsje były bardzo czułe na błękit: przy naświetleniu na morze niebo wychodziło białe. Ansel Adams i Fred Archer opisali system strefowy ok. 1940 roku. Debevec i Malik w 1997 roku policzyli krzywą odpowiedzi aparatu z serii zdjęć i złożyli z nich mapę prawdziwych jasności, zapisaną w liczbach zmiennoprzecinkowych. Photoshop przechowuje taki wynik w trybie 32 bity na kanał, a Camera Raw zapisuje go jako DNG z danymi zmiennoprzecinkowymi. W 2007 roku Tom Mertens z zespołem opisał fuzję ekspozycji, która skleja klatki od razu w obrazek do ekranu, bez etapu pliku HDR. Wagi z tej metody są w widgecie.</p>
         </div>
         <div class="part"><h3>Ograniczenia nośnika</h3>
-          <p>Zakres matrycy wyznaczają dwie rzeczy: pojemność piksela i szum na dnie. a6300 zapisuje RAW w 12 bitach, czyli ok. 4 tysiące poziomów, z kompresją, która w światłach zaokrągla wartości. Negatyw kolorowy ma długie, łagodne ramię i przyjmuje kilka EV prześwietlenia, dlatego fotografowie filmowi rzadziej potrzebowali bracketingu. Slajd ma zakres wąski jak plik JPEG. Telefon ma małe piksele, czyli płytkie wiaderka, i właśnie dlatego składa wiele klatek przy każdym zdjęciu.</p>
+          <p>Zakres matrycy wyznaczają dwie rzeczy: pojemność piksela i szum na dnie. a6300 mierzy w 14 bitach (ok. 16 tysięcy poziomów), a w zdjęciach seryjnych, także w bracketingu ciągłym BRK C, w trybie cichym, na BULB i z Long Exposure NR w 12 bitach (ok. 4 tysiące). Plik ARW jest zawsze skompresowany stratnie i kompresja najmocniej zaokrągla wartości w światłach; w metadanych zobaczysz 12 bitów. Negatyw kolorowy ma długie, łagodne ramię i przyjmuje kilka EV prześwietlenia, dlatego fotografowie filmowi rzadziej potrzebowali bracketingu. Slajd ma zakres wąski jak plik JPEG. Telefon ma małe piksele, czyli płytkie wiaderka, i właśnie dlatego składa wiele klatek przy każdym zdjęciu.</p>
         </div>
         <div class="part"><h3>Gdzie to wraca</h3>
           <p>EV i podwojenia światła to <a href="04-ekspozycja.html">lekcja 4</a>, naświetlanie w prawo, które czasem zastępuje HDR, <a href="09-pomiar-ettr-slog.html">lekcja 9</a>, wieloklatkowy HDR w telefonie <a href="10-telefon-obliczeniowa.html">lekcja 10</a>, a mapowanie tonów jako krzywa <a href="26-krzywe.html">lekcja 26</a>.</p>
@@ -177,7 +177,7 @@
       <div class="view">
         <p class="note" id="viewLbl"></p>
         <canvas id="cv" class="fit" data-fitvh="0.64" width="480" height="300" aria-label="Wynik HDR"></canvas>
-        <p class="note" id="ownNote" hidden>Twoje zdjęcie ma jasności tylko do bieli (0–1). Co w nim przepalone, zostanie przepalone także w klatce −2 EV (zrobi się szarą plamą). Prawdziwy bracketing ma w ciemnej klatce prawdziwe dane nieba. Przykładowa scena ma słońce ok. 14 razy jaśniejsze od bieli, więc pokazuje to uczciwie.</p>
+        <p class="note" id="ownNote" hidden>Twoje zdjęcie ma jasności tylko do bieli (0–1). Co w nim przepalone, zostanie przepalone także w klatce −2 EV (zrobi się szarą plamą). Prawdziwy bracketing ma w ciemnej klatce prawdziwe dane nieba. Przykładowa scena ma „słońce” ok. 14 razy jaśniejsze od bieli (prawdziwe jest jaśniejsze dziesiątki tysięcy razy), więc pokazuje zasadę uczciwie, choć nie w skali.</p>
         <h3 class="sub">Obok siebie: jedna klatka, HDR, przesadny HDR (kliknij, żeby powiększyć)</h3>
         <div class="cmp3" id="cmp3"></div>
         <h3 class="sub">Klatki serii</h3>
@@ -219,9 +219,9 @@
         <h3>Sony a6300 + Minolta</h3>
         <ol>
           <li>Tryb A (przysłonę ustawiasz pierścieniem Minolty, aparat zmienia tylko czas). Zapis RAW, ISO 100, najlepiej statyw.</li>
-          <li>Przycisk Drive (lewa strona pokrętła) → <b>BRK C</b> (bracketing ciągły): 3 albo 5 klatek, krok 1 lub 2 EV. Dostępne kombinacje kroku i liczby klatek sprawdź w instrukcji.</li>
+          <li>Przycisk Drive (lewa strona pokrętła) → <b>BRK C</b> (bracketing ciągły): 3 albo 5 klatek, krok 1 lub 2 EV (a6300 daje 3 lub 5 klatek przy każdym kroku od 0,3 do 3,0 EV, a 9 klatek przy krokach do 1,0 EV). Ze statywu możesz wybrać BRK S: każda klatka na osobne naciśnięcie spustu, za to RAW zostaje 14-bitowy.</li>
           <li>Przytrzymaj spust: aparat zrobi całą serię. Z ręki ustaw czas najjaśniejszej klatki nie dłuższy niż ok. 1/80 s (z Minoltą 50 mm).</li>
-          <li>Składanie w Camera Raw: zaznacz klatki na pasku miniatur, prawy klik → <b>Merge to HDR</b> (Alt+M). Włącz Align i Deghost, jeśli coś się ruszało. Wynik to DNG, który dalej edytujesz suwakami. Jeśli w Twojej wersji Camera Raw tego polecenia nie ma, użyj w Photoshopie File → Automate → <b>Merge to HDR Pro</b>.</li>
+          <li>Składanie w Camera Raw: zaznacz klatki na pasku miniatur, prawy klik → <b>Merge to HDR</b> (Alt+M). Włącz Align i Deghost, jeśli coś się ruszało. Wynik to DNG, który dalej edytujesz suwakami. Camera Raw 13.2 ma to polecenie; alternatywą w Photoshopie jest File → Automate → <b>Merge to HDR Pro</b>.</li>
           <li><b>Auto HDR</b> (Menu → DRO/Auto HDR) składa 3 klatki w aparacie, ale tylko do JPEG. Przy zapisie RAW jest niedostępny.</li>
         </ol>
       </div>
@@ -250,7 +250,7 @@
     <h2 data-k="Matma słowami">Wagi, logarytm, krzywa i podział na pasma</h2>
     <span class="op">op 5 · Średnia ważona</span><span class="op">op 2 · Logarytm</span><span class="op">op 4 · Krzywa</span><span class="op">op 11 · Częstotliwości</span>
     <p><b>Średnia ważona.</b> Każdą klatkę najpierw sprowadzam do tej samej skali: jasną dzielę przez 4 (bo dostała 2 EV więcej), ciemną mnożę przez 4. Wtedy wszystkie trzy mówią o tej samej scenie. Potem miksuję je z wagami: klatka, w której piksel jest blisko środka skali, dostaje dużą wagę, a przepalona zero. To miks trzech nagrań, w którym fader każdego śladu reaguje na to, czy w danym miejscu jest czysty.</p>
-    <p><b>Logarytm.</b> Zakres sceny mierzę w EV, czyli w podwojeniach, jak głośność w decybelach. Scena od czarnej karty do słońca ma ok. 10 EV, a ciemna i jasna klatka razem z rozstawem ±2 EV mieszczą o 4 EV więcej niż jedna.</p>
+    <p><b>Logarytm.</b> Zakres sceny mierzę w EV, czyli w podwojeniach, jak głośność w decybelach. Scena z widgetu, od czarnej karty do „słońca”, ma ok. 10 EV, ale to „słońce” jest uproszczone: tylko 14 razy jaśniejsze od bieli. Prawdziwa tarcza słońca jest jaśniejsza od białej kartki w słońcu o ok. 16 EV, więc nie zmieści jej żaden bracketing; typowe sceny do bracketingu (wnętrze z oknem, zachód) mają 12–15 EV. Ciemna i jasna klatka z rozstawem ±2 EV mieszczą razem o 4 EV więcej niż jedna.</p>
     <p><b>Krzywa.</b> Globalne mapowanie to krzywa z miękkim ramieniem: środek prawie bez zmian, światła łagodnie dociśnięte pod biel. To kompresor z miękkim kolanem.</p>
     <p><b>Częstotliwości.</b> Lokalny kontrast to EQ obrazu. Rozmyty podkład to niskie częstotliwości (wielkie plamy jasności), detal to wysokie (faktury, krawędzie). Ściszam niskie, zostawiam wysokie. Przesadny HDR to EQ podkręcony tak mocno, że zaczyna „dzwonić” na ostrych krawędziach. Tym dzwonieniem jest aureola.</p>
     <details>
@@ -525,7 +525,7 @@ N.$('#showRes').onclick = () => setView(-1);
 function yourLines(im, st, meta) {
   const L = [], pc = (x) => N.fmt(x * 100, x < 0.1 ? 1 : 0) + '%';
   if (im.isScene) {
-    L.push('Scena ma jasności od czarnej karty (0,01) do słońca (14), czyli ok. 10 EV. Słońce jest przepalone nawet w klatce −2 EV, bo do jego tarczy trzeba by zejść o ok. 4 EV.');
+    L.push('Przykładowa scena ma jasności od czarnej karty (0,01) do uproszczonego „słońca” (14), czyli ok. 10 EV. To „słońce” jest przepalone nawet w klatce −2 EV, bo trzeba by zejść o ok. 4 EV. Do prawdziwej tarczy słońca trzeba by zejść o kilkanaście EV.');
     L.push('Bez HDR musisz wybrać: niebo wokół słońca albo trawa i ciemna karta. Bracketing ±2 EV mieści oba.');
     return L;
   }

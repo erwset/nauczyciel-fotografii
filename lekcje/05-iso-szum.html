@@ -46,7 +46,7 @@
     <h2 data-k="Intuicja">Deszcz na dachu i gałka wzmacniacza</h2>
     <p><b>Szum fotonowy.</b> Światło przychodzi porcjami, jak krople deszczu na dach. Nawet w równym deszczu na jedną dachówkę spadnie raz 100 kropel, raz 90, raz 110. Ten rozrzut to szum. Im więcej kropel, tym mniejszy jest w stosunku do całości: przy 100 kroplach waha się o ok. 10 (10%), przy 10 000 o ok. 100 (1%). Rozrzut rośnie jak <b>pierwiastek</b> z liczby kropel, a sygnał rośnie wprost, więc więcej światła zawsze daje czystszy obraz.</p>
     <p><b>Szum odczytu.</b> Elektronika, która liczy te krople, sama trochę szumi, jak przedwzmacniacz mikrofonowy bez sygnału. Przy jasnych tonach tego nie słychać, ale w cichych fragmentach, czyli w cieniach, wychodzi na wierzch.</p>
-    <p><b>ISO to gałka głośności.</b> Podkręcasz ją po nagraniu: muzyka i szum taśmy rosną razem. Na a6300 jest jeden haczyk: wzmacniacz w aparacie dodaje mniej własnego szumu niż późniejsze rozjaśnianie pliku. Dlatego w ciemności podniesienie ISO do ok. 800 realnie pomaga. Powyżej tego zysk jest już mały, a każdy stopień ISO zabiera stopień zapasu na światła.</p>
+    <p><b>ISO to gałka głośności.</b> Podkręcasz ją po nagraniu: muzyka i szum taśmy rosną razem. Na a6300 jest jeden haczyk: wzmacniacz w aparacie dodaje mniej własnego szumu niż późniejsze rozjaśnianie pliku. Dlatego w ciemności podniesienie ISO do ok. 400 realnie pomaga (przy ISO 400 a6300 przełącza się na cichszy tryb odczytu). Powyżej tego zysk jest już mały, a każdy stopień ISO zabiera stopień zapasu na światła.</p>
   </section>
 
   <section class="box how wide" id="how">
@@ -116,7 +116,7 @@
           <text x="181" y="134" font-size="10" fill="currentColor" text-anchor="middle">ISO 6400</text>
           <text x="200" y="15" font-size="10" style="fill:var(--bad)">obcięte</text>
         </svg></figure>
-          <b>Przetwornik zamienia napięcie na liczbę</b><p>W a6300 wychodzi liczba od 0 do 4095 (12 bitów). Wszystko, co po wzmocnieniu przekroczy górną granicę, staje się po prostu 4095. Dlatego każdy stopień ISO w górę to stopień mniej zapasu na światła: przy ISO 6400 latarnia przepali się wcześniej niż przy ISO 800. W widgecie to białe plamy w górnym rzędzie.</p></li>
+          <b>Przetwornik zamienia napięcie na liczbę</b><p>W a6300 wychodzi liczba 14-bitowa, od 0 do 16 383 (w serii i w trybie cichym 12-bitowa, od 0 do 4095, jak na schemacie). Wszystko, co po wzmocnieniu przekroczy górną granicę, staje się po prostu największą liczbą. Dlatego każdy stopień ISO w górę to stopień mniej zapasu na światła: przy ISO 6400 latarnia przepali się wcześniej niż przy ISO 800. W widgecie to białe plamy w górnym rzędzie.</p></li>
 
         <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Dwa powiększone kawałki gładkiej ściany: po lewej szum jasności jako szare ziarno, po prawej szum koloru jako kolorowe plamki">
           <g><rect x="25" y="20" width="16" height="16" fill="#808080"/><rect x="41" y="20" width="16" height="16" fill="#9a9a9a"/><rect x="57" y="20" width="16" height="16" fill="#6e6e6e"/><rect x="73" y="20" width="16" height="16" fill="#8a8a8a"/>
@@ -132,7 +132,7 @@
           <text x="172" y="104" font-size="10" fill="currentColor" text-anchor="middle">kolor: plamki</text>
           <text x="172" y="118" font-size="10" style="fill:var(--muted)" text-anchor="middle">suwak Color</text>
         </svg></figure>
-          <b>Szum w obrazie: jasność i kolor</b><p>Każdy z kanałów R, G i B drży niezależnie. Po demozaikowaniu wspólne drżenie daje ziarno jasności, a niezgodność kanałów kolorowe plamki. Plamki rażą bardziej, ale łatwiej je usunąć, bo oko widzi kolor mniej ostro niż jasność. Stąd w Camera Raw dwa osobne suwaki, Luminance i Color, i te same dwa w widgecie.</p></li>
+          <b>Szum w obrazie: jasność i kolor</b><p>Każdy z kanałów R, G i B drży niezależnie. Po demozaikowaniu wspólne drżenie daje ziarno jasności, a niezgodność kanałów kolorowe plamki. Plamki rażą bardziej, ale łatwiej je usunąć, bo oko widzi kolor mniej ostro niż jasność. Stąd w Camera Raw dwa osobne suwaki: Noise Reduction (jasność, w innych wersjach Luminance) i Color Noise Reduction (kolor). W widgecie to Luminance i Color.</p></li>
 
         <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="U góry poszarpana linia sygnału z szumem; u dołu ta sama linia wygładzona, w której zniknął też drobny prawdziwy ząbek">
           <polyline points="15,45 25,38 35,50 45,36 55,48 65,40 75,30 80,18 85,30 95,44 105,36 115,50 125,40 135,46 145,34 155,48 165,38 175,46 185,36 195,48 205,40 225,44" fill="none" style="stroke:currentColor" stroke-width="1.5"/>
@@ -168,10 +168,10 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Odszumianie jasności</td><td>LR mobile: Szczegóły → Redukcja szumów (sprawdź); Snapseed: —</td><td>Detail → Noise Reduction → Luminance</td><td>—</td><td>luminance noise reduction</td></tr>
-        <tr><td>Odszumianie koloru</td><td>LR mobile: Szczegóły → redukcja szumu koloru (sprawdź)</td><td>Detail → Noise Reduction → Color</td><td>—</td><td>color noise reduction</td></tr>
-        <tr><td>Ziarno dodane celowo</td><td>VSCO: Grain; LR mobile: Efekty → Ziarno; Snapseed: Grainy Film (polskie nazwy sprawdź)</td><td>Effects → Grain</td><td>Texture: grain amount, grain chroma</td><td>grain</td></tr>
-        <tr><td>Automatyczne ISO</td><td>w aparacie S23+ (Pro): ISO Auto (sprawdź)</td><td>—</td><td>—</td><td>Auto ISO; w Sony: ISO AUTO i ISO AUTO Min. SS</td></tr>
+        <tr><td>Odszumianie jasności</td><td>LR mobile: Szczegół → Redukcja szumu (Noise Reduction); Snapseed i VSCO: —</td><td>Detail → Noise Reduction (w innych wersjach i w Lightroomie: Luminance)</td><td>—</td><td>luminance noise reduction</td></tr>
+        <tr><td>Odszumianie koloru</td><td>LR mobile: Szczegół → Redukcja szumu kolorów (Color Noise Reduction)</td><td>Detail → Color Noise Reduction (w innych wersjach: Noise Reduction → Color)</td><td>—</td><td>color noise reduction</td></tr>
+        <tr><td>Ziarno dodane celowo</td><td>VSCO: Grain; LR mobile: Efekty → Ziarno; Snapseed: Ziarnisty film (Grainy Film)</td><td>Effects → Grain</td><td>Texture: Film Grain Amount, Grain Chroma</td><td>grain</td></tr>
+        <tr><td>Automatyczne ISO</td><td>w aparacie S23+ (Pro): ISO → przycisk AUTO przy suwaku</td><td>—</td><td>—</td><td>Auto ISO; w Sony: ISO AUTO i ISO AUTO Min. SS</td></tr>
         <tr><td>Odejmowanie ciemnej klatki</td><td>—</td><td>—</td><td>—</td><td>dark frame subtraction; w Sony: Long Exposure NR</td></tr>
         <tr><td>Szum fotonowy i szum odczytu</td><td>—</td><td>—</td><td>—</td><td>shot noise, read noise</td></tr>
       </tbody></table></div>
@@ -180,7 +180,7 @@
     <details class="deeper"><summary>Dla dociekliwych</summary>
       <div class="cols">
         <div class="part"><h3>Dlaczego ISO 800 w dwóch aparatach to nie to samo</h3><p>Norma ISO dla aparatów cyfrowych pozwala producentom wybrać jedną z kilku metod wyznaczania czułości. W praktyce każdy ustala, jak jasny ma wyjść JPEG przy danym ISO, a ile zapasu zostaje w RAW na światła. Dlatego dwa aparaty przy „ISO 800” mogą dawać nieco inną jasność pliku, a porównywanie szumu „przy tym samym ISO” bywa mylące. Uczciwiej porównywać przy tej samej ilości światła.</p></div>
-        <div class="part"><h3>Podwójne wzmocnienie i ISO-invariance</h3><p>Wiele nowoczesnych matryc ma dwa tryby odczytu: jeden dla niskich ISO, z dużym zapasem na światła, i drugi, cichszy, który włącza się od pewnego ISO. Po przełączeniu szum odczytu nagle spada. Powyżej tego progu podnoszenie ISO prawie nic już nie daje oprócz utraty zapasu na światła. Lekcja szacuje ten próg dla a6300 na ok. ISO 800, ale dokładną wartość najlepiej sprawdzić własnym testem: ta sama scena, ISO 800 rozjaśnione w Camera Raw i ISO 3200 prosto z aparatu.</p></div>
+        <div class="part"><h3>Podwójne wzmocnienie i ISO-invariance</h3><p>Wiele nowoczesnych matryc ma dwa tryby odczytu: jeden dla niskich ISO, z dużym zapasem na światła, i drugi, cichszy, który włącza się od pewnego ISO. Po przełączeniu szum odczytu nagle spada. Powyżej tego progu podnoszenie ISO prawie nic już nie daje oprócz utraty zapasu na światła. W a6300 ten próg leży przy ISO 400 (wg niezależnych pomiarów szum odczytu spada skokowo między ISO 320 a 400). Sprawdzisz to własnym testem: ta sama scena, ISO 100 rozjaśnione o 2 EV w Camera Raw obok ISO 400 prosto z aparatu, a potem ISO 800 rozjaśnione o 2 EV obok ISO 3200. W pierwszej parze cienie różnią się wyraźnie, w drugiej prawie wcale.</p></div>
         <div class="part"><h3>Ciepło i gorące piksele</h3><p>Nawet w całkowitej ciemności w pikselach zbierają się elektrony z drgań cieplnych. To prąd ciemny: rośnie z temperaturą i długością naświetlania, a niektóre piksele mają go dużo więcej niż inne. Przy długich czasach i nagrzanym aparacie (lato, długie filmowanie) robi się z nich kolorowe kropki. Stąd odejmowanie ciemnej klatki i stąd lepsze nocne zdjęcia zimą (<a href="40-gwiazdy.html">lekcja 40</a>). Uśrednianie wielu klatek, z którego korzysta telefon, rozbiera <a href="10-telefon-obliczeniowa.html">lekcja 10</a>.</p></div>
       </div>
     </details>
@@ -245,7 +245,7 @@
         <h3>Sony a6300</h3>
         <ul>
           <li><b>ISO AUTO</b> z górną granicą 3200–6400 i minimalnym czasem (ISO AUTO Min. SS), tak jak masz w notatkach. Ostre, zaszumione zdjęcie da się uratować, poruszone już nie.</li>
-          <li>W ciemnym wnętrzu <b>nie zostawiaj ISO 100</b> z myślą „rozjaśnię w Camera Raw”: przy dużym rozjaśnieniu wychodzi szum odczytu. Od ok. ISO 800 wyżej a6300 zachowuje się w dużej mierze „ISO-invariant”: ISO 6400 i ISO 1600 rozjaśnione o 2 EV dają podobny szum, ale niższe ISO zostawia więcej zapasu na światła (lampy, okna).</li>
+          <li>W ciemnym wnętrzu <b>nie zostawiaj ISO 100</b> z myślą „rozjaśnię w Camera Raw”: przy dużym rozjaśnieniu wychodzi szum odczytu. Od ok. ISO 400 wyżej a6300 zachowuje się w dużej mierze „ISO-invariant”: ISO 6400 i ISO 1600 rozjaśnione o 2 EV dają podobny szum, ale niższe ISO zostawia więcej zapasu na światła (lampy, okna).</li>
           <li><b>Naświetlaj jasno, ale bez przepaleń</b> (więcej w <a href="09-pomiar-ettr-slog.html">lekcji 9</a> o ETTR). Każdy stopień światła więcej to ok. 3 dB czystszy obraz.</li>
           <li>„High ISO NR” w menu działa tylko na JPEG. Plik ARW zostaje bez odszumiania, więc w Camera Raw zobaczysz prawdziwy szum.</li>
         </ul>
@@ -261,8 +261,8 @@
       <div>
         <h3>Camera Raw 13.2 i Photoshop</h3>
         <ul>
-          <li><b>Detail → Noise Reduction</b>. Najpierw ustaw podgląd na 100%. <b>Color</b> (domyślnie 25 dla RAW) usuwa kolorowe kropki. Prawie zawsze wystarczy 25–40.</li>
-          <li><b>Luminance</b> wygładza ziarno jasności. Zacznij od 10–30 dla ISO 1600–6400. <b>Luminance Detail</b> oddaje część szczegółu, <b>Luminance Contrast</b> mikrokontrast. Za dużo daje efekt wosku.</li>
+          <li><b>Detail → Noise Reduction</b>. Najpierw ustaw podgląd na 100%. <b>Color Noise Reduction</b> (domyślnie 25 dla RAW; w innych wersjach po prostu Color) usuwa kolorowe kropki. Prawie zawsze wystarczy 25–40.</li>
+          <li><b>Noise Reduction</b> (odszumianie jasności; w innych wersjach i w Lightroomie: Luminance) wygładza ziarno jasności. Zacznij od 10–30 dla ISO 1600–6400. Po rozwinięciu trójkąta obok suwaka: <b>Detail</b> oddaje część szczegółu, <b>Contrast</b> mikrokontrast. Za dużo daje efekt wosku.</li>
           <li>Odszumiaj <b>przed</b> wyostrzaniem i gradingiem (<a href="15-kolejnosc.html">lekcja 15</a>). Tak masz w swoim workflow, w kroku 3. Wersja 13.2 nie ma jeszcze przycisku AI Denoise, który pojawił się w nowszych Camera Raw.</li>
           <li>W Photoshopie: Filter → Camera Raw Filter (ten sam panel) albo słabszy Filter → Noise → Reduce Noise. Color.io nie odszumia, ma za to Texture (ziarno): drobne ziarno potrafi ukryć resztki szumu.</li>
         </ul>
@@ -316,7 +316,7 @@ piksel 2× większy (bok) → 4× więcej światła → SNR 2× wyższy (+6 dB)<
     <div class="q" data-a="2">
       <p>Ciemny koncert, czas i przysłona już na granicy. Ustawiasz ISO 6400 albo ISO 1600 i rozjaśniasz o 2 EV w Camera Raw. Co wybrać na a6300?</p>
       <div class="opts"><button>ISO 6400, bo zawsze daje mniej szumu niż rozjaśnianie</button><button>ISO 100 i +6 EV w Camera Raw, bo ISO dodaje szum</button><button>Szum będzie podobny. ISO 1600 zostawia 2 stopnie zapasu na reflektory, więc ma przewagę</button></div>
-      <p class="expl">Powyżej ok. ISO 800 a6300 jest w dużej mierze ISO-invariant: liczba fotonów jest ta sama, a szum odczytu już prawie nie spada. Za to każdy stopień ISO więcej obcina stopień świateł. Za to ISO 100 i +6 EV to już przesada, bo wtedy szum odczytu wychodzi mocno.</p>
+      <p class="expl">Powyżej ok. ISO 400 a6300 jest w dużej mierze ISO-invariant: liczba fotonów jest ta sama, a szum odczytu już prawie nie spada. Za to każdy stopień ISO więcej obcina stopień świateł. Za to ISO 100 i +6 EV to już przesada, bo wtedy szum odczytu wychodzi mocno.</p>
     </div>
     <div class="q" data-a="0">
       <p>Dwa razy więcej światła na piksel (czas 1/30 zamiast 1/60). Co dzieje się ze stosunkiem sygnału do szumu w cieniach?</p>
@@ -520,7 +520,7 @@ function readouts(bi) {
   const gain1 = b[0] !== null && b[1] !== null ? dB(b[1]) - dB(b[0]) : null, gain2 = b[1] !== null && b[2] !== null ? dB(b[2]) - dB(b[1]) : null;
   const P = [];
   P.push(`Przy tym świetle aparat wybrałby ok. <b>ISO ${Math.round(bestIso())}</b>${bestIso() > 6400 ? ' (a6300 ma do 25 600, ale tu już tylko z ratunku)' : ''}. Do czarnej karty wpada ok. <b>${N.fmt(0.01 * S[0].k, S[0].k * 0.01 < 10 ? 1 : 0)}</b> elektronów, do szarej ok. ${Math.round(0.18 * S[0].k)}.`);
-  if (gain1 !== null) P.push(`ISO 100 → 800: cienie czystsze o <b>${N.fmt(gain1, 1)} dB</b>. ISO 800 → 6400: już tylko o <b>${N.fmt(gain2 ?? 0, 1)} dB</b>${gain2 === null ? ' (ISO 6400 przepala czarną kartę)' : ''}. Powyżej ok. ISO 800 podbijanie w aparacie i w Camera Raw daje prawie to samo.`);
+  if (gain1 !== null) P.push(`ISO 100 → 800: cienie czystsze o <b>${N.fmt(gain1, 1)} dB</b>. ISO 800 → 6400: już tylko o <b>${N.fmt(gain2 ?? 0, 1)} dB</b>${gain2 === null ? ' (ISO 6400 przepala czarną kartę)' : ''}. Powyżej ok. ISO 800 (w prawdziwym a6300 już od ok. ISO 400) podbijanie w aparacie i w Camera Raw daje prawie to samo.`);
   if (L > -3) P.push('Światła jest dużo: wyższe ISO tylko przepala. To sytuacja na ISO 100–200.');
   P.push(`Mniej światła o 1 stopień to ok. −3 dB we wszystkich trzech naraz. Szum robi brak światła, a ISO decyduje tylko o drobnej różnicy i o przepaleniach.`);
   N.$('#verdict').innerHTML = P.map((p) => `<p>${p}</p>`).join('');

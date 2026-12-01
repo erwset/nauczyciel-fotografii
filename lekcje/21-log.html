@@ -148,8 +148,8 @@
     <div class="cols">
       <div class="part"><h3>Co z tego wynika w praktyce</h3>
         <ul>
-          <li><b>ARW przy włączonym S-Log2</b> nie jest logiem. Camera Raw pokaże go normalnie. Zmienia się tylko to, co widzisz w aparacie: płaski podgląd i ściśnięty histogram. Oceniaj ekspozycję zebrą albo wyłącz profil do zdjęć (<a href="24-histogram-waveform.html">lekcja 24</a>).</li>
-          <li><b>Twój „flat” z Camera Raw to nie log</b>, tylko zwykły obraz z małym kontrastem w Adobe RGB. W Color.io wybierasz dla niego przestrzeń pliku, a nie Sony S-Log. Inaczej Color.io rozpakuje coś, co nie było spakowane.</li>
+          <li><b>ARW przy włączonym S-Log2</b> nie jest logiem. Camera Raw nie nałoży na niego krzywej log. W aparacie zobaczysz płaski podgląd i ściśnięty histogram, a sam plik może wyjść ciemniejszy niż zwykle, bo z S-Log2 aparat wymusza ISO od 800 i mierzy światło pod log. Oceniaj ekspozycję zebrą albo wyłącz profil do zdjęć (<a href="24-histogram-waveform.html">lekcja 24</a>).</li>
+          <li><b>Twój „flat” z Camera Raw to nie log</b>, tylko zwykły obraz z małym kontrastem w Adobe RGB. W Color.io wybierasz dla niego przestrzeń pliku (Adobe RGB), a nie którąś z pozycji S-Log. Inaczej Color.io rozpakuje coś, co nie było spakowane.</li>
           <li><b>Film z a6300 w S-Log2</b> to 8 bitów. Rozpakowuj go w 16-bitowym dokumencie i nie dokładaj mocnego kontrastu, zanim nie zrobi tego LUT.</li>
           <li><b>S23+</b>: JPG z telefonu jest gotowy do oglądania, a DNG jest liniowy. Żaden z nich nie jest logiem, więc w Color.io nie wybierasz dla nich krzywej kamery.</li>
           <li><b>Diagnoza po wyglądzie</b>: obraz przesadnie kontrastowy i przesycony zwykle znaczy, że rozpakowano coś, co logiem nie było, albo zrobiono to dwa razy. Obraz szary i bez kontrastu znaczy, że rozpakowania zabrakło.</li>
@@ -168,9 +168,9 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Krzywa log</td><td>—</td><td>— (tylko przez LUT w warstwie Color Lookup)</td><td>input color space: Sony S-Log i inne krzywe kamer</td><td>log curve, log encoding</td></tr>
+        <tr><td>Krzywa log</td><td>—</td><td>— (tylko przez LUT w warstwie Color Lookup)</td><td>input color space: pozycje „S-Log2 S-Gamut…”, „S-Log3 S-Gamut3…” i krzywe innych kamer</td><td>log curve, log encoding</td></tr>
         <tr><td>Log w a6300</td><td>—</td><td>—</td><td>—</td><td>Picture Profile (PP7 = S-Log2)</td></tr>
-        <tr><td>Szeroki gamut kamery</td><td>—</td><td>—</td><td>(sprawdź, jak nazywa S-Gamut)</td><td>S-Gamut, camera gamut</td></tr>
+        <tr><td>Szeroki gamut kamery</td><td>—</td><td>—</td><td>gamut jest częścią nazwy wejścia: „S-Log2 S-Gamut (Daylight / Tungsten)”, „S-Log3 S-Gamut3”, „S-Log3 S-Gamut3.Cine”</td><td>S-Gamut, camera gamut</td></tr>
         <tr><td>Rozpakowanie na ekran</td><td>—</td><td>Color Lookup z LUT-em log → Rec.709</td><td>output color space</td><td>display transform, technical LUT</td></tr>
         <tr><td>Obraz „sceny”, jeszcze nie do oglądania</td><td>—</td><td>—</td><td>—</td><td>scene-referred</td></tr>
         <tr><td>Obraz gotowy do oglądania</td><td>każde zdjęcie z galerii</td><td>JPG, TIFF po Camera Raw</td><td>wynik eksportu</td><td>display-referred</td></tr>
@@ -249,13 +249,13 @@
         <ul>
           <li>S-Log2 włączasz w <b>Picture Profile</b> (domyślnie PP7). W PP8 i PP9 jest też S-Log3. Profil zmienia film i JPEG. Surowe dane ARW zostają takie same (<a href="12-raw.html">lekcja 12</a>).</li>
           <li>Z S-Log2 aparat podnosi najniższe dostępne ISO. Film zapisuje w 8 bitach, więc log naświetlaj raczej jaśniej (ok. +1 do +2 EV, <a href="09-pomiar-ettr-slog.html">lekcja 9</a>): cienie dostaną więcej kodów, a LUT je potem ściągnie.</li>
-          <li>Do zdjęć lepszy jest RAW. Ma 12 bitów, a krzywą wybierasz dopiero w Camera Raw.</li>
+          <li>Do zdjęć lepszy jest RAW. Ma 14 bitów (12 w serii i w trybie cichym), a krzywą wybierasz dopiero w Camera Raw.</li>
         </ul>
       </div>
       <div>
         <h3>Color.io</h3>
         <ol>
-          <li>Wczytaj plik i w <b>input color space</b> wybierz krzywą Sony S-Log, zgodną z tym, co nagrał aparat (S-Log2 albo S-Log3, z właściwym gamutem). To jest transformacja wejściowa: Color.io rozpakowuje log do swojej przestrzeni roboczej.</li>
+          <li>Wczytaj plik i w <b>input color space</b> wybierz pozycję zgodną z tym, co nagrał aparat: dla PP7 „S-Log2 S-Gamut (Daylight)” albo „(Tungsten)”, zależnie od światła, dla PP8 „S-Log3 S-Gamut3.Cine”, dla PP9 „S-Log3 S-Gamut3”. Samo „S-Log S-Gamut” to starsza krzywa S-Log1. To jest transformacja wejściowa: Color.io rozpakowuje log do swojej przestrzeni roboczej.</li>
           <li><b>Output</b>: Rec709 dla filmu, sRGB dla sieci. Transformację wyświetlania robi program, nie Twój kontrast.</li>
           <li>Dopiero potem grading. Po zmianie input color space wygeneruj Color Match od nowa.</li>
           <li>Eksport LUT-a: zaznacz, dla jakiego wejścia jest. LUT pod S-Log2 na zwykłym JPEG-u da przesadę (<a href="22-lut.html">lekcja 22</a>).</li>

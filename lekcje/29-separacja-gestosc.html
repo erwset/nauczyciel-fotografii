@@ -158,9 +158,9 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Przesunięcie odcienia jednej barwy</td><td>Snapseed: —; LR: Mix, suwak odcienia; VSCO: HSL</td><td>HSL/Color → Hue</td><td>Refraction</td><td>Hue shift, hue vs hue</td></tr>
-        <tr><td>Przesunięcie całej palety</td><td>—</td><td>Calibration: Red, Green, Blue Primary</td><td>(sprawdź)</td><td>Primaries, calibration</td></tr>
-        <tr><td>Jasność według odcienia</td><td>LR: Mix, suwak luminancji; VSCO: HSL (sprawdź)</td><td>HSL/Color → Luminance</td><td>Radiance Curve, Density Curve</td><td>Hue vs luminance</td></tr>
+        <tr><td>Przesunięcie odcienia jednej barwy</td><td>Snapseed: —; LR: Kolor → Mieszanie kolorów (Mix) → Barwa; VSCO: HSL → Hue</td><td>Color Mixer → Hue</td><td>Refraction</td><td>Hue shift, hue vs hue</td></tr>
+        <tr><td>Przesunięcie całej palety</td><td>—</td><td>Calibration: Red, Green, Blue Primary</td><td>— (najbliżej: Refraction, sześć punktów barw)</td><td>Primaries, calibration</td></tr>
+        <tr><td>Jasność według odcienia</td><td>LR: Mieszanie kolorów (Mix) → Luminancja; VSCO: HSL → Lightness</td><td>Color Mixer → Luminance</td><td>Radiance Curve, Density Curve</td><td>Hue vs luminance</td></tr>
         <tr><td>Gęstość według nasycenia</td><td>—</td><td>—</td><td>Chroma Curve</td><td>Subtractive saturation, density</td></tr>
         <tr><td>Separacja po jasności</td><td>LR: Color Grading; VSCO: Split Tone</td><td>Color Grading</td><td>Scattering</td><td>Split toning</td></tr>
         <tr><td>Ochrona skóry</td><td>—</td><td>Range Mask: Color (ACR); Color Range (PS)</td><td>—</td><td>Skin protection, qualifier</td></tr>
@@ -170,7 +170,7 @@
     <details class="deeper"><summary>Dla dociekliwych</summary>
       <div class="cols">
         <div class="part"><h3>Cyfrowy pośrednik</h3><p>Za przełomowy uważa się film „Bracie, gdzie jesteś?” braci Coen z 2000 roku, zdjęcia Roger Deakins. Cały negatyw zeskanowano, a kolor ustawiono cyfrowo: zielone Missisipi zamieniono w wypłowiałą, złotą sepię. Ten sposób pracy nazwano <i>digital intermediate</i>, cyfrowy pośrednik między negatywem a kopią. Kilka lat później stał się standardem, a z nim przyszła łatwość, z jaką da się każdemu filmowi nadać tę samą parę barw.</p></div>
-        <div class="part"><h3>Dlaczego barwnik ciemni</h3><p>Kolorowy film ma trzy warstwy barwników: żółty, purpurowy i niebieskozielony (cyjan). Każdy zjada jedną trzecią widma. Żeby kolor był czystszy, trzeba więcej barwnika w jednych warstwach, a ten zjada też część światła, które miało przejść. Dwie warstwy barwnika przepuszczają mniej więcej „połowę połowy”. Dlatego na odbitce nasycenie i ciemnienie idą zawsze w parze, a ekran, który świeci zamiast filtrować, tej zależności nie zna.</p></div>
+        <div class="part"><h3>Dlaczego barwnik ciemni</h3><p>Kolorowy film ma trzy warstwy barwników: żółty, purpurowy i niebieskozielony (cyjan). Każdy zjada jedną trzecią widma. Żeby kolor był czystszy, trzeba więcej barwnika w jednych warstwach, a ten zjada też część światła, które miało przejść. Dwa barwniki naraz przepuszczają już tylko około jednej trzeciej widma, a prawdziwe barwniki podjadają też trochę światła, które powinny przepuścić. Dlatego na odbitce nasycenie i ciemnienie idą zawsze w parze, a ekran, który świeci zamiast filtrować, tej zależności nie zna.</p></div>
         <div class="part"><h3>Powiązania</h3><p>Tarczę i linię skóry wprowadza <a href="25-vectorscope.html">lekcja 25</a>, kontrast koloru jako całość <a href="28-kontrast.html">lekcja 28</a>. Jak chronić twarz przed mocną separacją, pokazuje <a href="30-skora.html">lekcja 30</a>. Gęstość jako część „DNA” emulsji wraca w <a href="31-emulacja-filmu.html">emulacji filmu</a>, a to, że jasne nasycone kolory pierwsze wypadają z gamy, w <a href="18-gamut.html">lekcji 18</a>.</p></div>
       </div>
     </details>
@@ -241,7 +241,7 @@
 
   <section class="box">
     <h2>Gdzie to kręcisz</h2>
-    <p><b>Separacja po odcieniu.</b> W Color.io służy do tego Refraction („filmowe HSL”): przesuwasz odcienie konkretnych barw w stronę biegunów. W Camera Raw to suwaki Hue w panelu HSL, a do przesunięcia całej palety naraz Calibration (zwłaszcza Blue Primary Hue i Saturation, popularny sposób na teal &amp; orange).</p>
+    <p><b>Separacja po odcieniu.</b> W Color.io służy do tego Refraction („filmowe HSL”): przesuwasz odcienie konkretnych barw w stronę biegunów. W Camera Raw to suwaki Hue w panelu Color Mixer, a do przesunięcia całej palety naraz Calibration (zwłaszcza Blue Primary Hue i Saturation, popularny sposób na teal &amp; orange).</p>
     <p><b>Separacja po jasności</b> to inny ruch: cienie barwisz na zimno, światła na ciepło. W Color.io robią to koła Scattering, w Camera Raw Color Grading, w VSCO Split Tone. Oba ruchy często idą w parze, ale pierwszy sortuje po kolorze, a drugi po jasności.</p>
     <p><b>Gęstość.</b> W Color.io Density Curve ustala gęstość osobno dla każdego odcienia (np. tylko zieleń i błękit ciemnieją), a Chroma Curve ustala gęstość w zależności od nasycenia, czyli robi w zasadzie to, co prawy obrazek wyżej. W Camera Raw podobny efekt uzyskasz ręcznie: podnosząc Saturation danej barwy w HSL, obniżasz jej Luminance.</p>
     <p>Kiedy preset wygląda „tanio”, sprawdź dwie rzeczy: czy czerwienie i żółcie nie są jaśniejsze niż w oryginale i czy skóra nie zjechała z linii skóry. Kiedy wygląda „drogo”, zwykle ma umiarkowaną separację, skórę na swoim miejscu i ciężkie, ciemne kolory nasycone.</p>

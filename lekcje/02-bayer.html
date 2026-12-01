@@ -168,12 +168,12 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Demozaikowanie</td><td>— (dzieje się samo przy otwarciu DNG)</td><td>— (samo przy otwarciu); staranniej: Enhance → Raw Details</td><td>— (dostaje obraz już po nim)</td><td>demosaicing, debayering</td></tr>
-        <tr><td>Mora</td><td>(sprawdź)</td><td>Moire Reduction w narzędziach lokalnych</td><td>—</td><td>moiré</td></tr>
-        <tr><td>Szum kolorowy i fałszywy kolor</td><td>LR mobile: Szczegóły → redukcja szumu koloru (sprawdź)</td><td>Detail → Noise Reduction → Color</td><td>—</td><td>color noise, false color</td></tr>
-        <tr><td>Kolorowe obwódki od obiektywu</td><td>LR mobile: Optyka (sprawdź)</td><td>Optics → Remove Chromatic Aberration, Defringe</td><td>—</td><td>chromatic aberration, fringing</td></tr>
-        <tr><td>Balans bieli</td><td>Snapseed: Balans bieli (sprawdź); LR mobile: Temp. i Odcień (sprawdź)</td><td>White Balance, Temp, Tint</td><td>Balance (temperatura i tint)</td><td>white balance</td></tr>
-        <tr><td>Przepis na kolor z danych matrycy</td><td>LR mobile: Profile (sprawdź)</td><td>Profile (Adobe Color, Camera Matching…)</td><td>przestrzeń wejściowa, np. RAW Standard (sprawdź)</td><td>camera profile</td></tr>
+        <tr><td>Demozaikowanie</td><td>— (dzieje się samo przy otwarciu DNG)</td><td>— (samo przy otwarciu); staranniej: Enhance → Raw Details</td><td>— (z TIFF-em dostaje obraz już po nim; ARW lub DNG otwarty bezpośrednio demozaikuje samo, bez ustawień)</td><td>demosaicing, debayering</td></tr>
+        <tr><td>Mora</td><td>LR mobile: Maskowanie → Szczegół → Mora (Moiré); Snapseed i VSCO: —</td><td>Moire Reduction w narzędziach lokalnych</td><td>—</td><td>moiré</td></tr>
+        <tr><td>Szum kolorowy i fałszywy kolor</td><td>LR mobile: Szczegół → Redukcja szumu kolorów (Color Noise Reduction)</td><td>Detail → Color Noise Reduction (w innych wersjach: Noise Reduction → Color)</td><td>—</td><td>color noise, false color</td></tr>
+        <tr><td>Kolorowe obwódki od obiektywu</td><td>LR mobile: Optyka → Usuń aberrację chromatyczną (Remove Chromatic Aberration)</td><td>Optics → Remove Chromatic Aberration, Defringe</td><td>—</td><td>chromatic aberration, fringing</td></tr>
+        <tr><td>Balans bieli</td><td>Snapseed: Balans bieli; LR mobile: Kolor → Temp. i Tinta (Tint)</td><td>White Balance, Temp, Tint</td><td>Balance (temperatura i tint)</td><td>white balance</td></tr>
+        <tr><td>Przepis na kolor z danych matrycy</td><td>LR mobile: Profile</td><td>Profile (Adobe Color, Camera Matching…)</td><td>przestrzeń wejściowa (Input color space), dla plików RAW: RAW Standard albo RAW Flat</td><td>camera profile</td></tr>
         <tr><td>Filtr wygładzający przed matrycą</td><td>—</td><td>—</td><td>—</td><td>anti-aliasing filter, OLPF</td></tr>
       </tbody></table></div>
     </div>
@@ -253,7 +253,7 @@
       <div><h3>Camera Raw 13.2</h3><ul>
         <li>Demozaikowanie dzieje się przy otwarciu ARW albo DNG. Nie ma na nie suwaka.</li>
         <li><b>Enhance</b> (prawy klik na miniaturze albo Ctrl+Shift+D) → <i>Raw Details</i>: staranniejsze demozaikowanie siecią neuronową, mniej mory i fałszywego koloru. Zapisuje nowy DNG. Działa tylko na pliku z mozaiką.</li>
-        <li>Panel Detail → Noise Reduction → <b>Color</b>: zmywa drobne kolorowe plamki, w tym część fałszywego koloru.</li>
+        <li>Panel Detail → <b>Color Noise Reduction</b> (w innych wersjach: Noise Reduction → Color): zmywa drobne kolorowe plamki, w tym część fałszywego koloru.</li>
         <li>Pędzel lokalny → <b>Moire Reduction</b>: zamalowujesz tęczę na koszuli albo siatce.</li></ul></div>
       <div><h3>Photoshop 2021</h3><ul>
         <li>Photoshop dostaje już gotowy obraz RGB, mozaiki nie widzi.</li>
@@ -263,7 +263,7 @@
         <li>W terenie: zmień odległość albo kąt o trochę, a wzór przestanie pasować do siatki pikseli. Domknięcie przysłony do f/11 i dalej też lekko rozmywa (dyfrakcja działa jak filtr AA).</li></ul></div>
       <div><h3>Galaxy S23+</h3><ul>
         <li>Główny aparat ma 50 Mpix z filtrem w grupach 2×2 (tzw. quad Bayer) i zwykle łączy 4 piksele w 1, dając 12 Mpix. Demozaikowanie i odszumianie robi telefon.</li>
-        <li>W JPG mory zwykle nie ma, bo telefon ją rozmywa razem z drobnym detalem. Z Expert RAW dostajesz plik już złożony, więc Enhance → Raw Details może być niedostępne.</li></ul></div>
+        <li>W JPG mory zwykle nie ma, bo telefon ją rozmywa razem z drobnym detalem. Z Expert RAW dostajesz plik już złożony, więc Enhance → Raw Details nie zadziała (w pliku nie ma już mozaiki); Super Resolution działa.</li></ul></div>
       <div><h3>Analog i Color.io</h3><ul>
         <li>Film nie ma regularnej siatki: ziarno jest przypadkowe, więc klasycznej mory nie ma. Może ją dołożyć dopiero skaner.</li>
         <li>Color.io dostaje od Ciebie TIFF albo JPEG, czyli obraz już po demozaikowaniu. Fałszywy kolor usuwasz wcześniej, w Camera Raw.</li></ul></div>
@@ -302,7 +302,7 @@ próbkowanie: R i B co 2 px → najdrobniejszy zapisany okres = 4 px
       <li><a href="01-cztery-aparaty.html">1. Cztery aparaty</a>: miejsce oznaczone ★ to właśnie ten krok.</li>
       <li><a href="03-matryca-crop.html">3. Wielkość matrycy i crop</a>: ile pikseli i jak dużych mieści matryca.</li>
       <li><a href="13-gamma.html">13. Gamma</a>: dane z matrycy są liniowe; krzywa przychodzi po demozaikowaniu.</li>
-      <li><a href="14-bity-banding.html">14. Bity i banding</a>: każda liczba z mozaiki to 12 bitów w ARW z a6300.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: każda liczba z mozaiki to w ARW z a6300 pomiar 14-bitowy (12-bitowy w serii i w trybie cichym).</li>
       <li>Dalej w module B: lekcja 12 („RAW: surowe, liniowe dane”) i lekcja 15 („Kolejność: szum → ostrzenie → kolor”).</li>
     </ul>
   </section>

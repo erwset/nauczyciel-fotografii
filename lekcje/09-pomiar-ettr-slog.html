@@ -170,12 +170,12 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Ekspozycja w obróbce</td><td>LR mobile: Światło → Ekspozycja; Snapseed: Dostosuj zdjęcie → Jasność (sprawdź)</td><td>Camera Raw: Basic → Exposure</td><td>Balance (pad, oś Y), Exposure Curve</td><td>exposure</td></tr>
+        <tr><td>Ekspozycja w obróbce</td><td>LR mobile: Światło → Ekspozycja; Snapseed: Dostrajanie obrazu (Tune Image) → Jasność</td><td>Camera Raw: Basic → Exposure</td><td>Balance (pad, oś Y), Exposure Curve</td><td>exposure</td></tr>
         <tr><td>Kompensacja przy zdjęciu</td><td>— (w aparacie telefonu: suwak jasności)</td><td>—</td><td>—</td><td>exposure compensation (EV)</td></tr>
-        <tr><td>Ostrzeżenie o przepaleniach</td><td>(sprawdź)</td><td>Camera Raw: trójkąty na histogramie, klawisze O i U</td><td>(sprawdź)</td><td>clipping warning</td></tr>
+        <tr><td>Ostrzeżenie o przepaleniach</td><td>LR mobile: przeciąganie suwaka z drugim palcem na ekranie; Snapseed, VSCO: —</td><td>Camera Raw: trójkąty na histogramie, klawisze O i U</td><td>Scopes &amp; Histograms → Clipping Zones</td><td>clipping warning</td></tr>
         <tr><td>Tryby pomiaru</td><td>—</td><td>—</td><td>—</td><td>multi / center-weighted / spot metering</td></tr>
         <tr><td>Blokada ekspozycji</td><td>— (w aparacie telefonu: przytrzymanie palca)</td><td>—</td><td>—</td><td>AE lock (AEL)</td></tr>
-        <tr><td>Rozwinięcie logu</td><td>—</td><td>PS: warstwa Color Lookup z LUT-em</td><td>przestrzeń wejściowa z grupy Sony S-Log (sprawdź dokładną nazwę)</td><td>log to Rec.709, input transform</td></tr>
+        <tr><td>Rozwinięcie logu</td><td>—</td><td>PS: warstwa Color Lookup z LUT-em</td><td>przestrzeń wejściowa „S-Log2 S-Gamut (Daylight)” albo „S-Log2 S-Gamut (Tungsten)”</td><td>log to Rec.709, input transform</td></tr>
       </tbody></table></div>
     </div>
 
@@ -296,8 +296,8 @@
         <ul>
           <li><b>Camera Raw 13.2:</b> zdjęcie zrobione metodą ETTR jest za jasne. Zacznij od <b>Exposure</b> w lewo o tyle, o ile dodałeś w aparacie, potem Highlights. Klawisz <b>O</b> pokazuje przepalone światła, <b>U</b> zatopione cienie (trójkąciki w rogach histogramu robią to samo).</li>
           <li>Jeśli w Camera Raw po Exposure −1 niebo ma szczegół, a w aparacie było „przepalone” na zebrze, to był zapas RAW-u nad podglądem JPEG.</li>
-          <li><b>Lightroom mobile:</b> ten sam suwak Ekspozycja, a przytrzymanie suwaka dwoma palcami pokazuje, co się przycina. <b>Snapseed</b> pracuje na JPEG-u, więc po ETTR w JPEG-u przepalonych świateł już nie odzyska.</li>
-          <li><b>Color.io:</b> dla materiału S-Log2 wybierz przestrzeń wejściową z grupy Sony S-Log zgodną z nagraniem, zanim zaczniesz grading. Wtedy krzywa logarytmiczna zostanie poprawnie rozwinięta. Prześwietlenie z nagrania ściągnij padem <b>Balance</b> (oś Y to ekspozycja).</li>
+          <li><b>Lightroom mobile:</b> ten sam suwak Ekspozycja, a przytrzymanie suwaka dwoma palcami pokazuje, co się przycina. <b>Snapseed</b> otworzy DNG z telefonu (moduł RAW Develop), ale ARW z a6300 już nie. W JPEG-u przepalonych świateł nie odzyska żaden program.</li>
+          <li><b>Color.io:</b> dla materiału S-Log2 wybierz przestrzeń wejściową „S-Log2 S-Gamut (Daylight)” (przy świetle żarowym wersję „Tungsten”), zanim zaczniesz grading. Wtedy krzywa logarytmiczna zostanie poprawnie rozwinięta. Prześwietlenie z nagrania ściągnij padem <b>Balance</b> (oś Y to ekspozycja).</li>
         </ul>
       </div>
     </div>
@@ -334,7 +334,7 @@ S-Log2 (przybliżenie):  y = 0,32 + 0,135 · log₂( (x + 0,06) / 0,24 )
     <ul>
       <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: pomiar mówi „ile”, a stopnie mówią, jak to rozłożyć na czas, przysłonę i ISO.</li>
       <li><a href="05-iso-szum.html">5. ISO i szum</a>: dlaczego więcej światła jest lepsze niż wyższe ISO.</li>
-      <li><a href="12-raw.html">12. RAW</a> i <a href="13-gamma.html">13. Gamma</a>: dane liniowe, w których połowa kodów siedzi w najjaśniejszym stopniu, czyli powód, dla którego ETTR działa.</li>
+      <li><a href="12-raw.html">12. RAW</a> i <a href="13-gamma.html">13. Gamma</a>: dane liniowe, w których połowa kodów siedzi w najjaśniejszym stopniu, czyli jeden z dwóch powodów, dla których ETTR działa (drugi, ważniejszy: więcej światła to mniej szumu względem sygnału).</li>
       <li><a href="14-bity-banding.html">14. Bity i banding</a> oraz <a href="21-log.html">21. Log</a>: S-Log2 od strony pliku.</li>
       <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a>: jak czytać wykres, na którym opiera się ETTR.</li>
       <li><a href="41-hdr-bracketing.html">41. HDR i bracketing</a>: co robić, gdy scena ma więcej stopni, niż zmieści jedna klatka.</li>

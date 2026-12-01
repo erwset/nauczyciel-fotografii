@@ -145,9 +145,9 @@
       <div class="part"><h3>Co z tego wynika w praktyce</h3>
         <ul>
           <li><b>Camera Raw</b> nigdy nie pokazuje RAW-u z a6300 „gołego”. Zanim zobaczysz podgląd, profil (np. Adobe Color) dokłada krzywą tonalną. Dlatego plik „bez edycji” wygląda już kontrastowo i to jest punkt wyjścia, a nie surowe dane.</li>
-          <li>Przestrzeń wybrana w opcjach przepływu pracy Camera Raw albo przy zapisie TIFF z Photoshopa ustala też krzywą w pliku. W Color.io wybierz na wejściu tę samą przestrzeń: TIFF w Adobe RGB to Adobe RGB, JPG z S23+ to Display P3, film S-Log2 z a6300 to log Sony.</li>
+          <li>Przestrzeń wybrana w opcjach przepływu pracy Camera Raw albo przy zapisie TIFF z Photoshopa ustala też krzywą w pliku. W Color.io wybierz na wejściu tę samą przestrzeń: TIFF w Adobe RGB to Adobe RGB, JPG z S23+ to Display P3, film S-Log2 z a6300 to „S-Log2 S-Gamut (Daylight)” albo „(Tungsten)”, zależnie od światła na planie.</li>
           <li>Prosty test: neutralny obraz, zanim ruszysz grading, ma w Color.io wyglądać tak samo jak w Photoshopie. Jeśli jest ciemniejszy, bledszy albo ma inny kontrast, wejście jest źle ustawione.</li>
-          <li>Krzywe i poziomy w PS działają na kodach, a nie na świetle. Środek krzywej to ok. 18% światła, czyli typowa szara karta, a nie „połowa jasności”.</li>
+          <li>Krzywe i poziomy w PS działają na kodach, a nie na świetle. Środek krzywej (kod 128) to ok. 22% światła, czyli okolice szarej karty (18% to kod 118), a nie „połowa jasności”.</li>
           <li>Twoje 8-bitowe PNG wystarczają do oglądania właśnie dzięki krzywej sRGB. Do mocnej edycji już nie (lekcja 14).</li>
         </ul>
       </div>
@@ -167,10 +167,10 @@
         <thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead>
         <tbody>
           <tr><td>Krzywa zapisana w pliku</td><td>— (aplikacje jej nie pokazują)</td><td>część profilu: sRGB, Adobe RGB, ProPhoto RGB (Edit › Convert to Profile)</td><td>wybór na wejściu i wyjściu (input / output color space)</td><td>gamma, transfer function, TRC</td></tr>
-          <tr><td>Krzywa logarytmiczna z aparatu</td><td>—</td><td>— (w PS przez LUT w Color Lookup)</td><td>Sony S-Log i inne logi na liście wejściowej</td><td>log profile, S-Log2</td></tr>
+          <tr><td>Krzywa logarytmiczna z aparatu</td><td>—</td><td>— (w PS przez LUT w Color Lookup)</td><td>logi kamer na liście wejściowej, np. „S-Log2 S-Gamut (Daylight)”</td><td>log profile, S-Log2</td></tr>
           <tr><td>Środkowy suwak poziomów</td><td>—</td><td>Levels, środkowe pole wejścia</td><td>—</td><td>levels gamma, midtones</td></tr>
-          <tr><td>Twoja własna krzywa tonów</td><td>Krzywe / Krzywa (sprawdź polskie nazwy); VSCO (sprawdź)</td><td>Tone Curve (ACR), Curves (PS)</td><td>Exposure Curve, Contrast Curve</td><td>tone curve</td></tr>
-          <tr><td>Dane bez krzywej</td><td>—</td><td>32 Bits/Channel w PS (sprawdź)</td><td>EXR na liście wejściowej (sprawdź)</td><td>linear, scene-linear</td></tr>
+          <tr><td>Twoja własna krzywa tonów</td><td>Snapseed: Krzywe; LR mobile: Światło › Krzywa; VSCO: — (nie ma krzywych)</td><td>Curve (ACR 13.2; dawniej Tone Curve), Curves (PS)</td><td>Exposure Curve, Contrast Curve</td><td>tone curve</td></tr>
+          <tr><td>Dane bez krzywej</td><td>—</td><td>PS: Image › Mode › 32 Bits/Channel (gamma 1,0)</td><td>„EXR (709)” na liście wejściowej, dla plików .exr</td><td>linear, scene-linear</td></tr>
         </tbody>
       </table></div>
     </div>
@@ -184,7 +184,7 @@
           <p>Uśrednianie kodów to nie to samo, co uśrednianie światła. Wymieszaj pół na pół czarny i biały piksel: w świetle to połowa bieli, czyli kod ok. 188, a średnia kodów daje 128, sporo ciemniej. Dlatego rozmycie, zmniejszanie i krycie warstw w trybie 8 i 16 bitów lekko przyciemniają cienkie jasne linie. Photoshop ma w Color Settings, w ustawieniach zaawansowanych, opcję „Blend RGB Colors Using Gamma 1.00”, która miesza kolory jak światło. Tryb 32 bity/kanał liczy liniowo od początku.</p>
         </div>
         <div class="part"><h3>Film też ma krzywą</h3>
-          <p>Negatyw nie reaguje liniowo: jego gęstość rośnie mniej więcej z logarytmem naświetlenia. Opisali to Hurter i Driffield w 1890 roku i od nich wzięła się „krzywa charakterystyczna” filmu, z łagodnym palcem w cieniach i ramieniem w światłach. Kodak, skanując film do kina cyfrowego, zapisywał jego gęstość logarytmicznie (format Cineon, jest na liście wejściowej Color.io). Z tego pomysłu wyrosły profile log w aparatach, więcej w <a href="21-log.html">lekcji 21</a>.</p>
+          <p>Negatyw nie reaguje liniowo: jego gęstość rośnie mniej więcej z logarytmem naświetlenia. Opisali to Hurter i Driffield w 1890 roku i od nich wzięła się „krzywa charakterystyczna” filmu, z łagodną stopą w cieniach i ramieniem w światłach. Kodak, skanując film do kina cyfrowego, zapisywał jego gęstość logarytmicznie (format Cineon, jest na liście wejściowej Color.io). Z tego pomysłu wyrosły profile log w aparatach, więcej w <a href="21-log.html">lekcji 21</a>.</p>
         </div>
         <div class="part"><h3>Powiązania</h3>
           <p>Ile poziomów mieści się między kodami, opisuje <a href="14-bity-banding.html">lekcja 14</a>. L* z Lab to krzywa podobna do gammy, tylko dopasowana do pomiarów wzroku (<a href="17-rgb-hsl-lab.html">lekcja 17</a>). Dlaczego histogram ma szarą kartę blisko środka, wyjaśnia <a href="24-histogram-waveform.html">lekcja 24</a>, a własne krzywe rysujesz w <a href="26-krzywe.html">lekcji 26</a>.</p>
@@ -246,7 +246,7 @@
         <p class="note" style="margin:6px 0 0" id="note8"></p>
       </div>
       <div>
-        <h3>12 bitów (Twój ARW, 4 096 kodów)</h3>
+        <h3>12 bitów (4 096 kodów: ARW w serii i trybie cichym; pojedyncze zdjęcie ma 14 bitów, czyli 4 razy więcej)</h3>
         <div class="scroll"><table class="dist" id="dist12"></table></div>
         <p class="note" style="margin:6px 0 0" id="note12"></p>
       </div>
@@ -261,7 +261,7 @@
     <p><b>Logarytm</b> zamienia pytanie „o ile więcej?” na „ile razy więcej?”. Ucho i oko liczą właśnie tak. Różnicę jasności zauważasz wtedy, gdy zmienia się ona o mniej więcej ten sam <i>procent</i> (około 1–2%), bez względu na to, czy to cień, czy niebo. To prawo Webera. W dźwięku każde +10 dB oznacza dziesięć razy więcej mocy, niezależnie od tego, czy zaczynasz od szeptu, czy od koncertu.</p>
     <p><b>Krzywa</b> to przepis: dla każdej ilości światła podaje kod w pliku. Krzywa sRGB jest stroma w cieniach (mały przyrost światła dostaje wiele kodów) i płaska w światłach (duży przyrost światła dostaje mało kodów). Szara karta 18% ląduje w okolicy kodu 118, prawie w połowie skali, a nie na kodzie 46.</p>
     <p>Telefonia robi to samo z głosem. Klasyczna cyfrowa linia telefoniczna (standard G.711) zapisuje głos w 8 bitach przez krzywą (w Europie A-law), żeby ciche głoski dostały więcej poziomów niż krzyk. Odbiornik odwraca krzywą i słyszysz naturalny głos. Plik z gammą i monitor to ta sama para.</p>
-    <p><b>Profile log</b> to mocniejsza wersja tego pomysłu. S-Log2 (i S-Log3) w a6300 to krzywa logarytmiczna na prawie całym zakresie, więc każdy stopień dostaje podobną porcję kodów, także kilka stopni ponad zwykłą bielą. Mieści więcej stopni, ale obraz wygląda szaro i płasko, dopóki ktoś nie odwróci krzywej. W Color.io robi to wybór <i>input color space</i> (Sony S-Log), w PS odpowiedni LUT.</p>
+    <p><b>Profile log</b> to mocniejsza wersja tego pomysłu. S-Log2 (i S-Log3) w a6300 to krzywa logarytmiczna na prawie całym zakresie, więc każdy stopień dostaje podobną porcję kodów, także kilka stopni ponad zwykłą bielą. Mieści więcej stopni, ale obraz wygląda szaro i płasko, dopóki ktoś nie odwróci krzywej. W Color.io robi to wybór <i>input color space</i> (dla a6300: „S-Log2 S-Gamut”), w PS odpowiedni LUT.</p>
     <details>
       <summary>Pokaż wzór</summary>
       <div class="formula">krzywa sRGB (L = światło 0..1, V = kod 0..1):

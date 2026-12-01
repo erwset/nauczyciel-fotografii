@@ -117,7 +117,7 @@
         <ul>
           <li><b>Mocną krzywą rób w 16 bitach.</b> Stromy odcinek rozsuwa sąsiednie tony, więc w 8 bitach na niebie wyjdą pasy. Twój workflow z 16-bitowym TIFF-em to załatwia, a do 8-bitowego PNG zapisuj dopiero na końcu (lekcja 14).</li>
           <li><b>W Photoshopie krzywa jako warstwa Curves</b>, a nie przez menu Image → Adjustments. Warstwę wyłączysz, osłabisz suwakiem Opacity, zamaskujesz i przestawisz w tryb Luminosity (lekcja 28).</li>
-          <li><b>W Camera Raw Tone Curve ma dwa tryby</b>: krzywą z suwakami (Parametric) i krzywą punktową (Point) z osobnymi kanałami. Suwaki są bezpieczniejsze na start, bo nie da się nimi zrobić fali.</li>
+          <li><b>W Camera Raw panel Curve ma dwa tryby</b>: krzywą z suwakami (Parametric Curve) i krzywą punktową (Point Curve), a obok nich osobne krzywe kanałów Red, Green i Blue. Suwaki są bezpieczniejsze na start, bo nie da się nimi zrobić fali.</li>
           <li><b>Zanim dotkniesz krzywej, sprawdź histogram.</b> Stromy odcinek ustawiaj tam, gdzie leży temat, np. twarze w półtonach, a płaski tam, gdzie możesz stracić szczegół.</li>
           <li><b>W Color.io są dwie krzywe tonalne</b>: Exposure Curve i Contrast Curve. Pozostałe krzywe tego programu (Density, Chroma, Radiance, Saturation) działają tak samo, tylko na osiach mają inne wielkości.</li>
         </ul>
@@ -134,11 +134,11 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Krzywa tonalna</td><td>Snapseed: Krzywe; LR: Krzywa (sprawdź); VSCO: (sprawdź)</td><td>Tone Curve (ACR); Curves, Ctrl+M (PS)</td><td>Exposure Curve, Contrast Curve</td><td>Tone curve</td></tr>
-        <tr><td>Krzywa jednego kanału</td><td>Snapseed: Krzywe, kanały (sprawdź); LR: kanały w krzywej (sprawdź)</td><td>Tone Curve: Red, Green, Blue; Curves: kanał R, G, B</td><td>(sprawdź)</td><td>Per-channel curve</td></tr>
-        <tr><td>Krzywa z suwakami</td><td>(sprawdź)</td><td>Tone Curve → Parametric (Highlights, Lights, Darks, Shadows)</td><td>—</td><td>Parametric curve</td></tr>
-        <tr><td>Czerń, biel, środek</td><td>LR: Czernie, Biele (sprawdź)</td><td>Levels, Ctrl+L (PS); Blacks, Whites (ACR)</td><td>Shadows &amp; Highlights</td><td>Levels, black/white point</td></tr>
-        <tr><td>Matowa czerń</td><td>VSCO: Fade; LR i Snapseed: punkt czerni w krzywej w górę</td><td>Lewy dolny punkt krzywej w górę</td><td>(sprawdź)</td><td>Faded / lifted blacks</td></tr>
+        <tr><td>Krzywa tonalna</td><td>Snapseed: Krzywe; LR: Światło → Krzywa; VSCO: —</td><td>Curve (ACR 13.2; w starszych wersjach Tone Curve); Curves, Ctrl+M (PS)</td><td>Exposure Curve, Contrast Curve</td><td>Tone curve</td></tr>
+        <tr><td>Krzywa jednego kanału</td><td>Snapseed: Krzywe → kanał czerwony, zielony, niebieski (jest też luminancja); LR: Krzywa → kółka R, G, B</td><td>Curve: Red, Green, Blue; Curves: kanał R, G, B</td><td>— (R, G, B tylko jako suwaki w Shadows &amp; Highlights)</td><td>Per-channel curve</td></tr>
+        <tr><td>Krzywa z suwakami</td><td>LR: Krzywa → tryb parametryczny (jeśli jest w Twojej wersji); Snapseed, VSCO: —</td><td>Curve → Parametric Curve (Highlights, Lights, Darks, Shadows)</td><td>—</td><td>Parametric curve</td></tr>
+        <tr><td>Czerń, biel, środek</td><td>LR: Światło → Biele, Czernie</td><td>Levels, Ctrl+L (PS); Blacks, Whites (ACR)</td><td>Shadows &amp; Highlights</td><td>Levels, black/white point</td></tr>
+        <tr><td>Matowa czerń</td><td>VSCO: Fade; LR i Snapseed: punkt czerni w krzywej w górę</td><td>Lewy dolny punkt krzywej w górę</td><td>Shadows &amp; Highlights: połączone suwaki Shadows w górę</td><td>Faded / lifted blacks</td></tr>
         <tr><td>Krzywa zapisana jako tablica</td><td>—</td><td>—</td><td>—</td><td>1D LUT</td></tr>
       </tbody></table></div>
     </div>

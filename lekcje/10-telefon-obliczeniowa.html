@@ -164,11 +164,11 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Odszumianie</td><td>(sprawdź)</td><td>Camera Raw: Detail → Noise Reduction, Color Noise Reduction</td><td>—</td><td>noise reduction</td></tr>
-        <tr><td>Wyostrzanie</td><td>Snapseed: Szczegóły → Wyostrzanie</td><td>Camera Raw: Detail → Sharpening</td><td>Texture → Acutance</td><td>sharpening</td></tr>
+        <tr><td>Odszumianie</td><td>LR mobile: Szczegół (Detail) → Redukcja szumu; Snapseed, VSCO: —</td><td>Camera Raw: Detail → Noise Reduction, Color Noise Reduction</td><td>—</td><td>noise reduction</td></tr>
+        <tr><td>Wyostrzanie</td><td>Snapseed: Szczegóły → Wyostrzanie</td><td>Camera Raw: Detail → Sharpening</td><td>Texture → Film Acutance</td><td>sharpening</td></tr>
         <tr><td>Składanie serii klatek</td><td>—</td><td>PS: Layer → Smart Objects → Stack Mode → Mean / Median</td><td>—</td><td>image stacking, burst merge</td></tr>
-        <tr><td>Mapowanie tonów, HDR</td><td>Snapseed: HDR Scape; LR mobile: Światło → Cienie, Światła (sprawdź)</td><td>Camera Raw: Shadows, Highlights; Merge to HDR (sprawdź)</td><td>—</td><td>tone mapping, HDR</td></tr>
-        <tr><td>Rozmycie tła z mapy głębi</td><td>Snapseed: Rozmycie soczewkowe (bez mapy głębi)</td><td>PS: Filter → Neural Filters → Depth Blur</td><td>—</td><td>depth map, portrait mode</td></tr>
+        <tr><td>Mapowanie tonów, HDR</td><td>Snapseed: HDR Scape; LR mobile: Światło → Cienie, Podświetlenia (Shadows, Highlights)</td><td>Camera Raw: Shadows, Highlights; Merge to HDR</td><td>—</td><td>tone mapping, HDR</td></tr>
+        <tr><td>Rozmycie tła z mapy głębi</td><td>Snapseed: Rozmycie obiektywu (ang. Lens Blur, bez mapy głębi)</td><td>PS: Filter → Neural Filters → Depth Blur</td><td>—</td><td>depth map, portrait mode</td></tr>
         <tr><td>Powiększanie obliczeniami</td><td>—</td><td>Camera Raw 13.2: Enhance → Super Resolution</td><td>—</td><td>super resolution</td></tr>
         <tr><td>Łączenie pikseli matrycy</td><td>—</td><td>—</td><td>—</td><td>pixel binning</td></tr>
       </tbody></table></div>
@@ -307,8 +307,8 @@
         <ul>
           <li>JPG z telefonu: w panelu <b>Detail</b> zacznij od Sharpening 0–10 i Noise Reduction 0. Telefon już to zrobił; drugie wyostrzanie robi „chrupiące” krawędzie i obwódki.</li>
           <li>DNG z trybu Pro: normalna obróbka RAW, Noise Reduction ok. 15–30, Color Noise ok. 25.</li>
-          <li><b>Enhance → Super Resolution</b> (nowość w Camera Raw 13.2) i <b>Enhance Details</b> to też obliczenia na pikselach, tylko na komputerze, a nie w telefonie.</li>
-          <li>Rozmycie tła w Photoshopie 2021: <b>Filter → Neural Filters → Depth Blur</b> (beta). Ma te same problemy z włosami co telefon. Snapseed ma <b>Rozmycie soczewkowe</b>, ale ono rozmywa według kształtu, który narysujesz, a nie według głębi.</li>
+          <li><b>Enhance → Super Resolution</b> (nowość w Camera Raw 13.2) i <b>Raw Details</b> (do wersji 13.1 pod nazwą Enhance Details) to też obliczenia na pikselach, tylko na komputerze, a nie w telefonie.</li>
+          <li>Rozmycie tła w Photoshopie 2021: <b>Filter → Neural Filters → Depth Blur</b> (beta). Ma te same problemy z włosami co telefon. Snapseed ma <b>Rozmycie obiektywu</b> (Lens Blur), ale ono rozmywa według kształtu, który narysujesz, a nie według głębi.</li>
           <li>Color.io pracuje na tym, co dostanie. Plik po mocnym odszumianiu telefonu ma mniej detalu do „ziarna” z panelu Texture.</li>
         </ul>
       </div>
@@ -325,7 +325,7 @@
       <summary>Pokaż wzór</summary>
       <div class="formula">średnia z N klatek:   wynik = (k₁ + k₂ + … + k_N) / N
 szum średniej:        σ_N = σ₁ / √N            (16 klatek → σ₁ / 4)
-w stopniach:          zysk = log₂(√N) = ½·log₂ N   (16 klatek → 2 EV)
+w stopniach światła:  N klatek = log₂ N stopni   (16 klatek → 4 EV światła, szum 4× mniejszy)
 
 odrzucanie duchów:    wᵢ = 1, gdy |kᵢ − k_wzorcowa| < 3·σ·√2,  inaczej 0
                       wynik = Σ wᵢ·kᵢ / Σ wᵢ
@@ -353,7 +353,7 @@ prawdziwy bokeh:      wynik = α·osoba + (1 − α)·rozmyte_tło</div>
     <div class="q" data-a="1">
       <p>Telefon łączy 16 klatek o tej samej ekspozycji. Ile razy mniejszy jest szum niż w jednej klatce?</p>
       <div class="opts"><button>16 razy</button><button>4 razy, bo szum maleje jak pierwiastek z liczby klatek</button><button>2 razy</button></div>
-      <p class="expl">Pierwiastek z 16 to 4. To tyle, ile dałyby 2 stopnie więcej światła. Żeby zbić szum o kolejną połowę, trzeba by 64 klatek.</p>
+      <p class="expl">Pierwiastek z 16 to 4. To tyle, ile dałoby 16 razy więcej światła w jednej klatce, czyli 4 stopnie (jak ISO 400 zamiast 6400). Żeby zbić szum o kolejną połowę, trzeba by 64 klatek.</p>
     </div>
     <div class="q" data-a="2">
       <p>Dlaczego tryb portretowy często rozmywa kosmyki włosów, a zostawia ostry prześwit między ręką a tułowiem?</p>
@@ -531,7 +531,7 @@ function render1() {
       `<tr style="--c:${N.cmpColor(i)}"><td><i>${N.cmpLetter(i)}</i></td><td><b>${N.fmt(r.noise * 100, 1)}%</b></td><td>${i ? N.fmt(n0 * 100 / Math.sqrt(r.nf), 1) + '%' : '—'}</td><td>${N.fmt(r.used, 1)} z ${r.nf}</td></tr>`).join('');
     const notes = [];
     notes.push(`Światło sceny ${evTxt(ev)} względem dnia, ${ue < -0.1 ? 'każda klatka niedoświetlona o ' + N.fmt(-ue, 1) + ' EV' : 'klatki naświetlone normalnie'}: przepalone na matrycy ${pct(res[0].clip)} kadru (słońce i niebo przy nim).`);
-    if (ue < -0.5) notes.push('To sztuczka znana z HDR+: krótkie, ciemne klatki chronią niebo, a uśrednienie 16 klatek oddaje 2 stopnie czystości w cieniach (pierwiastek z 16 to 4, czyli dwa podwojenia).');
+    if (ue < -0.5) notes.push('To sztuczka znana z HDR+: krótkie, ciemne klatki chronią niebo, a uśrednienie 16 klatek zbiera 16 razy więcej światła (4 stopnie) i zmniejsza szum w cieniach 4 razy (pierwiastek z 16).');
     if (aiEl.checked) notes.push('Szum w tabeli jest mierzony przed „AI”.');
     if (!alEl.checked && +shEl.value > 0) notes.push('Bez wyrównania klatki z drżącej ręki składają się w rozmyty obraz: szum spada, ale ostrość też.');
     if (+spEl.value > 0 && !ghEl.checked) notes.push('Postać się rusza, a duchy nie są odrzucane: w lupie twarzy widać kilka nałożonych twarzy.');

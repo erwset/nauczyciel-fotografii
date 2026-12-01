@@ -125,7 +125,7 @@
           <text x="180" y="116" font-size="10" fill="currentColor" text-anchor="middle">matryca: studnie</text>
           <text x="180" y="130" font-size="10" style="fill:var(--muted)" text-anchor="middle">poziom = liczba elektronów</text>
         </svg></figure>
-          <b>Zapis światła</b><p>Na filmie światło zmienia kryształki halogenku srebra i powstaje niewidoczny obraz utajony, który pokaże dopiero wywołanie. Na matrycy każdy piksel to studnia, w której zbierają się elektrony wybite przez światło. Po zamknięciu migawki aparat je liczy i zamienia na liczby. W ARW z a6300 każda taka liczba ma 12 bitów.</p></li>
+          <b>Zapis światła</b><p>Na filmie światło zmienia kryształki halogenku srebra i powstaje niewidoczny obraz utajony, który pokaże dopiero wywołanie. Na matrycy każdy piksel to studnia, w której zbierają się elektrony wybite przez światło. Po zamknięciu migawki aparat je liczy i zamienia na liczby. W ARW z a6300 każda taka liczba to pomiar 14-bitowy (12-bitowy w serii, w trybie cichym i przy BULB), zapisany potem ze stratną kompresją.</p></li>
 
         <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Rząd ośmiu klatek w buforze; spust pada w środku; kilka klatek sprzed i po spuście składa się w jedno zdjęcie">
           <g style="stroke:var(--muted)"><rect x="10" y="30" width="22" height="18" style="fill:var(--soft)"/><rect x="36" y="30" width="22" height="18" style="fill:var(--soft)"/><rect x="62" y="30" width="22" height="18" style="fill:var(--accent)"/><rect x="88" y="30" width="22" height="18" style="fill:var(--accent)"/><rect x="114" y="30" width="22" height="18" style="fill:var(--accent)"/><rect x="140" y="30" width="22" height="18" style="fill:var(--accent)"/><rect x="166" y="30" width="22" height="18" style="fill:var(--accent)"/><rect x="192" y="30" width="22" height="18" style="fill:var(--soft)"/></g>
@@ -160,7 +160,7 @@
         <li><b>To brak lustra pozwala Ci używać Minolt.</b> Bagnet E leży tylko 18 mm od matrycy, a Minolty zaprojektowano na odległość ok. 43,5 mm. Adapter jest po prostu rurą, która wypełnia tę różnicę. W lustrzance za bagnetem siedzi lustro i na taką rurę nie byłoby miejsca.</li>
         <li><b>S23+: wybierz, ile decyzji oddajesz telefonowi.</b> Zwykły tryb Foto daje gotowy miks. Tryb Pro z RAW jest najbliżej pojedynczego nagrania. Expert RAW daje DNG już złożony z wielu klatek: jest czystszy, ale część decyzji zapadła bez Ciebie.</li>
         <li><b>Nie traktuj każdego DNG jak ARW.</b> DNG z telefonu mógł już przejść łączenie klatek i odszumianie. W Camera Raw odszumiaj go delikatniej niż ARW z ISO 3200.</li>
-        <li><b>Color.io zawsze pracuje „za gwiazdką”.</b> Dostaje TIFF albo JPG z gotowym kolorem, dlatego neutralny balans bieli ustawiasz wcześniej, w Camera Raw (krok 1 Twojego workflow).</li>
+        <li><b>W Twoim workflow Color.io pracuje „za gwiazdką”.</b> Dostaje TIFF albo JPG z gotowym kolorem (umie też samo otworzyć ARW i DNG przez wejście RAW Standard, ale wtedy to ono robi wywołanie zamiast Camera Raw), dlatego neutralny balans bieli ustawiasz wcześniej, w Camera Raw (krok 1 Twojego workflow).</li>
         <li><b>Analog uczy namysłu.</b> Kolor wybierasz w sklepie razem z filmem, a każda klatka kosztuje. Dobre ćwiczenie, zanim zaczniesz strzelać serią.</li>
       </ul></div>
       <div class="part"><h3>Mity i pułapki</h3>
@@ -174,10 +174,10 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Surowy plik z matrycy</td><td>DNG (LR mobile, Snapseed)</td><td>ARW, DNG otwierane w Camera Raw</td><td>(sprawdź)</td><td>raw file</td></tr>
+        <tr><td>Surowy plik z matrycy</td><td>DNG (LR mobile, Snapseed)</td><td>ARW, DNG otwierane w Camera Raw</td><td>otwiera ARW i DNG bezpośrednio (wejście RAW Standard albo RAW Flat)</td><td>raw file</td></tr>
         <tr><td>Gotowy obraz z aparatu</td><td>JPG z telefonu</td><td>JPEG</td><td>JPG, PNG, TIFF na wejściu</td><td>out-of-camera JPEG</td></tr>
-        <tr><td>Przepis na kolor z surowych danych</td><td>Profile (LR mobile, sprawdź)</td><td>Profile (Adobe Color, Camera Matching…)</td><td>przestrzeń wejściowa, np. RAW Standard (sprawdź)</td><td>camera profile</td></tr>
-        <tr><td>Składanie kilku klatek w jedną</td><td>tryb HDR w aparacie LR mobile (sprawdź)</td><td>Photoshop: File → Automate → Merge to HDR Pro</td><td>—</td><td>multi-frame, image stacking</td></tr>
+        <tr><td>Przepis na kolor z surowych danych</td><td>LR mobile: Profile</td><td>Profile (Adobe Color, Camera Matching…)</td><td>przestrzeń wejściowa (Input color space), dla plików RAW: RAW Standard albo RAW Flat</td><td>camera profile</td></tr>
+        <tr><td>Składanie kilku klatek w jedną</td><td>tryb HDR w aparacie LR mobile (tylko na wybranych telefonach); zwykły aparat S23+ składa klatki sam</td><td>Photoshop: File → Automate → Merge to HDR Pro</td><td>—</td><td>multi-frame, image stacking</td></tr>
         <tr><td>Wizjer elektroniczny</td><td>—</td><td>—</td><td>—</td><td>EVF, electronic viewfinder</td></tr>
         <tr><td>Elektroniczna pierwsza kurtyna</td><td>—</td><td>—</td><td>—</td><td>EFCS; w Sony: e-Front Curtain Shutter</td></tr>
       </tbody></table></div>
@@ -187,7 +187,7 @@
       <div class="cols">
         <div class="part"><h3>Dlaczego lustro przetrwało tak długo</h3><p>Pierwsze aparaty cyfrowe z wymienną optyką wyglądały jak lustrzanki na film, bo korzystały z tych samych obiektywów i tych samych przyzwyczajeń. Wizjer elektroniczny długo był gorszy od optycznego: miał opóźnienie, mało pikseli i zjadał baterię. Dopiero szybkie matryce i małe ekrany OLED sprawiły, że lustro przestało się opłacać. Ubocznym skutkiem jest krótka odległość bagnetu od matrycy. Dzięki niej na a6300 założysz prawie każde stare szkło, także Twoje Minolty.</p></div>
         <div class="part"><h3>Jak film widzi kolor bez filtra Bayera</h3><p>Kolorowy film ma kilka warstw emulsji ułożonych jedna na drugiej: czułą na niebieski, na zielony i na czerwony. Każdy punkt klatki mierzy więc wszystkie trzy kolory naraz, bez zgadywania, ale ziarno w każdej warstwie leży przypadkowo. Po wywołaniu w warstwach powstają barwniki: żółty, purpurowy i niebieskozielony. Matryca rozwiązuje to inaczej: jeden kolor na piksel i dopowiadanie reszty (<a href="02-bayer.html">lekcja 2</a>). Skąd bierze się „look” filmu, opowiada <a href="31-emulacja-filmu.html">lekcja 31</a>.</p></div>
-        <div class="part"><h3>Camera obscura dzisiaj</h3><p>Aparat otworkowy to camera obscura z kawałkiem filmu albo matrycy. Otwór daje przysłonę rzędu kilkuset, więc naświetla się sekundami albo minutami, a obraz jest miękki, za to ostry od metra do nieskończoności. Spróbujesz tego z a6300 i dekielkiem z dziurką w <a href="44-pinhole.html">lekcji 44</a>. Co dokładnie robi procesor telefonu z klatkami z bufora, rozbiera <a href="10-telefon-obliczeniowa.html">lekcja 10</a>, a czym jest surowy plik, <a href="12-raw.html">lekcja 12</a>.</p></div>
+        <div class="part"><h3>Camera obscura dzisiaj</h3><p>Aparat otworkowy to camera obscura z kawałkiem filmu albo matrycy. Otwór daje przysłonę rzędu f/100–f/300, więc naświetla się sekundami albo minutami, a obraz jest miękki, za to jednakowo ostry od najbliższego planu do nieskończoności. Spróbujesz tego z a6300 i dekielkiem z dziurką w <a href="44-pinhole.html">lekcji 44</a>. Co dokładnie robi procesor telefonu z klatkami z bufora, rozbiera <a href="10-telefon-obliczeniowa.html">lekcja 10</a>, a czym jest surowy plik, <a href="12-raw.html">lekcja 12</a>.</p></div>
       </div>
     </details>
   </section>
@@ -300,8 +300,8 @@
       <div class="formula">obraz = (w1·klatka1 + w2·klatka2 + … ) / (w1 + w2 + …)
 
 szum po uśrednieniu n równych klatek = szum jednej klatki / √n
-   n = 4  → szum ×0,5   (o 1 stopień czyściej)
-   n = 16 → szum ×0,25  (o 2 stopnie czyściej)</div>
+   n = 4  → szum ×0,5   (jak 2 stopnie więcej światła)
+   n = 16 → szum ×0,25  (jak 4 stopnie więcej światła)</div>
     </details>
   </section>
 

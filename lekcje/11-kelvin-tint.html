@@ -188,11 +188,11 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Temperatura barwowa</td><td>Snapseed: Balans bieli → Temperatura; LR mobile: Kolor → Temperatura; VSCO: Temperatura</td><td>Camera Raw: Basic → Temperature</td><td>Balance (pad, oś X)</td><td>color temperature</td></tr>
-        <tr><td>Odchyłka zieleń–magenta</td><td>Snapseed, LR mobile, VSCO: Odcień</td><td>Camera Raw: Tint</td><td>Balance (pad, oś Y)</td><td>tint</td></tr>
-        <tr><td>Pipeta balansu</td><td>Snapseed, LR mobile: pipeta w balansie bieli</td><td>Camera Raw: White Balance Tool (klawisz I)</td><td>(sprawdź)</td><td>white balance picker, eyedropper</td></tr>
-        <tr><td>Gotowe ustawienia balansu</td><td>LR mobile: lista balansu (sprawdź nazwy)</td><td>Camera Raw: As Shot, Auto, Daylight, Tungsten…</td><td>—</td><td>white balance presets</td></tr>
-        <tr><td>Ciepłe światła, chłodne cienie</td><td>LR mobile: Gradacja kolorów (sprawdź)</td><td>Camera Raw: Color Grading</td><td>Scattering (koła cieni i świateł)</td><td>split toning, color grading</td></tr>
+        <tr><td>Temperatura barwowa</td><td>Snapseed: Balans bieli → Temperatura; LR mobile: Kolor → Temp.; VSCO: White Balance → Temperature</td><td>Camera Raw: Basic → Temperature</td><td>Balance, drugi pad (Tint / Temperature), oś X</td><td>color temperature</td></tr>
+        <tr><td>Odchyłka zieleń–magenta</td><td>Snapseed: Odcień; LR mobile: Tinta; VSCO: Tint</td><td>Camera Raw: Tint</td><td>Balance, drugi pad (Tint / Temperature), oś Y</td><td>tint</td></tr>
+        <tr><td>Pipeta balansu</td><td>Snapseed, LR mobile: pipeta w balansie bieli</td><td>Camera Raw: White Balance Tool (klawisz I)</td><td>— (pipety nie ma; neutralne miejsca pokazuje Scopes & Histograms → Neutral Grey Mask)</td><td>white balance picker, eyedropper</td></tr>
+        <tr><td>Gotowe ustawienia balansu</td><td>LR mobile: lista w Kolor → Balans bieli (te same pozycje co w Camera Raw; dla JPG tylko „jak w ujęciu” i automatyczny)</td><td>Camera Raw: As Shot, Auto, Daylight, Tungsten…</td><td>—</td><td>white balance presets</td></tr>
+        <tr><td>Ciepłe światła, chłodne cienie</td><td>LR mobile: Kolor → Gradacja kolorów</td><td>Camera Raw: Color Grading</td><td>Scattering (koła cieni i świateł)</td><td>split toning, color grading</td></tr>
         <tr><td>Odwrotność kelwina</td><td>—</td><td>—</td><td>—</td><td>mired</td></tr>
         <tr><td>Przyzwyczajanie się oka do światła</td><td>—</td><td>—</td><td>—</td><td>chromatic adaptation</td></tr>
       </tbody></table></div>
@@ -258,7 +258,7 @@
   <section class="box">
     <h2>Odwrotna logika suwaka</h2>
     <p>W Camera Raw <b>nie ustawiasz koloru zdjęcia, tylko mówisz, jakie było światło</b>. „Temperature 2700” znaczy: „oświetlała to żarówka, usuń jej pomarańcz”. Program dodaje wtedy niebieskiego. Jeśli wpiszesz 2700, a światło było dzienne, usunie pomarańcz, którego nie było, i zdjęcie zrobi się niebieskie (panel A przy słońcu). Wpisz 7500, a program uzna, że światło było niebieskie, i doda bursztynu: zdjęcie się ociepli. Dlatego suwak w Camera Raw jest niebieski z lewej i żółty z prawej.</p>
-    <p>Tint działa tak samo: dodatnia wartość mówi „światło było zielone”, więc program dodaje magenty. Snapseed i VSCO na JPEG-u nie znają kelwinów, tylko przesunięcia od −100 do +100, ale kierunek jest ten sam: w prawo cieplej, w prawo bardziej magentowo.</p>
+    <p>Tint działa tak samo: dodatnia wartość mówi „światło było zielone”, więc program dodaje magenty. Snapseed i VSCO na JPEG-u nie znają kelwinów, tylko przesunięcia (Snapseed od −100 do +100, VSCO od −6 do +6), ale kierunek jest ten sam: w prawo cieplej, w prawo bardziej magentowo.</p>
     <p><b>Kreatywnie: zimny cień, ciepłe światło.</b> Włącz w symulacji dwa źródła. Słońce o zachodzie świeci na pomarańczowo, cień oświetla tylko błękit nieba. Żaden balans nie zneutralizuje obu naraz, i dobrze: kontrast ciepłe–zimne to jeden z najstarszych trików w kolorze. Ustaw balans gdzieś pomiędzy (ok. 5000–6000 K), tak żeby skóra w słońcu była ciepła, a cienie lekko niebieskie.</p>
   </section>
 
@@ -311,7 +311,7 @@
         <ul>
           <li><b>Camera Raw 13.2, panel Basic:</b> lista White Balance (As Shot, Auto, Daylight, Cloudy, Shade, Tungsten, Fluorescent, Flash, Custom), suwaki <b>Temperature</b> (dla RAW 2000–50 000 K) i <b>Tint</b> (−150 do +150). Dla JPEG-a lista ma tylko As Shot, Auto i Custom, a suwaki pokazują przesunięcie −100 do +100 zamiast kelwinów.</li>
           <li><b>White Balance Tool</b> (pipeta, klawisz <b>I</b>): kliknij coś, co powinno być neutralnie szare lub białe, ale nie przepalone.</li>
-          <li><b>LR mobile:</b> Kolor → Balans bieli: lista, pipeta, Temperatura i Odcień. To ten sam silnik co Camera Raw. <b>Snapseed:</b> Narzędzia → Balans bieli: Temperatura i Odcień plus pipeta. <b>VSCO:</b> Temperatura i Odcień.</li>
+          <li><b>LR mobile:</b> Kolor → Balans bieli: lista, pipeta, Temp. i Tinta. To ten sam silnik co Camera Raw. <b>Snapseed:</b> Narzędzia → Balans bieli: Temperatura i Odcień plus pipeta. <b>VSCO:</b> White Balance: Temperature i Tint.</li>
           <li><b>Color.io:</b> panel Balance ma pad XY, gdzie jedna oś to temperatura (naśladuje filtry CTO i CTB, czyli pomarańczowe i niebieskie folie na lampy), a druga to tint. Dobry do kreatywnego ciepła i chłodu po neutralnym balansie z Camera Raw.</li>
         </ul>
       </div>

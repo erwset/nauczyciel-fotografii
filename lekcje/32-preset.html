@@ -142,7 +142,7 @@
           <li><b>Dwa piętra presetów.</b> Zrób osobny preset „baza a6300” (profil, redukcja szumu, korekcja obiektywu) i osobne presety „look” (krzywa, HSL, grading, ziarno). Nakładasz najpierw bazę, potem look, i jedno nie kasuje drugiego.</li>
           <li><b>Look bez balansu i ekspozycji.</b> Przy zapisie w Camera Raw odznacz White Balance i Exposure. Inaczej preset zrobiony na zdjęciu z zachodu słońca zepsuje każde zdjęcie z pochmurnego dnia.</li>
           <li><b>DNG i JPG z S23+ to nie to samo wejście.</b> Na DNG balans jest w kelwinach, na JPG-u to przesunięcie w skali −100…+100 względem tego, co zrobił telefon. Ten sam preset da na nich różne wyniki. Przetestuj go na obu.</li>
-          <li><b>W Color.io każdy panel to warstwa.</b> Po kliknięciu presetu przejdź po panelach od góry. Ten, który zmienia najwięcej, znajdziesz, przywracając po kolei punkty dwuklikiem i patrząc, po którym obraz zmienia się najbardziej. Ctrl+Z wraca do presetu.</li>
+          <li><b>W Color.io każdy panel to warstwa.</b> Po kliknięciu presetu przejdź po panelach od góry. Ten, który zmienia najwięcej, znajdziesz, przytrzymując w każdym panelu przycisk wyłączenia (podpowiedź „Hold to disable”): obraz na chwilę pokazuje się bez tego panelu, a ustawienia zostają.</li>
           <li><b>LUT do Photoshopa dopiero na końcu.</b> Kiedy look jest gotowy, eksportujesz go jako LUT do warstwy Color Lookup (Twój workflow B). Od tej chwili poprawiasz go już tylko kryciem i maską.</li>
           <li><b>Test na trzech zdjęciach.</b> Zanim uznasz preset za gotowy, nałóż go na trzy różne zdjęcia: jasne, ciemne i z twarzą. Jeśli na jednym się sypie, zobacz w widgecie, który składnik za to odpowiada, i zostaw go poza presetem albo osłab.</li>
         </ul>
@@ -151,7 +151,7 @@
         <ul class="myths">
           <li><span class="myth">Preset zrobi z mojego zdjęcia to, co widzę na zdjęciu autora.</span><span class="real">Autor pokazuje swoje najlepsze zdjęcie, do którego preset był strojony. Na innym świetle i innej treści te same ruchy dają inny wynik.</span></li>
           <li><span class="myth">Preset tylko dodaje coś do moich ustawień.</span><span class="real">W Camera Raw zapisane suwaki dostają wartość z presetu. Jeśli preset ma ekspozycję, Twoja zostanie nadpisana.</span></li>
-          <li><span class="myth">Amount 150% to po prostu „więcej tego samego klimatu”.</span><span class="real">Wszystkie zapisane wartości rosną o połowę, także te, które już były na granicy. Krzywe zaczynają ucinać, a skóra robi się przesadzona. Lepiej poprawić jeden składnik niż podkręcać całość.</span></li>
+          <li><span class="myth">Siła presetu 150% to po prostu „więcej tego samego klimatu”.</span><span class="real">Suwak siły (Amount w Lightroom mobile i w Camera Raw od wersji 14.4; w Twojej 13.2 go nie ma) mnoży prawie wszystkie zapisane wartości, także te, które już były na granicy. Krzywe zaczynają ucinać, a skóra robi się przesadzona. Lepiej poprawić jeden składnik niż podkręcać całość.</span></li>
           <li><span class="myth">Preset DNG z telefonu to coś zupełnie innego niż XMP.</span><span class="real">To zwykle zdjęcie DNG z zapisanymi ustawieniami. Kopiujesz z niego ustawienia na swoje zdjęcia, czyli w środku to ten sam przepis.</span></li>
         </ul>
       </div>
@@ -159,10 +159,10 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Preset</td><td>Snapseed: Wygląd; LR mobile: Ustawienia predefiniowane (sprawdź); VSCO: filtry (presety)</td><td>Presets (Shift+P)</td><td>Presets</td><td>preset, filter</td></tr>
-        <tr><td>Siła presetu</td><td>VSCO: suwak siły filtra; LR mobile: (sprawdź)</td><td>Amount nad listą presetów</td><td>(sprawdź)</td><td>preset amount, strength</td></tr>
-        <tr><td>Zapis własnego</td><td>Snapseed: zapis jako Wygląd; LR mobile: Utwórz ustawienie predefiniowane (sprawdź)</td><td>Create Preset</td><td>(sprawdź)</td><td>create / save preset</td></tr>
-        <tr><td>Kopiowanie ustawień na inne zdjęcie</td><td>LR mobile: Kopiuj ustawienia (sprawdź); VSCO: Copy edits (sprawdź)</td><td>Copy / Paste Settings (sprawdź)</td><td>Ctrl+C / Ctrl+V</td><td>copy / paste settings, sync</td></tr>
+        <tr><td>Preset</td><td>Snapseed: Wygląd; LR mobile: Ustawienia predefiniowane (Presets); VSCO: filtry (presety)</td><td>Presets (Shift+P)</td><td>Presets</td><td>preset, filter</td></tr>
+        <tr><td>Siła presetu</td><td>VSCO: suwak siły filtra; LR mobile: suwak siły (Amount) nad wybranym presetem</td><td>w 13.2 brak (Amount presetów dopiero od wersji 14.4); Amount ma tylko profil</td><td>—</td><td>preset amount, strength</td></tr>
+        <tr><td>Zapis własnego</td><td>Snapseed: zapis jako Wygląd; LR mobile: Utwórz ustawienie predefiniowane (Create Preset, menu z trzema kropkami)</td><td>Create Preset</td><td>Save Preset</td><td>create / save preset</td></tr>
+        <tr><td>Kopiowanie ustawień na inne zdjęcie</td><td>LR mobile: Kopiuj ustawienia / Wklej ustawienia; VSCO: Copy Edits / Paste Edits</td><td>Copy Edit Settings / Paste Edit Settings (Ctrl+C / Ctrl+V); dla kilku zdjęć Sync Settings</td><td>Ctrl+C / Ctrl+V</td><td>copy / paste settings, sync</td></tr>
         <tr><td>Profil</td><td>LR mobile: Profil</td><td>Profile, Profile Browser</td><td>—</td><td>camera profile, creative profile</td></tr>
         <tr><td>Plik z przepisem</td><td>LR mobile: DNG z ustawieniami</td><td>.xmp (dawniej .lrtemplate w Lightroomie)</td><td>JSON</td><td>sidecar, preset file</td></tr>
       </tbody></table></div>
@@ -171,7 +171,7 @@
     <details class="deeper"><summary>Dla dociekliwych</summary>
       <div class="cols">
         <div class="part"><h3>Co znaczy „2012” w nazwach pól</h3><p>W pliku XMP zobaczysz pola w rodzaju Contrast2012 czy Exposure2012. Liczba oznacza wersję procesu, czyli generację silnika Adobe, w której ten suwak dostał obecne działanie. Dzięki temu stary plik z inną wersją procesu dalej otwiera się tak, jak wyglądał, a preset wie, do którego suwaka trafić.</p></div>
-        <div class="part"><h3>Presety, które patrzą na zdjęcie</h3><p>Klasyczny preset jest ślepy: nie wie, gdzie jest niebo, a gdzie twarz. Nowsze wersje Camera Raw i Lightrooma mają presety adaptacyjne, które same robią maskę nieba albo osoby i dopiero na niej działają. W Twojej wersji 13.2 ich nie ma, więc lokalne poprawki robisz maską w Photoshopie.</p></div>
+        <div class="part"><h3>Presety, które patrzą na zdjęcie</h3><p>Klasyczny preset jest ślepy: nie wie, gdzie jest niebo, a gdzie twarz. Nowsze wersje Camera Raw i Lightrooma mają presety adaptacyjne, które same robią maskę nieba albo osoby i dopiero na niej działają. W Twojej wersji 13.2 ich nie ma (pojawiły się w 2022 r.), więc lokalne poprawki robisz sam: w Camera Raw pędzlem i filtrami (Adjustment Brush, Graduated Filter, Radial Filter) albo maską w Photoshopie.</p></div>
         <div class="part"><h3>Dlaczego przepis jest lepszy od nagrania</h3><p>Przepis pracuje na pełnych danych RAW, z całym zapasem w światłach i cieniach. LUT dostaje już wywołany obraz. Dlatego look zbudowany z suwaków w Camera Raw zwykle lepiej znosi trudne zdjęcia niż ten sam look nałożony jako tablica.</p></div>
         <div class="part"><h3>Powiązania</h3><p>Balans: <a href="11-kelvin-tint.html">lekcja 11</a>. Krzywe: <a href="26-krzywe.html">lekcja 26</a>. Tablica zamiast przepisu: <a href="22-lut.html">lekcja 22</a>. Look z cudzego zdjęcia: <a href="33-referencja.html">lekcja 33</a>.</p></div>
       </div>
@@ -243,15 +243,15 @@
         <ul>
           <li><b>Lightroom mobile</b>: po kliknięciu presetu przejrzyj panele Światło, Kolor, Efekty. Wszystko, co preset ustawił, stoi na suwakach. Zmień jeden składnik i zapisz jako własny preset.</li>
           <li><b>VSCO</b>: filtr ma zwykle tylko siłę. Żeby zbudować podobny look „na piechotę”, dołóż narzędzia: temperatura, kontrast, fade, split tone, HSL, ziarno, winieta. Ta lista to dokładnie warstwy z widgetu.</li>
-          <li><b>Snapseed</b>: „Wygląd” to gotowe filtry. Własny przepis zapiszesz w stosie edycji jako „Wygląd” i nałożysz na kolejne zdjęcia.</li>
+          <li><b>Snapseed</b>: „Wygląd” to gotowe filtry. Własny przepis zapiszesz na tej samej liście: przewiń ją do końca i dotknij ikony „+”. Potem nałożysz go na kolejne zdjęcia jednym dotknięciem.</li>
         </ul>
       </div>
       <div>
         <h3>Camera Raw 13.2</h3>
         <ul>
-          <li><b>Presety</b> (ikona w prawym panelu, skrót Shift+P): kliknięcie presetu ustawia suwaki. Potem w panelach Basic, Curve, HSL/Color, Color Grading, Effects widzisz każdą wartość.</li>
+          <li><b>Presety</b> (ikona w prawym panelu, skrót Shift+P): kliknięcie presetu ustawia suwaki. Potem w panelach Basic, Curve, Color Mixer, Color Grading, Effects widzisz każdą wartość.</li>
           <li><b>Rozbieranie</b>: w panelu wyłącz oko (podgląd panelu), żeby zobaczyć zdjęcie bez danej warstwy. To ten sam ruch co pole wyboru w widgecie.</li>
-          <li><b>Siła presetu</b>: od Camera Raw 13.0 (jesień 2020), więc także w Twojej 13.2, po kliknięciu presetu nad listą pojawia się suwak Amount (0–200%), jak siła filtra w VSCO. Działa tylko dla presetów, które na to pozwalają (pole SupportsAmount w XMP). Gdy go nie ma, „intensywność” zmieniasz, poprawiając pojedyncze suwaki, jak w widgecie wyżej.</li>
+          <li><b>Siła presetu</b>: w Twojej wersji 13.2 preset nie ma suwaka siły. Suwak Amount (0–200%) nad listą presetów pojawił się dopiero w Camera Raw 14.4 (czerwiec 2022); ma go też Lightroom mobile. W 13.2 suwak Amount ma tylko profil, także profil z LUT-em wyeksportowany z Color.io. „Intensywność” presetu zmieniasz więc ręcznie, poprawiając pojedyncze suwaki, jak w widgecie wyżej. Całość osłabisz też w Photoshopie: nałóż preset jako Camera Raw Filter na Smart Objecie i zmniejsz krycie filtra (dwuklik ikony suwaków obok nazwy filtra na liście warstw).</li>
           <li><b>Zapis własnego</b>: w panelu Presets polecenie „Create Preset”. Zaznacz tylko te grupy, które mają wejść do przepisu. Odznacz ekspozycję i balans, jeśli preset ma działać na różnych zdjęciach.</li>
           <li><b>Plik</b>: presety XMP leżą w folderze Settings Camera Raw (Windows: %AppData%\Adobe\CameraRaw\Settings). To zwykły tekst, który możesz otworzyć w Notatniku.</li>
         </ul>
@@ -261,7 +261,7 @@
         <ul>
           <li><b>Photoshop</b>: preset Camera Raw nakładasz przez Filter → Camera Raw Filter na Smart Objecie. Zostaje edytowalny.</li>
           <li><b>Color.io</b>: panel Presets to pierwszy krok potoku. Po wybraniu presetu każdy kolejny panel (Balance, Exposure Curve, Contrast Curve, Scattering, Refraction…) pokazuje jego ustawienia. Przytrzymaj Ctrl nad listą, żeby przeglądać presety bez podglądu na żywo.</li>
-          <li><b>Do Camera Raw</b>: Export 3D LUT → Camera RAW (XMP) zamienia look w profil. Tracisz przy tym przepis: zostaje tablica. Ziarno, halacja i dyfuzja z FX do LUT-a nie wchodzą.</li>
+          <li><b>Do Camera Raw</b>: Export 3D LUT → Adobe Camera RAW (XMP) zamienia look w profil. Tracisz przy tym przepis: zostaje tablica. Ziarno, halacja i dyfuzja z FX do LUT-a nie wchodzą.</li>
         </ul>
       </div>
     </div>

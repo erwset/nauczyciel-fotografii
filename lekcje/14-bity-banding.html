@@ -60,7 +60,7 @@
           <text x="128" y="134" font-size="11" fill="currentColor" text-anchor="middle">napięcie z piksela →</text>
           <text x="30" y="22" font-size="11" fill="currentColor">liczba</text>
         </svg></figure>
-          <b>Pierwsze zaokrąglenie: w aparacie</b><p>Piksel daje napięcie, które może mieć dowolną wartość. Przetwornik zamienia je na jedną z 4 096 liczb (12 bitów w Twoim ARW). Schodki są tu bardzo drobne i jeszcze liniowe, więc ten krok prawie nic nie kosztuje.</p></li>
+          <b>Pierwsze zaokrąglenie: w aparacie</b><p>Piksel daje napięcie, które może mieć dowolną wartość. Przetwornik a6300 zamienia je na jedną z 16 384 liczb (14 bitów) w zdjęciu pojedynczym albo z 4 096 (12 bitów) w serii i w trybie cichym. Schodki są tu bardzo drobne i jeszcze liniowe, więc ten krok prawie nic nie kosztuje.</p></li>
 
         <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Drobne schodki zamieniane na grube przy zapisie do 8 bitów">
           <path d="M15 115H20V109H26V103H32V97H38V91H44V85H50V79H56V73H62V67H68V61H74V55H80V49H86V43H92V37H98V31H104V25" fill="none" style="stroke:var(--how)" stroke-width="2"/>
@@ -109,7 +109,7 @@
     <div class="cols">
       <div class="part"><h3>Co z tego wynika w praktyce</h3>
         <ul>
-          <li><b>ARW z a6300</b> (12 bitów) to dobry materiał do mocnej edycji. Słabym ogniwem jest dopiero to, co zapiszesz po drodze.</li>
+          <li><b>ARW z a6300</b> (pomiar 14-bitowy, w serii 12-bitowy) to dobry materiał do mocnej edycji. Słabym ogniwem jest dopiero to, co zapiszesz po drodze.</li>
           <li><b>JPG z S23+</b> ma 8 bitów i jest już po krzywej oraz obróbce telefonu. Do lekkich poprawek wystarczy. Jeśli wiesz, że będziesz mocno gradować niebo, zrób zdjęcie w DNG.</li>
           <li><b>Film z a6300</b> ma 8 bitów, a S-Log2 rozkłada te 256 kodów na wiele stopni. Naświetlaj go porządnie i nie wyciągaj mocno nieba w gradingu.</li>
           <li>W Photoshopie spójrz na kartę dokumentu: dopisek <i>RGB/16</i> albo <i>RGB/8</i> mówi, na czym pracujesz.</li>
@@ -132,11 +132,11 @@
       <div class="tw"><table class="names">
         <thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead>
         <tbody>
-          <tr><td>Głębia bitowa</td><td>— (LR mobile: opcje eksportu, sprawdź)</td><td>ACR: opcje przepływu pracy, 8 albo 16 bitów; PS: Image › Mode › 8/16/32 Bits/Channel</td><td>Export: PNG 8/16-bit, TIFF</td><td>bit depth</td></tr>
+          <tr><td>Głębia bitowa</td><td>LR mobile: Eksportuj jako… › TIF › 8 albo 16 bitów; Snapseed, VSCO: —</td><td>ACR: opcje przepływu pracy, 8 albo 16 bitów; PS: Image › Mode › 8/16/32 Bits/Channel</td><td>Export: PNG 8/16-bit, TIFF</td><td>bit depth</td></tr>
           <tr><td>Pasy na gradiencie</td><td>—</td><td>—</td><td>—</td><td>banding</td></tr>
-          <tr><td>Celowa posteryzacja</td><td>(sprawdź)</td><td>Image › Adjustments › Posterize</td><td>—</td><td>posterize</td></tr>
-          <tr><td>Ziarno, szum dodany celowo</td><td>LR mobile: Effects › Grain; VSCO: Grain; Snapseed (sprawdź)</td><td>ACR: Effects › Grain; PS: Filter › Noise › Add Noise</td><td>Texture (Grain Amount, Grain Chroma)</td><td>grain, add noise</td></tr>
-          <tr><td>Dithering</td><td>—</td><td>Color Settings: Use Dither (sprawdź)</td><td>—</td><td>dithering</td></tr>
+          <tr><td>Celowa posteryzacja</td><td>—</td><td>Image › Adjustments › Posterize</td><td>—</td><td>posterize</td></tr>
+          <tr><td>Ziarno, szum dodany celowo</td><td>LR mobile: Efekty › Ziarno; VSCO: Grain; Snapseed: Ziarnisty film (Grainy Film)</td><td>ACR: Effects › Grain; PS: Filter › Noise › Add Noise</td><td>Texture (Film Grain Amount, Grain Chroma)</td><td>grain, add noise</td></tr>
+          <tr><td>Dithering</td><td>—</td><td>PS: Edit › Color Settings › Conversion Options › Use Dither (8-bit/channel images)</td><td>—</td><td>dithering</td></tr>
           <tr><td>Grzebień w histogramie</td><td>—</td><td>panel Histogram</td><td>—</td><td>comb histogram, gaps</td></tr>
         </tbody>
       </table></div>
@@ -226,8 +226,8 @@
 
   <section class="box">
     <h2>Uwaga na ARW z a6300</h2>
-    <p>Twoje pliki ARW są <b>skompresowane stratnie</b> i mają w nagłówku 12 bitów na próbkę, a nie 14, które pojawiają się w specyfikacjach. W środku jest jeszcze ciaśniej: krzywa ścieśnia jasność do 11 bitów, potem w małych blokach (16 pikseli tego samego koloru) dokładnie zapisywane są tylko najjaśniejszy i najciemniejszy piksel, a reszta jako przybliżone, 7-bitowe różnice. Wychodzi około 8 bitów na piksel.</p>
-    <p>Na zwykłych zdjęciach tego nie widać. Artefakty mogą wyjść na ostrych, bardzo kontrastowych krawędziach (gwiazdy, druty i gałęzie na tle jasnego nieba, światła nocą) i przy mocnym wyciąganiu cieni. Jeśli często robisz takie kadry, sprawdź w menu aparatu, czy jest tam typ pliku RAW „nieskompresowany” i ile bitów mają wtedy pliki (wczytaj taki plik do bloku „Twoje pliki” poniżej). Nieskompresowane pliki są mniej więcej dwa razy większe. Tak czy inaczej 12 bitów to 16 razy więcej poziomów niż JPEG, więc ARW jest dobrym materiałem do mocnej edycji.</p>
+    <p>Twoje pliki ARW są <b>skompresowane stratnie</b> i mają w nagłówku 12 bitów na próbkę. Sam przetwornik mierzy w 14 bitach przy zdjęciu pojedynczym i w 12 w serii, trybie cichym, BULB i z Long Exposure NR, ale zapis zawsze to ścieśnia. W środku jest jeszcze ciaśniej: krzywa ścieśnia jasność do 11 bitów, potem w małych blokach (16 pikseli tego samego koloru) dokładnie zapisywane są tylko najjaśniejszy i najciemniejszy piksel, a reszta jako przybliżone, 7-bitowe różnice. Wychodzi około 8 bitów na piksel.</p>
+    <p>Na zwykłych zdjęciach tego nie widać. Artefakty mogą wyjść na ostrych, bardzo kontrastowych krawędziach (gwiazdy, druty i gałęzie na tle jasnego nieba, światła nocą) i przy mocnym wyciąganiu cieni. Jeśli często robisz takie kadry, sprawdź w menu aparatu, czy nie fotografujesz w serii albo w trybie cichym (Silent Shooting): wtedy pomiar spada z 14 do 12 bitów. Nieskompresowanego RAW a6300 nie ma w ogóle, więc samej kompresji nie wyłączysz. Tak czy inaczej 12 bitów to 16 razy więcej poziomów niż JPEG, więc ARW jest dobrym materiałem do mocnej edycji.</p>
   </section>
 
   <section class="box yours" id="files">
@@ -245,7 +245,7 @@
     <h2 data-k="Matma słowami">Schodki i podwajanie</h2>
     <span class="op">op 10 · Schodki</span><span class="op">op 1 · Podwajanie</span>
     <p><b>Schodki.</b> Zapis cyfrowy zaokrągla każdą wartość do najbliższego schodka. Błąd tego zaokrąglenia to najwyżej pół schodka i nazywa się szumem kwantyzacji. W audio każdy bit dokłada około 6 dB zakresu: 16 bitów to ok. 96 dB, 24 bity to ok. 144 dB.</p>
-    <p>Edycja mnoży różnice między tonami. Kontrast „razy 4” robi z każdego schodka schodek cztery razy wyższy. Przy 8 bitach to cztery kody ekranu i na gładkim niebie zaczyna to być widać. Przy 16 bitach to kilka setnych kodu, czyli nic.</p>
+    <p>Edycja mnoży różnice między tonami. Kontrast „razy 4” robi z każdego schodka schodek cztery razy wyższy. Przy 8 bitach to cztery kody ekranu i na gładkim niebie zaczyna to być widać. Przy 16 bitach to niecałe dwie setne kodu, czyli nic.</p>
     <p><b>Dithering</b> to sztuczka z masteringu muzyki. Przed zaokrągleniem dodaje się odrobinę szumu, wielkości jednego schodka. Błąd przestaje się układać w równe pasy i rozkłada się w drobny, przypadkowy szum, który oko i ucho łatwo ignorują. Ziarno z panelu Texture w Color.io działa podobnie na gotowym obrazie: rozbija krawędzie pasów. Nie dodaje jednak brakujących tonów, tylko je maskuje. Uwaga: Texture to efekt FX, więc nie trafia do LUT-a w workflow B.</p>
     <p><b>Podwajanie.</b> Każdy dodatkowy bit podwaja liczbę poziomów: 8 bitów to 256, 9 to 512, 10 to 1 024, a 16 to 65 536. Plik 16-bitowy nie ma więc dwa razy więcej poziomów niż 8-bitowy, tylko 256 razy więcej (osiem podwojeń).</p>
     <details>

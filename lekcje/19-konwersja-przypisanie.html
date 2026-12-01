@@ -201,10 +201,10 @@
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
         <tr><td>Słownik pliku</td><td>— (aplikacje czytają go same)</td><td>profil ICC; Document Profile na pasku stanu</td><td>przestrzeń wejściowa i wyjściowa</td><td>color profile, ICC profile</td></tr>
         <tr><td>Przypisanie</td><td>—</td><td>Edit → Assign Profile</td><td>wybór input color space</td><td>assign profile</td></tr>
-        <tr><td>Konwersja</td><td>LR mobile: przestrzeń przy eksporcie (sprawdź); Snapseed, VSCO: —</td><td>Edit → Convert to Profile; Export As → Convert to sRGB</td><td>Export → Color Management</td><td>convert to profile</td></tr>
-        <tr><td>Profil w pliku</td><td>—</td><td>Embed Color Profile (Export As)</td><td>(sprawdź)</td><td>embedded profile, tagged file</td></tr>
+        <tr><td>Konwersja</td><td>LR mobile: Eksportuj jako… → Więcej opcji → Przestrzeń kolorów; Snapseed, VSCO: —</td><td>Edit → Convert to Profile; Export As → Convert to sRGB</td><td>Output color space (ODT)</td><td>convert to profile</td></tr>
+        <tr><td>Profil w pliku</td><td>—</td><td>Embed Color Profile (Export As)</td><td>— (brak przełącznika; po eksporcie sprawdź Document Profile w Photoshopie)</td><td>embedded profile, tagged file</td></tr>
         <tr><td>Plik bez profilu</td><td>—</td><td>okno Missing Profile</td><td>—</td><td>untagged file</td></tr>
-        <tr><td>Sposób na kolory spoza celu</td><td>—</td><td>Intent: Perceptual, Relative Colorimetric…</td><td>(sprawdź)</td><td>rendering intent</td></tr>
+        <tr><td>Sposób na kolory spoza celu</td><td>—</td><td>Intent: Perceptual, Relative Colorimetric…</td><td>— (brak wyboru intentu)</td><td>rendering intent</td></tr>
         <tr><td>Wspólny język</td><td>—</td><td>— (działa w tle, silnik Adobe ACE)</td><td>—</td><td>PCS, Profile Connection Space</td></tr>
       </tbody></table></div>
     </div>
@@ -289,12 +289,12 @@
       <div>
         <h3>Photoshop 2021</h3>
         <ol>
-          <li><b>Edit → Color Settings</b> (Shift+Ctrl+K): Working Spaces RGB zostaw <b>sRGB IEC61966-2.1</b>. W Color Management Policies dla RGB ustaw <b>Preserve Embedded Profiles</b> i zaznacz Ask When Opening przy Profile Mismatches i przy Missing Profiles.</li>
+          <li><b>Edit → Color Settings</b> (Shift+Ctrl+K): Working Spaces RGB zostaw <b>sRGB IEC61966-2.1</b>. To ustawienie dotyczy tylko nowych dokumentów i plików bez profilu (zrzuty ekranu, referencje z sieci, a te są w sRGB). Zdjęcie z Camera Raw i tak przyjdzie w Adobe RGB, bo niesie własny profil (lekcja 20). W Color Management Policies dla RGB ustaw <b>Preserve Embedded Profiles</b> i zaznacz Ask When Opening przy Profile Mismatches i przy Missing Profiles.</li>
           <li>Otwierasz JPG z S23+ → okno <b>Embedded Profile Mismatch</b>. Wybierz <b>Use the embedded profile</b>: dokument zostaje w P3. Opcja „Convert document's colors to the working space” od razu konwertuje do sRGB. Nigdy nie wybieraj „Discard the embedded profile”: to jest właśnie zgubienie profilu, czyli przypisanie sRGB.</li>
           <li>Jaki profil ma dokument? Na pasku stanu pod obrazem kliknij strzałkę → <b>Document Profile</b>.</li>
           <li>Przed eksportem: View → Proof Setup → Internet Standard RGB (sRGB), potem View → <b>Gamut Warning</b> (Shift+Ctrl+Y). Szare plamy to piksele z mapy w widgecie.</li>
           <li><b>Edit → Convert to Profile</b>: Destination sRGB IEC61966-2.1, Engine Adobe (ACE), Intent Relative Colorimetric, Use Black Point Compensation zaznaczone. Albo przy eksporcie: File → Export → Export As z zaznaczonym <b>Convert to sRGB</b> i <b>Embed Color Profile</b>.</li>
-          <li><b>Edit → Assign Profile</b> tylko wtedy, gdy plik ma zły albo żaden profil, a Ty wiesz, jaki powinien mieć. Display P3 nie znajdziesz na liście, dopóki nie doinstalujesz pliku .icc w Windows. Pliki, które mają profil w środku, otwierają się poprawnie i bez tego.</li>
+          <li><b>Edit → Assign Profile</b> tylko wtedy, gdy plik ma zły albo żaden profil, a Ty wiesz, jaki powinien mieć. Display P3 może nie być na liście. Poszukaj też pozycji „Image P3” (profil Adobe o tych samych parametrach). Jeśli nie ma żadnej z nich, doinstaluj plik .icc albo zbuduj profil według lekcji 20. Pliki, które mają profil w środku, otwierają się poprawnie i bez tego.</li>
         </ol>
       </div>
       <div>
@@ -302,7 +302,7 @@
         <ul>
           <li>Przestrzeń wejściową wybierasz z listy (sRGB, Display P3, Adobe RGB, ProPhoto…). Ten wybór to <b>przypisanie</b>: mówisz programowi, jak czytać liczby. Wybierz to, w czym plik naprawdę jest. JPG z S23+ to Display P3, TIFF z Photoshopa ma ten profil, który miał dokument przy zapisie.</li>
           <li>Oficjalna współpraca z Photoshopem idzie przez Display P3. U Ciebie, bez profilu P3 w Windows, bezpieczną przestrzenią wymiany jest <b>Adobe RGB</b>: w Photoshopie Convert to Profile → Adobe RGB (1998), zapis TIFF z profilem, a w Color.io wejście Adobe RGB.</li>
-          <li>Przy eksporcie z Color.io sprawdź Export → Color Management. Na Instagram wybierz sRGB, a do powrotu do Photoshopa tę samą przestrzeń, którą wybrałeś na wejściu.</li>
+          <li>Przestrzeń pliku wyjściowego ustawiasz selektorem Output color space (ODT): na Instagram sRGB, a do powrotu do Photoshopa tę samą przestrzeń, którą wybrałeś na wejściu. W oknie Export zostaw Color Management: Same as preview.</li>
           <li>Po zmianie przestrzeni wejściowej wygeneruj Color Match AI od nowa: dopasowanie liczono dla starego „znaczenia” liczb.</li>
         </ul>
       </div>

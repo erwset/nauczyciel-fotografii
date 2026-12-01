@@ -173,8 +173,8 @@
         <tbody>
           <tr><td>Odcień jednej grupy kolorów</td><td>LR mobile: Mix › Hue; VSCO: HSL; Snapseed: —</td><td>ACR: Color Mixer › Hue; PS: Hue/Saturation</td><td>Refraction, krzywe po odcieniu</td><td>hue</td></tr>
           <tr><td>Nasycenie</td><td>Snapseed: Saturation; LR mobile: Saturation, Vibrance; VSCO: Saturation</td><td>ACR: Saturation, Vibrance, Color Mixer › Saturation</td><td>Saturation Curve, Chroma Curve</td><td>saturation, chroma, vibrance</td></tr>
-          <tr><td>Jasność koloru</td><td>LR mobile: Mix › Luminance; VSCO: HSL (sprawdź)</td><td>ACR: Color Mixer › Luminance; PS: tryb Luminosity</td><td>Radiance Curve</td><td>luminance, lightness</td></tr>
-          <tr><td>Edycja przez wskazanie w kadrze</td><td>LR mobile (sprawdź)</td><td>ACR: Targeted Adjustment Tool</td><td>—</td><td>targeted adjustment</td></tr>
+          <tr><td>Jasność koloru</td><td>LR mobile: Mieszanie kolorów › Luminancja; VSCO: HSL › Lightness</td><td>ACR: Color Mixer › Luminance; PS: tryb Luminosity</td><td>Radiance Curve</td><td>luminance, lightness</td></tr>
+          <tr><td>Edycja przez wskazanie w kadrze</td><td>LR mobile: ikona celownika w Mieszaniu kolorów (korekta celowana)</td><td>ACR: Targeted Adjustment Tool (ikona w panelu Color Mixer i Curve)</td><td>—</td><td>targeted adjustment</td></tr>
           <tr><td>Kanały jasności i koloru</td><td>—</td><td>PS: Image › Mode › Lab Color, panel Channels</td><td>—</td><td>CIELAB, L*a*b*</td></tr>
           <tr><td>Próbnik z kilkoma modelami</td><td>—</td><td>PS: Color Picker (HSB, Lab, RGB, CMYK)</td><td>—</td><td>color picker</td></tr>
         </tbody>
@@ -278,7 +278,7 @@
         <ul>
           <li><b>LR mobile</b>: Kolor → Mieszanie, osobno odcień, nasycenie i luminancja dla 8 kolorów. To pomysł HSL, ale Adobe nie podaje dokładnego wzoru, a jego luminancja zachowuje się bliżej oka niż czyste HSL. Sprawdzaj więc efekt wzrokiem, a nie ufaj samej nazwie suwaka.</li>
           <li><b>VSCO</b>: narzędzie HSL z kolorowymi kropkami: odcień, nasycenie, jasność dla sześciu barw.</li>
-          <li><b>Snapseed</b> nie ma miksera HSL. Ma Nasycenie i Ciepło w Dostrajaniu obrazu oraz narzędzie Selektywne, które działa na podobny kolor w okolicy punktu.</li>
+          <li><b>Snapseed</b> nie ma miksera HSL. Ma Nasycenie i Ciepło w Dostrajaniu obrazu oraz narzędzie Selektywnie (Selective), które działa na podobny kolor w okolicy punktu.</li>
         </ul>
       </div>
       <div>
@@ -294,7 +294,7 @@
         <h3>Color.io</h3>
         <ul>
           <li><b>Refraction</b> to „filmowy HSL”: sześć punktów odcienia, osobno dla cieni i świateł.</li>
-          <li><b>Density Curve</b> (gęstość w zależności od odcienia) i <b>Radiance Curve</b> (jasność w zależności od odcienia) to krzywe po kole odcieni, czyli po kącie h z LCh. <b>Chroma Curve</b> i <b>Saturation Curve</b> działają na odległości od szarości.</li>
+          <li><b>Density Curve</b> (gęstość w zależności od odcienia) i <b>Radiance Curve</b> (jasność w zależności od odcienia) to krzywe po kole odcieni, czyli po kącie h z LCh. <b>Chroma Curve</b> zmienia nasycenie zależnie od tego, jak nasycony jest już piksel (od szarości po lewej do mocnych barw po prawej), a <b>Saturation Curve</b> zależnie od jasności (od cieni do świateł).</li>
           <li>Zasada z tej lekcji: jeśli chcesz zmienić kolor bez zmiany „wagi” w kadrze, szukaj narzędzi, które trzymają L* stałe. Radiance zmienia jasność koloru świadomie, Density zmienia nasycenie i gęstość jednocześnie, jak na filmie.</li>
         </ul>
       </div>

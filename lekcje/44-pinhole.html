@@ -53,7 +53,7 @@
 
   <section class="box why">
     <h2 data-k="Po co ci to">Żeby zrobić pinhole świadomie, a nie z przypadkowej dziurki</h2>
-    <p>Do a6300 wystarczy zaślepka korpusu z otworem, do analogu pudełko i papier fotograficzny. Za mała dziurka daje obraz miękki od dyfrakcji, za duża rozmyty jak bez ostrości. Jest jedna średnica, przy której jest najlepiej, i zależy tylko od odległości otworu od matrycy. Do tego czas: f/100–f/200 to 7 stopni ciemniej niż f/16, więc trzeba umieć go przeliczyć.</p>
+    <p>Do a6300 wystarczy zaślepka korpusu z otworem, do analogu pudełko i papier fotograficzny. Za mała dziurka daje obraz miękki od dyfrakcji, za duża rozmyty jak bez ostrości. Jest jedna średnica, przy której jest najlepiej, i zależy tylko od odległości otworu od matrycy. Do tego czas: f/100–f/200 to od 5 do 7 stopni ciemniej niż f/16, więc trzeba umieć go przeliczyć.</p>
   </section>
 
   <section class="box intuition">
@@ -157,9 +157,9 @@
         <tr><td>Aparat otworkowy</td><td>—</td><td>—</td><td>—</td><td>pinhole camera</td></tr>
         <tr><td>Ciemnia optyczna</td><td>—</td><td>—</td><td>—</td><td>camera obscura</td></tr>
         <tr><td>Zaślepka korpusu</td><td>—</td><td>—</td><td>—</td><td>body cap</td></tr>
-        <tr><td>Winieta</td><td>Snapseed: Winieta (Vignette); LR mobile: Efekty → Winieta, (sprawdź); VSCO: Vignette</td><td>Korekcje obiektywu → Winietowanie; Efekty → Winieta po kadrowaniu (Post Crop Vignetting)</td><td>Spotlight (podobne działanie, sprawdź)</td><td>vignetting</td></tr>
-        <tr><td>Ziarno</td><td>LR mobile: Efekty → Ziarno, (sprawdź); VSCO: Grain; Snapseed: Grainy Film, (sprawdź polską nazwę)</td><td>Efekty → Ziarno (Grain)</td><td>Texture: grain amount</td><td>grain</td></tr>
-        <tr><td>Wyostrzanie</td><td>Snapseed: Szczegóły (Details); LR mobile: Szczegóły → Wyostrzanie, (sprawdź); VSCO: Sharpen</td><td>Szczegóły → Wyostrzanie (Detail → Sharpening)</td><td>Texture: acutance</td><td>sharpening, acutance</td></tr>
+        <tr><td>Winieta</td><td>Snapseed: Winieta (Vignette); LR mobile: Efekty → Winieta; VSCO: Vignette</td><td>Optics → Vignette (korekta winiety obiektywu); Effects → Vignetting (winieta jako efekt, liczona po kadrowaniu)</td><td>Spotlight (światło wokół wybranego środka; ujemnie działa jak winieta, nie wchodzi do LUT-a)</td><td>vignetting</td></tr>
+        <tr><td>Ziarno</td><td>LR mobile: Efekty → Ziarno; VSCO: Grain; Snapseed: Ziarnisty film (Grainy Film)</td><td>Effects → Grain</td><td>Texture: Film Grain Amount, Grain Chroma</td><td>grain</td></tr>
+        <tr><td>Wyostrzanie</td><td>Snapseed: Szczegóły → Wyostrzanie (Details); LR mobile: Szczegół → Wyostrzanie; VSCO: Sharpen</td><td>Detail → Sharpening</td><td>Texture: Film Acutance (wrażenie ostrości, nie klasyczne wyostrzanie)</td><td>sharpening, acutance</td></tr>
         <tr><td>Dyfrakcja</td><td>—</td><td>—</td><td>—</td><td>diffraction, Airy disk</td></tr>
       </tbody></table></div>
     </div>
@@ -288,7 +288,7 @@ rozmycie geometryczne  ≈ d                (scena daleko)
 rozmycie dyfrakcji     ≈ 2,44 · λ · f / d  (średnica krążka Airy'ego)
 łącznie (w przybliżeniu)  √(geom² + dyfr²)
 
-minimum tego modelu     d ≈ 1,56 · √(f · λ)   (Petzval)
+minimum tego modelu     d ≈ 1,56 · √(f · λ)   (geometria = dyfrakcja; wzór Petzvala daje 1,41)
 zalecenie Rayleigha     d ≈ 1,9 · √(f · λ)    (trochę większa dziurka, jaśniej, ostrość prawie ta sama)
 
 czas:  t(N) = t(f/16) · (N / 16)²      stopnie = 2 · log₂(N / 16)

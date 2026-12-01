@@ -69,7 +69,7 @@
     <div class="part"><h3>Na czym polega efekt i skąd się wziął</h3>
       <div class="prose">
         <p>Gwiazdy świecą bardzo słabo, więc żeby je zarejestrować, trzeba naświetlać długo: kilka, kilkanaście, czasem kilkadziesiąt sekund. W tym czasie Ziemia obraca się pod niebem i każda gwiazda przesuwa się po kadrze. Pierwsi fotografowie nieba walczyli z tym, montując aparat na mechanizmie zegarowym, który obracał się razem z niebem. Kto takiego nie miał, dostawał kreski zamiast punktów.</p>
-        <p>W czasach filmu przyjęła się prosta reguła: dzieląc 500 przez ogniskową, dostajesz czas, przy którym ruch jeszcze nie razi. Działała, bo film i ówczesne odbitki nie pokazywały bardzo drobnego detalu. Matryca cyfrowa rozróżnia drobniejszy detal, a zdjęcie oglądasz przy 100% na monitorze. Gwiazda, która na odbitce 10×15 cm była punktem, na ekranie okazuje się małą fasolką. Stąd nowsze reguły, takie jak NPF, które biorą pod uwagę wielkość piksela i przysłonę.</p>
+        <p>Z czasów filmu wywodzi się prosta reguła (spotkasz ją z liczbą 500 albo starszą 600): dzieląc 500 przez ogniskową, dostajesz czas, przy którym ruch jeszcze nie razi. Działała, bo film i ówczesne odbitki nie pokazywały bardzo drobnego detalu. Matryca cyfrowa rozróżnia drobniejszy detal, a zdjęcie oglądasz przy 100% na monitorze. Gwiazda, która na odbitce 10×15 cm była punktem, na ekranie okazuje się małą fasolką. Stąd nowsze reguły, takie jak NPF, które biorą pod uwagę wielkość piksela i przysłonę.</p>
         <p>Ślady gwiazd to ten sam ruch, tylko odwrócony w cel. Zamiast z nim walczyć, rejestrujesz go jak najdłużej. Na filmie robiło się to jedną klatką przez godzinę. Na matrycy jedna tak długa klatka zebrałaby za dużo szumu i za jasne niebo, więc robi się serię krótszych i składa je w komputerze. Pierwszy widget pokazuje, jak gwiazda jedzie po pikselach, drugi, jak z serii klatek powstaje łuk.</p>
       </div>
     </div>
@@ -126,7 +126,7 @@
         </svg></figure>
           <b>Celujesz w duże albo małe koło</b><p>Wszystkie gwiazdy obracają się o ten sam kąt, ale te blisko bieguna jadą po małych kołach, a te przy równiku niebieskim po wielkich. To deklinacja. Kadr na północ wybacza dłuższe czasy, kadr na Drogę Mleczną latem albo na Oriona zimą najkrótsze.</p></li>
 
-        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Przy otwartej przysłonie gwiazda jest rozlaną plamką, w której mały ruch ginie">
+        <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Gwiazda jest rozlaną plamką dyfrakcyjną, w której mały ruch ginie">
           <g fill="none" style="stroke:var(--line)">
             <rect x="30" y="30" width="20" height="20"/><rect x="50" y="30" width="20" height="20"/><rect x="70" y="30" width="20" height="20"/>
             <rect x="30" y="50" width="20" height="20"/><rect x="50" y="50" width="20" height="20"/><rect x="70" y="50" width="20" height="20"/>
@@ -140,7 +140,7 @@
           <text x="160" y="90" font-size="10" fill="currentColor" text-anchor="middle">dlatego NPF zna</text>
           <text x="160" y="104" font-size="10" fill="currentColor" text-anchor="middle">przysłonę</text>
         </svg></figure>
-          <b>Gwiazda i tak jest plamką</b><p>Nawet nieruchoma gwiazda nie trafia w jeden piksel. Dyfrakcja, wady obiektywu przy otwartej przysłonie i drobne drgania rozlewają ją na kilka. Ruch krótszy niż ta plamka jest niewidoczny. Dlatego NPF pozwala na trochę dłuższy czas przy bardziej otwartej przysłonie.</p></li>
+          <b>Gwiazda i tak jest plamką</b><p>Nawet nieruchoma gwiazda nie trafia w jeden piksel. Dyfrakcja, wady obiektywu przy otwartej przysłonie i drobne drgania rozlewają ją na kilka. Ruch krótszy niż ta plamka jest niewidoczny. Dlatego NPF bierze pod uwagę przysłonę: plamka dyfrakcyjna rośnie z liczbą przysłony, więc przy f/4 wzór pozwala na trochę dłuższy czas niż przy f/2.8 (dla 28 mm ok. 9 s zamiast niecałych 8 s). Wad obiektywu przy otwartej przysłonie wzór nie liczy.</p></li>
 
         <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Krótkie odcinki z kolejnych klatek składają się w jeden łuk przez wybór najjaśniejszej wartości">
           <circle cx="30" cy="110" r="3" style="fill:var(--how)"/>
@@ -182,7 +182,7 @@
         <tr><td>Złożenie serii: najjaśniejsza wartość</td><td>—</td><td>Layer → Smart Objects → Stack Mode → Maximum (albo warstwy w trybie Lighten)</td><td>—</td><td>maximum / lighten stacking</td></tr>
         <tr><td>Złożenie serii: średnia</td><td>—</td><td>Stack Mode → Mean</td><td>—</td><td>mean stacking</td></tr>
         <tr><td>Wczytanie serii jako warstw</td><td>—</td><td>File → Scripts → Load Files into Stack</td><td>—</td><td>load files into stack</td></tr>
-        <tr><td>Redukcja szumu</td><td>LR mobile: Szczegóły → Redukcja szumu (sprawdź)</td><td>Detail → Noise Reduction</td><td>—</td><td>noise reduction</td></tr>
+        <tr><td>Redukcja szumu</td><td>LR mobile: Szczegół (Detail) → Redukcja szumu</td><td>Detail → Noise Reduction</td><td>—</td><td>noise reduction</td></tr>
         <tr><td>Ciemna klatka do odjęcia gorących pikseli</td><td>—</td><td>—</td><td>—</td><td>dark frame, Long Exposure NR (w aparacie)</td></tr>
         <tr><td>Wyzwalanie serii w odstępach</td><td>—</td><td>—</td><td>—</td><td>intervalometer</td></tr>
         <tr><td>Ślady gwiazd</td><td>—</td><td>—</td><td>—</td><td>star trails</td></tr>
@@ -251,7 +251,7 @@
   <section class="box">
     <h2>Deklinacja, czyli gdzie celujesz</h2>
     <p>Gwiazdy przy równiku niebieskim (np. pas Oriona) robią na niebie największe koła i suną najszybciej. Im bliżej Gwiazdy Polarnej, tym mniejsze koło i wolniejszy ruch, a sama Polarna prawie stoi. Deklinacja mówi, jak daleko od równika niebieskiego leży gwiazda: 0° to równik, 90° to biegun. Prędkość maleje jak cosinus deklinacji: przy 60° jest o połowę mniejsza, więc czas może być dwa razy dłuższy.</p>
-    <p class="note">W Polsce Polarna stoi ok. 50–54° nad horyzontem na północy. Droga Mleczna latem i Orion zimą leżą blisko równika niebieskiego, więc dla nich licz z deklinacją 0°. Kiedy masz w kadrze różne części nieba, licz dla najszybszych gwiazd.</p>
+    <p class="note">W Polsce Polarna stoi ok. 50–54° nad horyzontem na północy. Pas Oriona zimą leży na równiku niebieskim, a centrum Drogi Mlecznej latem niecałe 30° pod nim, więc dla nich licz bezpiecznie z deklinacją 0°. Kiedy masz w kadrze różne części nieba, licz dla najszybszych gwiazd.</p>
   </section>
 
   <section class="widget" id="w2">
@@ -313,7 +313,7 @@
           <li><b>Ostrość ręcznie na jasną gwiazdę lub planetę.</b> Włącz powiększenie (Focus Magnifier), kręć pierścieniem, aż punkt będzie najmniejszy. Nie ufaj znaczkowi ∞: na adapterze Minolta często ostrzy „za nieskończoność”. Gdy trafisz, przyklej pierścień taśmą.</li>
           <li><b>Czas z kalkulatora</b> (NPF, jeśli chcesz ostre punkty przy 100%). Wyzwalaj samowyzwalaczem 2 s albo pilotem, żeby nie poruszyć statywu.</li>
           <li><b>Ślady:</b> a6300 nie ma wbudowanego interwałometru. Użyj zewnętrznego (do gniazda Multi/Micro USB) albo pilota z blokadą spustu: tryb zdjęć seryjnych, czas np. 25 s, zablokuj spust, a aparat robi klatkę za klatką.</li>
-          <li><b>Long Exposure NR wyłącz</b> przy seriach. Po każdej klatce aparat robi wtedy drugą, ciemną, tak samo długą, żeby odjąć gorące piksele. Seria trwa dwa razy dłużej, a w śladach powstają dziury.</li>
+          <li><b>Long Exposure NR wyłącz</b> przy seriach. Przy czasach od 1 s aparat robi wtedy po każdej klatce drugą, ciemną, tak samo długą, żeby odjąć gorące piksele. W trybie zdjęć seryjnych a6300 sam ją pomija, ale przy interwałometrze w trybie pojedynczym już nie. Przy okazji: z Long Exposure NR, w serii i na BULB a6300 zapisuje ARW 12-bitowy zamiast 14-bitowego. Seria trwa dwa razy dłużej, a w śladach powstają dziury.</li>
           <li>Na zimnie bateria szybko siada. Weź zapasowe i trzymaj je w kieszeni, w cieple.</li>
         </ul>
       </div>
@@ -342,7 +342,7 @@
     <h2 data-k="Matma słowami">Kąt, mnożenie i dwie statystyki</h2>
     <span class="op">op 8 · Kąt i odległość</span><span class="op">op 3 · Mnożenie</span><span class="op">op 9 · Statystyka</span><span class="op">op 5 · Średnia ważona</span>
     <p><b>Kąt.</b> Niebo robi pełny obrót (360°) w niecałą dobę, więc na godzinę wypada 15°, a na sekundę ok. 15 sekund łuku. To jak koło kwintowe, które obraca się o jedno pole co dwie godziny. Gwiazda daleko od bieguna jedzie po dużym kole, blisko bieguna po małym: ten sam kąt, inna droga. To robi deklinacja.</p>
-    <p><b>Mnożenie.</b> Droga gwiazdy na matrycy to kąt razy ogniskowa. Dzielisz ją przez wielkość piksela i masz ślad w pikselach. Dwa razy dłuższa ogniskowa: dwa razy dłuższy ślad. Dwa razy mniejszy piksel: też dwa razy dłuższy ślad. Reguła 500 zna tylko ogniskową (i crop). NPF dodaje piksel i przysłonę, bo przy otwartej przysłonie gwiazda i tak jest trochę rozlana, więc mały ruch się w niej chowa.</p>
+    <p><b>Mnożenie.</b> Droga gwiazdy na matrycy to kąt razy ogniskowa. Dzielisz ją przez wielkość piksela i masz ślad w pikselach. Dwa razy dłuższa ogniskowa: dwa razy dłuższy ślad. Dwa razy mniejszy piksel: też dwa razy dłuższy ślad. Reguła 500 zna tylko ogniskową (i crop). NPF dodaje piksel i przysłonę, bo gwiazda i tak jest trochę rozlana przez dyfrakcję (tym bardziej, im większa liczba przysłony), więc mały ruch się w niej chowa.</p>
     <p><b>Statystyka: średnia czy maksimum.</b> Składanie serii to pytanie, co zrobić z wieloma wartościami jednego piksela. Średnia (miks wszystkich śladów z równymi suwakami) jest świetna na szum: przypadkowe drgania się znoszą. Ale gwiazda była w danym pikselu tylko w jednej klatce ze stu, więc w średniej zostaje z niej jedna setna. Maksimum („jaśniej”) bierze z każdego piksela najjaśniejszą klatkę, jak wskaźnik szczytowy na mikserze, który pamięta najgłośniejsze uderzenie. Dlatego rysuje cały łuk.</p>
     <details>
       <summary>Pokaż wzór</summary>
@@ -368,7 +368,7 @@ maksimum z n klatek: ślad gwiazdy = pełna jasność, szum trochę rośnie</div
   <section class="box map">
     <h2 data-k="Gdzie to jest na mapie">Ogniwa „Migawka” i „Zapis światła”, nić „Detal”</h2>
     <ul>
-      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: noc to EV od −2 do −4, czyli ISO 3200, f/2.8 i kilkanaście sekund.</li>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: bezksiężycowa noc to ok. EV −6, czyli ISO 3200, f/2.8 i kilkanaście sekund.</li>
       <li><a href="36-duchy-dlugi-czas.html">36. Duchy i długi czas</a>: ta sama zasada „średnia czy maksimum”, tylko w dzień i na ludziach.</li>
       <li><a href="45-schwarzschild.html">45. Długie czasy na filmie</a>: dlaczego ślad na filmie działa inaczej niż na matrycy.</li>
       <li><a href="43-gwiazdki-slonca.html">43. Gwiazdki od słońca</a>: inne „gwiazdy”, z dyfrakcji na listkach przysłony.</li>

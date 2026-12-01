@@ -129,7 +129,7 @@
       <div class="part"><h3>Co z tego wynika w praktyce</h3>
         <ul>
           <li><b>Najpierw szarość do środka, potem reszta.</b> Dopóki szarości są zsunięte, każda decyzja o nasyceniu i odcieniu dotyczy zafarbu, a nie zdjęcia. W Camera Raw zaczynasz od pipety White Balance, dopiero potem HSL.</li>
-          <li><b>Plik w S-Log2 z a6300 daje małą, bladą kulkę przy środku.</b> To normalne: log celowo ściska kolor (lekcja 21). Chmurę oceniaj dopiero po konwersji, np. po wybraniu wejścia Sony S-Log w Color.io.</li>
+          <li><b>Plik w S-Log2 z a6300 daje małą, bladą kulkę przy środku.</b> To normalne: log celowo ściska kolor (lekcja 21). Chmurę oceniaj dopiero po konwersji, np. po wybraniu w Color.io wejścia „S-Log2 S-Gamut (Daylight)” albo „S-Log2 S-Gamut (Tungsten)”, zależnie od światła na planie.</li>
           <li><b>Przy portretach włącz zoom ×2 albo ×4</b>, zanim uznasz, że twarz jest „bez koloru”. Skóra prawie zawsze siedzi blisko środka.</li>
           <li><b>Złota godzina, żarówka i neony przesuwają chmurę celowo.</b> Tarcza mówi tylko, że przesunięcie jest. Czy je zostawić, decydujesz Ty (lekcja 27).</li>
           <li><b>Po presecie albo Color Match w Color.io</b> sprawdź dwie rzeczy: czy szare miejsca dalej są w środku i czy skóra nie odjechała z linii. To dwie najczęstsze ofiary looku.</li>
@@ -147,11 +147,11 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Vectorscope</td><td>—</td><td>—</td><td>(sprawdź)</td><td>Vectorscope</td></tr>
-        <tr><td>Odcień (kąt na tarczy)</td><td>Snapseed: —; LR: Mix, suwak odcienia; VSCO: HSL</td><td>HSL/Color → Hue</td><td>Refraction</td><td>Hue</td></tr>
+        <tr><td>Vectorscope</td><td>—</td><td>—</td><td>Scopes &amp; Histograms → VectorScope</td><td>Vectorscope</td></tr>
+        <tr><td>Odcień (kąt na tarczy)</td><td>Snapseed: —; LR: Kolor → Mieszanie kolorów (Mix) → Barwa; VSCO: HSL → Hue</td><td>Color Mixer → Hue</td><td>Refraction</td><td>Hue</td></tr>
         <tr><td>Nasycenie (odległość od środka)</td><td>Snapseed: Nasycenie; LR: Nasycenie; VSCO: Saturation</td><td>Saturation, Vibrance</td><td>Saturation Curve</td><td>Saturation, chroma</td></tr>
-        <tr><td>Przesunięcie całej chmury</td><td>Snapseed: Balans bieli; LR: Temperatura, Tint; VSCO: White Balance</td><td>White Balance: Temp, Tint</td><td>Balance</td><td>White balance, color cast</td></tr>
-        <tr><td>Linia skóry</td><td>—</td><td>—</td><td>(sprawdź)</td><td>Skin tone line, I-line</td></tr>
+        <tr><td>Przesunięcie całej chmury</td><td>Snapseed: Balans bieli; LR: Temp., Tinta; VSCO: White Balance</td><td>White Balance: Temp, Tint</td><td>Balance</td><td>White balance, color cast</td></tr>
+        <tr><td>Linia skóry</td><td>—</td><td>—</td><td>przerywana pomarańczowa kreska na VectorScope; osobno widok Skin Tone Mask</td><td>Skin tone line, I-line</td></tr>
         <tr><td>Wzorcowe pola barw</td><td>—</td><td>—</td><td>—</td><td>Color bar targets (75%)</td></tr>
       </tbody></table></div>
     </div>
@@ -234,13 +234,13 @@
         <ul>
           <li>Vectorscope'u brak. Zastępstwo: <b>Color Sampler</b> (narzędzie w PS) i panel <b>Info</b> ustawiony na Lab. Skóra ma zwykle a* i b* dodatnie, o podobnej wielkości. Gdy a* wyraźnie przeważa, skóra idzie w róż; gdy b* bardzo przeważa, w żółć.</li>
           <li>Szarość sprawdzisz tak samo: w Lab ma a* i b* blisko zera. Pipeta White Balance w Camera Raw (klawisz I) robi z klikniętego miejsca szarość, czyli przesuwa chmurę do środka.</li>
-          <li>Skórę poprawiasz w HSL / Color Mixer, kanał <b>Orange</b> (Hue, Saturation, Luminance), a cały kierunek chmury Temperature i Tint w Basic.</li>
+          <li>Skórę poprawiasz w panelu Color Mixer, suwak <b>Oranges</b> (w zakładkach Hue, Saturation, Luminance), a cały kierunek chmury Temperature i Tint w Basic.</li>
         </ul>
       </div>
       <div>
         <h3>Color.io i inne</h3>
         <ul>
-          <li><b>Color.io</b> ma wbudowane scope'y. Sprawdź w swojej wersji, które są dostępne, i ustaw je obok podglądu, kiedy kręcisz Balance, Refraction albo Color Match.</li>
+          <li><b>Color.io</b> ma wbudowane scope'y. Ikona „Scopes &amp; Histograms” nad podglądem otwiera listę: VectorScope (z przerywaną pomarańczową kreską linii skóry), RGB Waveform, RGB Parade, cztery histogramy i widoki analizy, m.in. Skin Tone Mask i Clipping Zones. Miej VectorScope otwarty, kiedy kręcisz Balance, Refraction albo Color Match.</li>
           <li><b>DaVinci Resolve</b> (darmowa wersja) ma vectorscope z opcją pokazania linii skóry. Możesz w nim otworzyć eksport z Photoshopa tylko po to, żeby go zmierzyć.</li>
           <li>Sony a6300 i Galaxy S23+ nie mają vectorscope'u w aparacie. Przy zdjęciu ważniejsze jest ustawienie balansu bieli albo zdjęcie szarej karty, które w Camera Raw zamienisz kliknięciem pipety w punkt środka tarczy.</li>
         </ul>

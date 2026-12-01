@@ -47,7 +47,7 @@
   <section class="box why">
     <h2 data-k="Po co ci to">Żeby wiedzieć, co naprawdę robisz w Camera Raw</h2>
     <p>W telefonie RAW to przełącznik: w Lightroomie mobile tryb <i>Professional</i> z DNG, w Samsungu tryb Pro albo Expert RAW. Snapseed po otwarciu DNG pokazuje narzędzie <i>RAW Develop</i>. Zwykle widzisz różnicę dopiero wtedy, gdy mocno pociągniesz cienie albo niebo.</p>
-    <p>Twoje ARW z a6300 to 12-bitowe dane z matrycy. Camera Raw robi z nich obraz w kilku krokach: odejmuje czarny punkt, składa kolory z mozaiki, ustawia balans bieli i nakłada krzywą. Gdy wiesz, że suwak <i>Exposure</i> w RAW to w zasadzie mnożenie liczb, rozumiesz, dlaczego wyciągnięcie +2 EV z ARW wygląda czysto, a z JPEG-a robi się z tego papka.</p>
+    <p>Twoje ARW z a6300 to dane prosto z matrycy: pomiar 14-bitowy (12-bitowy w serii i w trybie cichym), zapisany ze stratną kompresją. Camera Raw robi z nich obraz w kilku krokach: odejmuje czarny punkt, składa kolory z mozaiki, ustawia balans bieli i nakłada krzywą. Gdy wiesz, że suwak <i>Exposure</i> w RAW to w zasadzie mnożenie liczb, rozumiesz, dlaczego wyciągnięcie +2 EV z ARW wygląda czysto, a z JPEG-a robi się z tego papka.</p>
   </section>
 
   <section class="box intuition">
@@ -100,7 +100,7 @@
           <text x="222" y="98" font-size="10" fill="currentColor" text-anchor="end">4095</text>
           <text x="190" y="60" font-size="11" fill="currentColor" text-anchor="middle">liczba 12 bit</text>
         </svg></figure>
-          <b>Przetwornik zamienia ładunek na liczbę</b><p>Napięcie ze studzienki jest wzmacniane (tu działa ISO) i zamieniane na liczbę całkowitą, w a6300 z zakresu 12 bitów. Do każdej liczby aparat dodaje stałe przesunięcie, czarny punkt, żeby szum w czerni nie musiał schodzić poniżej zera.</p></li>
+          <b>Przetwornik zamienia ładunek na liczbę</b><p>Napięcie ze studzienki jest wzmacniane (tu działa ISO) i zamieniane na liczbę całkowitą, w a6300 z zakresu 14 bitów (12 w serii, w trybie cichym, w BULB i z Long Exposure NR). Do każdej liczby aparat dodaje stałe przesunięcie, czarny punkt, żeby szum w czerni nie musiał schodzić poniżej zera.</p></li>
 
         <li><figure class="sch"><svg viewBox="0 0 240 140" role="img" aria-label="Rząd pikseli z ostrą krawędzią przed i po kompresji; po kompresji przy krawędzi pojawia się drobne przekłamanie">
           <text x="14" y="30" font-size="10" fill="currentColor">przed</text>
@@ -186,13 +186,13 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Wywołanie RAW</td><td>Snapseed: RAW Develop (polska nazwa: sprawdź); LR mobile: dzieje się samo po otwarciu DNG</td><td>Camera Raw</td><td>wejście RAW Standard / RAW Flat (sprawdź, co obsługuje)</td><td>raw processing, raw development</td></tr>
-        <tr><td>Profil, czyli krzywa i kolory bazowe</td><td>LR mobile: Profil (sprawdź)</td><td>Camera Raw: Profile (Adobe Color, Adobe Standard…)</td><td>Input color space</td><td>camera profile</td></tr>
+        <tr><td>Wywołanie RAW</td><td>Snapseed: moduł wywoływania RAW (ang. RAW Develop), otwiera się sam po wczytaniu DNG; LR mobile: dzieje się samo po otwarciu DNG</td><td>Camera Raw</td><td>otwiera ARW i DNG bezpośrednio; wejście RAW Standard albo RAW Flat</td><td>raw processing, raw development</td></tr>
+        <tr><td>Profil, czyli krzywa i kolory bazowe</td><td>LR mobile: Profile</td><td>Camera Raw: Profile (Adobe Color, Adobe Standard…)</td><td>Input color space</td><td>camera profile</td></tr>
         <tr><td>Ekspozycja na danych liniowych</td><td>LR mobile: Światło → Ekspozycja</td><td>Camera Raw: Exposure</td><td>Balance (pad, oś Y)</td><td>exposure</td></tr>
-        <tr><td>Plik z ustawieniami obok zdjęcia</td><td>— (LR mobile trzyma ustawienia w swojej bibliotece)</td><td>Camera Raw: plik .xmp</td><td>(sprawdź)</td><td>sidecar file</td></tr>
+        <tr><td>Plik z ustawieniami obok zdjęcia</td><td>— (LR mobile trzyma ustawienia w swojej bibliotece)</td><td>Camera Raw: plik .xmp</td><td>— (edycja zostaje w projekcie Color.io, nie w pliku obok zdjęcia)</td><td>sidecar file</td></tr>
         <tr><td>Osadzony podgląd</td><td>—</td><td>—</td><td>—</td><td>embedded preview</td></tr>
-        <tr><td>Demozaikowanie</td><td>—</td><td>dzieje się samo; Enhance → Enhance Details (sprawdź)</td><td>—</td><td>demosaicing</td></tr>
-        <tr><td>Głębia bitowa wyjścia</td><td>—</td><td>Camera Raw: opcje przepływu pracy, 8 lub 16 bitów (sprawdź nazwę)</td><td>Export: PNG 8/16-bit, TIFF</td><td>bit depth</td></tr>
+        <tr><td>Demozaikowanie</td><td>—</td><td>dzieje się samo; Enhance → Raw Details (dawniej Enhance Details)</td><td>—</td><td>demosaicing</td></tr>
+        <tr><td>Głębia bitowa wyjścia</td><td>—</td><td>Camera Raw: link pod podglądem → Preferences → Workflow → Depth: 8 albo 16 Bits/Channel</td><td>Export: PNG 8/16-bit, TIFF</td><td>bit depth</td></tr>
       </tbody></table></div>
     </div>
 
@@ -205,7 +205,7 @@
           <p>W Sony czarny punkt to zwykle ok. 128 w skali 12-bitowej. W idealnej czerni liczby nie leżą równo na 128, tylko skaczą wokół niego, raz trochę wyżej, raz trochę niżej, bo tak wygląda szum. Gdyby aparat ucinał wszystko poniżej zera, średnia z czerni wyszłaby za jasna i cienie miałyby dziwny odcień. Dzięki przesunięciu program widzi cały szum i może go uczciwie uśrednić.</p>
         </div>
         <div class="part"><h3>DNG liniowy z Expert RAW</h3>
-          <p>Expert RAW zapisuje zwykle DNG już po demozaikowaniu, z trzema liczbami na piksel. Balans i ekspozycję nadal zmienisz swobodnie, bo to wciąż liniowe dane. Nie zmienisz za to sposobu składania kolorów z mozaiki, bo mozaiki w pliku już nie ma. Camera Raw otworzy go normalnie, ale część narzędzi, np. Enhance Details, może być wtedy niedostępna.</p>
+          <p>Expert RAW zapisuje zwykle DNG już po demozaikowaniu, z trzema liczbami na piksel. Balans i ekspozycję nadal zmienisz swobodnie, bo to wciąż liniowe dane. Nie zmienisz za to sposobu składania kolorów z mozaiki, bo mozaiki w pliku już nie ma. Camera Raw otworzy go normalnie, ale część narzędzi, np. Raw Details (dawne Enhance Details), jest wtedy niedostępna, bo potrzebuje mozaiki.</p>
         </div>
         <div class="part"><h3>Powiązania</h3>
           <p>Mozaika i demozaikowanie: <a href="02-bayer.html">lekcja 2</a>. Krzywa, która robi obraz z danych liniowych: <a href="13-gamma.html">lekcja 13</a>. Schodki i banding: <a href="14-bity-banding.html">lekcja 14</a>. Log jako „RAW dla wideo”: <a href="21-log.html">lekcja 21</a>.</p>
@@ -285,8 +285,8 @@
       <div>
         <h3>Sony a6300</h3>
         <ul>
-          <li><b>Menu → Jakość</b>: RAW albo RAW+JPEG. ARW z a6300 jest zawsze skompresowany (12 bitów). Opcji RAW bez kompresji, którą mają nowsze Sony, tu nie ma.</li>
-          <li><b>Profil obrazu</b> (PP, Creative Style, także S-Log2) zmienia tylko JPEG i podgląd. Surowe dane w ARW wyglądają tak samo przy każdym profilu.</li>
+          <li><b>Menu → Jakość</b>: RAW albo RAW+JPEG. ARW z a6300 jest zawsze skompresowany stratnie. Pomiar ma 14 bitów, a w serii, trybie cichym, BULB i z Long Exposure NR 12 bitów; w metadanych pliku zobaczysz 12. Opcji RAW bez kompresji, którą mają nowsze Sony, tu nie ma.</li>
+          <li><b>Profil obrazu</b> (PP, Creative Style, także S-Log2) zmienia tylko JPEG i podgląd. Krzywa i kolory profilu nie trafiają do ARW. Wyjątek dotyczy naświetlenia: S-Log wymusza ISO od 800 i mierzy światło pod log, więc RAW może wyjść ciemniejszy. Do zdjęć w RAW wyłącz Picture Profile.</li>
           <li>Histogram i zebra na ekranie liczą się z podglądu, nie z RAW. W RAW zostaje zwykle trochę zapasu w światłach. Więcej w <a href="09-pomiar-ettr-slog.html">lekcji 9 (ETTR)</a>.</li>
         </ul>
       </div>
@@ -321,7 +321,7 @@
     <h2 data-k="Matma słowami">Mnożenie, schodki i logarytm</h2>
     <span class="op">op 3 · Mnożenie</span><span class="op">op 10 · Schodki</span><span class="op">op 2 · Logarytm</span><span class="op">op 4 · Krzywa</span>
     <p><b>Liniowe dane to mnożenie</b> (op 3). Dwa razy więcej światła daje dwa razy większą liczbę. Suwak Exposure w RAW mnoży wszystkie liczby przez to samo, jak gałka głośności na całym śladzie. Nic się nie zniekształca, dopóki nie uderzysz w sufit.</p>
-    <p><b>12 bitów to 4096 schodków</b> (op 10). Najjaśniejszy stopień, od połowy sufitu do sufitu, zajmuje połowę z nich: 2048. Kolejny w dół ma 1024, potem 512 i tak dalej. Dziesiąty stopień w dół ma już tylko 4 schodki. Dlatego cienie w RAW szumią i dlatego ETTR, czyli naświetlanie „do prawej”, daje czystsze cienie: przesuwasz tony tam, gdzie schodków jest dużo.</p>
+    <p><b>12 bitów to 4096 schodków</b> (op 10). Najjaśniejszy stopień, od połowy sufitu do sufitu, zajmuje połowę z nich: 2048. Kolejny w dół ma 1024, potem 512 i tak dalej. Dziesiąty stopień w dół ma już tylko 4 schodki. Cienie w RAW szumią jednak głównie z innego powodu: dociera tam mało światła, więc sygnał jest mały wobec szumu (lekcja 5). ETTR, czyli naświetlanie „do prawej”, daje czystsze cienie, bo każdy ton dostaje więcej światła. Większa liczba schodków to tylko dodatek.</p>
     <p><b>Histogram w stopniach to logarytm</b> (op 2). Liczy, ile razy coś jest jaśniejsze, zamiast o ile. Tak samo działa skala decybeli: każde −6 dB to połowa amplitudy, tak jak każdy stopień w dół to połowa światła. <b>Krzywa aparatu</b> (op 4) to mastering: podnosi średnie tony i łagodnie dociska światła, jak kompresor z miękkim kolanem.</p>
     <details>
       <summary>Pokaż wzór</summary>

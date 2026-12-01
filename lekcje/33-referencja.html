@@ -154,10 +154,10 @@
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
         <tr><td>Dopasowanie do referencji</td><td>—</td><td>PS: Match Color; Camera Raw: —</td><td>Color Match AI</td><td>color transfer, color matching, shot matching</td></tr>
-        <tr><td>Siła transferu</td><td>—</td><td>Fade (odwrotnie), krycie warstwy</td><td>(sprawdź)</td><td>strength, amount, opacity</td></tr>
+        <tr><td>Siła transferu</td><td>—</td><td>Fade (odwrotnie), krycie warstwy</td><td>suwaki Color (ile koloru) i Tone (ile jasności i kontrastu) w Color Match AI</td><td>strength, amount, opacity</td></tr>
         <tr><td>Usunięcie dominanty</td><td>LR mobile: balans bieli</td><td>Match Color: Neutralize; Camera Raw: White Balance</td><td>Balance</td><td>neutralize, cast removal</td></tr>
         <tr><td>Przestrzeń Lab</td><td>—</td><td>PS: Image → Mode → Lab Color</td><td>—</td><td>CIELAB, L*a*b*</td></tr>
-        <tr><td>Histogram</td><td>LR mobile: Histogram (sprawdź)</td><td>Histogram</td><td>(sprawdź)</td><td>histogram</td></tr>
+        <tr><td>Histogram</td><td>LR mobile: Histogram (włączany w opcjach widoku)</td><td>Histogram</td><td>Scopes &amp; Histograms → RGB Histogram</td><td>histogram</td></tr>
         <tr><td>Dopasowanie histogramu</td><td>—</td><td>—</td><td>—</td><td>histogram matching, histogram specification</td></tr>
       </tbody></table></div>
     </div>
@@ -226,7 +226,7 @@
       <li><b>Ta sama scena po gradingu</b>: wszystkie trzy metody działają dobrze, bo treść jest identyczna. Statystyka różni się tylko przez look, więc jej skopiowanie odtwarza look.</li>
       <li><b>Zachód słońca</b>: średnia przesuwa całą scenę w pomarańcz, z trawą i twarzą włącznie. Średnia z odchyleniem dodatkowo rozciąga kontrast do kontrastu sylwetki pod słońce. Histogram kopiuje nawet to, że referencja jest w większości ciemna. Liczby się zgadzają, wygląd nie.</li>
       <li><b>Skóra</b>: referencja bez ludzi nie wie nic o skórze. Po transferze sprawdź twarz na wektorskopie (lekcja 30). Jeśli zjechała z linii, osłab transfer albo chroń skórę maską.</li>
-      <li><b>Siła i jasność</b>: często najlepiej działa transfer samego koloru (wyłącz „jasność”) z siłą 40–70%. Photoshop ma do tego osobne suwaki Luminance i Fade.</li>
+      <li><b>Siła i jasność</b>: często najlepiej działa transfer samego koloru (wyłącz „jasność”) z siłą 40–70%. W Photoshopie siłę ustawia suwak Fade, a sam kolor bez jasności przeniesiesz, ustawiając zduplikowaną warstwę z wynikiem w tryb mieszania Color. W Color.io służą do tego suwaki Color i Tone.</li>
     </ul>
   </section>
 
@@ -239,7 +239,7 @@
           <li>Ustaw najpierw właściwą przestrzeń wejściową. Match liczy się na końcu potoku i trzeba go wygenerować ponownie, gdy zmienisz input color space.</li>
           <li>Wybierz referencję o <b>podobnej treści</b>: portret do portretu, ulica do ulicy. Wtedy statystyka przenosi look, a nie zawartość kadru.</li>
           <li>Po dopasowaniu dostrój wcześniejsze panele: Balance poprawi ogólny balans, Refraction przesunie odcienie (zostaw pomarańcz skóry), Density i Chroma Curve dociążą kolory. Match jest liczony na końcu potoku, więc te poprawki trafiają do niego jako wejście. Po dużych zmianach wygeneruj go ponownie i porównaj.</li>
-          <li>Color.io nie publikuje dokładnego algorytmu Color Match, więc traktuj go jak „średnią + odchylenie z dodatkami” i oceniaj okiem oraz na wektorskopie.</li>
+          <li>Color.io nie publikuje dokładnego algorytmu Color Match, więc traktuj go jak „średnią + odchylenie z dodatkami” i oceniaj okiem oraz na wektorskopie (Scopes &amp; Histograms → VectorScope). Siłę ustawiasz dwoma suwakami: Color (ile koloru przenieść) i Tone (ile jasności i kontrastu).</li>
         </ol>
       </div>
       <div>

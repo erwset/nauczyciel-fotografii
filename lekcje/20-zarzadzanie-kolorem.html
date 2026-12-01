@@ -196,11 +196,11 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Przestrzeń, w której obrabiasz</td><td>— (aplikacja decyduje sama)</td><td>Color Settings → Working Spaces → RGB; w Camera Raw Workflow Options → Color Space</td><td>(sprawdź)</td><td>working space</td></tr>
-        <tr><td>Co robić z profilem przy otwieraniu</td><td>—</td><td>Color Management Policies: Preserve Embedded Profiles</td><td>— (przestrzeń wejściową wybierasz ręcznie; sprawdź, czy czyta profil z pliku)</td><td>color management policies</td></tr>
-        <tr><td>Pierwszy słownik dla RAW</td><td>LR mobile: Profil (np. Adobe Color)</td><td>Profile: Adobe Color, Adobe Standard…</td><td>(sprawdź)</td><td>camera profile, input profile</td></tr>
+        <tr><td>Przestrzeń, w której obrabiasz</td><td>— (aplikacja decyduje sama)</td><td>profil dokumentu (Document Profile); dla RAW ustala go Camera Raw: Workflow → Space. Color Settings → Working Spaces → RGB dotyczy tylko nowych dokumentów i plików bez profilu</td><td>— (liczy we własnej przestrzeni wewnętrznej; wybierasz tylko Input i Output color space)</td><td>working space</td></tr>
+        <tr><td>Co robić z profilem przy otwieraniu</td><td>—</td><td>Color Management Policies: Preserve Embedded Profiles</td><td>— (przestrzeń wejściową wybierasz ręcznie na liście Input color space; nie licz na to, że program sam przeczyta profil z pliku)</td><td>color management policies</td></tr>
+        <tr><td>Pierwszy słownik dla RAW</td><td>LR mobile: Profil (np. Adobe Color)</td><td>Profile: Adobe Color, Adobe Standard…</td><td>Input color space: RAW Standard albo RAW Flat</td><td>camera profile, input profile</td></tr>
         <tr><td>Profil ekranu</td><td>— (telefon: tryb ekranu)</td><td>profil monitora z Windows (Zarządzanie kolorami, <code>colorcpl</code>)</td><td>korzysta z profilu systemowego</td><td>display profile, monitor profile</td></tr>
-        <tr><td>Tłumaczenie na wyjściu</td><td>—</td><td>Export As → Convert to sRGB</td><td>Export → Color Management</td><td>output conversion</td></tr>
+        <tr><td>Tłumaczenie na wyjściu</td><td>—</td><td>Export As → Convert to sRGB</td><td>Output color space (ODT); w oknie Export zostaw Color Management: Same as preview</td><td>output conversion</td></tr>
         <tr><td>Program, który tłumaczy</td><td>—</td><td>Engine: Adobe (ACE)</td><td>—</td><td>CMM, color management module</td></tr>
       </tbody></table></div>
     </div>
@@ -255,13 +255,13 @@
       </div>
       <div>
         <h3>Camera Raw 13.2</h3>
-        <label><input type="checkbox" data-c="c1"><span>Workflow Options → Color Space: Adobe RGB (1998) albo Display P3.</span></label>
+        <label><input type="checkbox" data-c="c1"><span>Workflow Options → Color Space: Adobe RGB (1998) albo Display P3, jeśli jest na liście.</span></label>
         <label><input type="checkbox" data-c="c2"><span>Color Depth: 16 Bits/Channel.</span></label>
         <label><input type="checkbox" data-c="c3"><span>Open in Photoshop as Smart Objects zaznaczone.</span></label>
       </div>
       <div>
         <h3>Photoshop 2021</h3>
-        <label><input type="checkbox" data-c="p1"><span>Color Settings → Working RGB: ta sama przestrzeń co w Camera Raw.</span></label>
+        <label><input type="checkbox" data-c="p1"><span>Color Settings → Working RGB: sRGB IEC61966-2.1 (dotyczy tylko nowych dokumentów i plików bez profilu; plik z Camera Raw niesie własny profil).</span></label>
         <label><input type="checkbox" data-c="p2"><span>Policies → RGB: Preserve Embedded Profiles.</span></label>
         <label><input type="checkbox" data-c="p3"><span>Ask When Opening i Ask When Pasting przy niezgodności, Ask When Opening przy braku profilu.</span></label>
         <label><input type="checkbox" data-c="p4"><span>Na pasku stanu widać Document Profile.</span></label>
@@ -289,7 +289,7 @@
         <h3>1. Sprawdź, co już ma Photoshop</h3>
         <ol>
           <li>Photoshop instaluje własne profile we wspólnym folderze Adobe, nie w folderze Windowsa. Dlatego Adobe RGB działa, choć Windows go „nie ma”.</li>
-          <li>Otwórz Edit → Convert to Profile i rozwiń listę Destination Space. Jeśli jest tam Display P3, nic nie instalujesz.</li>
+          <li>Otwórz Edit → Convert to Profile i rozwiń listę Destination Space. Jeśli jest tam Display P3 albo Image P3 (profil Adobe o tych samych parametrach), nic nie instalujesz.</li>
           <li>Tę samą listę zobaczysz w Edit → Color Settings → Working Spaces → RGB.</li>
         </ol>
       </div>
@@ -354,7 +354,7 @@ podwójna konwersja: kolor = M · krzywa_X⁻¹(kod_sRGB)  (krok 2 drugi raz)</d
   <section class="quiz">
     <h2>Sprawdź się</h2>
     <div class="q" data-a="1">
-      <p>Eksportujesz z Color.io TIFF-a w sRGB. Photoshop pyta o brak profilu, a Ty przypisujesz mu Adobe RGB (swoją przestrzeń roboczą). Co zobaczysz?</p>
+      <p>Eksportujesz z Color.io TIFF-a w sRGB. Photoshop pyta o brak profilu, a Ty przypisujesz mu Adobe RGB (swoją przestrzeń wymiany). Co zobaczysz?</p>
       <div class="opts"><button>Bledsze kolory</button><button>Mocniejsze, przesycone kolory</button><button>Nic się nie zmieni, bo obie przestrzenie mają tę samą biel</button></div>
       <p class="expl">Liczby sRGB czytane jako szerszy Adobe RGB oznaczają mocniejsze kolory. To scenariusz „podwójna konwersja”. Poprawnie: przypisz sRGB, czyli przestrzeń, w której Color.io naprawdę zapisał plik.</p>
     </div>
@@ -446,7 +446,7 @@ const NODES = [
       'Do oceny kolorów: Ustawienia → Wyświetlacz → Tryb ekranu → <b>Naturalny</b>. Tryb Żywy celowo podbija nasycenie.'],
     err: ['JPG w P3 wysłany przez komunikator albo program, który gubi profil: kolory blakną (scenariusz „brak profilu”).',
       'Ocena na telefonie w trybie Żywy z włączonym Komfortem dla oczu: widzisz mocniejsze i cieplejsze kolory niż odbiorcy (lekcja 23).'] },
-  { id: 'a63', t: 'Sony a6300', sub: 'ARW 12 bit, bez przestrzeni',
+  { id: 'a63', t: 'Sony a6300', sub: 'ARW 14 bit, bez przestrzeni',
     set: ['ARW to surowe dane z matrycy <b>bez przestrzeni barw</b>. Kolor powstaje dopiero w Camera Raw, z profilu aparatu (np. Adobe Standard, Camera Standard).',
       'Menu → Przestrzeń barw (sRGB / AdobeRGB) dotyczy tylko JPEG i podglądu w pliku. Camera Raw tego ustawienia nie używa.',
       'Profil obrazu, np. S-Log2, zmienia podgląd i JPEG, ale nie surowe dane. Camera Raw go nie nakłada.'],
@@ -460,7 +460,7 @@ const NODES = [
     err: ['8 bitów na wyjściu z Camera Raw: po mocnym gradingu niebo dostaje pasy (lekcja 14).',
       'sRGB w Workflow Options: najmocniejsze zielenie i czerwienie z RAW przycinasz już na starcie.'] },
   { id: 'ps', t: 'Photoshop 2021', sub: 'Working RGB · Color Settings',
-    set: ['Edit → Color Settings (Shift+Ctrl+K). Working Spaces → RGB: <b>Adobe RGB (1998)</b>, albo Display P3, jeśli go masz.',
+    set: ['Edit → Color Settings (Shift+Ctrl+K). Working Spaces → RGB: <b>sRGB IEC61966-2.1</b>. To ustawienie dotyczy tylko nowych dokumentów i plików bez profilu (zrzuty ekranu, referencje z sieci, a te są w sRGB). Zdjęcie z Camera Raw przychodzi w Adobe RGB, bo niesie własny profil.',
       'Color Management Policies → RGB: <b>Preserve Embedded Profiles</b>.',
       'Zaznacz Profile Mismatches: <b>Ask When Opening</b> i <b>Ask When Pasting</b>, oraz Missing Profiles: <b>Ask When Opening</b>.',
       'Na pasku stanu u dołu okna wybierz <b>Document Profile</b>. Wtedy zawsze widzisz, w jakiej przestrzeni jest plik.'],
@@ -470,14 +470,14 @@ const NODES = [
     set: ['Oficjalny workflow Color.io z Photoshopem używa <b>Display P3</b>. Bez profilu P3 w systemie bezpieczną przestrzenią wymiany jest <b>Adobe RGB</b>.',
       '<b>Input color space</b> ustaw dokładnie na przestrzeń pliku, który wczytujesz (TIFF 16 bit z Photoshopa: Adobe RGB albo Display P3).',
       'Po zmianie input color space wygeneruj Color Match od nowa, bo działa na końcu potoku.',
-      'Export → Color Management: „Same as Preview” albo wybrana przestrzeń. Plik wracający do Photoshopa eksportuj w tej samej przestrzeni wymiany, jako TIFF albo PNG 16 bit.'],
+      'Przestrzeń pliku ustawia selektor <b>Output color space</b> (ODT); w oknie Export zostaw Color Management: „Same as preview”. Plik wracający do Photoshopa eksportuj w tej samej przestrzeni wymiany, jako TIFF albo PNG 16 bit.'],
     err: ['Input sRGB dla pliku w Adobe RGB: obraz wygląda blado, więc „ratujesz” go gradingiem, a po powrocie do PS wychodzi przesycony.',
-      'Eksport z Color.io w sRGB, a w Photoshopie przypisany profil roboczy Adobe RGB: przesycenie (podwójna konwersja).',
+      'Eksport z Color.io w sRGB, a w Photoshopie przypisany Adobe RGB: przesycenie (podwójna konwersja).',
       'Gdy Photoshop zgłasza brak profilu przy pliku z Color.io, <b>przypisz</b> (Assign) przestrzeń ustawioną na wyjściu Color.io. Nie konwertuj.'] },
   { id: 'exp', t: 'Eksport', sub: 'sRGB · 8 bit · profil w pliku',
     set: ['File → Export → <b>Export As</b>: JPG, zaznacz <b>Convert to sRGB</b> i <b>Embed Color Profile</b>, szerokość 1080 px.',
       'Albo ręcznie: Edit → Convert to Profile → sRGB IEC61966-2.1, Image → Mode → 8 Bits/Channel i zapis.',
-      'W Color.io: Export → JPG, Color Management: sRGB.',
+      'W Color.io: Output color space ustaw na sRGB, potem Export → JPG (Color Management: Same as preview).',
       'Konwersja sRGB → sRGB nic nie psuje. Drugie „Convert to sRGB” to pusty przebieg.'],
     err: ['Eksport w Adobe RGB albo P3 na Instagram: część aplikacji pokaże go dobrze, część blado.',
       'Odznaczone Embed Color Profile przy pliku spoza sRGB: scenariusz „brak profilu”.'] },

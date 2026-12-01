@@ -154,11 +154,11 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Kanał barwy skóry</td><td>Snapseed: —; LR: Mix, kanał pomarańczowy; VSCO: HSL</td><td>HSL/Color → Orange</td><td>Refraction, punkt pomarańczowy</td><td>Orange channel, skin tones</td></tr>
-        <tr><td>Maska po kolorze</td><td>Snapseed: tylko pędzel w stosie edycji; LR: (sprawdź)</td><td>Range Mask: Color (ACR 13.2); Select → Color Range → Skin Tones (PS)</td><td>—</td><td>Color range, qualifier</td></tr>
+        <tr><td>Kanał barwy skóry</td><td>Snapseed: —; LR: Mix, kanał pomarańczowy; VSCO: HSL</td><td>Color Mixer → Oranges</td><td>Refraction: punkty Red i Yellow (skóra leży między nimi)</td><td>Orange channel, skin tones</td></tr>
+        <tr><td>Maska po kolorze</td><td>Snapseed: tylko pędzel w stosie edycji; LR: Maskowanie → Zakres kolorów (Color Range)</td><td>Range Mask: Color (ACR 13.2); Select → Color Range → Skin Tones (PS)</td><td>—</td><td>Color range, qualifier</td></tr>
         <tr><td>Wykrywanie twarzy w masce</td><td>—</td><td>Color Range: Detect Faces</td><td>—</td><td>Face detection</td></tr>
-        <tr><td>Jasność według odcienia</td><td>LR: Mix, suwak luminancji; VSCO: HSL (sprawdź)</td><td>HSL/Color → Luminance</td><td>Radiance Curve</td><td>Hue vs luminance</td></tr>
-        <tr><td>Linia skóry</td><td>—</td><td>—</td><td>(sprawdź)</td><td>Skin tone line</td></tr>
+        <tr><td>Jasność według odcienia</td><td>LR: Mieszanie kolorów (Mix) → Luminancja; VSCO: HSL → Lightness</td><td>Color Mixer → Luminance</td><td>Radiance Curve</td><td>Hue vs luminance</td></tr>
+        <tr><td>Linia skóry</td><td>—</td><td>—</td><td>Scopes &amp; Histograms: przerywana pomarańczowa kreska na VectorScope; widok Skin Tone Mask</td><td>Skin tone line</td></tr>
         <tr><td>Kolory pamięciowe</td><td>—</td><td>—</td><td>—</td><td>Memory colors</td></tr>
       </tbody></table></div>
     </div>
@@ -253,7 +253,7 @@
       <div>
         <h3>Camera Raw 13.2</h3>
         <ul>
-          <li><b>HSL/Color → Orange</b>: Hue przywraca kąt, Saturation zbija „opaleniznę z puszki”, Luminance rozjaśnia twarz bez ruszania reszty.</li>
+          <li><b>Color Mixer → Oranges</b>: Hue przywraca kąt, Saturation zbija „opaleniznę z puszki”, Luminance rozjaśnia twarz bez ruszania reszty.</li>
           <li><b>Color Grading</b>: turkus w Shadows trafi w ciemną karnację, więc przesuń Balance w stronę świateł albo zmniejsz Saturation cieni.</li>
           <li><b>Lokalnie</b>: Adjustment Brush na twarzy + Range Mask: Color (kroplomierzem kliknij skórę), potem Temp, Tint i Saturation w przeciwną stronę niż look.</li>
         </ul>
@@ -269,7 +269,7 @@
       <div>
         <h3>Color.io</h3>
         <ul>
-          <li><b>Refraction</b> (filmowe HSL, 6 punktów odcienia osobno dla cieni i świateł): przesuwaj turkusy i zielenie, a punkt pomarańczowy zostaw blisko zera. Próg (threshold) decyduje, jak szeroko punkt działa.</li>
+          <li><b>Refraction</b> (filmowe HSL, 6 punktów odcienia osobno dla cieni i świateł): przesuwaj punkty Cyan, Green i Blue, a Red i Yellow zostaw blisko zera, bo skóra leży między nimi (osobnego punktu pomarańczowego nie ma). Threshold ustawia granicę między cieniami a światłami, czyli to, która z dwóch tarcz działa na dany ton.</li>
           <li><b>Radiance Curve</b> (jasność wg odcienia) lekko rozjaśnia pomarańcze, <b>Density Curve</b> nie powinna ich dociążać. <b>Scattering</b>: turkus w kole cieni znów trafi w ciemną skórę.</li>
           <li>W panelach Color.io nie ma masek na fragment kadru. Gdy look musi omijać twarz, zapisz go jako LUT i nałóż w Photoshopie z maską.</li>
         </ul>

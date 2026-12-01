@@ -163,12 +163,12 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Kadrowanie</td><td>narzędzie Kadruj (nazwy w polskich wersjach sprawdź)</td><td>Crop Tool (C)</td><td>kadrowanie jest (nazwę sprawdź)</td><td>crop</td></tr>
-        <tr><td>Ogniskowa ekwiwalentna</td><td>w aparacie S23+: 0,6× / 1× / 3×</td><td>w metadanych EXIF: ogniskowa w ekwiwalencie 35 mm (nazwę pola sprawdź)</td><td>—</td><td>35 mm equivalent focal length</td></tr>
+        <tr><td>Kadrowanie</td><td>Snapseed: Przytnij; LR mobile: Kadruj (Crop); VSCO: Adjust</td><td>Crop Tool (C)</td><td>Crop &amp; Rotate</td><td>crop</td></tr>
+        <tr><td>Ogniskowa ekwiwalentna</td><td>w aparacie S23+: 0,6× / 1× / 3×</td><td>w metadanych EXIF: pole FocalLengthIn35mmFilm („Focal Length in 35mm Film”); Photoshop: File → File Info → Raw Data</td><td>—</td><td>35 mm equivalent focal length</td></tr>
         <tr><td>Mnożnik matrycy</td><td>—</td><td>—</td><td>—</td><td>crop factor</td></tr>
         <tr><td>Pełna klatka</td><td>—</td><td>—</td><td>—</td><td>full frame, 35 mm format</td></tr>
         <tr><td>Zoom cyfrowy</td><td>w aparacie S23+: 2× i wyżej poza 3×</td><td>—</td><td>—</td><td>digital zoom; w Sony: Clear Image Zoom</td></tr>
-        <tr><td>Wymiary obrazu w pikselach</td><td>(sprawdź)</td><td>Image → Image Size</td><td>Export: warianty Small / Original</td><td>image size, pixel dimensions</td></tr>
+        <tr><td>Wymiary obrazu w pikselach</td><td>LR mobile: Eksportuj jako… → Wymiary; Snapseed: Ustawienia → rozmiar obrazu przy eksporcie; VSCO: —</td><td>Image → Image Size</td><td>Export: warianty Small / Original</td><td>image size, pixel dimensions</td></tr>
       </tbody></table></div>
     </div>
 
@@ -264,7 +264,7 @@
     <h2 data-k="Matma słowami">Mnożnik i stopnie światła</h2>
     <span class="op">op 3 · Mnożenie</span><span class="op">op 2 · Logarytm</span>
     <p><b>Mnożenie.</b> Crop factor to stosunek przekątnych: o ile razy przekątna pełnej klatki jest dłuższa od przekątnej Twojej matrycy. Dla a6300 to ok. 1,53, w praktyce „1,5×”. Mnożysz przez niego ogniskową, żeby poznać kadr (50 mm × 1,5 = 75 mm), i liczbę f, żeby poznać głębię ostrości i całe światło przy tym samym kadrze (f/2 × 1,5 = f/3). Sama jasność ekspozycji się nie zmienia: f/2 to f/2, czas i ISO ustawiasz tak samo. To jak gałka głośności: przestawiasz skalę, a nie dźwięk.</p>
-    <p><b>Logarytm.</b> Powierzchnia rośnie z kwadratem boku: pełna klatka ma 864 mm², APS-C ok. 367 mm², czyli 2,36 raza mniej. Każde podwojenie to jeden stopień EV, tak jak każde podwojenie mocy to ok. 3 dB. Stąd 2,36 raza to ok. 1,2 EV. Główna matryca S23+ ma ok. 50 mm², czyli ok. 17 razy mniej niż pełna klatka: ok. 4 EV. Przy tym samym kadrze, przysłonie i czasie telefon zbiera więc ok. 16 razy mniej światła na całe zdjęcie i dlatego składa kilka klatek (lekcja 1).</p>
+    <p><b>Logarytm.</b> Powierzchnia rośnie z kwadratem boku: pełna klatka ma 864 mm², APS-C ok. 367 mm², czyli 2,36 raza mniej. Każde podwojenie to jeden stopień EV, tak jak każde podwojenie mocy to ok. 3 dB. Stąd 2,36 raza to ok. 1,2 EV. Główna matryca S23+ ma ok. 50 mm², czyli ok. 17 razy mniej niż pełna klatka: ok. 4 EV. Przy tym samym kadrze, przysłonie i czasie telefon zbiera więc ok. 17 razy mniej światła na całe zdjęcie i dlatego składa kilka klatek (lekcja 1).</p>
     <details>
       <summary>Pokaż wzór</summary>
       <div class="formula">crop = przekątna FF / przekątna matrycy = 43,3 mm / przekątna
@@ -301,7 +301,7 @@ kąt widzenia (poziomy) = 2 · arctg( szerokość / (2 · ogniskowa) )
     </div>
     <div class="q" data-a="0">
       <p>Dlaczego telefon z obiektywem f/1,8 nie rozmyje tła tak jak pełna klatka z f/1,8 przy tym samym kadrze?</p>
-      <div class="opts"><button>Bo przy matrycy ok. 4,2 razy mniejszej f/1,8 daje głębię jak f/7,6 na pełnej klatce</button><button>Bo telefon ma gorszy obiektyw</button><button>Bo telefon ma mniej pikseli</button></div>
+      <div class="opts"><button>Bo przy matrycy o przekątnej ok. 4,2 razy krótszej f/1,8 daje głębię jak f/7,6 na pełnej klatce</button><button>Bo telefon ma gorszy obiektyw</button><button>Bo telefon ma mniej pikseli</button></div>
       <p class="expl">Rozmycie tła zależy od fizycznej średnicy otworu. Żeby mieć ten sam kadr, telefon używa ogniskowej 5,4 mm zamiast 23 mm, więc jego otwór przy f/1,8 ma ok. 3 mm. Dlatego telefon dorabia rozmycie programowo w trybie Portret.</p>
     </div>
     <div class="q" data-a="2">

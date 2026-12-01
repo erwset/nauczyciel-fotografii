@@ -142,7 +142,7 @@
         <ul>
           <li><b>Kolejność warstw w Photoshopie to kolejność w łańcuchu.</b> Warstwy korekcyjne pod Color Lookup zmieniają to, co wchodzi do tabeli. Warstwy nad nim poprawiają już gotowy look. Ekspozycję i balans wyrównuj pod spodem, a wykończenie rób na górze.</li>
           <li><b>Wyrównaj start.</b> Ten sam LUT na kilku zdjęciach wygląda spójnie tylko wtedy, gdy w Camera Raw doprowadzisz je do podobnej ekspozycji i bieli. To zadanie kroków 1–4 Twojego workflow B.</li>
-          <li><b>Przestrzeń wejścia zgadza się z dokumentem.</b> Jeśli w Photoshopie pracujesz w Adobe RGB, w Color.io też ustaw Adobe RGB, zanim wyeksportujesz .cube.</li>
+          <li><b>Przestrzeń wejścia zgadza się z dokumentem.</b> Jeśli w Photoshopie dokument jest w Adobe RGB, w Color.io ustaw Adobe RGB zarówno jako Input, jak i Output color space, zanim wyeksportujesz .cube. LUT bierze liczby z dokumentu i oddaje je do tego samego dokumentu.</li>
           <li><b>Pracuj w 16 bitach.</b> Tabela potrafi mocno rozciągnąć wąski zakres tonów, a w 8 bitach rozciągnięty gradient pęka na schodki.</li>
           <li><b>Obejrzyj LUT na szarości</b>, zanim go użyjesz. Pasek od czerni do bieli od razu pokaże, czy tabela zabarwia cienie, unosi czerń albo ucina światła. Widget niżej robi to małym wykresem rampy.</li>
           <li><b>Look na telefon</b>: VSCO i Lightroom mobile nie wczytają Twojego .cube w prosty sposób (sprawdź w swojej wersji). Wspólnym językiem PC i telefonu jest raczej gotowy plik JPG niż LUT.</li>
@@ -162,9 +162,9 @@
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
         <tr><td>Tabela 3D</td><td>—</td><td>warstwa Color Lookup → 3DLUT File; w Camera Raw profil</td><td>eksport 3D LUT (Cube, Photoshop, Camera RAW XMP…)</td><td>3D LUT, .cube</td></tr>
         <tr><td>Tabela 1D, czyli krzywe</td><td>Snapseed: Krzywe; LR mobile: Krzywa</td><td>Curves</td><td>Exposure Curve, Contrast Curve</td><td>1D LUT, curves</td></tr>
-        <tr><td>Gotowy look</td><td>VSCO: filtr; LR mobile: preset; Snapseed: Looks (sprawdź)</td><td>Presets, Profiles</td><td>Presets</td><td>look, preset</td></tr>
-        <tr><td>Siła looka</td><td>VSCO: siła filtra; LR mobile: (sprawdź)</td><td>Opacity warstwy; Amount przy profilu kreatywnym</td><td>(sprawdź)</td><td>opacity, amount, strength</td></tr>
-        <tr><td>Gęstość siatki</td><td>—</td><td>—</td><td>rozmiar LUT-a przy eksporcie (sprawdź)</td><td>LUT size, grid points</td></tr>
+        <tr><td>Gotowy look</td><td>VSCO: filtr; LR mobile: preset; Snapseed: Style (ang. Looks)</td><td>Presets, Profiles</td><td>Presets</td><td>look, preset</td></tr>
+        <tr><td>Siła looka</td><td>VSCO: siła filtra; LR mobile: suwak siły (Wartość) nad listą presetów</td><td>Opacity warstwy; Amount przy profilu kreatywnym</td><td>— dla presetów; w Color Match AI suwaki Color i Tone</td><td>opacity, amount, strength</td></tr>
+        <tr><td>Gęstość siatki</td><td>—</td><td>—</td><td>Export 3D LUT → Size: 16³, 17³, 32³, 33³, 64³ albo 65³ (lista zależy od celu eksportu)</td><td>LUT size, grid points</td></tr>
         <tr><td>Zgadywanie pomiędzy</td><td>—</td><td>—</td><td>—</td><td>trilinear / tetrahedral interpolation</td></tr>
       </tbody></table></div>
     </div>
@@ -257,7 +257,7 @@
     <ul>
       <li><b>Efektów FX z Color.io</b>: Halation, Diffusion, Texture (ziarno), Spotlight. LUT widzi zawsze jeden piksel naraz, a te efekty zależą od sąsiadów: poświata wokół jasnych miejsc, losowe ziarno, światło skupione w części kadru. Dodajesz je osobno w Photoshopie albo eksportujesz z Color.io gotowy obraz.</li>
       <li><b>Poprawek lokalnych</b>: masek, gradientów, pędzla. LUT nie wie, gdzie w kadrze jest piksel. Dlatego miejsce działania wyznaczasz maską warstwy Color Lookup.</li>
-      <li><b>Wiedzy, z jakiego materiału go zrobiono.</b> W Color.io ustawiasz input color space (sRGB, Display P3, Rec709, Sony S-Log…). LUT zakłada, że dostanie dokładnie taki materiał. LUT zrobiony dla S-Log2 nałożony na zwykły JPEG da przepalony kontrast i przesycone barwy, a LUT dla sRGB nałożony na płaski S-Log2 da obraz wyprany. Ustaw w Color.io tę przestrzeń, w której jest dokument w Photoshopie.</li>
+      <li><b>Wiedzy, z jakiego materiału go zrobiono.</b> W Color.io ustawiasz input color space (sRGB, Display P3, Rec709, S-Log2 S-Gamut…). LUT zakłada, że dostanie dokładnie taki materiał. LUT zrobiony dla S-Log2 nałożony na zwykły JPEG da przepalony kontrast i przesycone barwy, a LUT dla sRGB nałożony na płaski S-Log2 da obraz wyprany. Ustaw w Color.io tę przestrzeń, w której jest dokument w Photoshopie.</li>
       <li><b>Kolorów spoza zakresu.</b> Wszystko poniżej DOMAIN_MIN i powyżej DOMAIN_MAX (zwykle 0 i 1) jest przycinane, więc LUT nie odzyska przepalonego nieba.</li>
     </ul>
   </section>
