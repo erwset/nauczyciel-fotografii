@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kolejność obróbki</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .orders figure{margin:0;min-width:0;display:grid;gap:5px;align-content:start;padding:6px;border-radius:10px;border:2px solid transparent}
+  .orders figure.best{border-color:color-mix(in srgb,var(--ok) 60%,transparent)}
+  .orders canvas.crop,#mine canvas{image-rendering:pixelated}
+  .orders figcaption{font-size:.8rem;color:var(--muted);line-height:1.4}
+  .orders figcaption b{color:var(--ink)}
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:.8rem;font-weight:650;min-height:26px}
+  .chain .st{border-radius:999px;padding:1px 9px;color:var(--bg);background:var(--c)}
+  .chain .st.n{--c:var(--t4)} .chain .st.s{--c:var(--t1)} .chain .st.c{--c:var(--t2)}
+  .chain i{font-style:normal;color:var(--muted)}
+  .chain select{font-size:.8rem;margin-left:auto}
+  .panel canvas.plain{background:transparent}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.orders{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.orders{grid-template-columns:1fr}}
+  #mine .cmp figure{gap:6px}
+  #mine .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #mine .pair span{font-size:.75rem;color:var(--muted)}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #yours.wide > h2,#yours.wide > p{grid-column:1/-1}
+  .how4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how4 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how4 h3{margin:0 0 6px;font-size:.95rem}
+  .how4 ol,.how4 ul{margin:0;padding-left:18px}
+  .how4 li{margin:3px 0}
+  @media (max-width:1400px){.how4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kolejność: szum → ostrzenie → kolor</h1>
+  <p class="lead">Te same trzy kroki w innej kolejności dają inny obraz. Najpierw sprzątasz szum, potem wyostrzasz to, co zostało, a kolor i grading robisz na czystym materiale.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, gdzie w Twoim workflow stoi każdy krok</h2>
+    <p>W Snapseedzie każde narzędzie ląduje na <b>stosie zmian</b> i działa w tej kolejności, w jakiej je dodałeś. Jeśli najpierw dasz <i>Szczegóły → Wyostrzanie</i>, a potem filtr z ziarnem, ostrzenie nie dotknie ziarna. Odwrotnie, dotknie. W Lightroomie mobile kolejność jest stała: nieważne, który suwak ruszysz pierwszy.</p>
+    <p>Na PC masz oba światy naraz. <b>Camera Raw</b> działa jak Lightroom: stała kolejność. <b>Photoshop</b> działa jak Snapseed: warstwy i filtry inteligentne liczą się od dołu do góry. Color.io siedzi gdzieś pomiędzy. W Twoim workflow plik przechodzi przez wszystkie trzy programy, więc kolejność ustalasz Ty.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Bramka szumów, korektor, kompresor</h2>
+    <p>Nagrywasz gitarę z szumem wzmacniacza. Realizator najpierw wstawia <b>bramkę szumów</b>: wycina wszystko, co cichsze od progu. Dopiero potem <b>korektorem</b> podbija górę, żeby gitara zabrzmiała jaśniej. Gdyby podbił górę przed bramką, syk zrobiłby się głośniejszy, przekroczyłby próg i przeszedł dalej razem z gitarą.</p>
+    <p>Ze zdjęciem jest tak samo. <b>Odszumianie</b> to bramka: drobne wahania poniżej progu uznaje za szum i wygładza. <b>Wyostrzanie</b> to podbicie góry pasma (wysokich częstotliwości, op 11). Wyostrzone ziarno wygląda jak detal i przechodzi przez bramkę.</p>
+    <p><b>Kolor i grading</b> to kompresor i mastering. Kompresor wstawiony przed korektorem reaguje na wszystko, co dostał, także na syk. Mocny kontrast i nasycenie przed odszumianiem robią to samo: podbijają szum, zanim ktokolwiek go usunął.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Zobacz: ta sama zaszumiona scena, trzy kolejności obok siebie</h2>
+    <div class="split">
+      <div class="view">
+        <div class="orders" id="orders"></div>
+        <p class="note" style="margin:0">Każda kolumna dostaje identyczne dane z matrycy (ten sam szum) i identyczne ustawienia z panelu. Różni się tylko kolejność kroków. Górny obraz to cały kadr z zaznaczonym fragmentem, dolny to ten fragment powiększony ×3, czyli więcej niż 100%. „Odchylenie” mówi, jak daleko wynik jest od tej samej obróbki zrobionej na czystym zdjęciu bez szumu: im mniej, tym lepiej. Trzecią kolejność wybierzesz z listy.</p>
+      </div>
+      <div class="panel">
+        <h3>Matryca</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>ISO (szum)</span><input type="range" id="iso" min="0" max="7" step="1" value="5"><output></output></label>
+        </div>
+        <h3>Odszumianie (Detail → Noise Reduction)</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Luminance</span><input type="range" id="nrL" min="0" max="100" step="1" value="50"><output></output></label>
+          <label class="ctrl"><span>Color</span><input type="range" id="nrC" min="0" max="100" step="1" value="50"><output></output></label>
+        </div>
+        <h3>Wyostrzanie (Detail → Sharpening)</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Amount</span><input type="range" id="shA" min="0" max="150" step="1" value="70"><output></output></label>
+          <label class="ctrl"><span>Radius</span><input type="range" id="shR" min="1" max="3" step="1" value="1"><output></output></label>
+          <label class="ctrl"><span>Masking</span><input type="range" id="shM" min="0" max="100" step="1" value="0"><output></output></label>
+        </div>
+        <h3>Kolor i grading</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Kontrast</span><input type="range" id="coK" min="0" max="100" step="1" value="50"><output></output></label>
+          <label class="ctrl"><span>Nasycenie</span><input type="range" id="coS" min="-50" max="100" step="1" value="40"><output></output></label>
+        </div>
+        <h3>Dlaczego bramka przepuszcza szum</h3>
+        <canvas id="eq" class="plain" aria-label="Wykres: szum przed i po wyostrzeniu na tle progu odszumiania"></canvas>
+        <p class="note" style="margin:0" id="eqNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="mine">
+    <h2>Na Twoim zdjęciu: dobra i zła kolejność obok siebie</h2>
+    <p>Wczytaj 1–3 zdjęcia, najlepiej z wysokim ISO. Dla każdego apka wybiera fragment z krawędziami i pokazuje go powiększony ×2 w dwóch kolejnościach. Suwaki są wspólne z widgetem wyżej.</p>
+    <div class="split">
+      <div class="view">
+        <div id="picker"></div>
+        <div id="mineGrid"></div>
+        <p class="note" style="margin:0">Uczciwie: JPEG z telefonu i podgląd z ARW są już odszumione i wyostrzone przez aparat. Dlatego apka dosypuje na nie sztuczny szum (suwak obok). Na prawdziwym RAW-ie w Camera Raw różnica wyjdzie podobnie, tylko szum będzie Twój.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Dodany szum</span><input type="range" id="addN" min="0" max="7" step="1" value="4"><output></output></label>
+          <label class="ctrl"><span>Luminance NR</span><input type="range" id="nrL2" min="0" max="100" step="1" value="50"><output></output></label>
+          <label class="ctrl"><span>Amount</span><input type="range" id="shA2" min="0" max="150" step="1" value="70"><output></output></label>
+        </div>
+        <div class="readout" id="mineRead" style="margin-top:0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Kolejność w Twoich programach</h2>
+    <div class="how4">
+      <div>
+        <h3>Camera Raw 13.2: panel Detail</h3>
+        <ul>
+          <li>Kolejność jest wpisana w program. Możesz najpierw ustawić kolory, a potem Detail: ACR i tak policzy wszystko według swojego schematu. Odszumianie i wyostrzanie działają tam wcześnie, blisko surowych danych. Adobe nie publikuje całego schematu.</li>
+          <li><b>Noise Reduction</b>: <i>Color</i> (domyślnie 25 dla RAW) usuwa kolorowe plamki, <i>Luminance</i> (domyślnie 0) wygładza ziarno jasności. <i>Detail</i> i <i>Contrast</i> pod nimi oddają część faktury.</li>
+          <li><b>Sharpening</b>: domyślnie Amount 40, Radius 1,0, Detail 25, Masking 0. Przytrzymaj <b>Alt</b> na suwaku Masking: białe miejsca dostaną ostrzenie, czarne (niebo, skóra) nie. To prosty sposób, żeby nie ostrzyć szumu.</li>
+          <li>Nowe „Denoise AI” pojawiło się w późniejszych wersjach Camera Raw. W 13.2 masz suwaki.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Photoshop 2021</h3>
+        <ul>
+          <li>Warstwy liczą się <b>od dołu do góry</b>, nie w kolejności, w jakiej je dodałeś. Filtry inteligentne na Smart Object też: najniższy na liście działa pierwszy.</li>
+          <li><b>Filter → Camera Raw Filter</b> na Smart Object dodaje panel Detail jako filtr inteligentny. Dwuklik w miniaturę Smart Objectu otwiera zaś oryginalny RAW z ustawieniami.</li>
+          <li><b>Smart Sharpen</b> albo <b>Unsharp Mask</b> jako filtr inteligentny na Smart Object działa <i>pod</i> warstwą Color Lookup nad nim. Czyli ostrzenie liczy się przed LUT-em, nawet jeśli dodałeś je na końcu.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Color.io na końcu</h3>
+        <ul>
+          <li>Color.io dostaje czysty, odszumiony TIFF. Grading (kontrast, nasycenie, krzywe gęstości) nie podbija wtedy szumu, którego już nie ma.</li>
+          <li>Efekty <b>Texture</b> (ziarno), Halation i Diffusion oceniaj w 100%. Ziarno to celowy szum. Dodaj je <b>po</b> ostrzeniu, inaczej wyostrzysz je razem z obrazem.</li>
+          <li>LUT z Color.io nie zawiera efektów FX, więc w workflow B ziarna i tak nie ma w warstwie Color Lookup.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Twój workflow (workflow.txt)</h3>
+        <ul>
+          <li><b>A</b>: odszumianie w ACR (krok 3) → TIFF → grading w Color.io → ostrzenie w PS (krok 9). Taka kolejność jest dobra dla <i>ostrzenia wyjściowego</i>, robionego pod konkretny rozmiar. Uważaj tylko na ziarno z Color.io: wyłącz Texture przy eksporcie albo dodaj ziarno po ostrzeniu.</li>
+          <li><b>B</b>: ostrzenie jako filtr inteligentny (krok 9) i tak liczy się przed Color Lookup (krok 7). Wychodzi szum → ostrzenie → kolor, czyli wzorcowo.</li>
+          <li>Ostrzenie z ACR (Amount 40) i drugie w PS sumują się. Jeśli ostrzysz na końcu, w ACR zostaw małe wartości albo użyj Masking.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Częstotliwości, średnia i próg</h2>
+    <span class="op">op 11 · Częstotliwości</span><span class="op">op 5 · Średnia ważona</span><span class="op">op 4 · Krzywa</span>
+    <p><b>Obraz to suma częstotliwości</b> (op 11), jak dźwięk. Duże, łagodne przejścia (niebo, policzek) to bas. Krawędzie, rzęsy i ziarno to góra pasma. Szum siedzi prawie w całości w górze, i to tam, gdzie leży drobny detal.</p>
+    <p><b>Rozmycie to średnia ważona</b> sąsiadów (op 5): wycina górę pasma. Wyostrzanie (unsharp mask) robi odwrotnie. Odejmuje rozmytą wersję od oryginału, dostaje samą „górę” i dokłada ją z powrotem, pomnożoną przez Amount. To dokładnie podbicie wysokich tonów korektorem typu <i>high shelf</i>. Radius mówi, od jakiej częstotliwości zaczyna się podbicie.</p>
+    <p><b>Mądre odszumianie to próg</b> (op 4, krzywa z martwą strefą). Rozbija obraz na pasma, w każdym paśmie zeruje drobne wahania poniżej progu, a duże zostawia. Tak działa bramka szumów. Gdyby odszumianie było zwykłym rozmyciem, kolejność z ostrzeniem nie miałaby znaczenia: dwa korektory w szeregu dają to samo w każdej kolejności. Kolejność się liczy właśnie dlatego, że bramka i grading są <i>nieliniowe</i>: ich wynik zależy od tego, jak głośny sygnał dostaną.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">ostrzenie:    wynik = obraz + Amount · (obraz − rozmyty(obraz, Radius))
+odszumianie:  pasmo = obraz − rozmyty(obraz)
+              pasmo' = znak(pasmo) · max(0, |pasmo| − próg)      (próg rośnie z suwakiem Luminance)
+              wynik = rozmyty(obraz) + pasmo'
+
+szum po ostrzeniu ≈ szum · (1 + Amount)   w górze pasma
+→ jeśli szum · (1 + Amount) > próg, bramka go przepuszcza</div>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł B, nić „Detal”</h2>
+    <p>Ogniwa: <b>Plik</b> i <b>Obróbka</b>. Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="05-iso-szum.html">5. ISO i szum</a>: skąd szum i dlaczego rośnie w cieniach.</li>
+      <li><a href="12-raw.html">12. RAW</a>: odszumianie i ostrzenie w ACR pracują blisko surowych danych.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: odszumianie gładzi niebo, a w 8 bitach gładkie niebo łatwo dostaje pasy.</li>
+      <li><a href="22-lut.html">22. LUT</a>: warstwa Color Lookup nad Smart Objectem działa po filtrach inteligentnych.</li>
+      <li><a href="27-korekcja-grading.html">27. Korekcja a grading</a>: najpierw technika, potem wygląd.</li>
+      <li><a href="31-emulacja-filmu.html">31. Emulacja filmu</a>: ziarno dodajesz na samym końcu.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Dlaczego wyostrzanie przed odszumianiem daje gorszy wynik?</p>
+      <div class="opts"><button>Bo wyostrzanie zmienia kolory</button><button>Bo podbija górę pasma razem z szumem, a podbity szum przekracza próg odszumiania i zostaje uznany za detal</button><button>Bo Camera Raw nie pozwala tak ustawić suwaków</button></div>
+      <p class="expl">Odszumianie działa jak bramka: przepuszcza to, co głośne. Wyostrzone ziarno jest głośniejsze, więc przechodzi. Potem trzeba mocniej odszumiać i traci się prawdziwy detal.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>W Camera Raw najpierw ustawiłeś Sharpening, a potem Noise Reduction. Co się stało?</p>
+      <div class="opts"><button>Ostrzenie zadziałało przed odszumianiem, trzeba to cofnąć</button><button>Nic się nie zmieniło, bo ACR robi tylko jedno z nich</button><button>Nic złego: ACR liczy kroki w swojej stałej kolejności, niezależnie od kolejności ruszania suwaków</button></div>
+      <p class="expl">W Camera Raw i Lightroomie (też mobile) suwaki to tylko przepis. Program sam ustala kolejność. Inaczej jest w Photoshopie i Snapseedzie: tam kolejność warstw i filtrów ma znaczenie.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>W Photoshopie masz Smart Object z filtrem inteligentnym Smart Sharpen, a nad nim warstwę Color Lookup z LUT-em z Color.io. Co liczy się pierwsze?</p>
+      <div class="opts"><button>Smart Sharpen, bo jest niżej w stosie</button><button>Color Lookup, bo dodałeś go wcześniej</button><button>To zależy od kolejności zapisu pliku</button></div>
+      <p class="expl">Photoshop liczy od dołu do góry. Filtr inteligentny należy do Smart Objectu, a warstwa korekcyjna nad nim dostaje gotowy, wyostrzony obraz.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(15);
+
+/* ================= operacje na obrazie (wartości po krzywej sRGB, 0..1, RGB przeplecione) ================= */
+// rozmycie pudełkowe jednego kanału (płaska tablica w*h), dwa przebiegi ≈ krzywa Gaussa
+function boxH(src, dst, w, h, r) {
+  const n = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    const o = y * w; let s = 0;
+    for (let k = -r; k <= r; k++) s += src[o + N.clamp(k, 0, w - 1)];
+    for (let x = 0; x < w; x++) { dst[o + x] = s / n; s += src[o + Math.min(w - 1, x + r + 1)] - src[o + Math.max(0, x - r)]; }
+  }
+}
+function boxV(src, dst, w, h, r) {
+  const n = 2 * r + 1;
+  for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let k = -r; k <= r; k++) s += src[N.clamp(k, 0, h - 1) * w + x];
+    for (let y = 0; y < h; y++) { dst[y * w + x] = s / n; s += src[Math.min(h - 1, y + r + 1) * w + x] - src[Math.max(0, y - r) * w + x]; }
+  }
+}
+function blur1(a, w, h, r, passes = 2) {
+  if (r < 1) return Float32Array.from(a);
+  let src = Float32Array.from(a); const tmp = new Float32Array(a.length);
+  for (let p = 0; p < passes; p++) { boxH(src, tmp, w, h, r); boxV(tmp, src, w, h, r); }
+  return src;
+}
+// RGB <-> jasność + dwie różnice koloru
+function split3(rgb, n) {
+  const Y = new Float32Array(n), U = new Float32Array(n), V = new Float32Array(n);
+  for (let p = 0, i = 0; p < n; p++, i += 3) { const y = 0.299 * rgb[i] + 0.587 * rgb[i + 1] + 0.114 * rgb[i + 2]; Y[p] = y; U[p] = rgb[i + 2] - y; V[p] = rgb[i] - y; }
+  return [Y, U, V];
+}
+function join3(Y, U, V, n) {
+  const o = new Float32Array(n * 3);
+  for (let p = 0, i = 0; p < n; p++, i += 3) { const y = Y[p], b = U[p] + y, r = V[p] + y; o[i] = r; o[i + 2] = b; o[i + 1] = (y - 0.299 * r - 0.114 * b) / 0.587; }
+  return o;
+}
+const shrink = (d, t) => (d > t ? d - t : d < -t ? d + t : 0);
+/* ODSZUMIANIE: dwa pasma z progiem (jak bramka szumów) dla jasności, rozmycie dla koloru */
+function opNR(rgb, w, h, S) {
+  const n = w * h, [Y, U, V] = split3(rgb, n);
+  const T1 = S.nrL / 100 * 0.09, T2 = T1 * 0.55;
+  if (T1 > 0) {
+    const b1 = blur1(Y, w, h, 1), b2 = blur1(Y, w, h, 3);
+    for (let p = 0; p < n; p++) Y[p] = b2[p] + shrink(b1[p] - b2[p], T2) + shrink(Y[p] - b1[p], T1);
+  }
+  const rc = Math.round(S.nrC / 100 * 4);
+  const U2 = rc ? blur1(U, w, h, rc) : U, V2 = rc ? blur1(V, w, h, rc) : V;
+  return join3(Y, U2, V2, n);
+}
+/* WYOSTRZANIE: unsharp mask na jasności, z maską krawędzi (Masking) */
+function opSH(rgb, w, h, S) {
+  const n = w * h, [Y, U, V] = split3(rgb, n), a = S.shA / 50;
+  if (a <= 0) return Float32Array.from(rgb);
+  const bl = blur1(Y, w, h, S.shR), m0 = S.shM / 100 * 0.12;
+  for (let p = 0; p < n; p++) {
+    const hp = Y[p] - bl[p];
+    let mk = 1;
+    if (m0 > 0) { const x = p % w, y = (p / w) | 0, gx = Y[p + (x < w - 1 ? 1 : 0)] - Y[p - (x > 0 ? 1 : 0)], gy = Y[p + (y < h - 1 ? w : 0)] - Y[p - (y > 0 ? w : 0)]; const g = Math.sqrt(gx * gx + gy * gy); mk = N.clamp((g - m0) / 0.04); }
+    Y[p] += a * mk * hp;
+  }
+  return join3(Y, U, V, n);
+}
+/* KOLOR: S-krzywa kontrastu i nasycenie */
+function opCO(rgb, w, h, S) {
+  const n = w * h, o = new Float32Array(n * 3), c = S.coK / 100 * 1.2, s = 1 + S.coS / 100;
+  const curve = (x) => { x = N.clamp(x); return x + c * (x * x * (3 - 2 * x) - x); };
+  for (let i = 0; i < n * 3; i += 3) {
+    const r = curve(rgb[i]), g = curve(rgb[i + 1]), b = curve(rgb[i + 2]), y = 0.299 * r + 0.587 * g + 0.114 * b;
+    o[i] = y + s * (r - y); o[i + 1] = y + s * (g - y); o[i + 2] = y + s * (b - y);
+  }
+  return o;
+}
+const OPS = { n: opNR, s: opSH, c: opCO };
+const NAMES = { n: 'Szum', s: 'Ostrz.', c: 'Kolor' };
+const LONG = { n: 'odszumianie', s: 'ostrzenie', c: 'kolor' };
+function runChain(rgb, w, h, order, S) { let x = rgb; for (const k of order) x = OPS[k](x, w, h, S); return x; }
+const to8 = (rgb) => { const o = new Uint8ClampedArray(rgb.length); for (let i = 0; i < rgb.length; i++) o[i] = Math.round(rgb[i] * 255); return o; };
+
+/* deterministyczny szum gaussowski */
+function noiseField(n, seed) {
+  let s = seed >>> 0; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const a = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let u = r(); if (u < 1e-9) u = 1e-9; a[i] = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+  return a;
+}
+const ISOS = [100, 200, 400, 800, 1600, 3200, 6400, 12800];
+// szum w świetle liniowym: fotony (rośnie z pierwiastkiem sygnału) + odczyt; im wyższe ISO, tym mniej światła na ten sam wynik
+function addNoise(lin, field, iso) {
+  const k = 0.5 * Math.sqrt(iso / 100), o = new Float32Array(lin.length);
+  for (let i = 0; i < lin.length; i++) { const v = lin[i]; o[i] = N.linToSrgb(N.clamp(v + k * Math.sqrt(0.00007 * Math.min(v, 1) + 0.000006) * field[i])); }
+  return o;
+}
+const encode = (lin) => { const o = new Float32Array(lin.length); for (let i = 0; i < lin.length; i++) o[i] = N.linToSrgb(N.clamp(lin[i])); return o; };
+/* miary: szum w gładkim fragmencie i odchylenie od czystej wersji (w kodach 8-bit) */
+function hfRms(rgb, w, h, x0, y0, cw, ch) {
+  const n = w * h, Y = new Float32Array(n);
+  for (let p = 0, i = 0; p < n; p++, i += 3) Y[p] = 0.299 * rgb[i] + 0.587 * rgb[i + 1] + 0.114 * rgb[i + 2];
+  const b = blur1(Y, w, h, 2); let s = 0, c = 0;
+  for (let y = y0; y < y0 + ch; y++) for (let x = x0; x < x0 + cw; x++) { const d = (Y[y * w + x] - b[y * w + x]) * 255; s += d * d; c++; }
+  return Math.sqrt(s / Math.max(1, c));
+}
+function rmsDiff(a, b) { let s = 0; for (let i = 0; i < a.length; i++) { const d = (N.clamp(a[i]) - N.clamp(b[i])) * 255; s += d * d; } return Math.sqrt(s / a.length); }
+
+/* rysowanie */
+function putRGB(cv, w, h, rgb8, rect) {
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
+  for (let p = 0, i = 0, j = 0; p < w * h; p++, i += 3, j += 4) { o[j] = rgb8[i]; o[j + 1] = rgb8[i + 1]; o[j + 2] = rgb8[i + 2]; o[j + 3] = 255; }
+  ctx.putImageData(out, 0, 0);
+  if (rect) { ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = Math.max(1.5, w / 300); ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, rect.w, rect.h); }
+}
+function putCrop(cv, w, rgb8, r, z) {
+  const W = r.w * z, H = r.h * z, big = new Uint8ClampedArray(W * H * 3);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const s = ((r.y + ((y / z) | 0)) * w + r.x + ((x / z) | 0)) * 3, o = (y * W + x) * 3;
+    big[o] = rgb8[s]; big[o + 1] = rgb8[s + 1]; big[o + 2] = rgb8[s + 2];
+  }
+  putRGB(cv, W, H, big);
+}
+
+/* ================= stan suwaków (wspólny dla obu widgetów) ================= */
+const S = { iso: 3200, nrL: 50, nrC: 50, shA: 70, shR: 1, shM: 0, coK: 50, coS: 40, addN: 1600 };
+
+/* ================= scena z drobnym detalem ================= */
+const SW = (window.innerWidth || 1366) >= 1200 ? 560 : 420, SH = Math.round(SW * 0.625);
+const scene = (() => {
+  const im = N.scene(SW, SH), d = im.d, w = SW, h = SH;
+  // „napis” na tabliczce: rzędy drobnych znaków (1–2 px)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x / w, v = y / h, i = (y * w + x) * 3;
+    if (u > 0.08 && u < 0.18 && v > 0.615 && v < 0.705) {
+      const row = Math.floor((v - 0.615) / 0.03), ly = (v - 0.615) / 0.03 - row, cx = Math.floor((x - 0.08 * w) / 3);
+      if (ly > 0.25 && ly < 0.7 && ((cx * 7 + row * 3) % 5) < 3 && (x % 3) < 2) { d[i] = 0.85; d[i + 1] = 0.9; d[i + 2] = 0.88; }
+    }
+    // faktura kurtki (prążki) i trawa z drobnymi źdźbłami
+    if (im.m[y * w + x] && d[i] > 0.1 && d[i + 1] < 0.1) { const f = 1 + 0.18 * Math.sin(x * 2.1 + y * 0.4); d[i] *= f; d[i + 1] *= f; d[i + 2] *= f; }
+    if (v > 0.66 && !im.m[y * w + x] && d[i + 2] < 0.04) { const f = 1 + 0.35 * Math.sin(x * 2.7 + Math.sin(y * 0.5) * 3); d[i] *= f; d[i + 1] *= f; }
+  }
+  return im;
+})();
+const CROP = { x: Math.round(SW * 0.03), y: Math.round(SH * 0.5), w: Math.round(SW * 0.25), h: Math.round(SW * 0.25 * 0.66) };
+const SKY = { x: Math.round(SW * 0.03), y: Math.round(SH * 0.05), w: Math.round(SW * 0.25), h: Math.round(SH * 0.18) };
+const fieldS = noiseField(SW * SH * 3, 777);
+
+/* ================= widget: trzy kolejności ================= */
+const PERMS = ['nsc', 'snc', 'cns', 'csn', 'ncs', 'scn'];
+const cols = [{ order: 'nsc', fixed: true }, { order: 'snc', fixed: true }, { order: 'cns', fixed: false }].map((c) => {
+  const fig = document.createElement('figure'), chain = document.createElement('div'), cv = document.createElement('canvas'), crop = document.createElement('canvas'), cap = document.createElement('figcaption');
+  chain.className = 'chain'; crop.className = 'crop';
+  fig.append(chain, cv, crop, cap); N.$('#orders').appendChild(fig);
+  const col = Object.assign(c, { fig, chain, cv, crop, cap });
+  drawChain(col);
+  return col;
+});
+function drawChain(col) {
+  const pills = [...col.order].map((k) => `<span class="st ${k}">${NAMES[k]}</span>`).join('<i>→</i>');
+  if (col.fixed) { col.chain.innerHTML = pills; return; }
+  col.chain.innerHTML = pills + `<select aria-label="Wybierz kolejność">${PERMS.map((p) => `<option value="${p}"${p === col.order ? ' selected' : ''}>${[...p].map((k) => NAMES[k]).join(' → ')}</option>`).join('')}</select>`;
+  const sel = col.chain.querySelector('select');
+  if (sel) sel.onchange = (e) => { col.order = e.target.value; drawChain(col); render(); };
+}
+let raf = 0, cacheKey = '', noisy = null, cleanRef = null, refKey = '';
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const w = SW, h = SH;
+    if (cacheKey !== String(S.iso)) { noisy = addNoise(scene.d, fieldS, S.iso); cacheKey = String(S.iso); }
+    const rk = [S.shA, S.shR, S.shM, S.coK, S.coS].join();
+    if (rk !== refKey) { cleanRef = runChain(encode(scene.d), w, h, 'sc', S); refKey = rk; }
+    const res = cols.map((c) => {
+      const out = runChain(noisy, w, h, c.order, S);
+      return { c, out, noise: hfRms(out, w, h, SKY.x, SKY.y, SKY.w, SKY.h), err: rmsDiff(out, cleanRef) };
+    });
+    const best = Math.min(...res.map((r) => r.err));
+    res.forEach(({ c, out, noise, err }) => {
+      const b8 = to8(out);
+      putRGB(c.cv, w, h, b8, CROP); N.fit(c.cv, 0.24);
+      putCrop(c.crop, w, b8, CROP, 3); N.fit(c.crop, 0.42);
+      c.fig.classList.toggle('best', err === best);
+      c.cv.setAttribute('aria-label', 'Cały kadr: ' + [...c.order].map((k) => LONG[k]).join(', '));
+      c.crop.setAttribute('aria-label', 'Fragment ×3: ' + [...c.order].map((k) => LONG[k]).join(', '));
+      c.cap.innerHTML = `Szum w niebie: <b>${N.fmt(noise, 1)}</b> kodu · odchylenie od czystej wersji: <b>${N.fmt(err, 1)}</b>${err === best ? ' · <b style="color:var(--ok)">najbliżej czystej</b>' : ''}<br>${comment(c.order)}`;
+    });
+    drawEq();
+  });
+}
+function comment(o) {
+  const i = (k) => o.indexOf(k);
+  if (o === 'nsc') return 'Wzorcowo: bramka usuwa szum, zanim korektor podbije górę, a grading dostaje czysty obraz.';
+  if (i('s') < i('n') && i('c') < i('n')) return 'Najgorzej: grading i ostrzenie podbijają szum, zanim zobaczy go odszumianie.';
+  if (i('s') < i('n')) return 'Wyostrzone ziarno wygląda jak detal i przechodzi przez bramkę. Mocniejsze odszumianie zjadłoby też napis.';
+  if (i('c') < i('n')) return 'Kontrast i nasycenie podbiły szum przed odszumianiem: bramka przepuszcza więcej, kolorowe plamki są mocniejsze.';
+  return 'Kolor w środku: ostrzenie po gradingu wzmacnia też nadany kontrast, ale szum został już usunięty.';
+}
+
+/* wykres: szum przed i po ostrzeniu wobec progu bramki (op 11) */
+function drawEq() {
+  const cv = N.$('#eq'), W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 360, 240, 520)), H = Math.round(W * 0.56);
+  const ctx = N.chart(cv, W, H), PL = 30, PR = 8, PT = 10, PB = 30, pw = W - PL - PR, ph = H - PT - PB;
+  const ink = N.css('--ink'), muted = N.css('--muted'), line = N.css('--line');
+  const sigma = 0.5 * Math.sqrt(S.iso / 100) * Math.sqrt(0.00007 * 0.05 + 0.000006) * 2.4;   // szum w ciemnym tonie (ok. 5% bieli), po krzywej sRGB (przybliżenie)
+  const T = S.nrL / 100 * 0.09, a = S.shA / 50, r = S.shR;
+  const yMax = Math.max(0.06, sigma * (1 + a) * 1.15, T * 1.3);
+  const X = (f) => PL + f * pw, Y = (v) => PT + ph * (1 - v / yMax);
+  ctx.font = '11px system-ui, sans-serif'; ctx.strokeStyle = line; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(PL, PT); ctx.lineTo(PL, PT + ph); ctx.lineTo(PL + pw, PT + ph); ctx.stroke();
+  ctx.fillStyle = muted; ctx.textAlign = 'center';
+  ctx.fillText('duże plamy', X(0.08), H - 16); ctx.fillText('drobny detal', X(0.9), H - 16);
+  ctx.fillText('częstotliwość (drobność szczegółu) →', X(0.5), H - 3);
+  ctx.save(); ctx.translate(10, PT + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('siła', 0, 0); ctx.restore();
+  // wzmocnienie ostrzenia jako „high shelf”: 1 + a·(1 − G(f))
+  const boost = (f) => 1 + a * (1 - Math.exp(-Math.pow(f * 3.2 * r, 2)));
+  // obszar, gdzie ostrzony szum przekracza próg
+  ctx.fillStyle = N.css('--bad'); ctx.globalAlpha = 0.14;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(T));
+  for (let f = 0; f <= 1.0001; f += 0.01) ctx.lineTo(X(f), Y(Math.max(T, sigma * boost(f))));
+  ctx.lineTo(X(1), Y(T)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+  // szum przed ostrzeniem (płaski) i po
+  ctx.strokeStyle = muted; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(X(0), Y(sigma)); ctx.lineTo(X(1), Y(sigma)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = N.css('--t1'); ctx.lineWidth = 2.5; ctx.beginPath();
+  for (let f = 0; f <= 1.0001; f += 0.01) { const y = Y(sigma * boost(f)); f === 0 ? ctx.moveTo(X(f), y) : ctx.lineTo(X(f), y); }
+  ctx.stroke();
+  // próg bramki
+  ctx.strokeStyle = N.css('--t4'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(0), Y(T)); ctx.lineTo(X(1), Y(T)); ctx.stroke();
+  ctx.textAlign = 'left'; ctx.fillStyle = N.css('--t4'); ctx.fillText('próg odszumiania', X(0.02), Y(T) - 4);
+  ctx.fillStyle = N.css('--t1'); ctx.fillText('szum po ostrzeniu', X(0.55), Math.max(PT + 10, Y(sigma * boost(0.55)) - 5));
+  ctx.fillStyle = muted; ctx.fillText('szum z matrycy', X(0.02), Y(sigma) + 13);
+  let pass = 0; for (let f = 0; f <= 1; f += 0.01) if (sigma * boost(f) > T) pass++;
+  N.$('#eqNote').innerHTML = T <= sigma
+    ? 'Próg jest niżej niż sam szum: odszumianie jest za słabe w każdej kolejności. Podnieś Luminance.'
+    : pass ? `W czerwonym polu wyostrzony szum jest głośniejszy od progu, więc w kolejności „ostrz → szum” przejdzie przez bramkę (ok. ${pass}% pasma). W kolejności „szum → ostrz” bramka zobaczy szum, zanim urośnie.`
+    : 'Nawet po ostrzeniu szum zostaje pod progiem. Kolejność ma tu mniejsze znaczenie, ale tak mocne odszumianie zjada już drobny detal.';
+  ctx.strokeStyle = ink;
+}
+
+/* ================= suwaki: wspólny stan, bliźniacze suwaki w drugim widgecie ================= */
+function twin(a, b, key, fmt, map) {
+  const A = N.$('#' + a), B = b && N.$('#' + b);
+  const set = (src, dst) => () => {
+    const v = parseFloat(src.value); S[key] = map ? map(v) : v;
+    if (dst && dst.value !== src.value) { dst.value = src.value; const o = dst.closest('.ctrl')?.querySelector('output'); if (o) o.textContent = fmt(v); }
+    render(); renderMine();
+  };
+  N.bind(A, fmt, set(A, B));
+  if (B) N.bind(B, fmt, set(B, A));
+}
+let mineList = [], rafM = 0;
+twin('iso', null, 'iso', (v) => 'ISO ' + ISOS[v], (v) => ISOS[v]);
+twin('nrL', 'nrL2', 'nrL', (v) => String(v));
+twin('nrC', null, 'nrC', (v) => String(v));
+twin('shA', 'shA2', 'shA', (v) => String(v));
+twin('shR', null, 'shR', (v) => N.fmt(v, 1) + ' px');
+twin('shM', null, 'shM', (v) => String(v));
+twin('coK', null, 'coK', (v) => String(v));
+twin('coS', null, 'coS', (v) => (v > 0 ? '+' : '') + v);
+twin('addN', null, 'addN', (v) => (v === 0 ? 'brak' : 'jak ISO ' + ISOS[v]), (v) => (v === 0 ? 0 : ISOS[v]));
+
+/* ================= Twoje zdjęcia: fragment w dobrej i złej kolejności ================= */
+function pickCrop(im, cw, ch) {
+  if (im._crop15 && im._crop15.w === cw) return im._crop15;
+  const w = im.w, d = im.d; let best = null, bs = -1;
+  for (let y = 0; y + ch <= im.h; y += ch >> 1) for (let x = 0; x + cw <= w; x += cw >> 1) {
+    let s = 0, g = 0, c = 0;
+    for (let yy = y; yy < y + ch - 2; yy += 2) for (let xx = x; xx < x + cw - 2; xx += 2) {
+      const i = (yy * w + xx) * 3, l = N.luma(d[i], d[i + 1], d[i + 2]), l2 = N.luma(d[i + 6], d[i + 7], d[i + 8]);
+      s += l; g += Math.abs(N.linToSrgb(Math.min(1, l)) - N.linToSrgb(Math.min(1, l2))); c++;
+    }
+    const m = s / c, score = m > 0.03 && m < 0.6 ? g / c : g / c * 0.2;
+    if (score > bs) { bs = score; best = { x, y }; }
+  }
+  return (im._crop15 = { x: best ? best.x : 0, y: best ? best.y : 0, w: cw, h: ch });
+}
+function renderMine() {
+  cancelAnimationFrame(rafM);
+  rafM = requestAnimationFrame(() => {
+    const list = mineList; if (!list.length) return;
+    const panels = N.compareGrid(N.$('#mineGrid'), list.length, { extra: (fig) => {
+      const pair = document.createElement('div'); pair.className = 'pair';
+      pair.innerHTML = '<div><canvas class="good"></canvas><span>szum → ostrz. → kolor</span></div><div><canvas class="bad"></canvas><span>ostrz. → szum → kolor</span></div>';
+      const capEl = fig.querySelector('figcaption');
+      if (capEl && fig.insertBefore) fig.insertBefore(pair, capEl); else fig.appendChild(pair);
+    } });
+    const reads = [];
+    list.forEach((im, i) => {
+      const { fig, canvas, cap } = panels[i];
+      const cw = Math.min(140, im.w >> 1), ch = Math.round(cw * 0.75), r = pickCrop(im, cw, ch);
+      // wycinek w świetle liniowym -> szum -> dwie kolejności
+      const n = cw * ch, lin = new Float32Array(n * 3);
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) for (let k = 0; k < 3; k++) lin[(y * cw + x) * 3 + k] = im.d[((r.y + y) * im.w + r.x + x) * 3 + k];
+      im._f15 = im._f15 && im._f15.length === n * 3 ? im._f15 : noiseField(n * 3, 99 + i);
+      const src = S.addN ? addNoise(lin, im._f15, S.addN) : encode(lin);
+      const good = runChain(src, cw, ch, 'nsc', S), bad = runChain(src, cw, ch, 'snc', S);
+      const cG = fig.querySelector('canvas.good'), cB = fig.querySelector('canvas.bad');
+      if (cG) putCrop(cG, cw, to8(good), { x: 0, y: 0, w: cw, h: ch }, 2);
+      if (cB) putCrop(cB, cw, to8(bad), { x: 0, y: 0, w: cw, h: ch }, 2);
+      // miniatura całego kadru z ramką
+      const tw = Math.min(im.w, 480), sc = tw / im.w, th = Math.round(im.h * sc), t8 = new Uint8ClampedArray(tw * th * 3);
+      for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { const s = (Math.floor(y / sc) * im.w + Math.floor(x / sc)) * 3, o = (y * tw + x) * 3; t8[o] = N.lin8(im.d[s]); t8[o + 1] = N.lin8(im.d[s + 1]); t8[o + 2] = N.lin8(im.d[s + 2]); }
+      putRGB(canvas, tw, th, t8, { x: r.x * sc, y: r.y * sc, w: cw * sc, h: ch * sc });
+      canvas.setAttribute('aria-label', 'Miniatura z zaznaczonym fragmentem');
+      const nG = hfRms(good, cw, ch, 0, 0, cw, ch), nB = hfRms(bad, cw, ch, 0, 0, cw, ch);
+      cap.innerHTML = `<b style="--c:${N.cmpColor(i)}">${N.cmpLetter(i)}</b><span>${im.isScene ? 'Przykładowa scena' : N.shortName(im.name, 34)} · drobne wahania: ${N.fmt(nG, 1)} vs ${N.fmt(nB, 1)}</span>`;
+      reads.push(`${N.cmpLetter(i)}: zła kolejność ma <b>${N.fmt(nB / Math.max(nG, 0.01), 1)}×</b> więcej drobnych wahań`);
+    });
+    N.$('#mineRead').innerHTML = reads.map((r) => `<span>${r}</span>`).join('');
+  });
+}
+// szacowany szum zdjęcia: mediana drobnych różnic w gładkich miejscach (w kodach 8-bit)
+function noiseEstimate(im) {
+  if (im._nz !== undefined) return im._nz;
+  const w = im.w, d = im.d, vals = [];
+  for (let y = 1; y < im.h - 1; y += 2) for (let x = 1; x < w - 1; x += 2) {
+    const i = (y * w + x) * 3, c = N.linToSrgb(Math.min(1, d[i + 1])) * 255;
+    const l = N.linToSrgb(Math.min(1, d[i - 2])) * 255, r = N.linToSrgb(Math.min(1, d[i + 4])) * 255;
+    const u = N.linToSrgb(Math.min(1, d[i + 1 - w * 3])) * 255, dn = N.linToSrgb(Math.min(1, d[i + 1 + w * 3])) * 255;
+    if (Math.abs(l - r) < 6 && Math.abs(u - dn) < 6) vals.push(Math.abs(c - (l + r + u + dn) / 4));
+  }
+  vals.sort((a, b) => a - b);
+  return (im._nz = vals.length ? vals[vals.length >> 1] * 1.48 : 0);
+}
+function yourLines(im, st, meta) {
+  const L = [], nz = noiseEstimate(im), iso = meta && meta.iso;
+  if (im.isScene) {
+    L.push('Scena jest czysta, szum dodaje suwak. Wczytaj zdjęcie z wysokim ISO (np. wieczorem z a6300), a zobaczysz, ile szumu zostało w nim po aparacie.');
+    return L;
+  }
+  L.push(`Szacowany szum w gładkich miejscach: <b>${N.fmt(nz, 1)}</b> kodu (8-bit). ${nz < 1 ? 'To prawie nic: aparat albo telefon już mocno odszumił ten obraz.' : nz < 2.5 ? 'Umiarkowanie: drobne ziarno, łatwe do opanowania odszumianiem przed ostrzeniem.' : 'Wyraźnie: tu kolejność kroków naprawdę zrobi różnicę.'}`);
+  if (iso) L.push(`ISO ${iso}. ${iso >= 3200 ? 'Przy takim ISO w Camera Raw zacznij od Luminance 20–40 i dopiero potem ustaw Sharpening z Masking 40–70, żeby nie ostrzyć nieba i skóry.' : iso >= 800 ? 'Średnie ISO: często wystarczy domyślne Color 25 i lekki Luminance. Ostrzenie z Maskingiem.' : 'Niskie ISO: szum nie jest problemem, a kolejność liczy się głównie przy ziarnie dodanym w gradingu.'}`);
+  const kind = meta && meta.kind;
+  if (kind === 'ARW' || kind === 'DNG') L.push(`To ${kind}, ale apka widzi jego podgląd JPEG, który aparat już odszumił i wyostrzył. W Camera Raw dostaniesz surowe dane z pełnym szumem. Odszumianie i ostrzenie ustawiasz tam od zera.`);
+  else if (kind === 'JPEG') L.push(/samsung/i.test((meta && meta.make) || '') ? 'JPEG z S23+ jest już mocno odszumiony i wyostrzony przez telefon. Drugie ostrzenie podbije to, co telefon już podbił: obwódki przy krawędziach rosną szybko.' : 'JPEG jest już po odszumianiu i ostrzeniu w aparacie. Dodatkowe ostrzenie stosuj ostrożnie i na końcu.');
+  return L;
+}
+N.multiPicker(N.$('#picker'), (list) => {
+  mineList = list; renderMine();
+  const y = N.$('#yours'); N.yourPhoto(y, list, yourLines);
+  y.classList.toggle('wide', list.filter((im) => !im.isScene).length > 1);
+}, { max: 3, maxW: 1600 });
+
+render();
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); renderMine(); }, 150); });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawEq); } catch (e) {}
+</script>
+</body>
+</html>

@@ -176,7 +176,7 @@
 
 Nocne światło: przesunięcie bieli w miredach (1 000 000 / K) w stronę ok. 2700 K
 poprawka „pod ekran” = te same kroki odwrócone, w odwrotnej kolejności</div>
-      <p class="note">Wykładnik 0,4 przy jasności to przybliżenie tego, jak oko przyzwyczajone do pokoju odbiera jaśniejszy ekran. Wartości bieli w K liczone są z krzywej Plancka (przybliżenie Kima), a 6500 K służy jako punkt zerowy. D65 leży tuż obok tej krzywej, więc to uproszczenie.</p>
+      <p class="note">Wykładnik 0,4 przy jasności to przybliżenie tego, jak oko przyzwyczajone do pokoju odbiera jaśniejszy ekran. Wartości bieli w K liczone są z krzywej Plancka (przybliżenie Kima), a 6500 K służy jako punkt zerowy. D65 leży tuż obok tej krzywej, więc to uproszczenie. „Pierwszy kod odróżnialny od czerni” liczony jest z założeniem, że ekran odbija ok. 1 cd/m² światła z pokoju, a oko w ciemności zauważa różnicę jasności od ok. 4%. To model, nie pomiar.</p>
     </details>
   </section>
 
@@ -269,11 +269,13 @@ function screenFn(s, inverse) {
     }
   };
 }
-/* pierwszy kod (1..30) odróżnialny od czerni: odbicia w pokoju 0,5 cd/m², próg 2% (Weber) */
+/* pierwszy kod (1..30) odróżnialny od czerni: odbicia w przyciemnionym pokoju ok. 1 cd/m², próg 4% (przybliżenie) */
 function firstVisible(s) {
-  const fn = screenFn(s, false), o = [0, 0, 0], amb = 0.5, lum = (c) => { fn(c, c, c, o); return (0.2126 * o[0] + 0.7152 * o[1] + 0.0722 * o[2]) * 110 * Math.pow(s.nits / 110, 1) / Math.pow(s.nits / 110, 0.4) ; };
+  const fn = screenFn(s, false), o = [0, 0, 0], amb = 1.0, f = Math.pow(s.nits / 110, 0.4);
+  // cd/m²: wynik ekranu bez „wrażenia jasności” razy jasność bieli ekranu
+  const lum = (c) => { fn(c, c, c, o); return (0.2126 * o[0] + 0.7152 * o[1] + 0.0722 * o[2]) / f * s.nits; };
   const L0 = lum(0) + amb;
-  for (let c = 1; c <= 30; c++) if ((lum(c) + amb) / L0 > 1.02) return c;
+  for (let c = 1; c <= 30; c++) if ((lum(c) + amb) / L0 > 1.04) return c;
   return 31;
 }
 // ==/core==
@@ -302,8 +304,9 @@ for (const key in PRE) {
 }
 const SL = [['#sK', 'K', (v) => v + ' K'], ['#sNit', 'nits', (v) => v + ' cd/m²'], ['#sGam', 'gamma', (v) => N.fmt(v, 2)],
   ['#sCr', 'crush', (v) => (v ? '0–' + v : 'brak')], ['#sNi', 'night', (v) => v + '%'], ['#sViv', 'vivid', (v) => v + '%']];
-let syncing = false;
+let syncing = true;   // N.bind woła callback od razu: nie nadpisuj presetów wartościami z HTML
 SL.forEach(([id, key, fmt]) => N.bind(id, fmt, (v) => { if (syncing) return; screens[sel][key] = v; render(); }));
+syncing = false;
 function syncSliders() {
   syncing = true;
   SL.forEach(([id, key]) => { const e = N.$(id); e.value = screens[sel][key]; e.dispatchEvent(new Event('input')); });
@@ -406,6 +409,8 @@ function render() {
     imgList.forEach((im, k) => {
       const sm = shrink8(im, tw);
       im._means = [];
+      let base = 0; for (let i = 0; i < sm.d.length; i += 3) base += 0.2126 * sm.d[i] + 0.7152 * sm.d[i + 1] + 0.0722 * sm.d[i + 2];
+      base /= sm.d.length / 3;   // średnia jasność pliku na ekranie poprawnym
       screens.forEach((s, i) => {
         const f = see[k * 3 + i]; if (!f) return;
         const cv = f.querySelector('canvas'), ui = f.querySelector('.ui');
@@ -419,8 +424,7 @@ function render() {
         if (c) {
           const cc = c.querySelector('canvas'), r2 = paint(cc, sm, inv[i]); N.fit(cc, vh);
           c.classList.toggle('sel', i === sel);
-          const base = paint(document.createElement('canvas'), sm, fns[0]);
-          const dl = r2.mean - base.mean;
+          const dl = r2.mean - base;
           c.querySelector('figcaption').innerHTML = i === 0 && isCal(s) ? 'Ekran poprawny: poprawka niczego nie zmienia.' : `${'ABC'[i]}: poprawione pod ten ekran. Jasność na dobrym ekranie ${dl >= 0 ? '+' : '−'}${Math.abs(Math.round(dl))} kodów${tint(s)}.`;
         }
       });

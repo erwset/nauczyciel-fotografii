@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korekcja a grading</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .kg{display:grid;gap:8px 12px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+  .kg figure{margin:0;min-width:0;display:grid;gap:3px;align-content:start}
+  .kg figure canvas{cursor:default}
+  .kg figure.pick canvas{cursor:crosshair}
+  .kg figcaption{font-size:.84rem;font-weight:650;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+  .kg figcaption i{font-style:normal;font-weight:400;color:var(--muted);font-size:.78rem}
+  .kg .rd{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.35}
+  .kg .rd b{color:var(--ink)}
+  .kg .rowh{grid-column:1/-1;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+  .kg .rowh:first-child{border-top:0;padding-top:0;margin-top:0}
+  .kg .card{grid-column:span 2;background:var(--soft);border-radius:10px;padding:8px 10px;font-size:.86rem;min-width:0}
+  .kg .card canvas{background:transparent;margin-top:6px}
+  .kg .card p{margin:0 0 6px}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+    .kg{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kg .card{grid-column:1/-1}
+  }
+  .gsel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:center;font-size:.9rem}
+  .gsel select{min-width:0;width:100%}
+  .chip{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:.72rem;font-weight:700;color:#fff}
+  #which .btn{min-width:42px}
+  #autoInfo{min-height:2.4em}
+  /* auto-korekcja: wiersz = zdjęcie, kolumny = etapy */
+  .ac{display:grid;gap:8px 12px;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+  .ac figure{margin:0;min-width:0;display:grid;gap:3px;align-content:start}
+  .ac canvas{width:100%;height:auto;display:block;border-radius:8px;background:#000}
+  .ac figcaption{font-size:.82rem;color:var(--muted);line-height:1.35}
+  .ac figcaption b{color:var(--ink)}
+  .ac .rowlab{grid-column:1/-1;display:flex;gap:6px;align-items:center;font-size:.84rem;color:var(--muted);min-width:0}
+  .ac .rowlab i{font-style:normal;flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c)}
+  .ac .rowlab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media (max-width:700px){.ac{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:24px}
+  #yours.wide > :not(.yp){grid-column:1/-1}
+  .howto .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px}
+  .howto h3{margin-top:6px}
+  .howto ul,.howto ol{margin:0;padding-left:20px}
+  .howto li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Korekcja a grading</h1>
+  <p class="lead">Korekcja robi zdjęcie wiernym: neutralna szarość, dobra jasność, światła bez przepaleń. Grading dodaje intencję: nastrój, klimat, look. Kolejność ma znaczenie: najpierw korekcja, potem grading.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby jeden look działał na wszystkich zdjęciach</h2>
+    <p>Znasz to z VSCO: ten sam filtr na jednym zdjęciu wygląda świetnie, a na drugim brudno. Zwykle nie jest winny filtr. Jedno zdjęcie było neutralne, a drugie miało żółty zafarb żarówki i było ciemniejsze o stopień. Preset nie wie, z czym startuje, więc dokłada swój look do Twoich błędów.</p>
+    <p>Twój zapisany workflow robi to dobrze: w Camera Raw neutralny balans bieli, ekspozycja i zakres tonów, płaski obraz, a dopiero potem look w Color.io. Ta lekcja pokazuje, dlaczego ta kolejność działa, i co się dzieje, kiedy ją odwrócisz.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Strojenie instrumentu, potem interpretacja</h2>
+    <p>Korekcja to strojenie gitary i ustawienie poziomów na mikserze tak, żeby nic nie przesterowało. Nie ma w tym artyzmu, jest punkt odniesienia: struna A ma 440 Hz, szara karta ma R = G = B. Grading to interpretacja: grasz smutno albo radośnie, dodajesz pogłos, przesuwasz barwę.</p>
+    <p>Jeśli gitara jest rozstrojona, ta sama interpretacja brzmi fałszywie, a efekty tylko to podkreślają. Tak samo teal &amp; orange na zdjęciu z żółtym zafarbem: cienie zamiast w turkus idą w błoto, a skóra robi się marchewkowa.</p>
+    <p>W telefonie robiłeś to w dwóch krokach, nie nazywając ich: w Lightroom mobile panele <b>Światło</b> i <b>Kolor</b> (temperatura, tint) to korekcja, a <b>Color Grading</b> i presety to grading. W Snapseedzie <b>Dostrajanie</b> i <b>Balans bieli</b> to korekcja, a filtry takie jak Vintage czy Drama to grading.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: korekcja raz, dwa gradingi, z korekcją i bez</h2>
+    <div class="split">
+      <div class="view">
+        <div class="kg" id="kg"></div>
+        <p class="note" style="margin:0">Górny rząd: oryginał, po korekcji i dwa różne gradingi nałożone <b>po</b> korekcji. Dolny rząd: te same dwa gradingi nałożone prosto na oryginał. Suwaki korekcji działają na cały górny rząd naraz, a każdy grading ma własny wybór i siłę. Kliknij w szare miejsce na oryginale (np. szarą kartę), a pipeta ustawi balans bieli jak w Camera Raw.</p>
+      </div>
+      <div class="panel">
+        <h3>Zdjęcia</h3>
+        <div id="pick"></div>
+        <div class="row" id="which" hidden></div>
+        <h3>Błąd na scenie</h3>
+        <div class="ctrls" id="defs">
+          <label class="ctrl"><span>Zafarb żarówki</span><input type="range" id="dCast" min="0" max="100" step="1" value="60"><output></output></label>
+          <label class="ctrl"><span>Niedoświetlenie</span><input type="range" id="dEv" min="-2" max="0" step="0.1" value="-1"><output></output></label>
+          <label class="ctrl"><span>Mgiełka</span><input type="range" id="dHaze" min="0" max="40" step="1" value="12"><output></output></label>
+        </div>
+        <p class="note" id="defNote">Te suwaki psują tylko przykładową scenę, żeby było co poprawiać. Twoje zdjęcia mają własne błędy.</p>
+        <h3>Korekcja (wspólna)</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Temperatura</span><input type="range" id="temp" min="-100" max="100" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Tint</span><input type="range" id="tint" min="-100" max="100" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Ekspozycja</span><input type="range" id="ev" min="-2" max="2" step="0.05" value="0"><output></output></label>
+          <label class="ctrl"><span>Czerń</span><input type="range" id="bp" min="0" max="60" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Biel</span><input type="range" id="wp" min="150" max="255" step="1" value="255"><output></output></label>
+          <label class="ctrl"><span>Kontrast</span><input type="range" id="con" min="-50" max="50" step="1" value="0"><output></output></label>
+        </div>
+        <div class="row">
+          <button class="btn" id="auto">Auto (gray world + rozciągnięcie)</button>
+          <button class="btn" id="zero">Zeruj korekcję</button>
+        </div>
+        <div class="readout" id="autoInfo"><span>„Auto” liczy balans bieli ze średniej całego kadru i rozciąga histogram od najciemniejszych do najjaśniejszych pikseli.</span></div>
+        <h3>Grading (osobno)</h3>
+        <div class="gsel">
+          <span class="chip" style="background:var(--cmp1)">A</span><select id="gA"></select>
+          <span></span><label class="ctrl" style="grid-template-columns:52px 1fr 44px"><span>Siła</span><input type="range" id="aA" min="0" max="100" step="1" value="100"><output></output></label>
+          <span class="chip" style="background:var(--cmp2)">B</span><select id="gB"></select>
+          <span></span><label class="ctrl" style="grid-template-columns:52px 1fr 44px"><span>Siła</span><input type="range" id="aB" min="0" max="100" step="1" value="100"><output></output></label>
+        </div>
+        <p class="note">Porównaj każdy grading w kolumnie: góra z korekcją, dół bez. Ten sam look, te same suwaki, a wynik inny, bo inny był punkt startu.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget wide" id="autoSec">
+    <h2>Auto-korekcja na Twoich zdjęciach: każdy krok obok siebie</h2>
+    <p class="note" style="margin-top:-4px">Każde zdjęcie z listy powyżej ma tu swój rząd: oryginał, sam balans bieli metodą „gray world”, do tego rozciągnięty histogram i na końcu grading A. Wczytaj 2–3 różne zdjęcia (np. wnętrze przy żarówce, zielony las, zachód słońca) i zobacz, gdzie automat trafia, a gdzie się myli.</p>
+    <div class="ac" id="ac"></div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box">
+    <h2>Gdzie kończy się korekcja, a zaczyna grading</h2>
+    <ul>
+      <li><b>Korekcja</b> ma punkt odniesienia, który da się zmierzyć: szarość ma R = G = B, w światłach nie ma przepaleń, w cieniach zostaje rysunek, a jasność tematu jest tam, gdzie chcesz. Dwie osoby korygujące to samo zdjęcie powinny dojść do podobnego wyniku.</li>
+      <li><b>Grading</b> nie ma „poprawnego” wyniku. Ciepłe światła, zimne cienie, zgaszone zielenie, matowa czerń: to decyzje. Dwie osoby zrobią dwa różne looki i oba mogą być dobre.</li>
+      <li><b>Neutralny nie znaczy nudny.</b> Korekcja nie musi zabijać klimatu. Zachód słońca po korekcji dalej jest pomarańczowy, bo pomarańczowe było światło. Korekcja zabiera tylko to, czego nie chciałeś: zafarb od świetlówki, szarą mgiełkę z taniego filtra, niedoświetlenie.</li>
+      <li><b>Automaty się mylą.</b> „Gray world” zakłada, że średnia kadru jest szara. Przy zielonym lesie albo zachodzie słońca ta średnia jest kolorowa z natury, więc automat „poprawia” to, co było dobre. Dlatego w Camera Raw lepsza jest pipeta na czymś, co na pewno było szare.</li>
+    </ul>
+  </section>
+
+  <section class="box wide howto">
+    <h2>Jak to zrobić: korekcja, potem grading</h2>
+    <div class="cols">
+      <div>
+        <h3>Telefon (co już znasz)</h3>
+        <ul>
+          <li><b>Lightroom mobile</b>: korekcja to Światło (Ekspozycja, Kontrast, Światła, Cienie, Biele, Czernie) i Kolor (Temperatura, Tint, pipeta). Grading to Color Grading, Mix i presety.</li>
+          <li><b>Snapseed</b>: korekcja to Dostrajanie i Balans bieli. Grading to filtry (Vintage, Drama, Retrolux, Grainy Film itd.).</li>
+          <li><b>VSCO</b>: korekcja to narzędzia Exposure, Contrast, White Balance. Grading to preset i Split Tone.</li>
+          <li>Zasada: najpierw narzędzia, potem preset. Jeśli preset nakładasz pierwszy, każda późniejsza korekta walczy z nim.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Camera Raw 13.2 i Photoshop 2021</h3>
+        <ol>
+          <li><b>Basic</b>: White Balance (pipeta, klawisz I, albo „Auto” z listy), potem Temp i Tint.</li>
+          <li>Exposure na temat, Highlights i Whites tak, żeby nic ważnego nie dotknęło prawej krawędzi histogramu (podgląd przycięcia: klawisz O), Shadows i Blacks dla cieni (klawisz U).</li>
+          <li>Contrast lekko. Obraz ma być raczej płaski, bo kontrast dołoży grading.</li>
+          <li>Dopiero potem grading: panel <b>Color Grading</b> (koła Shadows, Midtones, Highlights), profil kreatywny albo LUT w warstwie Color Lookup w Photoshopie.</li>
+          <li>Automaty w PS: Image → Auto Tone, Auto Contrast, Auto Color. W Curves pod przyciskiem Options możesz wybrać algorytm i zaznaczyć „Snap Neutral Midtones”.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Color.io i aparat</h3>
+        <ul>
+          <li><b>Color.io</b> dostaje od Ciebie obraz już skorygowany (Twój workflow A i B). Balance i Exposure Curve używaj tylko do drobnego dopasowania, a look buduj w kolejnych panelach: Contrast Curve, Scattering, Refraction, Density.</li>
+          <li><b>Color Match</b> generuj na skorygowanym obrazie. Jeśli źródło ma zafarb, Color Match nauczy się go razem z lookiem.</li>
+          <li><b>Sony a6300</b>: balans bieli z szarej karty (Custom WB) albo zdjęcie karty na początku serii. Później jedno kliknięcie pipety w Camera Raw ustawia całą serię.</li>
+          <li><b>Galaxy S23+</b>: w trybie Pro i w Expert RAW ustawisz WB w kelwinach. W RAW (DNG) balans i tak zmienisz potem bez strat.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Mnożenie, krzywa i miks</h2>
+    <span class="op">op 3 · Mnożenie</span><span class="op">op 4 · Krzywa</span><span class="op">op 5 · Średnia ważona</span>
+    <p><b>Mnożenie</b> to cała korekcja kolorów i jasności. Balans bieli mnoży kanał czerwony przez jedną liczbę, a niebieski przez inną, jak dwie gałki głośności na osobnych śladach. Zafarb żarówki to za głośny czerwony i za cichy niebieski, więc korekcja ścisza jeden i podgłaśnia drugi. Ekspozycja mnoży wszystkie trzy przez tę samą liczbę: +1 EV to razy dwa.</p>
+    <p><b>Krzywa</b> to czerń, biel i kontrast. Przesunięcie czerni i bieli rozciąga histogram tak, żeby zajmował całą skalę, jak normalizacja nagrania do pełnego poziomu. Kontrast to łagodna S-krzywa, czyli kompresor odwrotnie: rozsuwa półtony.</p>
+    <p><b>Średnia ważona</b> pojawia się dwa razy. „Gray world” liczy średni kolor całego kadru i zakłada, że to powinna być szarość, a potem dobiera mnożniki tak, żeby nią została. Siła gradingu to miks: 60% to 60% obrazu z lookiem i 40% obrazu bez looku, jak suwak dry/wet w efekcie gitarowym.</p>
+    <p><b>Dlaczego kolejność ma znaczenie?</b> Grading to też krzywe i przesunięcia kolorów, a te nie są „przemienne”: jeśli najpierw dodasz turkus do cieni, a potem pomnożysz niebieski, mnożysz także dodany turkus. Wynik zależy od kolejności, tak jak kompresor przed pogłosem brzmi inaczej niż pogłos przed kompresorem.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">balans bieli (światło liniowe):   R·a,  G·g,  B·b
+gray world:   a = śr(G)/śr(R),  b = śr(G)/śr(B),  g = 1    (potem całość × k, żeby jasność nie skakała)
+ekspozycja:   wszystko × 2^EV
+
+czerń i biel (wartości z gammą 0..1):   v' = (v − czerń) / (biel − czerń)
+rozciągnięcie:   czerń = 0,5. percentyl jasności,  biel = 99,5. percentyl
+
+grading z siłą s:   wynik = s · look(obraz) + (1 − s) · obraz
+
+kolejność:   look(korekcja(x)) ≠ korekcja(look(x))</div>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł E, początek gradingu</h2>
+    <p>Pierwsza lekcja modułu o gradingu. Łączy się z:</p>
+    <ul>
+      <li><a href="11-kelvin-tint.html">11. Kelvin i tint</a>: co naprawdę robią suwaki balansu bieli.</li>
+      <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a> oraz <a href="25-vectorscope.html">25. Vectorscope</a>: mierniki, którymi sprawdzasz korekcję (szarość w środku vectorscope'u, nic przy krawędziach histogramu).</li>
+      <li><a href="26-krzywe.html">26. Krzywe</a>: czerń, biel i kontrast to jedna krzywa.</li>
+      <li><a href="28-kontrast.html">28. Kontrast tonalny a kontrast koloru</a>: pierwsza decyzja gradingu.</li>
+      <li><a href="32-preset.html">32. Anatomia presetu</a> i <a href="33-referencja.html">33. Kradzież koloru z referencji</a>: preset i Color Match działają dobrze tylko na skorygowanym materiale.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="2">
+      <p>Nakładasz ten sam preset na dwa zdjęcia z jednej sesji. Na jednym wygląda dobrze, na drugim skóra jest pomarańczowa. Co sprawdzić najpierw?</p>
+      <div class="opts"><button>Siłę presetu</button><button>Nasycenie pomarańczy w HSL</button><button>Balans bieli i ekspozycję drugiego zdjęcia przed presetem</button></div>
+      <p class="expl">Preset dokłada ten sam look do różnych punktów startu. Jeśli drugie zdjęcie miało ciepły zafarb, preset go wzmocni. Wyrównaj korekcję, a preset zadziała podobnie.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Które z tych działań to korekcja, a nie grading?</p>
+      <div class="opts"><button>Ustawienie pipetą balansu bieli na szarej karcie</button><button>Zimne cienie i ciepłe światła w Color Grading</button><button>Matowa czerń (podniesiony lewy koniec krzywej)</button></div>
+      <p class="expl">Pipeta ma punkt odniesienia: szarość ma zostać szara. Pozostałe dwie rzeczy to decyzje stylistyczne.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>Auto balans bieli metodą „gray world” zrobił z zielonego lasu szaro-różowy. Dlaczego?</p>
+      <div class="opts"><button>Bo las był niedoświetlony</button><button>Bo automat założył, że średni kolor kadru jest szary, a w lesie średnia jest zielona z natury</button><button>Bo Camera Raw nie obsługuje zieleni</button></div>
+      <p class="expl">„Gray world” odejmuje dominantę kadru. Jeśli dominanta jest prawdziwa (las, zachód słońca), automat ją usuwa i powstaje zafarb w przeciwną stronę, tutaj w magentę.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(27);
+
+// ==core==
+const KR = 0.2126, KB = 0.0722, KG = 1 - KR - KB, DEG = Math.PI / 180;
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const wrap = (a) => { const T = 2 * Math.PI; a = (a + Math.PI) % T; if (a < 0) a += T; return a - Math.PI; };
+function toYCC(r, g, b) { const y = KR * r + KG * g + KB * b; return [y, (b - y) / (2 * (1 - KB)), (r - y) / (2 * (1 - KR))]; }
+function fromYCC(y, cb, cr) { const r = y + 2 * (1 - KR) * cr, b = y + 2 * (1 - KB) * cb; return [r, (y - KR * r - KB * b) / KG, b]; }
+const angOf = (c) => { const q = toYCC(c[0], c[1], c[2]); return Math.atan2(q[2], q[1]); };
+const A_YEL = angOf([0.75, 0.75, 0]), A_GRN = angOf([0, 0.75, 0]), R75 = Math.hypot(...toYCC(0.75, 0, 0).slice(1)), ORANGE = angOf([1, 0.55, 0.15]);
+function shrinkLin(im, tw) {
+  if (im.w <= tw) return { w: im.w, h: im.h, d: im.d };
+  const th = Math.max(1, Math.round(im.h * tw / im.w)), d = new Float32Array(tw * th * 3), sx = im.w / tw, sy = im.h / th, s = im.d;
+  for (let y = 0; y < th; y++) {
+    const y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.floor((y + 1) * sy));
+    for (let x = 0; x < tw; x++) {
+      const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.floor((x + 1) * sx));
+      let r = 0, g = 0, b = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += s[i]; g += s[i + 1]; b += s[i + 2]; }
+      const k = 1 / ((y1 - y0) * (x1 - x0)), j = (y * tw + x) * 3; d[j] = r * k; d[j + 1] = g * k; d[j + 2] = b * k;
+    }
+  }
+  return { w: tw, h: th, d };
+}
+// mnożniki balansu bieli: temp (stopnie stosunku R/B), tint (stopnie zieleni, + = magenta); jasność bieli bez zmian
+function wbGains(temp, tint) {
+  const gR = Math.pow(2, temp / 2), gB = Math.pow(2, -temp / 2), gG = Math.pow(2, -tint / 2), k = 1 / (KR * gR + KG * gG + KB * gB);
+  return [gR * k, gG * k, gB * k];
+}
+// S-krzywa kontrastu na wartościach z gammą: c > 0 stromiej w półtonach, c < 0 płasko
+function contrastLUT(c) {
+  const t = new Float32Array(1025);
+  for (let i = 0; i <= 1024; i++) {
+    const v = i / 1024;
+    if (c > 0.001) { const g = c * 6; t[i] = 0.5 + 0.5 * Math.tanh(g * (v - 0.5)) / Math.tanh(g * 0.5); }
+    else t[i] = 0.5 + (v - 0.5) * (1 + c);
+  }
+  return t;
+}
+const lut = (t, v) => t[(clamp01(v) * 1024 + 0.5) | 0];
+// błędy sceny: zafarb żarówki (stopnie), ekspozycja (EV), mgiełka (0..1), wszystko w świetle liniowym
+function applyDefects(d, df) {
+  const out = new Float32Array(d.length), [gR, gG, gB] = wbGains(df.cast, 0), m = Math.pow(2, df.ev), hz = df.haze;
+  for (let i = 0; i < d.length; i += 3) {
+    out[i] = (d[i] * gR * m) * (1 - hz) + hz * 0.2; out[i + 1] = (d[i + 1] * gG * m) * (1 - hz) + hz * 0.2; out[i + 2] = (d[i + 2] * gB * m) * (1 - hz) + hz * 0.2;
+  }
+  return out;
+}
+/* korekcja: liniowe -> wartości z gammą 0..1. c = {temp, tint (stopnie), ev, bp, wp (0..1), con} */
+function correct(d, c) {
+  const out = new Float32Array(d.length), [gR, gG, gB] = wbGains(c.temp, c.tint), m = Math.pow(2, c.ev);
+  const T = contrastLUT(c.con), bp = c.bp, sc = 1 / Math.max(0.05, c.wp - c.bp);
+  for (let i = 0; i < d.length; i += 3) {
+    out[i] = lut(T, (N.lin8(d[i] * gR * m) / 255 - bp) * sc);
+    out[i + 1] = lut(T, (N.lin8(d[i + 1] * gG * m) / 255 - bp) * sc);
+    out[i + 2] = lut(T, (N.lin8(d[i + 2] * gB * m) / 255 - bp) * sc);
+  }
+  return out;
+}
+// bez korekcji: tylko zamiana liniowe -> z gammą
+function encode(d) { const out = new Float32Array(d.length); for (let i = 0; i < d.length; i++) out[i] = N.lin8(d[i]) / 255; return out; }
+/* looki (na wartościach z gammą): sh/hi = przesunięcie RGB w cieniach i światłach, sat, con, fade (podniesiona czerń), to (teal & orange) */
+const LOOKS = {
+  to: { name: 'Teal & orange', sh: [-0.05, 0.015, 0.06], hi: [0.06, 0.02, -0.05], sat: 1.1, con: 0.25, fade: 0, to: 0.55 },
+  film: { name: 'Ciepły film z fade', sh: [0.02, 0.005, -0.03], hi: [0.05, 0.025, -0.04], sat: 0.85, con: 0.12, fade: 0.08, to: 0 },
+  cold: { name: 'Zimny, stalowy', sh: [-0.03, 0, 0.05], hi: [-0.01, 0.01, 0.03], sat: 0.7, con: 0.3, fade: 0.02, to: 0 },
+  bleach: { name: 'Bleach bypass', sh: [0, 0, 0], hi: [0, 0, 0], sat: 0.45, con: 0.5, fade: 0, to: 0 },
+  gold: { name: 'Złota godzina', sh: [0.02, 0, -0.03], hi: [0.07, 0.035, -0.06], sat: 1.15, con: 0.1, fade: 0.03, to: 0 },
+};
+function sepAngle(h, pole, s) {
+  let d = wrap(h - pole), base = pole;
+  if (d > Math.PI / 2) { d -= Math.PI; base += Math.PI; } else if (d < -Math.PI / 2) { d += Math.PI; base -= Math.PI; }
+  return wrap(base + d - s * 0.5 * Math.sin(2 * d));
+}
+const lookLUTs = {};
+function grade(src, key, amt) {
+  const L = LOOKS[key], out = new Float32Array(src.length), T = lookLUTs[key] || (lookLUTs[key] = contrastLUT(L.con));
+  for (let i = 0; i < src.length; i += 3) {
+    let r = src[i], g = src[i + 1], b = src[i + 2];
+    const y0 = KR * r + KG * g + KB * b, wS = (1 - y0) * (1 - y0), wH = y0 * y0;
+    r += wS * L.sh[0] + wH * L.hi[0]; g += wS * L.sh[1] + wH * L.hi[1]; b += wS * L.sh[2] + wH * L.hi[2];
+    let [y, cb, cr] = toYCC(r, g, b);
+    if (L.to) { const c = Math.hypot(cb, cr); if (c > 1e-4) { const h = sepAngle(Math.atan2(cr, cb), ORANGE, L.to); cb = c * Math.cos(h); cr = c * Math.sin(h); } }
+    cb *= L.sat; cr *= L.sat;
+    const q = fromYCC(y, cb, cr);
+    for (let k = 0; k < 3; k++) { const v = L.fade + (1 - L.fade) * lut(T, q[k]); out[i + k] = src[i + k] + (v - src[i + k]) * amt; }
+  }
+  return out;
+}
+// gray world: średnie R, G, B (liniowo, bez przepaleń i czerni) -> suwaki temp / tint
+function grayWorld(d) {
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 3) {
+    const R = d[i], G = d[i + 1], B = d[i + 2];
+    if (R > 0.97 || G > 0.97 || B > 0.97 || R + G + B < 0.01) continue;
+    r += R; g += G; b += B; n++;
+  }
+  if (!n) return { temp: 0, tint: 0, mean: [0, 0, 0] };
+  r /= n; g /= n; b /= n;
+  // potrzebne mnożniki: a = g/r, c = g/b, zieleń 1 -> temp = log2(a/c), tint = -2·log2(1/√(a·c))
+  const a = g / Math.max(1e-6, r), c = g / Math.max(1e-6, b);
+  return { temp: Math.log2(a / c), tint: -2 * Math.log2(1 / Math.sqrt(a * c)), mean: [r, g, b] };
+}
+// rozciągnięcie: percentyle jasności (wartości z gammą) -> czerń i biel
+function stretchPts(disp, lo = 0.005, hi = 0.995) {
+  const h = new Uint32Array(256), n = disp.length / 3;
+  for (let i = 0; i < disp.length; i += 3) h[Math.min(255, Math.round(255 * (KR * disp[i] + KG * disp[i + 1] + KB * disp[i + 2])))]++;
+  let acc = 0, bp = 0, wp = 255;
+  for (let v = 0; v < 256; v++) { acc += h[v]; if (acc >= lo * n) { bp = v; break; } }
+  acc = 0; for (let v = 255; v >= 0; v--) { acc += h[v]; if (acc >= (1 - hi) * n) { wp = v; break; } }
+  if (wp - bp < 40) { const m = (wp + bp) / 2; bp = Math.max(0, m - 20); wp = Math.min(255, m + 20); }
+  return { bp, wp };
+}
+// odczyty: zafarb szarości (rzut na oś żółty–niebieski i zieleń–magenta), mediana jasności, przepalenia
+function measure(disp, mask) {
+  const n = disp.length / 3, h = new Uint32Array(256);
+  let cb = 0, cr = 0, nm = 0, clip = 0;
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const r = disp[i], g = disp[i + 1], b = disp[i + 2];
+    h[Math.min(255, Math.round(255 * (KR * r + KG * g + KB * b)))]++;
+    if (r >= 0.999 || g >= 0.999 || b >= 0.999) clip++;
+    if (mask && mask[p]) { const q = toYCC(r, g, b); cb += q[1]; cr += q[2]; nm++; }
+  }
+  let acc = 0, med = 0; for (let v = 0; v < 256; v++) { acc += h[v]; if (acc >= n / 2) { med = v; break; } }
+  let warm = null, green = null;
+  if (nm) { cb /= nm; cr /= nm; warm = (cb * Math.cos(A_YEL) + cr * Math.sin(A_YEL)) / R75 * 100; green = (cb * Math.cos(A_GRN) + cr * Math.sin(A_GRN)) / R75 * 100; }
+  return { med: Math.round(med / 255 * 100), clip: clip / n, warm, green, hist: h };
+}
+// ==/core==
+
+/* ---------- stan ---------- */
+const kg = N.$('#kg'), ac = N.$('#ac');
+let list = [], sel = 0, raf = 0, rafAc = 0;
+const cache = new WeakMap();
+const C = { temp: 0, tint: 0, ev: 0, bp: 0, wp: 1, con: 0 };
+const DF = { cast: 1.2, ev: -1, haze: 0.12 };
+const G = { A: { key: 'to', amt: 1 }, B: { key: 'film', amt: 1 } };
+const sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+const S = {
+  temp: [(v) => sgn(v) + Math.abs(v), (v) => (C.temp = v / 50)], tint: [(v) => sgn(v) + Math.abs(v), (v) => (C.tint = v / 100)],
+  ev: [(v) => sgn(v) + N.fmt(Math.abs(v), 2) + ' EV', (v) => (C.ev = v)], bp: [(v) => v + '', (v) => (C.bp = v / 255)],
+  wp: [(v) => v + '', (v) => (C.wp = v / 255)], con: [(v) => sgn(v) + Math.abs(v), (v) => (C.con = v / 100)],
+};
+for (const k in S) N.bind('#' + k, S[k][0], (v) => { S[k][1](v); render(); });
+N.bind('#dCast', (v) => v + '%', (v) => { DF.cast = v / 50; invalidate(); });
+N.bind('#dEv', (v) => sgn(v) + N.fmt(Math.abs(v), 1) + ' EV', (v) => { DF.ev = v; invalidate(); });
+N.bind('#dHaze', (v) => v + '%', (v) => { DF.haze = v / 100; invalidate(); });
+for (const g of ['A', 'B']) {
+  const s = N.$('#g' + g);
+  s.innerHTML = Object.keys(LOOKS).map((k) => `<option value="${k}">${LOOKS[k].name}</option>`).join('');
+  s.value = G[g].key;
+  s.addEventListener('change', () => { G[g].key = s.value; render(); renderAc(); });
+  N.bind('#a' + g, (v) => v + '%', (v) => { G[g].amt = v / 100; render(); if (g === 'A') renderAc(); });
+}
+function setC(o) {
+  const map = { temp: o.temp * 50, tint: o.tint * 100, ev: o.ev, bp: o.bp * 255, wp: o.wp * 255, con: o.con * 100 };
+  for (const k in map) {
+    const e = N.$('#' + k); if (map[k] === undefined || isNaN(map[k])) continue;
+    e.value = String(Math.round(N.clamp(map[k], +e.min, +e.max) * 100) / 100); e.dispatchEvent(new Event('input'));
+  }
+}
+N.$('#zero').addEventListener('click', () => { setC({ temp: 0, tint: 0, ev: 0, bp: 0, wp: 1, con: 0 }); N.$('#autoInfo').innerHTML = '<span>Korekcja wyzerowana: górny rząd pokazuje oryginał z gradingiem.</span>'; });
+N.$('#auto').addEventListener('click', () => {
+  const it = cur(); if (!it) return;
+  const a = autoFor(it);
+  setC({ temp: a.temp, tint: a.tint, ev: 0, bp: a.bp / 255, wp: a.wp / 255, con: 0 });
+  N.$('#autoInfo').innerHTML = `<span>Gray world: średnia kadru R:G:B = <b>${a.mean.map((v) => N.fmt(v / Math.max(1e-6, a.mean[1]), 2)).join(' : ')}</b>, więc mnożę R i B, żeby wyszło 1 : 1 : 1.</span><span>Rozciągnięcie: czerń <b>${a.bp}</b>, biel <b>${a.wp}</b>.</span>`;
+});
+
+/* ---------- zdjęcia ---------- */
+function prep(im, tw) {
+  const c = cache.get(im) || {};
+  if (!c[tw]) { const s = shrinkLin(im, tw); c[tw] = { w: s.w, h: s.h, d: s.d }; cache.set(im, c); }
+  return c[tw];
+}
+function workW(n) {   // szerokość panelu w px obrazu
+  const el = kg.parentElement, cw = (el && el.clientWidth) || 800, cols = (window.innerWidth || 1024) < 900 ? 2 : 4;
+  return Math.round(N.clamp(cw / cols * Math.min(1.5, window.devicePixelRatio || 1), 240, 560) / 20) * 20;
+}
+function cur() {
+  const im = list[sel]; if (!im) return null;
+  const tw = workW(), P = prep(im, tw);
+  const key = im.isScene ? `${tw}|${DF.cast}|${DF.ev}|${DF.haze}` : String(tw);
+  if (P._key !== key) {
+    P._key = key; P.lin = im.isScene ? applyDefects(P.d, DF) : P.d; P.orig = encode(P.lin); P.mask = maskFor(im, P); P.auto = null;
+  }
+  return P;
+}
+// maska „to powinno być szare”: na scenie karty białe i szare, na zdjęciu piksele prawie szare po gray world
+function maskFor(im, P) {
+  const n = P.w * P.h, m = new Uint8Array(n);
+  if (im.isScene) {
+    for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) { const u = x / P.w, v = y / P.h; if (v > 0.81 && v < 0.91 && u > 0.585 && u < 0.715) m[y * P.w + x] = 1; }
+    return m;
+  }
+  const gw = grayWorld(P.d), [gR, gG, gB] = wbGains(gw.temp, gw.tint);
+  let k = 0;
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const r = N.lin8(P.d[i] * gR) / 255, g = N.lin8(P.d[i + 1] * gG) / 255, b = N.lin8(P.d[i + 2] * gB) / 255, q = toYCC(r, g, b);
+    if (Math.hypot(q[1], q[2]) < 0.04 && q[0] > 0.15 && q[0] < 0.92) { m[p] = 1; k++; }
+  }
+  return k > n * 0.01 ? m : null;
+}
+function autoFor(P) {
+  if (P.auto) return P.auto;
+  const gw = grayWorld(P.lin), wb = correct(P.lin, { temp: gw.temp, tint: gw.tint, ev: 0, bp: 0, wp: 1, con: 0 }), st = stretchPts(wb);
+  return (P.auto = { temp: gw.temp, tint: gw.tint, mean: gw.mean, bp: st.bp, wp: st.wp, wb });
+}
+function invalidate() { list.forEach((im) => { const c = cache.get(im); if (c) for (const k in c) c[k]._key = null; }); render(); renderAc(); }
+
+N.multiPicker(N.$('#pick'), (l) => {
+  list = l; sel = Math.min(sel, l.length - 1); if (sel < 0) sel = 0;
+  const w = N.$('#which');
+  w.hidden = l.length < 2;
+  w.innerHTML = l.length < 2 ? '' : '<span class="note">Duży podgląd:</span>' + l.map((im, k) => `<button class="btn${k === sel ? ' on' : ''}" data-s="${k}" style="border-color:${N.cmpColor(k)}">${N.cmpLetter(k)}</button>`).join('');
+  N.$$('[data-s]', w).forEach((b) => b.addEventListener('click', () => { sel = +b.dataset.s; N.$$('[data-s]', w).forEach((x) => x.classList.toggle('on', x === b)); render(); }));
+  const sc = l.some((im) => im.isScene);
+  N.$('#defs').style.opacity = sc ? '' : 0.45; N.$('#defNote').textContent = sc ? 'Te suwaki psują tylko przykładową scenę, żeby było co poprawiać. Twoje zdjęcia mają własne błędy.' : 'Na Twoich zdjęciach te suwaki nic nie robią: masz prawdziwe błędy do poprawienia.';
+  render(); renderAc();
+}, { max: 3, maxW: 900 });
+
+/* ---------- główna siatka 4 × 2 ---------- */
+const SLOTS = [
+  { id: 'orig', t: 'Oryginał', i: 'punkt startu', pick: true }, { id: 'corr', t: 'Po korekcji', i: 'neutralna baza' },
+  { id: 'cA', t: 'Korekcja + A', g: 'A' }, { id: 'cB', t: 'Korekcja + B', g: 'B' },
+  { id: 'card' }, { id: 'oA', t: 'Bez korekcji + A', g: 'A' }, { id: 'oB', t: 'Bez korekcji + B', g: 'B' },
+];
+function build() {
+  if (kg._built) return; kg._built = true;
+  kg.innerHTML = '<div class="rowh">Z korekcją</div>';
+  const mk = (s) => {
+    if (s.id === 'card') {
+      kg.insertAdjacentHTML('beforeend', '<div class="rowh">Bez korekcji: te same gradingi prosto na oryginał</div><div class="card" data-slot="card"><p><b>Co zrobiła korekcja</b></p><div class="rd" data-k="sum"></div><canvas class="plain" data-k="hist" aria-label="Histogram jasności: oryginał i po korekcji"></canvas><p class="note" style="margin:4px 0 0">Histogram jasności: <span style="opacity:.7">szary</span> oryginał, kolorowy po korekcji.</p></div>');
+      return;
+    }
+    const f = document.createElement('figure'); f.dataset.slot = s.id; if (s.pick) f.className = 'pick';
+    const cv = document.createElement('canvas'), cap = document.createElement('figcaption'), rd = document.createElement('div');
+    cv.setAttribute('aria-label', s.t); rd.className = 'rd';
+    cap.innerHTML = (s.g ? `<span class="chip" style="background:var(--cmp${s.g === 'A' ? 1 : 2})">${s.g}</span>` : '') + `<span>${s.t}</span> <i data-k="i">${s.i || ''}</i>`;
+    f.append(cv, cap, rd); kg.appendChild(f);
+    if (s.pick) cv.addEventListener('pointerdown', (e) => pipette(e, cv));
+  };
+  SLOTS.forEach(mk);
+}
+function pipette(e, cv) {
+  const P = cur(); if (!P) return;
+  const r = cv.getBoundingClientRect(); if (!r.width) return;
+  const x = Math.floor(N.clamp((e.clientX - r.left) / r.width, 0, 0.999) * P.w), y = Math.floor(N.clamp((e.clientY - r.top) / r.height, 0, 0.999) * P.h);
+  // średnia 5×5 wokół kliknięcia
+  let R = 0, Gs = 0, B = 0, n = 0;
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const xx = N.clamp(x + dx, 0, P.w - 1), yy = N.clamp(y + dy, 0, P.h - 1), i = (yy * P.w + xx) * 3; R += P.lin[i]; Gs += P.lin[i + 1]; B += P.lin[i + 2]; n++;
+  }
+  R /= n; Gs /= n; B /= n;
+  if (Math.max(R, Gs, B) > 0.97 || R + Gs + B < 0.005) { N.$('#autoInfo').innerHTML = '<span>Tu jest przepalenie albo czerń: pipeta potrzebuje szarości ze średnią jasnością.</span>'; return; }
+  const a = Gs / R, c = Gs / B;
+  setC({ temp: Math.log2(a / c), tint: -2 * Math.log2(1 / Math.sqrt(a * c)) });
+  N.$('#autoInfo').innerHTML = `<span>Pipeta: kliknięte miejsce miało R:G:B = <b>${N.fmt(R / Gs, 2)} : 1 : ${N.fmt(B / Gs, 2)}</b>. Teraz ma być szare, więc mnożniki to odwrotności.</span>`;
+}
+const warmTxt = (m) => {
+  if (m.warm === null) return 'szarości: brak w kadrze';
+  const w = Math.round(m.warm), g = Math.round(m.green);
+  if (Math.abs(w) < 3 && Math.abs(g) < 3) return 'szarości: <b>neutralne</b>';
+  const parts = [];
+  if (Math.abs(w) >= 3) parts.push(`${w > 0 ? 'ciepło' : 'zimno'} <b>${Math.abs(w)}</b>`);
+  if (Math.abs(g) >= 3) parts.push(`${g > 0 ? 'zieleń' : 'magenta'} <b>${Math.abs(g)}</b>`);
+  return 'szarości: ' + parts.join(' · ');
+};
+function paint(f, disp, P) {
+  const cv = f.querySelector('canvas'); cv.width = P.w; cv.height = P.h;
+  const ctx = cv.getContext('2d'), id = ctx.createImageData(P.w, P.h), o = id.data;
+  for (let i = 0, j = 0; i < disp.length; i += 3, j += 4) { o[j] = disp[i] * 255 + 0.5; o[j + 1] = disp[i + 1] * 255 + 0.5; o[j + 2] = disp[i + 2] * 255 + 0.5; o[j + 3] = 255; }
+  ctx.putImageData(id, 0, 0);
+  N.fit(cv, (window.innerWidth || 1024) < 900 ? 0.3 : 0.27);
+  const m = measure(disp, P.mask);
+  const rd = f.querySelector('.rd'); if (rd) rd.innerHTML = `${warmTxt(m)}<br>jasność (mediana) <b>${m.med}</b> · przepalone <b>${N.fmt(m.clip * 100, 1)}%</b>`;
+  return m;
+}
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(renderNow); }
+function renderNow() {
+  const P = cur(); if (!P) return;
+  build();
+  const slot = (id) => kg.querySelector(`[data-slot="${id}"]`);
+  const corr = correct(P.lin, C);
+  const mO = paint(slot('orig'), P.orig, P), mC = paint(slot('corr'), corr, P);
+  paint(slot('cA'), grade(corr, G.A.key, G.A.amt), P); paint(slot('cB'), grade(corr, G.B.key, G.B.amt), P);
+  paint(slot('oA'), grade(P.orig, G.A.key, G.A.amt), P); paint(slot('oB'), grade(P.orig, G.B.key, G.B.amt), P);
+  for (const id of ['cA', 'oA']) slot(id).querySelector('[data-k="i"]').textContent = LOOKS[G.A.key].name;
+  for (const id of ['cB', 'oB']) slot(id).querySelector('[data-k="i"]').textContent = LOOKS[G.B.key].name;
+  const card = slot('card'), im = list[sel];
+  const noC = !C.temp && !C.tint && !C.ev && !C.bp && C.wp === 1 && !C.con;
+  card.querySelector('[data-k="sum"]').innerHTML = (list.length > 1 ? `Zdjęcie <b>${N.cmpLetter(sel)}</b> · ` : '') +
+    (noC ? 'Korekcja jest wyzerowana, więc oba rzędy pokazują to samo. Kliknij „Auto” albo pipetą w szarą kartę na oryginale.'
+      : `Balans bieli: R ×<b>${N.fmt(wbGains(C.temp, C.tint)[0], 2)}</b>, G ×<b>${N.fmt(wbGains(C.temp, C.tint)[1], 2)}</b>, B ×<b>${N.fmt(wbGains(C.temp, C.tint)[2], 2)}</b> · ekspozycja ×<b>${N.fmt(Math.pow(2, C.ev), 2)}</b> · czerń/biel <b>${Math.round(C.bp * 255)}</b>/<b>${Math.round(C.wp * 255)}</b>.<br>` +
+        `Jasność ${mO.med} → <b>${mC.med}</b>; ${warmTxt(mO).replace('szarości: ', 'szarości z ')} → ${warmTxt(mC).replace('szarości: ', '')}.`) +
+    (im && im.isScene ? '' : ' <span class="note">Szarości na Twoim zdjęciu to szacunek: piksele, które po automacie wychodzą prawie szare.</span>');
+  drawHist(card.querySelector('canvas'), mO.hist, mC.hist);
+  N.yourPhoto(N.$('#yours'), list, yourLines);
+  N.$('#yours').classList.toggle('wide', list.filter((x) => !x.isScene).length > 1);
+}
+function drawHist(cv, h0, h1) {
+  const w = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 300, 160, 700) - 20), H = 70, ctx = N.chart(cv, w, H);
+  let mx = 1; for (let v = 1; v < 255; v++) mx = Math.max(mx, h0[v], h1[v]);
+  const bar = (h, col, a) => { ctx.fillStyle = col; ctx.globalAlpha = a; for (let v = 0; v < 256; v++) { const y = Math.min(1, Math.sqrt(h[v] / mx)) * (H - 4); ctx.fillRect(v / 256 * w, H - y, w / 256 + 0.6, y); } };
+  bar(h0, N.css('--muted'), 0.45); bar(h1, N.css('--accent'), 0.7); ctx.globalAlpha = 1;
+}
+
+/* ---------- auto-korekcja na wszystkich zdjęciach ---------- */
+function renderAc() { cancelAnimationFrame(rafAc); rafAc = requestAnimationFrame(renderAcNow); }
+function renderAcNow() {
+  if (!list.length) return;
+  const cw = (ac.clientWidth || 900), cols = (window.innerWidth || 1024) < 700 ? 2 : 4;
+  const tw = Math.round(N.clamp(cw / cols * Math.min(1.5, window.devicePixelRatio || 1), 200, 480) / 20) * 20;
+  ac.innerHTML = '';
+  list.forEach((im, k) => {
+    const s = shrinkLin(im, tw), P = { w: s.w, h: s.h, d: s.d };
+    P.lin = im.isScene ? applyDefects(P.d, DF) : P.d;
+    const orig = encode(P.lin), gw = grayWorld(P.lin), wb = correct(P.lin, { temp: gw.temp, tint: gw.tint, ev: 0, bp: 0, wp: 1, con: 0 }), st = stretchPts(wb);
+    const full = correct(P.lin, { temp: gw.temp, tint: gw.tint, ev: 0, bp: st.bp / 255, wp: st.wp / 255, con: 0 }), gr = grade(full, G.A.key, G.A.amt);
+    const lab = document.createElement('div'); lab.className = 'rowlab'; lab.style.setProperty('--c', N.cmpColor(k));
+    lab.innerHTML = `<i>${N.cmpLetter(k)}</i><span>${N.esc(im.name || 'Przykładowa scena')}</span>`; ac.appendChild(lab);
+    const g = wbGains(gw.temp, gw.tint), mn = gw.mean, m1 = Math.max(1e-6, mn[1]);
+    const caps = [
+      `<b>Oryginał</b>${im.isScene ? ' (z błędami z suwaków)' : ''}`,
+      `<b>Gray world</b>: średnia R:G:B ${N.fmt(mn[0] / m1, 2)} : 1 : ${N.fmt(mn[2] / m1, 2)} → mnożniki R ×${N.fmt(g[0], 2)}, B ×${N.fmt(g[2], 2)}`,
+      `<b>+ rozciągnięcie</b>: czerń ${st.bp}, biel ${st.wp}`,
+      `<b>+ grading A</b>: ${N.esc(LOOKS[G.A.key].name)}`,
+    ];
+    [orig, wb, full, gr].forEach((disp, j) => {
+      const f = document.createElement('figure'), cv = document.createElement('canvas'), cap = document.createElement('figcaption');
+      cv.width = P.w; cv.height = P.h;
+      const ctx = cv.getContext('2d'), id = ctx.createImageData(P.w, P.h), o = id.data;
+      for (let i = 0, q = 0; i < disp.length; i += 3, q += 4) { o[q] = disp[i] * 255 + 0.5; o[q + 1] = disp[i + 1] * 255 + 0.5; o[q + 2] = disp[i + 2] * 255 + 0.5; o[q + 3] = 255; }
+      ctx.putImageData(id, 0, 0);
+      cv.setAttribute('aria-label', `${N.cmpLetter(k)}: ${['oryginał', 'gray world', 'rozciągnięcie', 'grading'][j]}`);
+      cap.innerHTML = caps[j]; f.append(cv, cap); ac.appendChild(f);
+    });
+    im._gw = { mean: mn, gains: g, st };
+  });
+  N.yourPhoto(N.$('#yours'), list, yourLines);
+  N.$('#yours').classList.toggle('wide', list.filter((x) => !x.isScene).length > 1);
+}
+
+/* ---------- „Na Twoim zdjęciu” ---------- */
+function yourLines(im, st, meta) {
+  const L = [], gw = im._gw;
+  if (gw) {
+    const m = gw.mean, m1 = Math.max(1e-6, m[1]), rb = m[0] / Math.max(1e-6, m[2]);
+    L.push(`Średni kolor kadru (liniowo) ma R:G:B = <b>${N.fmt(m[0] / m1, 2)} : 1 : ${N.fmt(m[2] / m1, 2)}</b>. ` +
+      (rb > 1.25 ? 'Czerwonego jest wyraźnie więcej niż niebieskiego: albo zafarb żarówki, albo naprawdę ciepła scena (zachód, wnętrze z drewnem).'
+        : rb < 0.8 ? 'Niebieskiego jest wyraźnie więcej niż czerwonego: cień w pochmurny dzień, niebo albo za zimny balans bieli.'
+          : 'Czerwony i niebieski są blisko siebie, więc średnio kadr jest prawie neutralny.'));
+    const hues = (st.hues || []).map((h) => h.name);
+    if (hues.length && (hues[0] === 'zielenie' || hues[0] === 'pomarańcze' || hues[0] === 'niebieskie' || hues[0] === 'błękity'))
+      L.push(`Dominują tu ${hues[0]}. To dokładnie ta sytuacja, w której „gray world” może się pomylić i odebrać scenie jej prawdziwy kolor. Porównaj w rzędzie wyżej oryginał z wersją gray world i oceń, czy automat miał rację.`);
+    L.push(`Rozciągnięcie histogramu ustawiłoby czerń na ${gw.st.bp} i biel na ${gw.st.wp}. ` + (gw.st.bp > 20 ? 'Czerń jest wysoko, więc zdjęcie ma mgiełkę albo podniesione cienie.' : '') + (gw.st.wp < 220 ? ' Biel jest nisko: zdjęcie jest ciemne albo płaskie, jest zapas na ekspozycję.' : ''));
+  }
+  if (st.clipHi > 0.02) L.push(`Przepalone ${N.fmt(st.clipHi * 100, 1)}% pikseli: tych miejsc korekcja nie odzyska, a grading może je jeszcze bardziej odsłonić.`);
+  if (meta && (meta.kind === 'ARW' || meta.kind === 'DNG')) L.push(`To podgląd JPEG z pliku ${meta.kind}, czyli już z balansem bieli aparatu. Prawdziwą korekcję zrób w Camera Raw na surowych danych: tam pipeta i Temp/Tint działają bez strat.`);
+  else if (meta) L.push('To gotowy plik (JPEG/PNG): balans bieli jest już „wypalony”, więc mocna korekcja kosztuje jakość, zwłaszcza w 8 bitach. Jeśli masz RAW tego zdjęcia, koryguj na nim.');
+  else L.push('Przykładowa scena ma szarą kartę w prawym dolnym rogu. Kliknij w nią na oryginale, a pipeta ustawi balans bieli. Porównaj z wynikiem „Auto”: gray world myli się tu przez dużo nieba i trawy.');
+  return L;
+}
+
+let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { list.forEach((im) => cache.delete(im)); render(); renderAc(); }, 180); });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
+render();
+</script>
+</body>
+</html>

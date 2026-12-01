@@ -283,7 +283,7 @@ function hsl2rgb(h, s, l) {
   const [r, g, b] = hp < 1 ? [c, x, 0] : hp < 2 ? [x, c, 0] : hp < 3 ? [0, c, x] : hp < 4 ? [0, x, c] : hp < 5 ? [x, 0, c] : [c, 0, x];
   return [r + m, g + m, b + m];
 }
-const HUE_LCH = [[20, 'róże i magenty'], [55, 'czerwienie'], [80, 'pomarańcze i skóra'], [105, 'żółcie'], [150, 'zielenie'], [200, 'turkusy'], [250, 'błękity'], [300, 'niebieskie'], [340, 'fiolety'], [361, 'róże i magenty']];
+const HUE_LCH = [[25, 'róże'], [50, 'czerwienie'], [85, 'pomarańcze i skóra'], [115, 'żółcie'], [165, 'zielenie'], [220, 'turkusy'], [275, 'błękity'], [318, 'niebieskie'], [345, 'fiolety i magenty'], [361, 'róże']];
 const hueNameLch = (h) => HUE_LCH.find(([lim]) => h < lim)[1];
 // ==/PURE==
 
@@ -309,22 +309,29 @@ box.innerHTML = MODELS.map((m) => `<div class="mc" id="mc-${m.id}" style="--c:va
   `<div class="ctrls" style="margin:0">${m.ch.map(([n, a, b, s], k) => `<label class="ctrl"><span>${n}</span><input type="range" min="${a}" max="${b}" step="${s}" data-m="${m.id}" data-k="${k}" aria-label="${m.name} ${n}"><output></output></label>`).join('')}</div>` +
   `<p class="note" data-n="${m.id}"></p></div>`).join('');
 
-/* wartości modelu z koloru wspólnego */
+/* wartości modelu z koloru wspólnego. Model, którym właśnie edytujesz, trzyma swoje liczby
+   (w szarości odcień HSL i LCh jest nieokreślony, więc zostaje ostatni). */
+let lastSrc = 'rgb';
 function values(id) {
   const { rgb } = labToRgb(...LAB);
   if (id === 'rgb') return rgb.map((v) => v * 255);
-  if (id === 'hsl') { const h = rgb2hsl(rgb); return [isNaN(h[0]) ? hslSticky[0] : h[0], h[1] * 100, h[2] * 100]; }
+  if (id === 'hsl') {
+    if (lastSrc === 'hsl') return [hslSticky[0], hslSticky[1] * 100, hslSticky[2] * 100];
+    const h = rgb2hsl(rgb); return isNaN(h[0]) ? [hslSticky[0], 0, h[2] * 100] : [h[0], h[1] * 100, h[2] * 100];
+  }
   if (id === 'lab') return LAB.slice();
+  if (lastSrc === 'lch') return lchSticky.slice();
   const c = lab2lch(LAB); return [c[0], c[1], c[1] < 0.6 ? lchSticky[2] : c[2]];
 }
 /* ustaw kolor z modelu */
 function setFrom(id, v) {
+  lastSrc = id;
   if (id === 'rgb') LAB = rgbToLab(v.map((x) => x / 255));
   else if (id === 'hsl') { hslSticky = [v[0], v[1] / 100, v[2] / 100]; LAB = rgbToLab(hsl2rgb(v[0], v[1] / 100, v[2] / 100)); }
   else if (id === 'lab') LAB = v.slice();
   else { lchSticky = v.slice(); LAB = lch2lab(v[0], v[1], v[2]); }
   if (id !== 'hsl') { const h = rgb2hsl(labToRgb(...LAB).rgb); if (!isNaN(h[0])) hslSticky = [h[0], h[1], h[2]]; }
-  if (id !== 'lch') { const c = lab2lch(LAB); if (c[1] >= 0.6) lchSticky = c; }
+  if (id !== 'lch') { const c = lab2lch(LAB); if (c[1] >= 0.6) lchSticky = c; else lchSticky = [c[0], c[1], lchSticky[2]]; }
   refresh();
 }
 N.$$('.mc input[type=range]').forEach((inp) => inp.addEventListener('input', () => {
@@ -339,12 +346,17 @@ function colorAt(id, v) {
   if (id === 'lab') return labToRgb(v[0], v[1], v[2]);
   return labToRgb(...lch2lab(v[0], v[1], v[2]));
 }
-const fmtV = (id, k, x) => (id === 'lab' && k > 0 ? (x > 0 ? '+' : '') + N.fmt(x, 1) : id === 'hsl' && k > 0 ? Math.round(x) + '%' : (id === 'hsl' || id === 'lch') && k === (id === 'hsl' ? 0 : 2) ? Math.round(x) + '°' : id === 'rgb' ? String(Math.round(x)) : N.fmt(x, 1));
+function fmtV(id, k, x) {
+  if (id === 'rgb') return String(Math.round(x));
+  if (id === 'hsl') return k === 0 ? Math.round(x) + '°' : Math.round(x) + '%';
+  if (id === 'lab') return k === 0 ? N.fmt(x, 1) : (x > 0 ? '+' : '') + N.fmt(x, 1);
+  return k === 2 ? Math.round(x) + '°' : N.fmt(x, 1);
+}
 function gradient(id, k, v, m) {
   const [, a, b] = m.ch[k], stops = [];
   for (let i = 0; i <= 16; i++) {
     const w = v.slice(); w[k] = a + (b - a) * i / 16;
-    const c = colorAt(id, w); stops.push(`${c.ok ? rgbCss(c.rgb) : rgbCss(c.rgb.map((x) => x * 0.55 + 0.22))} ${N.fmt(i / 16 * 100, 1).replace(',', '.')}%`);
+    const c = colorAt(id, w); stops.push(`${c.ok ? rgbCss(c.rgb) : rgbCss(c.rgb.map((x) => x * 0.55 + 0.22))} ${(i / 16 * 100).toFixed(2)}%`);
   }
   return `linear-gradient(90deg, ${stops.join(', ')})`;
 }
@@ -512,21 +524,21 @@ function prepLab(im) {
   if (labCache.has(im)) return labCache.get(im);
   const sc = Math.min(1, TW / im.w), w = Math.max(1, Math.round(im.w * sc)), h = Math.max(1, Math.round(im.h * sc));
   const lab = new Float32Array(w * h * 3);
-  let sL = 0, sA = 0, sB = 0, sC = 0, hi = 0, n = w * h, Ls = new Float32Array(n);
+  let sumL = 0, sA = 0, sB = 0, sC = 0, hi = 0, n = w * h, Ls = new Float32Array(n);
   const hb = new Float32Array(10);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const sx = Math.min(im.w - 1, Math.floor(x / sc)), sy = Math.min(im.h - 1, Math.floor(y / sc)), i = (sy * im.w + sx) * 3, o = (y * w + x) * 3;
     const L = linToLab(Math.min(1, im.d[i]), Math.min(1, im.d[i + 1]), Math.min(1, im.d[i + 2]));
     lab[o] = L[0]; lab[o + 1] = L[1]; lab[o + 2] = L[2];
     const C = Math.hypot(L[1], L[2]);
-    sL += L[0]; sA += L[1]; sB += L[2]; sC += C; if (C > 40) hi++; Ls[y * w + x] = L[0];
+    sumL += L[0]; sA += L[1]; sB += L[2]; sC += C; if (C > 40) hi++; Ls[y * w + x] = L[0];
     if (C > 12) { let hh = Math.atan2(L[2], L[1]) * 180 / Math.PI; if (hh < 0) hh += 360; hb[HUE_LCH.findIndex(([lim]) => hh < lim)] += C; }
   }
   Ls.sort();
   const tot = hb.reduce((a, b) => a + b, 0) || 1;
   const merged = {}; HUE_LCH.forEach(([, name], k) => (merged[name] = (merged[name] || 0) + hb[k]));
   const hues = Object.keys(merged).sort((a, b) => merged[b] - merged[a]).filter((k) => merged[k] / tot > 0.12).slice(0, 3);
-  const it = { w, h, lab, mL: sL / n, mA: sA / n, mB: sB / n, mC: sC / n, hiC: hi / n, p05: Ls[Math.floor(n * 0.05)], p95: Ls[Math.floor(n * 0.95)], hues };
+  const it = { w, h, lab, mL: sumL / n, mA: sA / n, mB: sB / n, mC: sC / n, hiC: hi / n, p05: Ls[Math.floor(n * 0.05)], p95: Ls[Math.floor(n * 0.95)], hues };
   labCache.set(im, it); return it;
 }
 function putLab(cv, it, fn) {
