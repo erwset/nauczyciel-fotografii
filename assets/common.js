@@ -618,12 +618,40 @@
   };
 
   /* ---------- nagłówek + stopka nawigacji ---------- */
+  /* ---------- boczne menu: wszystkie lekcje wg modułów ---------- */
+  N.lessonMenu = function (L, btn) {
+    const prog = N.progress();
+    const menu = document.createElement('aside');
+    menu.id = 'lessonMenu'; menu.className = 'lesson-menu'; menu.setAttribute('aria-label', 'Spis lekcji');
+    let html = `<div class="lm-head"><b>Spis lekcji</b><button type="button" class="lm-close" aria-label="Zamknij menu">✕</button></div>
+      <a class="lm-top" href="../index.html">Mapa</a><a class="lm-top" href="../techniki.html">Katalog technik</a>`;
+    Object.entries(N.MODULES).forEach(([k, name]) => {
+      const ls = N.LESSONS.filter((l) => l.mod === k); if (!ls.length) return;
+      html += `<details${k === L.mod ? ' open' : ''}><summary>${k}. ${N.esc(name)}</summary><ol>` +
+        ls.map((l) => `<li${l.id === L.id ? ' class="cur"' : ''}><a href="${l.file}"${l.id === L.id ? ' aria-current="page"' : ''}><span class="n">${l.id}</span>${N.esc(l.title)}${prog[l.id] && prog[l.id].done ? ' <span class="ok" title="quiz zaliczony">✓</span>' : ''}</a></li>`).join('') +
+        '</ol></details>';
+    });
+    menu.innerHTML = html;
+    const shade = document.createElement('div'); shade.className = 'lm-shade';
+    document.body.append(shade, menu);
+    const set = (open) => {
+      document.body.classList.toggle('lm-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) { const c = menu.querySelector('.cur a'); c && c.scrollIntoView({ block: 'center' }); menu.querySelector('.lm-close').focus(); }
+    };
+    btn.addEventListener('click', () => set(!document.body.classList.contains('lm-open')));
+    menu.querySelector('.lm-close').addEventListener('click', () => { set(false); btn.focus(); });
+    shade.addEventListener('click', () => set(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('lm-open')) { set(false); btn.focus(); } });
+  };
+
   N.initLesson = function (lessonId) {
     const i = N.LESSONS.findIndex((l) => l.id === lessonId), L = N.LESSONS[i];
     N.saveProgress(lessonId, { seen: true });
     const top = document.createElement('nav'); top.className = 'top';
-    top.innerHTML = `<a href="../index.html">← Mapa</a><span>Moduł ${L.mod} · ${N.MODULES[L.mod]} · lekcja ${L.id}</span>`;
+    top.innerHTML = `<span class="top-l"><button type="button" class="menu-btn" aria-expanded="false" aria-controls="lessonMenu">☰ Lekcje</button><a href="../index.html">← Mapa</a></span><span>Moduł ${L.mod} · ${N.MODULES[L.mod]} · lekcja ${L.id}</span>`;
     document.querySelector('main').prepend(top);
+    N.lessonMenu(L, top.querySelector('.menu-btn'));
     const pg = document.createElement('nav'); pg.className = 'pager';
     const prev = N.LESSONS[i - 1], next = N.LESSONS[i + 1];
     pg.innerHTML = (prev ? `<a href="${prev.file}"><small>← wstecz</small>${prev.id}. ${prev.title}</a>` : '<span></span>') +
