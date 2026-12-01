@@ -245,12 +245,14 @@ const kTxt = (T) => (Math.round(T / 50) * 50).toLocaleString('pl-PL') + ' K';
 const tTxt = (t) => (t > 0.5 ? '+' : t < -0.5 ? '−' : '') + Math.abs(Math.round(t));
 const DPR = () => Math.min(1.5, window.devicePixelRatio || 1);
 const gridW = (el, cols, cap = 440) => Math.round(N.clamp(((el && el.clientWidth) || 900) / cols * DPR(), 220, cap) / 8) * 8;
-// jak wygląda szara karta po balansie: ciepło (log₂ R/B) i zieleń (log₂ G względem R i B)
-function castOf(c) { return { warm: Math.log2(c[0] / c[2]), green: Math.log2(c[1] / Math.sqrt(c[0] * c[2])) }; }
+// jak wygląda szara karta: przesunięcie wzdłuż osi Plancka (mired, + = cieplej) i w poprzek niej (tint, + = zieleń),
+// liczone względem bieli sRGB (D65), która w tej skali też ma swoje K i tint
+const REF = fitKT([1, 1, 1]);
+function castOf(c) { const f = fitKT(c); return { mired: 1e6 / f.T - 1e6 / REF.T, tint: f.tint - REF.tint, T: f.T }; }
 function castWord(cs) {
-  const w = cs.warm, g = cs.green, parts = [];
-  if (w > 0.12) parts.push(w > 0.6 ? 'mocno za ciepło' : 'za ciepło'); else if (w < -0.12) parts.push(w < -0.6 ? 'mocno za niebiesko' : 'za niebiesko');
-  if (g > 0.05) parts.push('zielonkawo'); else if (g < -0.05) parts.push('magentowo');
+  const m = cs.mired, t = cs.tint, parts = [];
+  if (m > 15) parts.push(m > 90 ? 'mocno za ciepło' : 'za ciepło'); else if (m < -15) parts.push(m < -90 ? 'mocno za niebiesko' : 'za niebiesko');
+  if (t > 12) parts.push('zielonkawo'); else if (t < -12) parts.push('magentowo');
   return parts.length ? parts.join(', ') : 'neutralnie';
 }
 
@@ -325,23 +327,22 @@ function drawBar(Ts, sets) {
 }
 function drawPad(res) {
   const S = Math.round(N.clamp((pad.parentElement && pad.parentElement.clientWidth) || 260, 200, 300));
-  const ctx = N.chart(pad, S, S), c = S / 2, sx = S / 2 / 2.2, sy = S / 2 / 0.7;
+  const ctx = N.chart(pad, S, S), c = S / 2, sx = S / 2 / 160, sy = S / 2 / 70;
   ctx.fillStyle = N.css('--card'); ctx.fillRect(0, 0, S, S);
   // tło: kolor, jaki miałaby szara karta w danym miejscu (podgląd osi)
   for (let y = 0; y < S; y += 6) for (let x = 0; x < S; x += 6) {
-    const w = (x - c) / sx, g = (y - c) / sy, R = Math.pow(2, w / 2), B = Math.pow(2, -w / 2), G = Math.pow(2, g) * Math.sqrt(R * B);
-    const L = lum([R, G, B]) / 0.3;
-    ctx.fillStyle = `rgba(${N.lin8(R / L)},${N.lin8(G / L)},${N.lin8(B / L)},0.35)`; ctx.fillRect(x, y, 6, 6);
+    const T = 1e6 / N.clamp(1e6 / REF.T + (x - c) / sx, 70, 560), e = illum(T, REF.tint + (y - c) / sy), mx = Math.max(...e);
+    ctx.fillStyle = `rgba(${N.lin8(e[0] / mx)},${N.lin8(e[1] / mx)},${N.lin8(e[2] / mx)},0.4)`; ctx.fillRect(x, y, 6, 6);
   }
   ctx.strokeStyle = N.css('--line'); ctx.beginPath(); ctx.moveTo(0, c); ctx.lineTo(S, c); ctx.moveTo(c, 0); ctx.lineTo(c, S); ctx.stroke();
   ctx.fillStyle = N.css('--muted'); ctx.font = '11px system-ui, sans-serif';
   ctx.fillText('niebieski', 4, c - 4); const t1 = 'bursztyn'; ctx.fillText(t1, S - ctx.measureText(t1).width - 4, c - 4);
   ctx.fillText('magenta', c + 4, 12); ctx.fillText('zieleń', c + 4, S - 5);
   res.forEach((r, k) => {
-    const x = N.clamp(c + r.cs.warm * sx, 6, S - 6), y = N.clamp(c + r.cs.green * sy, 6, S - 6);
+    const x = N.clamp(c + r.cs.mired * sx, 6, S - 6), y = N.clamp(c + r.cs.tint * sy, 6, S - 6);
     ctx.fillStyle = r.col; ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill();
     ctx.fillStyle = N.css('--bg'); ctx.font = 'bold 9px system-ui, sans-serif'; ctx.fillText('ABCD'[k], x - 3, y + 3);
-    if (r.shadowCard) { const x2 = N.clamp(c + r.shadowCard.warm * sx, 4, S - 4), y2 = N.clamp(c + r.shadowCard.green * sy, 4, S - 4); ctx.strokeStyle = r.col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x2, y2, 5, 0, 7); ctx.stroke(); }
+    if (r.shadowCard) { const x2 = N.clamp(c + r.shadowCard.mired * sx, 4, S - 4), y2 = N.clamp(c + r.shadowCard.tint * sy, 4, S - 4); ctx.strokeStyle = r.col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x2, y2, 5, 0, 7); ctx.stroke(); }
   });
 }
 // pipeta: średnia 5×5 surowego koloru sceny pod kursorem → (K, tint) do panelu D
@@ -462,7 +463,7 @@ function renderY() {
       P.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span></span>`; P.cap.lastChild.textContent = im.isScene ? 'Przykładowa scena' : (im.name || 'zdjęcie');
       P.fig._orig.setAttribute('aria-label', 'Oryginał; kliknij, aby użyć pipety'); P.fig._corr.setAttribute('aria-label', 'Zdjęcie po korekcie balansu');
       const cs = castOf(ch.c);
-      rows.push(`<tr style="--c:${N.cmpColor(i)}"><td><i>${N.cmpLetter(i)}</i></td><td>${castWord(cs)}</td><td>jak <b>${kTxt(fit.T)}</b><br><span class="note">tint ${tTxt(fit.tint)}</span></td></tr>`);
+      rows.push(`<tr style="--c:${N.cmpColor(i)}"><td><i>${N.cmpLetter(i)}</i></td><td>${castWord(cs)}</td><td>jak <b>${kTxt(fit.T)}</b><br><span class="note">tint ${tTxt(cs.tint)}</span></td></tr>`);
     });
     N.$('#yTab').innerHTML = '<tr><th></th><th>Dominanta</th><th>Odpowiada</th></tr>' + rows.join('');
     N.yourPhoto(N.$('#yours'), yList, yLines);
@@ -470,14 +471,14 @@ function renderY() {
 }
 function yLines(im, st, meta) {
   const P = castEstimates(im), ch = chosenCast(im), cs = castOf(ch.c), fit = fitKT(ch.c), L = [];
-  const dm = 1e6 / fit.T - 1e6 / 6504;
+  const dm = cs.mired, dt = cs.tint;
   L.push(`Szacunek (${ch.how}): to, co powinno być szare, ma proporcje R:G:B = <b>${ch.c.map((v) => N.fmt(v / ch.c[1], 2)).join(' : ')}</b>, czyli wygląda <b>${castWord(cs)}</b>.`);
-  L.push(Math.abs(dm) < 8 && Math.abs(fit.tint) < 8 ? 'Balans jest praktycznie neutralny: korekta prawie nic nie zmienia.'
-    : `Tak wyglądałaby szarość oświetlona światłem ok. <b>${kTxt(fit.T)}</b> (tint ${tTxt(fit.tint)}) przy balansie ustawionym na dzień. To ${Math.abs(dm) < 25 ? 'lekka' : Math.abs(dm) < 70 ? 'wyraźna' : 'mocna'} dominanta (${Math.abs(Math.round(dm))} mired). ` +
-      `W Camera Raw: Temperature ${dm > 0 ? 'w lewo (chłodniej)' : 'w prawo (cieplej)'}${Math.abs(fit.tint) > 8 ? `, Tint ${fit.tint > 0 ? 'w prawo (więcej magenty)' : 'w lewo (więcej zieleni)'}` : ''}.`);
+  L.push(Math.abs(dm) < 8 && Math.abs(dt) < 8 ? 'Balans jest praktycznie neutralny: korekta prawie nic nie zmienia.'
+    : `Tak wyglądałaby szarość oświetlona światłem ok. <b>${kTxt(fit.T)}</b> (tint ${tTxt(dt)}) przy balansie ustawionym na dzień. To ${Math.abs(dm) < 25 ? 'lekka' : Math.abs(dm) < 70 ? 'wyraźna' : 'mocna'} dominanta (${Math.abs(Math.round(dm))} mired). ` +
+      `W Camera Raw: Temperature ${dm > 0 ? 'w lewo (chłodniej)' : 'w prawo (cieplej)'}${Math.abs(dt) > 8 ? `, Tint ${dt > 0 ? 'w prawo (więcej magenty)' : 'w lewo (więcej zieleni)'}` : ''}.`);
   if (P.nt && !P.pick) {
-    const a = castOf(P.gw), b = castOf(P.nt), diff = Math.hypot(a.warm - b.warm, (a.green - b.green) * 2);
-    if (diff > 0.35) L.push(`Średnia całego kadru i prawie szare piksele różnią się wyraźnie. Kadr jest zdominowany przez jeden kolor (${(st.hues && st.hues[0] && st.hues[0].name) || 'jakiś'}), a gray world wziąłby ten kolor za dominantę światła. Ufaj raczej szarym pikselom albo pipecie.`);
+    const a = castOf(P.gw), b = castOf(P.nt), diff = Math.hypot(a.mired - b.mired, (a.tint - b.tint) * 2);
+    if (diff > 40) L.push(`Średnia całego kadru i prawie szare piksele różnią się wyraźnie. Kadr jest zdominowany przez jeden kolor (${(st.hues && st.hues[0] && st.hues[0].name) || 'jakiś'}), a gray world wziąłby ten kolor za dominantę światła. Ufaj raczej szarym pikselom albo pipecie.`);
   }
   if (!P.nt && !P.pick) L.push('Na tym zdjęciu prawie nie ma szarych pikseli, więc metoda „prawie szare” nie ma na czym pracować. Użyj pipety na czymś neutralnym.');
   if (st.warmCool > 0.4 && dm > 25) L.push('Uwaga: ciepło może być zamierzone (zachód, złota godzina, świeczki). Pełna neutralizacja zabije nastrój; spróbuj siły korekty 40–70%.');

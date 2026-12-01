@@ -57,7 +57,7 @@
         <div class="tri" id="tri"></div>
         <h3 style="margin:4px 0 0">Gładkie niebo po gradingu: schodki</h3>
         <div class="strips" id="strips"></div>
-        <p class="note" style="margin:0">Paski to wycinek nieba (ok. 1,5 stopnia jasności) po tej samej drodze co podglądy wyżej, z kontrastem gradingu z panelu. Po prawej: ile różnych tonów zostało w pasku. Mniej tonów na tej samej szerokości to szersze schodki.</p>
+        <p class="note" style="margin:0">Paski to wycinek nieba (ok. 1,5 stopnia jasności) po tej samej drodze co podglądy wyżej, z kontrastem gradingu z panelu. Po prawej: największy skok między sąsiednimi tonami (w kodach 8-bit). Skok 1 jest niewidoczny, od 2–3 przy mocnym gradingu zaczynasz widzieć pasy.</p>
       </div>
       <div class="panel">
         <div class="ctrls">
@@ -85,9 +85,9 @@
     <div class="scroll">
       <table class="ladder">
         <tr><th></th><th>szara karta 18%</th><th>biała karta 90%</th><th>czerń</th><th>stopni nad szarością</th><th>kodów na stopień w średnich tonach (8 bit)</th></tr>
-        <tr><td class="l">S-Log2 (10 bit)</td><td>347 (ok. 32%)</td><td>582 (ok. 59%)</td><td>90 (ok. 3%)</td><td>ok. 6</td><td>ok. 22–28</td></tr>
+        <tr><td class="l">S-Log2 (10 bit)</td><td>347 (ok. 32%)</td><td>582 (ok. 59%)</td><td>90 (ok. 3%)</td><td>ok. 6</td><td>ok. 20–28</td></tr>
         <tr><td class="l">Rec.709 (8 bit, zakres 16–235)</td><td>ok. 105</td><td>ok. 224</td><td>16</td><td>ok. 2,5</td><td>ok. 30–60</td></tr>
-        <tr><td class="l">sRGB (8 bit, zakres 0–255)</td><td>118</td><td>243</td><td>0</td><td>ok. 2,5</td><td>ok. 35–67</td></tr>
+        <tr><td class="l">sRGB (8 bit, zakres 0–255)</td><td>118</td><td>243</td><td>0</td><td>ok. 2,5</td><td>ok. 33–67</td></tr>
       </table>
     </div>
     <p class="note" style="margin:6px 0 0">Wartości S-Log2 z dokumentacji Sony („S-Log2 Technical Summary”). Rec.709 i sRGB nie mają miejsca nad bielą: wszystko powyżej 100% to jeden kod. S-Log2 sięga ok. 1300% bieli, ale w każdym stopniu ma mniej kodów niż Rec.709 w jasnych tonach.</p>
@@ -331,7 +331,9 @@ function drawStrips() {
       for (let c = 0; c < 3; c++) { const L = base[c] * f * mul; rgb[x * 3 + c] = s.bits ? tl[Math.round(slog2(L) * M)] : t7[Math.round(255 * curveCam709(L))]; }
     }
     putRGB(s.cv, W, H, rgb);
-    s.out.textContent = distinct(rgb, W, { x: 0, y: 0, w: W, h: 1 }) + ' tonów';
+    let jump = 0; for (let x = 1; x < W; x++) for (let c = 0; c < 3; c++) jump = Math.max(jump, Math.abs(rgb[x * 3 + c] - rgb[x * 3 - 3 + c]));
+    s.out.textContent = 'schodek ' + jump;
+    s.jump = jump;
   });
 }
 function drawCurves() {
@@ -374,6 +376,7 @@ function drawBars() {
   const at = (j, e) => vals[j][E.indexOf(e)];
   N.$('#barNote').innerHTML = `S-Log2 w ${S.bits} bitach: ok. <b>${at(0, 0)}</b> kodów na stopień nad szarością i <b>${at(0, 4)}</b> cztery stopnie wyżej, gdzie Rec.709 i sRGB mają już <b>0</b> (biel). Za to w stopniu tuż pod bielą Rec.709 ma <b>${at(1, 1)}</b>, a sRGB <b>${at(2, 1)}</b>${S.bits === 8 ? ', czyli ok. dwa razy więcej niż 8-bitowy log' : ''}. ${S.bits === 8 ? 'Przełącz na 10 bitów: słupki log rosną cztery razy.' : 'W 10 bitach log ma zapas w każdym stopniu.'}`;
 }
+let mineList = [], rafM = 0;
 N.bind('#ev', evTxt, (v) => { S.ev = v; render(); renderMine(); });
 N.bind('#gk', (v) => String(v), (v) => { S.k = v / 100 * 1.4; render(); renderMine(); });
 const setBits = (b) => { S.bits = b; N.$('#b8').classList.toggle('on', b === 8); N.$('#b10').classList.toggle('on', b === 10); render(); renderMine(); };
@@ -381,7 +384,6 @@ N.$('#b8').onclick = () => setBits(8);
 N.$('#b10').onclick = () => setBits(10);
 
 /* ================= Twoje zdjęcia ================= */
-let mineList = [], rafM = 0;
 function renderMine() {
   cancelAnimationFrame(rafM);
   rafM = requestAnimationFrame(() => {
@@ -395,7 +397,8 @@ function renderMine() {
     const reads = [];
     list.forEach((im, i) => {
       const { fig, canvas, cap } = panels[i], t = thumb(im, 420), n = t.w * t.h;
-      N.show(canvas, t, { fn: (r, g, b) => [grade(N.linToSrgb(N.clamp(r)), S.k) ** 2.2, grade(N.linToSrgb(N.clamp(g)), S.k) ** 2.2, grade(N.linToSrgb(N.clamp(b)), S.k) ** 2.2] });
+      const gl = (v) => N.srgbToLin(grade(N.linToSrgb(N.clamp(v * Math.pow(2, S.ev))), S.k));
+      N.show(canvas, t, { fn: (r, g, b) => [gl(r), gl(g), gl(b)] });
       canvas.setAttribute('aria-label', 'Oryginał z tym samym kontrastem gradingu');
       // „scena” = zdjęcie odkodowane do światła; szara karta ok. tam, gdzie mediana
       const R = render3(t.d, n, S), cl = fig.querySelector('canvas.lg'), cd = fig.querySelector('canvas.dc');
@@ -405,7 +408,7 @@ function renderMine() {
       const orig = new Uint8ClampedArray(n * 3); for (let k = 0; k < n * 3; k++) orig[k] = Math.round(255 * grade(N.linToSrgb(N.clamp(t.d[k] * Math.pow(2, S.ev))), S.k));
       const dO = distinct(orig, t.w, all), dL = distinct(R.dec, t.w, all);
       cap.innerHTML = `<b style="--c:${N.cmpColor(i)}">${N.cmpLetter(i)}</b><span>${im.isScene ? 'Przykładowa scena' : N.shortName(im.name, 34)} · u góry: oryginał z tym samym gradingiem</span>`;
-      reads.push(`${N.cmpLetter(i)}: różnych kolorów po gradingu: oryginał <b>${dO.toLocaleString('pl-PL')}</b>, przez log ${S.bits}-bit <b>${dL.toLocaleString('pl-PL')}</b> (${Math.round(dL / Math.max(1, dO) * 100)}%)`);
+      reads.push(`${N.cmpLetter(i)}: różnych kolorów po gradingu: oryginał <b>${dO.toLocaleString('pl-PL')}</b>, przez log ${S.bits}-bit <b>${dL.toLocaleString('pl-PL')}</b>`);
     });
     N.$('#mineRead').innerHTML = reads.map((r) => `<span>${r}</span>`).join('');
   });
@@ -435,7 +438,7 @@ N.multiPicker(N.$('#picker'), (list) => {
 render();
 let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); renderMine(); }, 150); });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
-new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+try { new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
 </script>
 </body>
 </html>
