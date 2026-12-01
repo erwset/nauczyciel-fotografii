@@ -38,7 +38,7 @@
     #eqCmp.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   /* drabinka: tekst obok tabeli */
-  .ladderBox .lb{display:grid;gap:4px 28px;align-items:start}
+  .ladderBox .lb{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 28px;align-items:start}
   @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
     .ladderBox .lb{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
   }
