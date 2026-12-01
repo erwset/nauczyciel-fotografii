@@ -105,13 +105,13 @@ h3{font-size:1rem;margin:22px 0 8px}
       <div><h3 style="margin-top:4px">Skąd co wynika</h3><ul class="links" id="arcs"></ul></div>
     </div>
   </div>
-  <h3>Gotowe lekcje</h3>
+  <h3>Wszystkie lekcje</h3>
   <div class="mods" id="mods"></div>
   <h3>Matma kursu: 11 operacji</h3>
   <p class="lead" style="margin-bottom:10px">Cała technika zdjęcia stoi na tych jedenastu ruchach. W każdej lekcji ramka „Matma słowami” mówi, które z nich pracują.</p>
   <div class="ops" id="ops"></div>
 </main>
-<script src="assets/common.js?v=4"></script>
+<script src="assets/common.js?v=5"></script>
 <script>
 const threads = [
   {id:'i', name:'Ilość światła', short:'ilość', c:'--t1', desc:'Ile światła dociera do zdjęcia i jaki zakres jasności da się zapisać: ekspozycja i zakres dynamiki.', start:'scena, przysłona, migawka, ISO', end:'krzywe, czernie i biele na ekranie'},
@@ -258,7 +258,7 @@ function showArc(k){
   thEls.forEach(e=>e.classList.add('dim'));
   panel.innerHTML=`<h2>${k+1}. ${a.title}</h2><p class="muted">${links[a.from-1].name} → ${links[a.to-1].name}</p><p>${a.text}</p><b>Lekcje</b>${lesList(a.les)}`;
 }
-panel.innerHTML='<h2>Jak czytać mapę</h2><p>Zdjęcie przechodzi z góry na dół przez 11 ogniw. Kolorowa kropka oznacza, że dana nić dotyczy tego ogniwa. Kliknij dowolne ogniwo, nić albo numerowany łuk, a tutaj pojawi się opis i lista lekcji. Gotowe lekcje są linkami, szare dopiero powstaną.</p>';
+panel.innerHTML='<h2>Jak czytać mapę</h2><p>Zdjęcie przechodzi z góry na dół przez 11 ogniw. Kolorowa kropka oznacza, że dana nić dotyczy tego ogniwa. Kliknij dowolne ogniwo, nić albo numerowany łuk, a tutaj pojawi się opis i lista lekcji. Każda lekcja na liście prowadzi do strony z widgetem.</p>';
 </script>
 </body>
 </html>
