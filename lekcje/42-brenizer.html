@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metoda Brenizera</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .panel select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;width:100%;min-width:0}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .big > div{background:var(--soft);border-radius:10px;padding:6px 10px;min-width:0}
+  .big small{display:block;color:var(--muted);font-size:.78rem;line-height:1.3}
+  .big b{display:block;font-size:1.35rem;line-height:1.25;font-variant-numeric:tabular-nums}
+  .big .w2{grid-column:span 2}
+  .chk{display:flex;gap:8px;align-items:center;font-size:.9rem}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+  .pair figure{margin:0;min-width:0;display:grid;gap:4px}
+  .pair figcaption{font-size:.85rem;color:var(--muted)}
+  .pair figcaption b{color:var(--ink)}
+  @media (max-width:560px){.pair{grid-template-columns:1fr}}
+  .how3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 14px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.98rem}
+  .how3 ul,.how3 ol{margin:0;padding-left:18px}
+  .how3 li{margin:4px 0}
+  @media (max-width:899px),(orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+</style>
+<style>
+  /* Twoje zdjęcie */
+  #ysBox.box{margin:0}
+  @media (min-width:1200px), (min-width:900px) and (orientation:landscape){
+    #ys .split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  }
+  .ysIn{display:grid;gap:6px;font-size:.85rem;margin-top:4px}
+  .ysIn label{display:grid;gap:2px;color:var(--muted)}
+  .ysIn select,.ysIn input{width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px}
+  .ysIn .pre{display:flex;gap:4px;flex-wrap:wrap}
+  .ysIn .pre .btn{padding:1px 8px;font-size:.8rem}
+  .ysIn .btn[data-k="apply"]{font-size:.82rem;text-align:left}
+  .ysIn .note{margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Metoda Brenizera</h1>
+  <p class="lead">Robisz portret długą, jasną stałką, ale zamiast jednego kadru składasz z kilkunastu zdjęć szeroki widok. Wychodzi coś, czego nie da żaden obiektyw: kadr jak z 30 mm i rozmycie tła jak z f/1.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby z Minolty 50 lub 135 mm wycisnąć „niemożliwy” obiektyw</h2>
+    <p>Na a6300 masz crop 1,5×, więc tło rozmywa się słabiej niż na pełnej klatce. Twoje Minolty są jasne, ale wąskie. Brenizer odwraca oba ograniczenia: każda klatka ma płytką głębię długiej ogniskowej, a cała mozaika ma szeroki kadr. Na koniec dostajesz też plik ponad 100 Mpx.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Wielka matryca złożona z małych</h2>
+    <p>Rozmycie tła zależy od tego, jak duży jest krążek z jednego punktu tła <b>w stosunku do całego kadru</b>. 50 mm przy f/1.7 robi na matrycy krążki pewnej wielkości. Jeśli z dziewięciu takich klatek złożysz obraz trzy razy większy niż matryca, krążki zostają tej samej wielkości, a kadr rośnie. Kiedy potem pokazujesz całość w tym samym rozmiarze co zwykłe zdjęcie, wszystko się zmniejsza, ale rozmycie zostaje duże w stosunku do kadru. To tak, jakbyś miał matrycę wielkości kilku pełnych klatek.</p>
+    <p>Muzycznie: to jak nagranie orkiestry pojedynczymi mikrofonami przy każdej sekcji zamiast jednego mikrofonu z daleka. Każdy ślad jest „bliski” i intymny, a po zmiksowaniu masz całą scenę.</p>
+  </section>
+
+  <section class="widget" id="w1">
+    <h2>Pokręć: siatka kadrów i wirtualny obiektyw</h2>
+    <div class="split">
+      <div class="view">
+        <div class="pair">
+          <figure><canvas id="cvOne" aria-label="Ten sam kadr z jednego zdjęcia szerokim obiektywem"></canvas><figcaption id="capOne"></figcaption></figure>
+          <figure><canvas id="cvBren" aria-label="Ten sam kadr złożony metodą Brenizera, z siatką kadrów"></canvas><figcaption id="capBren"></figcaption></figure>
+        </div>
+        <canvas id="cvSize" class="plain" aria-label="Porównanie wielkości: APS-C, pełna klatka i wirtualna matryca mozaiki"></canvas>
+        <p class="note" style="margin:0">Uproszczenie: całe tło traktuję jak odległe (w nieskończoności), a mozaikę jak płaski obraz. Przy bardzo szerokich siatkach Photomerge wygina kadr, więc wynik jest przybliżeniem.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Obiektyw</span>
+            <select id="lens" style="grid-column:span 2">
+              <option value="50">Minolta 50 mm (od f/1.4)</option>
+              <option value="85">85 mm (od f/1.7)</option>
+              <option value="135">Minolta 135 mm (od f/2.8)</option>
+            </select>
+          </label>
+          <label class="ctrl"><span>Przysłona</span><input type="range" id="ap" min="0" max="6" step="1"><output></output></label>
+          <label class="ctrl"><span>Kolumny</span><input type="range" id="cols" min="1" max="8" step="1" value="3"><output></output></label>
+          <label class="ctrl"><span>Rzędy</span><input type="range" id="rows" min="1" max="6" step="1" value="3"><output></output></label>
+          <label class="ctrl"><span>Nakładka</span><input type="range" id="ov" min="20" max="50" step="5" value="30"><output></output></label>
+          <label class="ctrl"><span>Do osoby</span><input type="range" id="dist" min="0" max="40" step="1" value="5"><output></output></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="portrait"> kadry pionowo (aparat obrócony)</label>
+        <label class="chk"><input type="checkbox" id="grid" checked> pokaż siatkę i kolejność</label>
+        <div class="big">
+          <div><small>Wirtualnie, pełna klatka</small><b id="rFF"></b></div>
+          <div><small>Wirtualnie, APS-C</small><b id="rAPS"></b></div>
+          <div><small>Plik po złożeniu</small><b id="rMP"></b></div>
+          <div><small>Zdjęć w serii</small><b id="rN"></b></div>
+          <div class="w2"><small>Tło rozmyte mocniej niż w jednym ujęciu</small><b id="rGain"></b></div>
+        </div>
+        <p class="note" id="rNote" style="margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Twoje zdjęcie: ile kadrów do efektu?</h2>
+    <p class="note">Wczytaj 1–3 zdjęcia (JPG, ARW, DNG). Z EXIF wezmę ogniskową i przysłonę (dla Minolty wpisz je obok miniatury) i policzę, ile klatek trzeba, żeby wyglądało jak zdjęcie z pełnej klatki 50, 35 albo 24 mm. Pliki nie opuszczają Twojego urządzenia.</p>
+    <div id="ysPick"></div>
+    <div class="split" style="margin-top:12px">
+      <div class="view"><div id="ysCards"></div></div>
+      <div class="panel"><div id="ysBox"></div></div>
+    </div>
+  </section>
+
+  <section class="box wide">
+    <h2>Jak to zrobić</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300 + Minolta</h3>
+        <ol>
+          <li><b>Tryb M i stała ekspozycja.</b> Zmierz na twarzy, ustaw czas, przysłonę i ISO ręcznie, Auto ISO wyłącz. Każda klatka musi mieć identyczną jasność, inaczej w niebie wyjdą szwy.</li>
+          <li><b>Stały balans bieli</b> (np. Światło dzienne albo 5500 K). Przy Auto WB każda klatka może dostać inny kolor. W RAW i tak zsynchronizujesz go potem w Camera Raw.</li>
+          <li><b>Ostrość ręcznie na oczy, raz.</b> Potem nie dotykaj pierścienia. Minolta bez autofokusa jest tu zaletą: nic się samo nie przestawi.</li>
+          <li><b>Przysłona otwarta</b> (f/1.4–2 przy 50 mm, f/2.8 przy 135 mm), czas krótki, np. 1/250 s, bo a6300 nie ma stabilizacji.</li>
+          <li><b>Kolejność:</b> najpierw twarz i postać (to jedyna rzecz, która się rusza), potem rzędami w jedną stronę jak w widgecie, z nakładką 30–40%. Stój w miejscu i obracaj aparat wokół obiektywu, nie przesuwaj się w bok.</li>
+          <li><b>Photoshop:</b> otwórz RAW-y w Camera Raw, zaznacz wszystkie, zsynchronizuj ustawienia, potem <i>Scal do panoramy</i> (Merge to Panorama, wynik w DNG) albo w Photoshopie <i>Plik → Automatyzuj → Photomerge</i>: układ Auto, zaznacz „Mieszaj obrazy” i „Usuwanie winiety”. Brzegi przytnij albo uzupełnij Wypełnieniem z uwzględnieniem zawartości.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ul>
+          <li>Tu metoda daje mało. Mała matryca i stała przysłona sprawiają, że pojedyncza klatka ma bardzo dużą głębię. Nawet tele 69 mm ekw. przy f/2.4 to w przeliczeniu na pełną klatkę ok. f/24.</li>
+          <li>Jeśli chcesz spróbować: obiektyw 3×, tryb Pro, ręczne ISO, czas, balans bieli i ostrość, potem te same kroki w Photoshopie. Efekt to raczej duży plik niż rozmyte tło.</li>
+          <li>Rozmyte tło w telefonie robi tryb Portret, programowo, z mapy głębi. Wygląda dobrze w małym rozmiarze, przy 100% widać błędy na włosach i krawędziach.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Analog</h3>
+        <ul>
+          <li>Działa tak samo, a pełna klatka 35 mm od razu daje dwa razy większy efekt niż a6300 przy tej samej siatce. Koszt to kilkanaście klatek filmu na jeden obraz.</li>
+          <li>Ekspozycja na manualnej Minolcie jest stała z natury. Pilnuj tylko, żeby nie przestawić pierścienia ostrości ani przysłony.</li>
+          <li><b>Skanuj sam, z jednym ustawieniem</b> dla wszystkich klatek. Laboratorium zwykle koryguje każdą klatkę osobno (jasność, kolor), a to daje szwy, których Photomerge nie ukryje.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Jeden mnożnik robi wszystko</h2>
+    <span class="op">op 3 · Mnożenie</span><span class="op">op 8 · Kąt i odległość</span>
+    <p><b>Wirtualna matryca.</b> Każda kolejna kolumna dokłada szerokość matrycy pomniejszoną o nakładkę. Przy nakładce 30% nowa kolumna wnosi 70% szerokości. Trzy kolumny to 1 + 0,7 + 0,7 = 2,4 szerokości matrycy. Tak samo liczysz wysokość z rzędów.</p>
+    <p><b>Mnożnik.</b> Porównujesz przekątną wirtualnej matrycy z przekątną prawdziwej. Jeśli mozaika ma przekątną 2,4 razy większą niż APS-C, to wszystko działa jak na matrycy 2,4 razy większej: ogniskową i liczbę f <i>dzielisz</i> przez ten sam mnożnik. To dokładnie ten sam crop factor, który znasz z a6300, tylko działa w drugą stronę. Jak gałka głośności: jeden ruch zmienia proporcjonalnie wszystkie ślady naraz.</p>
+    <p><b>Kąt.</b> Kąt widzenia zależy od stosunku szerokości matrycy do ogniskowej. Większa wirtualna matryca przy tej samej ogniskowej daje szerszy kąt, tak jak krótszy obiektyw. Krążek rozmycia tła się nie zmienia, bo każda klatka była zrobiona tym samym 50 mm przy tym samym f/1.7.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">szer. mozaiki  W = w · (1 + (kolumny − 1) · (1 − nakładka))
+wys. mozaiki   H = h · (1 + (rzędy − 1) · (1 − nakładka))
+przekątna      D = √(W² + H²)
+
+mnożnik do pełnej klatki  k = 43,3 mm / D
+ogniskowa wirtualna = f · k        przysłona wirtualna = N · k
+megapiksele = (W / 0,00392 mm) · (H / 0,00392 mm) / 1 000 000
+
+krążek tła (∞) = f² / (N · (s − f))     względem kadru: krążek / D
+
+przykład: 50 mm f/1.7, 3×3 poziomo, nakładka 30%
+  W = 23,5 · 2,4 = 56,4 mm, H = 15,6 · 2,4 = 37,4 mm, D ≈ 67,7 mm
+  k = 43,3 / 67,7 ≈ 0,64 → ok. 32 mm f/1.1 na pełnej klatce, ok. 138 Mpx</div>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Ogniwo „Obiektyw”, nić „Detal”</h2>
+    <ul>
+      <li><a href="07-glebia-ostrosci.html">7. Głębia ostrości</a>: skąd się bierze krążek rozproszenia i dlaczego crop 1,5× go „zmniejsza”.</li>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: tryb M i stała ekspozycja dla całej serii.</li>
+      <li><a href="43-gwiazdki-slonca.html">43. Gwiazdki od słońca</a>: kolejna rzecz, którą robi kształt i wielkość otworu przysłony.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>50 mm f/1.7 na a6300, siatka 3×3 w poziomie z nakładką 30%. Jaki to „obiektyw” na pełnej klatce?</p>
+      <div class="opts"><button>Ok. 75 mm f/2.5</button><button>Ok. 32 mm f/1.1</button><button>Ok. 17 mm f/0.6</button></div>
+      <p class="expl">Przekątna mozaiki to ok. 67,7 mm, a pełnej klatki 43,3 mm. Mnożnik 0,64: 50 × 0,64 ≈ 32 mm i 1,7 × 0,64 ≈ 1,1. 75 mm f/2.5 to zwykły crop 1,5× pojedynczej klatki.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Dlaczego przy Brenizerze nie używasz Auto ISO ani Auto WB?</p>
+      <div class="opts"><button>Bo Auto ISO zmienia głębię ostrości</button><button>Bo Photomerge nie przyjmuje takich plików</button><button>Bo każda klatka dostałaby inną jasność albo kolor i w mozaice byłoby widać szwy</button></div>
+      <p class="expl">Aparat mierzy każdą klatkę osobno: kadr z niebem wyjdzie ciemniejszy, kadr z trawą jaśniejszy. Photomerge część tego wyrówna, ale stała ekspozycja i stały balans bieli to pewność.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Od której klatki zaczynasz serię?</p>
+      <div class="opts"><button>Od twarzy osoby, potem otoczenie rzędami</button><button>Od lewego górnego rogu, osoba na końcu</button><button>Kolejność nie ma znaczenia</button></div>
+      <p class="expl">Osoba to jedyny element, który się rusza (mruga, zmienia minę). Zrób ją najpierw, póki wyraz twarzy jest dobry, a nieruchome tło dokończ spokojnie.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(42);
+
+/* PHYS-START: fizyka bez DOM (testowana w node) */
+const SW = 23.5, SH = 15.6, SD = Math.hypot(SW, SH), FFD = Math.hypot(36, 24), PMM = 23.5 / 6000;
+function mosaic(f, Nf, cols, rows, ov, portrait) {
+  const w = portrait ? SH : SW, h = portrait ? SW : SH;
+  const Wv = w * (1 + (cols - 1) * (1 - ov)), Hv = h * (1 + (rows - 1) * (1 - ov)), Dv = Math.hypot(Wv, Hv);
+  const kA = SD / Dv, kF = FFD / Dv;
+  return { w, h, Wv, Hv, Dv, kA, kF, fA: f * kA, NA: Nf * kA, fF: f * kF, NF: Nf * kF,
+    pxW: Wv / PMM, pxH: Hv / PMM, mp: (Wv / PMM) * (Hv / PMM) / 1e6, frames: cols * rows, aspect: Wv / Hv, gain: Dv / SD };
+}
+// krążek rozmycia tła w nieskończoności (mm) przy ostrzeniu na s (mm)
+const bgDisk = (f, Nf, s) => f * f / (Nf * (s - f));
+// ile kolumn/rzędów trzeba, żeby przykryć szerokość W (mm) kadrami szerokości w
+const needed = (W, w, ov) => Math.max(1, Math.ceil(1 + (W / w - 1) / (1 - ov) - 1e-9));
+// siatka dla docelowego wyglądu „fT mm na pełnej klatce” (kadr 3:2 poziomo)
+function gridFor(f, Nf, fT, ov) {
+  const Dv = f * FFD / fT, W = Dv * 3 / Math.hypot(3, 2), H = Dv * 2 / Math.hypot(3, 2);
+  const opts = [false, true].map((portrait) => {
+    const w = portrait ? SH : SW, h = portrait ? SW : SH, cols = needed(W, w, ov), rows = needed(H, h, ov);
+    return { portrait, cols, rows, m: mosaic(f, Nf, cols, rows, ov, portrait) };
+  });
+  return opts.sort((a, b) => a.m.frames - b.m.frames || b.m.Dv - a.m.Dv)[0];
+}
+/* PHYS-END */
+
+const APS = [1.4, 1.7, 2, 2.8, 4, 5.6, 8];
+const LENS = { 50: { nMin: 1.4, nDef: 1.7 }, 85: { nMin: 1.7, nDef: 2 }, 135: { nMin: 2.8, nDef: 2.8 } };
+const distOf = (v) => Math.round(150 * Math.pow(10, v / 40)) / 100;    // 1,5 … 15 m (log)
+const fmtF = (x) => 'f/' + (x < 1 ? N.fmt(x, 2) : N.fmt(x, 1));
+const zdjec = (n) => n + (n === 1 ? ' zdjęcie' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? ' zdjęcia' : ' zdjęć');
+const nearestIdx = (arr, x) => arr.reduce((b, v, i) => (Math.abs(Math.log(x / v)) < Math.abs(Math.log(x / arr[b])) ? i : b), 0);
+const lensEl = N.$('#lens'), apEl = N.$('#ap'), colsEl = N.$('#cols'), rowsEl = N.$('#rows'), ovEl = N.$('#ov'), distEl = N.$('#dist');
+const portEl = N.$('#portrait'), gridEl = N.$('#grid');
+const S = () => {
+  const f = +lensEl.value, L = LENS[f], Nf = Math.max(L.nMin, APS[+apEl.value]);
+  return { f, Nf, cols: +colsEl.value, rows: +rowsEl.value, ov: +ovEl.value / 100, s: distOf(+distEl.value) * 1000, portrait: portEl.checked };
+};
+
+/* ---------- obraz: scena przycięta do proporcji mozaiki ---------- */
+const BASE = N.scene(960, 600);
+const HEAD = { x: 0.34 * 960, y: 0.37 * 600 };
+let cache = { key: '', crop: null, blur: {} };
+function cropScene(aspect) {
+  const IW = 600, w = aspect >= 1 ? IW : Math.round(IW * aspect), h = aspect >= 1 ? Math.round(IW / aspect) : IW;
+  const key = w + 'x' + h;
+  if (cache.key === key) return cache.crop;
+  // wycinek bazowej sceny: wokół postaci, tyle ile się mieści
+  let sw = BASE.w, sh = sw / aspect;
+  if (sh > BASE.h) { sh = BASE.h; sw = sh * aspect; }
+  const sx = N.clamp(HEAD.x - sw * 0.42, 0, BASE.w - sw), sy = N.clamp(0.56 * BASE.h - sh / 2, 0, BASE.h - sh);
+  const im = N.makeImage(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const bx = Math.min(BASE.w - 1, Math.floor(sx + (x + 0.5) * sw / w)), by = Math.min(BASE.h - 1, Math.floor(sy + (y + 0.5) * sh / h));
+    const p = by * BASE.w + bx, q = y * w + x;
+    im.d[q * 3] = BASE.d[p * 3]; im.d[q * 3 + 1] = BASE.d[p * 3 + 1]; im.d[q * 3 + 2] = BASE.d[p * 3 + 2]; im.m[q] = BASE.m[p];
+  }
+  im.head = { x: (HEAD.x - sx) * w / sw, y: (HEAD.y - sy) * h / sh };
+  cache = { key, crop: im, blur: {} };
+  return im;
+}
+function blurred(im, R) {                         // R: promień krążka w pikselach obrazu
+  const r = Math.max(0, Math.round(R * 0.62));
+  if (r < 1) return im;
+  if (!cache.blur[r]) { const a = N.blur(im, r, r); cache.blur[r] = N.blur(a, r, r); }
+  return cache.blur[r];
+}
+function composite(im, R) {
+  const bg = blurred(im, R), out = { w: im.w, h: im.h, d: new Float32Array(im.d.length), m: im.m };
+  for (let p = 0, i = 0; p < im.w * im.h; p++, i += 3) {
+    const k = im.m[p];
+    out.d[i] = k * im.d[i] + (1 - k) * bg.d[i]; out.d[i + 1] = k * im.d[i + 1] + (1 - k) * bg.d[i + 1]; out.d[i + 2] = k * im.d[i + 2] + (1 - k) * bg.d[i + 2];
+  }
+  return out;
+}
+
+function drawGrid(cv, im, st, m) {
+  const ctx = cv.getContext('2d'), W = im.w, H = im.h, sx = W / m.Wv, sy = H / m.Hv;
+  const fw = m.w * sx, fh = m.h * sy, stx = m.w * (1 - st.ov) * sx, sty = m.h * (1 - st.ov) * sy;
+  // kolejność: najpierw kadr z twarzą, potem rzędami „wężykiem”
+  const cells = [];
+  for (let r = 0; r < st.rows; r++) for (let k = 0; k < st.cols; k++) { const c = r % 2 ? st.cols - 1 - k : k; cells.push({ r, c }); }
+  const inCell = (cell) => { const x0 = cell.c * stx, y0 = cell.r * sty; return im.head.x >= x0 && im.head.x <= x0 + fw && im.head.y >= y0 && im.head.y <= y0 + fh; };
+  const face = cells.reduce((b, cell) => { const cx = cell.c * stx + fw / 2, cy = cell.r * sty + fh / 2, d = Math.hypot(cx - im.head.x, cy - im.head.y); return inCell(cell) && (!b || d < b.d) ? { cell, d } : b; }, null);
+  const order = face ? [face.cell].concat(cells.filter((c) => c !== face.cell)) : cells;
+  ctx.lineWidth = Math.max(1.5, W / 320);
+  order.forEach((cell, i) => {
+    const x0 = cell.c * stx, y0 = cell.r * sty;
+    ctx.strokeStyle = i === 0 ? 'rgba(255,190,80,0.95)' : 'rgba(255,255,255,0.55)';
+    ctx.fillStyle = i === 0 ? 'rgba(255,190,80,0.10)' : 'rgba(255,255,255,0.04)';
+    ctx.fillRect(x0, y0, fw, fh); ctx.strokeRect(x0 + 1, y0 + 1, fw - 2, fh - 2);
+  });
+  const fs = Math.round(N.clamp(Math.min(fw, fh) * 0.22, 11, 30));
+  ctx.font = `700 ${fs}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  order.forEach((cell, i) => {
+    const cx = cell.c * stx + fw / 2, cy = cell.r * sty + fh / 2;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.arc(cx, cy, fs * 0.85, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = i === 0 ? 'rgb(255,200,90)' : '#fff'; ctx.fillText(String(i + 1), cx, cy + 1);
+  });
+}
+
+function drawSizes(m) {
+  const cv = N.$('#cvSize'), pw = (cv.parentElement && cv.parentElement.clientWidth) || 600;
+  const w = Math.round(pw), h = Math.round(N.clamp(w * 0.2, 120, 170));
+  cv.style.width = w + 'px';
+  const ctx = N.chart(cv, w, h);
+  const ink = N.css('--ink'), muted = N.css('--muted'), acc = N.css('--accent'), c1 = N.css('--t1'), c4 = N.css('--t4');
+  const small = w < 600, maxW = Math.max(m.Wv, 36), maxH = Math.max(m.Hv, 24), sc = Math.min((w * (small ? 0.4 : 0.55)) / maxW, (h - 34) / maxH);
+  const y0 = h - 22, x0 = 16;
+  const rect = (rw, rh, col, lab, fill) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.fillStyle = col; ctx.globalAlpha = fill; ctx.fillRect(x0, y0 - rh * sc, rw * sc, rh * sc); ctx.globalAlpha = 1;
+    ctx.strokeRect(x0, y0 - rh * sc, rw * sc, rh * sc);
+  };
+  rect(m.Wv, m.Hv, acc, '', 0.10); rect(36, 24, c1, '', 0.12); rect(SW, SH, c4, '', 0.25);
+  ctx.font = `600 ${small ? 11 : 13}px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const lx = x0 + Math.max(m.Wv, 36) * sc + 16; let ly = 22;
+  const leg = (col, txt) => { ctx.fillStyle = col; ctx.fillRect(lx, ly - 10, 12, 12); ctx.fillStyle = ink; ctx.fillText(txt, lx + 18, ly); ly += 22; };
+  leg(c4, small ? 'APS-C a6300' : 'APS-C a6300: 23,5 × 15,6 mm');
+  leg(c1, small ? 'pełna klatka' : 'pełna klatka: 36 × 24 mm');
+  leg(acc, `mozaika: ${N.fmt(m.Wv, 0)} × ${N.fmt(m.Hv, 0)} mm`);
+  ctx.fillStyle = muted; ctx.font = `${small ? 11 : 12}px system-ui, sans-serif`;
+  ctx.fillText(`ta sama skala · przekątna mozaiki ${N.fmt(m.gain, 2)}× APS-C, ${N.fmt(m.Dv / FFD, 2)}× pełnej klatki`, x0, h - 4);
+}
+
+let raf = 0;
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const st = S(), m = mosaic(st.f, st.Nf, st.cols, st.rows, st.ov, st.portrait);
+    const im = cropScene(m.aspect);
+    const diag = Math.hypot(im.w, im.h);
+    // to samo pole widzenia z jednego kadru: ogniskowa fA na APS-C, ta sama liczba f
+    const bOne = bgDisk(m.fA, st.Nf, st.s) / SD, bBren = bgDisk(st.f, st.Nf, st.s) / m.Dv;
+    const cOne = N.$('#cvOne'), cBren = N.$('#cvBren');
+    N.show(cOne, composite(im, bOne * diag / 2));
+    N.show(cBren, composite(im, bBren * diag / 2));
+    if (gridEl.checked) drawGrid(cBren, im, st, m);
+    const vh = 0.5;
+    N.fit(cOne, vh); N.fit(cBren, vh);
+    N.$('#capOne').innerHTML = `<b>Jedno zdjęcie</b>: ${N.fmt(m.fA, 0)} mm ${fmtF(st.Nf)} na a6300 (ten sam kadr)`;
+    N.$('#capBren').innerHTML = `<b>Brenizer</b>: ${st.cols}×${st.rows} z ${st.f} mm ${fmtF(st.Nf)}`;
+    drawSizes(m);
+    N.$('#rFF').textContent = `${N.fmt(m.fF, 0)} mm ${fmtF(m.NF)}`;
+    N.$('#rAPS').textContent = `${N.fmt(m.fA, 0)} mm ${fmtF(m.NA)}`;
+    N.$('#rMP').textContent = `${N.fmt(m.mp, 0)} Mpx`;
+    N.$('#rN').textContent = String(m.frames);
+    N.$('#rGain').textContent = `${N.fmt(bBren / bOne, 1)}× (krążek tła: ${N.fmt(bBren * 100, bBren < 0.01 ? 2 : 1)}% przekątnej)`;
+    const sceneW = st.s / 1000 * m.Wv / st.f, sceneH = st.s / 1000 * m.Hv / st.f;
+    N.$('#rNote').textContent = `Na odległości osoby kadr obejmuje ok. ${N.fmt(sceneW, 1)} × ${N.fmt(sceneH, 1)} m. Plik ok. ${Math.round(m.pxW / 100) * 100} × ${Math.round(m.pxH / 100) * 100} px. ` +
+      (m.fA < 10 ? 'Takiego szerokiego obiektywu na a6300 w praktyce nie ma: z jednego zdjęcia tego kadru nie zrobisz. ' : '') +
+      (m.NA < 1 ? `Jasność ${fmtF(m.NA)} na APS-C nie istnieje w żadnym obiektywie.` : '');
+  });
+}
+
+function syncAp() {
+  const L = LENS[+lensEl.value], Nf = Math.max(L.nMin, APS[+apEl.value]);
+  apEl.closest('.ctrl').querySelector('output').textContent = fmtF(Nf) + (APS[+apEl.value] < L.nMin ? ' (najjaśniej)' : '');
+}
+lensEl.addEventListener('change', () => { apEl.value = nearestIdx(APS, LENS[+lensEl.value].nDef); syncAp(); render(); });
+N.bind(apEl, null, () => { syncAp(); render(); });
+N.bind(colsEl, (v) => String(v), render);
+N.bind(rowsEl, (v) => String(v), render);
+N.bind(ovEl, (v) => v + '%', render);
+N.bind(distEl, (v) => N.fmt(distOf(v), 1) + ' m', render);
+portEl.addEventListener('change', render);
+gridEl.addEventListener('change', render);
+apEl.value = nearestIdx(APS, 1.7); syncAp(); render();
+const mq = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+if (mq && mq.addEventListener) mq.addEventListener('change', render);
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(render, 140); });
+
+/* ===== Twoje zdjęcie: EXIF → zdania i ustawienia widgetu (szkielet jak w lekcjach 4, 7, 35, 36) ===== */
+const YS = { list: [], FST: [1.4, 1.7, 1.8, 2, 2.8, 3.5, 4, 5.6, 8, 11, 16, 22], withDist: false, target: '' };
+YS.DEMO = { make: 'Sony', model: 'ILCE-6300', t: 1 / 500, iso: 100 };
+YS.eff = function (im) {
+  const m = im.meta || YS.DEMO, u = im._u || (im._u = im.meta ? {} : { f: 1.7, focal: 50 });
+  const crop = m.focal && m.focal35 ? m.focal35 / m.focal : 1.5, phone = crop > 3;
+  const focal = m.focal || u.focal || null;
+  return {
+    m, u, demo: !im.meta, phone, crop, focal,
+    f: m.f || u.f || null, f35: m.focal35 || (focal ? focal * crop : null),
+    t: m.t || null, iso: m.iso || null, bias: m.bias || 0, dist: u.dist || null,
+    a6300: /6300/.test(m.model || ''),
+    needF: !m.f && !phone && !!m.t, needFocal: !m.focal && !phone && !!m.t,
+  };
+};
+YS.fTxt = (x) => 'f/' + Math.round(x * 10) / 10;
+YS.lines = function (im, st) {
+  const e = YS.eff(im);
+  if (!e.t) return ['W pliku nie ma EXIF (eksport bez metadanych albo zrzut ekranu). Wczytaj oryginał: JPG z aparatu lub telefonu, ARW albo DNG.'];
+  return YS.explain(e, st);
+};
+YS.explainAll = () => N.yourPhoto(N.$('#ysBox'), YS.list, YS.lines);
+YS.cards = function () {
+  const box = N.$('#ysCards'); box.innerHTML = '';
+  box.classList.add('cmp'); box.style.setProperty('--cols', YS.list.length);
+  YS.list.forEach((im, i) => {
+    const e = YS.eff(im), u = e.u;
+    const fig = document.createElement('figure'); fig.style.setProperty('--c', N.cmpColor(i));
+    const cv = document.createElement('canvas'); cv.setAttribute('aria-label', 'Miniatura zdjęcia'); N.show(cv, im);
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span>${im.isScene ? 'Przykładowa scena' : N.shortName(im.name || 'zdjęcie', 30)}</span>`;
+    const form = document.createElement('div'); form.className = 'ysIn';
+    let h = '';
+    if (e.needF || e.needFocal) h += `<p class="note">${im.meta ? 'EXIF nie zna przysłony ani ogniskowej (obiektyw bez styków). Wpisz, czym fotografowałeś:' : 'Ustawienia przykładu:'}</p>`;
+    if (e.needF) h += `<label>Przysłona<select data-k="f"><option value="">wpisz przysłonę</option>${YS.FST.map((f) => `<option value="${f}"${u.f === f ? ' selected' : ''}>f/${f}</option>`).join('')}</select></label>`;
+    if (e.needFocal) h += `<label>Ogniskowa (mm)<input type="number" data-k="focal" min="8" max="800" step="1" inputmode="numeric" placeholder="np. 50" value="${u.focal || ''}"></label>` +
+      `<span class="pre">${[28, 50, 135].map((v) => `<button type="button" class="btn" data-focal="${v}">${v} mm</button>`).join('')}</span>`;
+    if (e.t && !e.phone) h += '<button type="button" class="btn" data-k="apply">Ustaw widget dla tego obiektywu</button>';
+    form.innerHTML = h;
+    form.addEventListener('input', (ev) => {
+      const k = ev.target.dataset.k; if (!k || k === 'apply') return;
+      const v = parseFloat(String(ev.target.value).replace(',', '.'));
+      u[k] = v > 0 ? v : null; YS.explainAll();
+    });
+    form.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.focal) { u.focal = +b.dataset.focal; form.querySelector('[data-k="focal"]').value = b.dataset.focal; YS.explainAll(); }
+      if (b.dataset.k === 'apply') { YS.apply(YS.eff(im)); const t = N.$(YS.target); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    fig.append(cv, cap, form); box.appendChild(fig);
+    cv.dataset.fitvh = YS.list.length > 1 ? '0.4' : '0.55'; N.fit(cv, +cv.dataset.fitvh);
+  });
+  YS.explainAll();
+};
+YS.start = () => N.multiPicker(N.$('#ysPick'), (l) => { YS.list = l; YS.cards(); }, { max: 3 });
+
+/* --- lekcja 42: ile kadrów do efektu --- */
+YS.target = '#w1';
+YS.explain = function (e) {
+  const L = [];
+  if (e.demo) L.push('Przykładowa scena nie ma EXIF, więc liczę dla Minolty 50 mm przy f/1.7 na a6300. Zmień ogniskową i przysłonę obok miniatury albo wczytaj swoje zdjęcie.');
+  if (e.phone) {
+    const NF = (e.f || 1.8) * e.crop;
+    L.push(`Zdjęcie z telefonu: ${N.fmt(e.focal, 1)} mm (ekw. ${Math.round(e.f35)} mm) przy ${YS.fTxt(e.f || 1.8)} to w przeliczeniu na pełną klatkę ok. <b>f/${N.fmt(NF, 0)}</b>. Głębia jest tak duża, że nawet siatka 5×5 dałaby wirtualnie ok. f/${N.fmt(NF / 3.5, 0)}, czyli wciąż ostre tło. Brenizer ma sens na a6300 albo na filmie.`);
+    return L;
+  }
+  if (!e.f || !e.focal) { L.push(`Potrzebuję ogniskowej i przysłony. ${!e.f ? 'Wpisz przysłonę' : 'Wpisz ogniskową'} obok miniatury.`); return L; }
+  const f = e.focal, Nf = e.f, single = mosaic(f, Nf, 1, 1, 0.3, false);
+  L.push(`Jedno zdjęcie ${Math.round(f)} mm przy ${YS.fTxt(Nf)} na a6300 wygląda jak <b>${N.fmt(single.fF, 0)} mm ${fmtF(single.NF)}</b> na pełnej klatce: tak działa crop 1,5×.`);
+  const targets = [50, 35, 24].filter((fT) => fT < single.fF * 0.95);
+  if (!targets.length) { L.push(`Ten obiektyw jest już szeroki (${Math.round(f)} mm). Brenizer da tu głównie większy plik, a mało rozmycia. Do tej metody weź 50 albo 135 mm.`); return L; }
+  for (const fT of targets) {
+    const g = gridFor(f, Nf, fT, 0.3), m = g.m;
+    if (m.frames > 40) { L.push(`Wygląd ${fT} mm na pełnej klatce wymagałby ok. ${m.frames} zdjęć (siatka ${g.cols}×${g.rows}). W praktyce to za dużo: osoba się poruszy, a światło zmieni.`); continue; }
+    L.push(`Wygląd <b>${fT} mm</b> na pełnej klatce: siatka <b>${g.cols}×${g.rows}</b> ${g.portrait ? 'w pionie' : 'w poziomie'} (${zdjec(m.frames)}, nakładka 30%) → ok. ${N.fmt(m.fF, 0)} mm <b>${fmtF(m.NF)}</b>, plik ok. ${N.fmt(m.mp, 0)} Mpx.`);
+  }
+  if (Nf >= 4) L.push(`Przy ${YS.fTxt(Nf)} efekt będzie słaby. Brenizer robi się dla otwartej przysłony: przy f/1.7 te same siatki dałyby ${N.fmt(Nf / 1.7, 1)} raza mniejszą liczbę f.`);
+  if (e.t > 1 / (f * 1.5)) L.push(`Czas ${N.fmtTime(e.t)} jest dłuższy niż bezpieczny z ręki dla ${Math.round(f)} mm na a6300 (ok. 1/${Math.round(f * 1.5)} s). W serii kilkunastu klatek wystarczy jedna poruszona, żeby zepsuć szew.`);
+  return L;
+};
+YS.apply = function (e) {
+  if (!e.focal || e.phone) return;
+  lensEl.value = e.focal < 70 ? '50' : e.focal < 110 ? '85' : '135';
+  lensEl.dispatchEvent(new Event('change'));
+  if (e.f) { apEl.value = nearestIdx(APS, e.f); syncAp(); }
+  render();
+};
+YS.start();
+</script>
+</body>
+</html>

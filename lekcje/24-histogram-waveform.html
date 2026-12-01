@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histogram i waveform</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  canvas.scope{touch-action:pan-y;cursor:crosshair}
+  .scopehead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;margin:8px 0 2px;font-size:.88rem;font-weight:650}
+  .scopehead .note{font-weight:400;font-size:.78rem}
+  .pread{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:.8rem;color:var(--muted)}
+  .pread b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .cmp figcaption{font-size:.88rem}
+  .pread{font-size:.88rem}
+  /* jedno zdjęcie: obraz po lewej, histogram i waveform obok */
+  #grid.one figure{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"img sc" "cap sc" "rd sc";grid-template-rows:auto auto 1fr;column-gap:16px}
+  #grid.one figure > canvas{grid-area:img}
+  #grid.one figcaption{grid-area:cap}
+  #grid.one .pread{grid-area:rd;align-self:start}
+  #grid.one .scopes{grid-area:sc}
+  #grid.one .scopehead:first-child{margin-top:0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+    #grid.one figure{grid-template-columns:minmax(0,1fr);grid-template-areas:"img" "cap" "rd" "sc"}
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Histogram i waveform</h1>
+  <p class="lead">Histogram mówi, ile pikseli ma daną jasność. Waveform mówi to samo, ale dodatkowo pokazuje, w którym miejscu kadru te piksele leżą.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, co i gdzie przepaliłeś</h2>
+    <p>Histogram masz na a6300, w Camera Raw i w Lightroom mobile. Waveform jest podstawowym miernikiem w programach do wideo i gradingu, na przykład w DaVinci Resolve. Tutorial, z którego zapisałeś zrzut, używał właśnie waveformu.</p>
+    <p>Pamiętasz ten zrzut? Płaska, jasna linia przyklejona do górnej krawędzi to piksele, które straciły rysunek, bo wszystkie mają tę samą wartość 255. Linia przy dolnej krawędzi to zalane cienie. Po korekcji ślad odkleja się od krawędzi i znowu ma fakturę. Za chwilę zrobisz to samo suwakami.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Analizator widma i spektrogram</h2>
+    <p><b>Histogram</b> to 256 szuflad, od czarnej po lewej do białej po prawej. Każdy piksel wrzucasz do szuflady swojej jasności, a wysokość słupka mówi, ile pikseli w niej leży. Działa jak analizator widma w korektorze: widzisz, ile energii jest w każdym paśmie, ale nie wiesz, w którym momencie utworu.</p>
+    <p><b>Waveform</b> rozkłada ten pomiar w poprzek kadru. Oś pozioma to miejsce w kadrze (od lewej do prawej krawędzi zdjęcia), oś pionowa to jasność. Każda kolumna zdjęcia ma swój mały histogram postawiony pionowo. To jak spektrogram, w którym zamiast czasu masz pozycję w kadrze. Im więcej pikseli trafia w to samo miejsce, tym jaśniej świeci ślad.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: obraz, histogram, waveform</h2>
+    <div class="split">
+      <div class="view">
+        <div id="grid"></div>
+      </div>
+      <div class="panel">
+        <h3>Zdjęcia</h3>
+        <div id="pick"></div>
+        <p class="note">Możesz wgrać do trzech zdjęć i porównać je obok siebie, np. kadr-referencję, z którego „kradniesz” kolor (color steal), z własnym zdjęciem. Od razu widać, czy mają podobny zakres tonów, gdzie leżą cienie i co jest przepalone.</p>
+        <h3>Suwaki</h3>
+        <div class="ctrls">
+          <label class="ctrl" id="tgtRow" hidden><span>Suwaki dla</span><select id="tgt"></select></label>
+          <label class="ctrl"><span>Ekspozycja</span><input type="range" id="ev" min="-3" max="3" step="0.1" value="0"><output></output></label>
+          <label class="ctrl"><span>Kontrast</span><input type="range" id="con" min="-100" max="100" step="1" value="0"><output></output></label>
+        </div>
+        <div class="row">
+          <button class="btn" id="warnBtn">Ostrzeżenie o przycięciu</button>
+          <button class="btn" id="resetBtn">Zeruj</button>
+        </div>
+        <h3>Waveform</h3>
+        <div class="row modes" id="modes">
+          <button class="btn on" data-m="luma">Luma</button>
+          <button class="btn" data-m="over">RGB nałożone</button>
+          <button class="btn" data-m="parade">RGB Parade</button>
+        </div>
+        <p class="note">Dotknij zdjęcia albo waveformu: zaznaczona kolumna pojawi się w obu miejscach (przy kilku zdjęciach w tym samym miejscu każdego kadru). Ostrzeżenie o przycięciu działa jak w Camera Raw (klawisze U i O): czerwony oznacza, że choć jeden kanał ma 255, niebieski, że choć jeden ma 0.</p>
+        <p class="note">Przy mocnym kontraście histogram robi się „grzebieniem”, bo część szuflad zostaje pusta. To 8-bitowe wartości rozciągnięte na większy zakres (lekcja 14).</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box">
+    <h2>Czego histogram nie powie</h2>
+    <p>Histogram nie wie, <b>gdzie</b> są piksele. Słupek przy prawej krawędzi może oznaczać przepalone niebo (zwykle w porządku) albo przepalone czoło modela (źle). Dwa zupełnie różne zdjęcia mogą mieć identyczny histogram.</p>
+    <p>Waveform to pokazuje: płaski ślad u góry w lewej części oznacza przepalenie po lewej stronie kadru. W widoku <b>RGB Parade</b> widzisz też, który kanał się przyciął. Czerwona kurtka albo zachód słońca często przepalają sam czerwony kanał, choć luma wygląda dobrze. Wtedy kolor płowieje i traci rysunek, a histogram jasności nic nie pokazuje.</p>
+  </section>
+
+  <section class="box">
+    <h2>Histogram w aparacie i w Camera Raw to nie RAW</h2>
+    <ul>
+      <li><b>a6300</b> liczy histogram i zebrę z podglądu JPEG, czyli po balansie bieli, Creative Style, DRO i krzywej. Plik RAW ma zwykle trochę zapasu w światłach ponad to, co pokazuje histogram. Ile dokładnie, zależy od ustawień, więc traktuj to jako margines bezpieczeństwa, a nie gwarancję.</li>
+      <li>Przy profilu <b>S-Log2</b> podgląd jest płaski i blady. Histogram ściska się wtedy do środka, więc łatwo przepalić światła, nie widząc tego. Do pilnowania świateł lepiej użyć zebry.</li>
+      <li><b>Camera Raw</b> pokazuje histogram obrazu po wszystkich bieżących ustawieniach, w przestrzeni wybranej w Workflow Options (link pod podglądem). To wynik wywołania, a nie surowe dane z matrycy. Kiedy przesuwasz Highlights i ślad wraca spod krawędzi, to RAW miał tam dane.</li>
+    </ul>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Liczenie w szufladach i miks trzech śladów</h2>
+    <span class="op">op 9 · Statystyka</span><span class="op">op 5 · Średnia ważona</span>
+    <p><b>Histogram to liczenie.</b> Bierzesz każdy piksel, patrzysz na jego jasność i dokładasz jedną kreskę w odpowiedniej szufladzie. Nic więcej. Odczyt „przepalone 3%” to zawartość szuflady 255 podzielona przez liczbę wszystkich pikseli. Waveform liczy tak samo, tylko osobno dla każdej kolumny kadru.</p>
+    <p><b>Luma to średnia ważona R, G, B</b>, jak miks trzech śladów z różnie ustawionymi suwakami. Zielony ma suwak na ok. 72%, czerwony na 21%, niebieski tylko na 7%, bo oko jest najczulsze na zieleń. Dlatego czysty niebieski piksel na waveformie Luma leży nisko, choć w kanale B ma pełne 255. I dlatego przycięty tylko czerwony kanał prawie nie rusza lumy.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">luma (Rec.709, na wartościach zakodowanych):
+Y' = 0,2126·R' + 0,7152·G' + 0,0722·B'
+
+histogram:  h[k] = liczba pikseli, dla których wartość = k     (k = 0 … 255)
+waveform:   W[x][k] = to samo, ale tylko w kolumnie x
+
+przepalone = h[255] / liczba pikseli
+średnia jasność = Σ k·h[k] / liczba pikseli</div>
+      <p class="note">W widgecie „przepalone” liczy piksele, w których choć jeden kanał ma 255, a „zalane cienie” te, w których choć jeden ma 0.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Nici „Ilość światła” i „Ton”</h2>
+    <p>Moduł D, pomiar. Ta lekcja łączy:</p>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: suwak ekspozycji przesuwa cały ślad w górę albo w dół, a każdy stopień to podwojenie światła.</li>
+      <li><a href="13-gamma.html">13. Gamma</a>: szara karta 18% ląduje w okolicy 46% skali, a nie przy 18%, bo histogram mierzy wartości po krzywej gamma.</li>
+      <li><a href="26-krzywe.html">26. Krzywe</a>: kontrast to krzywa. Waveform pokazuje, które partie tonów rozsuwa, a które ściska.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: „grzebień” w histogramie to schodki z tamtej lekcji.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Histogram jasności nie dotyka prawej krawędzi, ale w RGB Parade czerwony kanał w miejscu kurtki leży płasko na samej górze. Co to znaczy?</p>
+      <div class="opts"><button>Nic złego, liczy się tylko luma</button><button>Kurtka ma przycięty czerwony kanał: traci rysunek i odcień, choć jasność wygląda dobrze</button><button>Waveform się myli, bo histogram jest dokładniejszy</button></div>
+      <p class="expl">Czerwony waży w lumie tylko ok. 21%, więc jego przycięcie prawie nie zmienia jasności. Kolor jednak płowieje, a fałdy materiału się zlewają. Pokaże to tylko widok kanałów.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Chcesz sprawdzić, czy przepalone piksele to niebo po prawej, czy twarz po lewej stronie kadru. Co Ci to powie?</p>
+      <div class="opts"><button>Histogram, bo pokazuje liczbę przepalonych pikseli</button><button>Średnia jasność</button><button>Waveform, bo jego oś pozioma odpowiada pozycji w kadrze</button></div>
+      <p class="expl">Histogram zbiera wszystkie piksele w jedną kupkę i gubi ich położenie. Waveform zachowuje oś poziomą kadru.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Histogram w a6300 pokazuje słupek przy prawej krawędzi na niebie. Fotografujesz w RAW. Co jest najbliższe prawdy?</p>
+      <div class="opts"><button>Histogram pochodzi z podglądu JPEG, więc RAW może mieć jeszcze trochę zapasu, ale nie warto na to liczyć w ciemno</button><button>RAW jest na pewno przepalony dokładnie tak samo</button><button>RAW nigdy się nie przepala</button></div>
+      <p class="expl">Aparat liczy histogram z przetworzonego podglądu. Surowe dane zwykle mają trochę więcej w światłach. Sprawdzisz to w Camera Raw suwakiem Highlights, a w terenie bezpieczniej zostawić margines albo użyć zebry.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(24);
+
+// ==PURE==
+/* liniowe RGB obrazu -> bajty po ekspozycji i kontraście, histogramy i waveform.
+   mode: 'luma' | 'over' | 'parade'. Zwraca liczniki; obraz wynikowy w out (RGBA). */
+function analyze(im, mult, k, mode, WW, out) {
+  const w = im.w, h = im.h, d = im.d, n = w * h;
+  const ct = new Uint8Array(256);   // kontrast wokół środka skali, na wartościach 8-bitowych
+  for (let v = 0; v < 256; v++) ct[v] = Math.max(0, Math.min(255, Math.round(127.5 + (v - 127.5) * k)));
+  const hL = new Uint32Array(256), hR = new Uint32Array(256), hG = new Uint32Array(256), hB = new Uint32Array(256);
+  const chans = mode === 'luma' ? 1 : 3, wf = new Uint32Array(WW * 256 * chans);
+  const pw = mode === 'parade' ? Math.floor((WW - 8) / 3) : WW;   // szerokość jednego panelu (Parade: 3 panele + 2 odstępy po 4 px)
+  let hi = 0, lo = 0, sum = 0;
+  for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
+    const R = ct[N.lin8(d[i] * mult)], G = ct[N.lin8(d[i + 1] * mult)], B = ct[N.lin8(d[i + 2] * mult)];
+    out[j] = R; out[j + 1] = G; out[j + 2] = B; out[j + 3] = 255;
+    const Y = Math.round(0.2126 * R + 0.7152 * G + 0.0722 * B);
+    hL[Y]++; hR[R]++; hG[G]++; hB[B]++; sum += Y;
+    if (R === 255 || G === 255 || B === 255) hi++;
+    if (R === 0 || G === 0 || B === 0) lo++;
+    const col = Math.min(pw - 1, Math.floor((p % w) * pw / w));
+    if (chans === 1) wf[col * 256 + Y]++;
+    else { const b = col * 256 * 3; wf[b + R * 3]++; wf[b + G * 3 + 1]++; wf[b + B * 3 + 2]++; }
+  }
+  return { hL, hR, hG, hB, wf, pw, chans, hi: hi / n, lo: lo / n, avg: sum / n / 255, perCol: h * w / pw };
+}
+// ==/PURE==
+
+let WW = 480;   // szerokość waveformu w pikselach: 480 przy jednym zdjęciu, 360 przy 2–3 (wyższy w kolumnie)
+const WH = 272, TOP = 8;   // waveform: 256 wierszy jasności + margines
+const grid = N.$('#grid'), evInp = N.$('#ev'), conInp = N.$('#con'), tgtSel = N.$('#tgt');
+let items = [], mode = 'luma', warn = false, selF = null, tgt = 'all', raf = 0;
+const esc = (t) => String(t).replace(/[<>&"]/g, (ch) => '&#' + ch.charCodeAt(0) + ';');
+const fmtEv = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + N.fmt(Math.abs(v), 1) + ' EV';
+const fmtCon = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+const targets = () => (tgt === 'all' ? items : items[tgt] ? [items[tgt]] : items);
+
+N.multiPicker(N.$('#pick'), (list) => {
+  items = list.map((im) => ({ im, ev: +evInp.value, con: +conInp.value, dirty: true }));
+  WW = list.length === 1 ? 480 : 360;
+  grid.classList.toggle('one', list.length === 1);
+  selF = null;
+  const k = items.length;
+  N.$('#tgtRow').hidden = k < 2;
+  tgtSel.innerHTML = '<option value="all">wszystkich zdjęć</option>' + items.map((it, i) => `<option value="${i}">tylko ${N.cmpLetter(i)}</option>`).join('');
+  if (tgt !== 'all' && +tgt >= k) tgt = 'all';
+  tgtSel.value = tgt;
+  render();
+}, { max: 3, maxW: 480 });
+
+function syncSliders() {   // suwaki pokazują ustawienia wybranego zdjęcia (albo A przy „wszystkich”)
+  const it = targets()[0]; if (!it) return;
+  evInp.value = it.ev; conInp.value = it.con;
+  const oe = evInp.closest('.ctrl')?.querySelector('output'), oc = conInp.closest('.ctrl')?.querySelector('output');
+  if (oe) oe.textContent = fmtEv(it.ev);
+  if (oc) oc.textContent = fmtCon(it.con);
+}
+tgtSel.addEventListener('change', () => { tgt = tgtSel.value === 'all' ? 'all' : +tgtSel.value; syncSliders(); });
+N.bind(evInp, fmtEv, (v) => { targets().forEach((it) => { it.ev = v; it.dirty = true; }); render(); });
+N.bind(conInp, fmtCon, (v) => { targets().forEach((it) => { it.con = v; it.dirty = true; }); render(); });
+N.$$('#modes .btn').forEach((b) => b.addEventListener('click', () => {
+  N.$$('#modes .btn').forEach((x) => x.classList.toggle('on', x === b)); mode = b.dataset.m;
+  items.forEach((it) => (it.dirty = true)); render();
+}));
+N.$('#warnBtn').onclick = (e) => { warn = !warn; e.currentTarget.classList.toggle('on', warn); render(); };
+N.$('#resetBtn').onclick = () => { for (const el of [evInp, conInp]) { el.value = 0; el.dispatchEvent(new Event('input')); } };
+
+/* panel: obraz, podpis, odczyty, histogram, waveform */
+function addScopes(fig, i) {
+  fig.insertAdjacentHTML('beforeend',
+    '<div class="pread"><span>Przepalone <b data-k="hi">0%</b></span><span>Cienie <b data-k="lo">0%</b></span><span>Średnio <b data-k="avg">0%</b></span></div>' +
+    '<div class="scopes"><div class="scopehead"><span>Histogram</span><span class="note">czerń ← → biel</span></div><canvas class="hist" aria-label="Histogram"></canvas>' +
+    '<div class="scopehead"><span>Waveform</span><span class="note">lewo–prawo jak w kadrze</span></div><canvas class="wf" aria-label="Waveform"></canvas></div>');
+  const img = fig.querySelector('canvas'), wf = fig.querySelector('canvas.wf');
+  img.classList.add('scope'); wf.classList.add('scope');
+  track(img, (fx) => fx);
+  track(wf, (fx) => {   // pozycja na waveformie -> ułamek szerokości kadru
+    const it = items[i]; if (!it || !it.A) return null;
+    const px = fx * WW, pw = it.A.pw, gap = mode === 'parade' ? 4 : 0;
+    const c = mode === 'parade' ? Math.min(2, Math.floor(px / (pw + gap))) : 0;
+    return N.clamp(px - c * (pw + gap), 0, pw - 1) / pw;
+  });
+}
+
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(renderNow); }
+function renderNow() {
+  if (!items.length) return;
+  const panels = N.compareGrid(grid, items.length, { extra: addScopes });
+  const anyDirty = items.some((it) => it.dirty || !it.A);
+  items.forEach((it, i) => {
+    const P = panels[i], im = it.im;
+    P.fig.style.setProperty('--c', `var(--cmp${i + 1})`);
+    P.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span>${esc(im.name || '')}</span>`;
+    if (it.dirty || !it.data || P.canvas.width !== im.w || P.canvas.height !== im.h) {
+      P.canvas.width = im.w; P.canvas.height = im.h; N.fit(P.canvas, 0.62);
+      it.data = P.canvas.getContext('2d').createImageData(im.w, im.h);
+      it.A = analyze(im, Math.pow(2, it.ev), Math.pow(2, it.con / 100), mode, WW, it.data.data);
+      it.dirty = false;
+      const q = (k) => P.fig.querySelector(`[data-k="${k}"]`);
+      q('hi').textContent = N.fmt(it.A.hi * 100, 1) + '%';
+      q('lo').textContent = N.fmt(it.A.lo * 100, 1) + '%';
+      q('avg').textContent = Math.round(it.A.avg * 100) + '%';
+      drawHist(P.fig.querySelector('canvas.hist'), it.A);
+    }
+    drawImage(P.canvas, it);
+    drawWave(P.fig.querySelector('canvas.wf'), it);
+  });
+  if (anyDirty) N.yourPhoto(N.$('#yours'), items.map((it) => it.im), yourLines);
+}
+
+/* ---------- „Na Twoim zdjęciu” ---------- */
+function yourLines(im, st, meta) {
+  const it = items.find((x) => x.im === im); if (!it || !it.A) return [];
+  const L = [], A = it.A, pct = (v) => N.fmt(v * 100, v < 0.1 ? 1 : 0) + '%';
+  L.push(`Przepalone (choć jeden kanał na 255): <b>${pct(A.hi)}</b>, zalane cienie (choć jeden kanał na 0): <b>${pct(A.lo)}</b>` +
+    (it.ev || it.con ? ` przy suwakach ${fmtEv(it.ev)} i kontraście ${fmtCon(it.con)}.` : '.'));
+  L.push(`Przewaga tonów: ${st.key}. Mediana jasności wypada na poziomie ${st.medianCode} z 255, a między 2. i 98. percentylem jasności mieści się ${N.fmt(st.rangeStops, 1)} EV.`);
+  if (meta) {
+    const raw = meta.kind === 'ARW' || meta.kind === 'DNG', p98 = N.lin8(st.p98);
+    if (meta.bias !== undefined && Math.abs(meta.bias) >= 0.1) {
+      const b = meta.bias, k = Math.pow(2, Math.abs(b));
+      L.push(`Kompensacja ${b > 0 ? '+' : '−'}${N.fmt(Math.abs(b), 1)} EV: aparat wpuścił ${N.fmt(k, 1)} razy ${b > 0 ? 'więcej' : 'mniej'} światła, niż proponował światłomierz, więc cały ślad histogramu przesunął się w ${b > 0 ? 'prawo' : 'lewo'}.` +
+        (b < 0 ? (st.clipHi < 0.005 ? ` Dzięki temu światła są bezpieczne (przepalone ${pct(st.clipHi)}).` : ` Mimo to ${pct(st.clipHi)} pikseli jest przepalonych: w kadrze było bardzo jasne miejsce.`)
+               : (st.clipHi > 0.01 ? ` Tutaj kosztowało to ${pct(st.clipHi)} przepalonych pikseli.` : '')));
+    } else if (meta.bias === 0) L.push('Kompensacja 0 EV: jasność wybrał światłomierz aparatu.');
+    if (meta.iso >= 1600) L.push(`ISO ${meta.iso} to mocne wzmocnienie sygnału. ${st.medianCode < 80 ? 'Ciemne zdjęcie rozjaśniane potem w Camera Raw pokaże szum w cieniach.' : 'Szum zobaczysz głównie w cieniach.'}`);
+    if (st.clipHi < 0.002 && p98 < 215) L.push(`Najjaśniejsze 2% pikseli kończy się na poziomie ${p98} z 255, więc w światłach zostało miejsce. ${raw ? 'Przy RAW' : 'Fotografując w RAW,'} możesz naświetlać jaśniej (ETTR, „expose to the right”) i ściągnąć jasność w Camera Raw: cienie będą mniej zaszumione.`);
+    else if (st.clipHi > 0.02) L.push(`${pct(st.clipHi)} pikseli ma przepalony choć jeden kanał. Następnym razem zabierz trochę ekspozycji albo pilnuj zebry.`);
+    if (raw) L.push(`Histogram liczony jest z wbudowanego podglądu JPEG, czyli po krzywej i kolorach aparatu. Surowe dane${meta.rawBits ? ` (${meta.rawBits}-bitowe)` : ''} zwykle mają jeszcze zapas w światłach, więc przepalenie w podglądzie nie musi być przepaleniem w RAW. Sprawdzisz to suwakiem Highlights w Camera Raw.`);
+    else L.push(`To ${meta.kind}: przepalone tu piksele nie mają już danych i żaden suwak ich nie odzyska.`);
+  } else L.push('Słońce w scenie jest kilkanaście razy jaśniejsze od białej karty, więc już przy 0 EV jego okolica się przepala.');
+  const own = items.filter((x) => !x.im.isScene), first = own.length ? own[0] : items[0];
+  if (items.length > 1 && it === first) {
+    const m0 = items[0].im._stats || N.photoStats(items[0].im);
+    L.push('Mediana jasności względem A: ' + items.slice(1).map((x, i) => {
+      const m = x.im._stats || (x.im._stats = N.photoStats(x.im)), d = Math.log2(Math.max(m.medianLin, 1e-4) / Math.max(m0.medianLin, 1e-4));
+      return `${N.cmpLetter(i + 1)} ${d >= 0 ? '+' : '−'}${N.fmt(Math.abs(d), 1)} EV`;
+    }).join(', ') + '. Przy kopiowaniu looka z referencji zacznij od wyrównania tej różnicy ekspozycją.');
+  }
+  return L;
+}
+
+function drawImage(cv, it) {
+  const ctx = cv.getContext('2d'), im = it.im;
+  if (warn) {
+    const src = it.data.data, ov = new ImageData(new Uint8ClampedArray(src), im.w, im.h), o = ov.data;
+    for (let j = 0; j < o.length; j += 4) {
+      if (src[j] === 255 || src[j + 1] === 255 || src[j + 2] === 255) { o[j] = 255; o[j + 1] = 0; o[j + 2] = 0; }
+      else if (src[j] === 0 || src[j + 1] === 0 || src[j + 2] === 0) { o[j] = 0; o[j + 1] = 90; o[j + 2] = 255; }
+    }
+    ctx.putImageData(ov, 0, 0);
+  } else ctx.putImageData(it.data, 0, 0);
+  if (selF !== null) {
+    const x = Math.min(im.w - 1, Math.floor(selF * im.w));
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 1, 0, 3, im.h);
+    ctx.fillStyle = '#fff'; ctx.fillRect(x, 0, 1, im.h);
+  }
+}
+
+function drawHist(cv, A) {
+  const W = WW, H = items.length === 1 ? 170 : 150, ctx = N.chart(cv, W, H);
+  const arr = [[A.hR, 'rgba(255,70,70,.75)'], [A.hG, 'rgba(70,220,90,.75)'], [A.hB, 'rgba(80,130,255,.8)']];
+  let peak = 1;
+  for (const h of [A.hL, A.hR, A.hG, A.hB]) for (let v = 1; v < 255; v++) if (h[v] > peak) peak = h[v];
+  const X = (v) => 4 + v / 255 * (W - 8), Yh = (c) => H - 2 - Math.min(1, c / peak) * (H - 14);
+  ctx.globalCompositeOperation = 'lighter';
+  for (const [h, col] of arr) {
+    ctx.beginPath(); ctx.moveTo(X(0), H - 2);
+    for (let v = 0; v < 256; v++) ctx.lineTo(X(v), Yh(h[v]));
+    ctx.lineTo(X(255), H - 2); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.beginPath(); for (let v = 0; v < 256; v++) (v ? ctx.lineTo(X(v), Yh(A.hL[v])) : ctx.moveTo(X(v), Yh(A.hL[v])));
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.3; ctx.stroke();
+  // trójkąciki przycięcia (jak w Camera Raw): kolor = kanały przycięte
+  const tri = (x, dir, r, g, b) => {
+    const on = r || g || b;
+    ctx.beginPath(); ctx.moveTo(x, 3); ctx.lineTo(x + dir * 10, 3); ctx.lineTo(x, 13); ctx.closePath();
+    ctx.fillStyle = on ? `rgb(${r ? 255 : 40},${g ? 255 : 40},${b ? 255 : 40})` : 'rgba(255,255,255,.18)'; ctx.fill();
+  };
+  tri(4, 1, A.hR[0], A.hG[0], A.hB[0]);
+  tri(W - 4, -1, A.hR[255], A.hG[255], A.hB[255]);
+}
+
+function drawWave(cv, it) {
+  const A = it.A, im = it.im;
+  if (cv.width !== WW || cv.height !== WH) { cv.width = WW; cv.height = WH; }
+  const ctx = cv.getContext('2d'), id = ctx.createImageData(WW, WH), o = id.data;
+  for (let j = 3; j < o.length; j += 4) o[j] = 255;
+  const pw = A.pw, norm = 256 / A.perCol, gain = (c) => Math.min(1, Math.sqrt(c * norm) * 0.5);
+  const panels = mode === 'parade' ? 3 : 1, gap = mode === 'parade' ? 4 : 0;
+  for (let col = 0; col < pw; col++) for (let v = 0; v < 256; v++) {
+    const row = TOP + 255 - v;
+    if (A.chans === 1) {
+      const b = gain(A.wf[col * 256 + v]); if (!b) continue;
+      const q = (row * WW + col) * 4; o[q] = 200 * b; o[q + 1] = 255 * b; o[q + 2] = 210 * b;
+    } else {
+      const base = col * 256 * 3 + v * 3;
+      const r = gain(A.wf[base]), g = gain(A.wf[base + 1]), bl = gain(A.wf[base + 2]);
+      if (mode === 'over') {
+        const q = (row * WW + col) * 4; o[q] = 255 * r; o[q + 1] = 255 * g; o[q + 2] = 255 * bl;
+      } else {
+        const vals = [r, g, bl];
+        for (let c = 0; c < 3; c++) if (vals[c]) {
+          const q = (row * WW + c * (pw + gap) + col) * 4;
+          o[q + c] = 255 * vals[c];
+          if (c === 2) { o[q] = 60 * vals[c]; o[q + 1] = 110 * vals[c]; }   // niebieski trochę jaśniejszy, żeby był widoczny
+        }
+      }
+    }
+  }
+  ctx.putImageData(id, 0, 0);
+  // siatka 0/25/50/75/100%
+  const fs = Math.round(N.clamp(11 * WW / (cv.clientWidth || WW), 9, 22));   // etykiety ok. 11 px na ekranie
+  ctx.font = fs + 'px system-ui, sans-serif'; ctx.textAlign = 'left';
+  for (const pct of [0, 25, 50, 75, 100]) {
+    const y = TOP + 255 - pct / 100 * 255 + 0.5;
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(0, Math.floor(y), WW, 1);
+    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillText(pct + '%', 3, pct === 100 ? y + fs + 1 : y - 3);
+  }
+  // zaznaczona kolumna
+  if (selF !== null) {
+    const col = Math.min(pw - 1, Math.floor(selF * pw)), wcol = Math.max(1, Math.round(pw / im.w * 3));
+    ctx.fillStyle = 'rgba(255,255,255,.28)';
+    for (let c = 0; c < panels; c++) ctx.fillRect(c * (pw + gap) + col - (wcol >> 1), TOP, wcol, 256);
+  }
+}
+
+/* dotknięcie / przeciągnięcie: obraz <-> waveform (wspólna pozycja jako ułamek szerokości kadru) */
+function track(cv, toSel) {
+  let down = false;
+  const go = (e) => {
+    const r = cv.getBoundingClientRect(), fx = N.clamp((e.clientX - r.left) / r.width, 0, 0.9999);
+    const s = toSel(fx); if (s === null) return;
+    selF = s; render();
+  };
+  cv.addEventListener('pointerdown', (e) => { down = true; cv.setPointerCapture(e.pointerId); go(e); });
+  cv.addEventListener('pointermove', (e) => { if (down || e.pointerType === 'mouse') go(e); });
+  cv.addEventListener('pointerup', () => (down = false));
+  cv.addEventListener('pointercancel', () => (down = false));
+}
+let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { items.forEach((it) => (it.dirty = true)); render(); }, 160); });
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katalog technik</title>
+<link rel="stylesheet" href="assets/style.css?v=3">
+<style>
+/* Układ katalogu (PC / tablet poziomo): filtry | karty | szczegóły techniki */
+.kat{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(380px,34%);gap:20px;align-items:start}
+.kat-f{position:sticky;top:12px;display:grid;gap:14px;max-height:calc(100vh - 24px);overflow:auto;padding-right:2px}
+.kat-f h3{margin:0 0 6px;font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.kat-f input[type=search]{width:100%;font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;font-size:.92rem;padding:3px 0;cursor:pointer}
+.chk input{accent-color:var(--accent)}
+.cats{display:grid;gap:2px}
+.cats button{display:flex;justify-content:space-between;gap:8px;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:.92rem;padding:5px 8px;border-radius:8px;cursor:pointer}
+.cats button:hover{background:var(--soft)}
+.cats button.on{background:var(--accent);color:var(--bg)}
+.cats button span{color:inherit;opacity:.7;font-variant-numeric:tabular-nums}
+.kat-list{min-width:0}
+.kat-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px}
+.kat-head p{margin:0;color:var(--muted);font-size:.9rem}
+.grp{margin:0 0 18px}
+.grp > h2{font-size:1rem;margin:0 0 8px;color:var(--muted);font-weight:650}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{display:grid;gap:6px;align-content:start;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-width:0}
+.card:hover{border-color:var(--accent)}
+.card.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.card .nm{font-weight:650;line-height:1.3}
+.card .nm small{color:var(--muted);font-weight:500;margin-right:4px;font-variant-numeric:tabular-nums}
+.card .sh{font-size:.84rem;color:var(--muted);line-height:1.4}
+.devs{display:flex;flex-wrap:wrap;gap:4px}
+.dv{font-size:.72rem;font-weight:700;border-radius:6px;padding:1px 6px;border:1.5px solid var(--dc);color:var(--dc);white-space:nowrap}
+.dv.y{--dc:var(--ok)} .dv.w{--dc:var(--warn)} .dv.n{--dc:var(--muted);opacity:.55;text-decoration:line-through}
+.simb{font-size:.72rem;font-weight:700;color:var(--math);border:1.5px solid var(--math);border-radius:6px;padding:1px 6px}
+.lvl{font-size:.72rem;color:var(--muted)}
+.kat-d{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kat-d h2{font-size:1.3rem;margin:0 0 4px;line-height:1.25}
+.kat-d h3{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.kat-d .sh{color:var(--muted);margin:0 0 10px}
+.kat-d ol,.kat-d ul{margin:0;padding-left:20px}
+.kat-d li{margin:3px 0}
+.how{display:grid;gap:10px}
+.how > div{border-left:3px solid var(--c);padding:2px 0 2px 10px}
+.how h4{margin:0 0 4px;font-size:.92rem;display:flex;gap:8px;align-items:center}
+.how .na{color:var(--muted);font-size:.9rem;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.links a{display:inline-block;margin:2px 8px 2px 0}
+.empty{color:var(--muted);padding:20px 0}
+@media (max-width:1199px) and (orientation:landscape){.kat{grid-template-columns:190px minmax(0,1fr) minmax(340px,38%)}.cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+  .kat{grid-template-columns:1fr}
+  .kat-f,.kat-d{position:static;max-height:none;overflow:visible}
+  .kat-d{order:-1}
+  .kat-d:empty{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <nav class="top"><a href="index.html">← Mapa</a><span>Moduł G · Techniki artystyczne</span></nav>
+  <h1 class="wide">Katalog technik</h1>
+  <p class="lead wide" style="max-width:80ch">Techniki artystyczne z instrukcją dla Sony a6300 z Minoltą, Galaxy S23+ i analogu: co się dzieje, dlaczego działa i jak to zrobić. Zaznacz sprzęt, który masz przy sobie, a zostaną tylko techniki, które zrobisz.</p>
+  <div class="kat wide">
+    <aside class="kat-f" aria-label="Filtry">
+      <div><h3>Szukaj</h3><input type="search" id="q" placeholder="np. lampa, gwiazdy, film"></div>
+      <div><h3>Mam przy sobie</h3>
+        <label class="chk"><input type="checkbox" id="dS"> Sony a6300 + Minolta</label>
+        <label class="chk"><input type="checkbox" id="dT"> Galaxy S23+</label>
+        <label class="chk"><input type="checkbox" id="dA"> Analog</label>
+        <label class="chk"><input type="checkbox" id="strict"> tylko bez obejść (✓)</label>
+      </div>
+      <div><h3>Grupa</h3><div class="cats" id="cats"></div></div>
+      <div><h3>Inne</h3>
+        <label class="chk"><input type="checkbox" id="sim"> tylko z symulacją</label>
+        <label class="chk"><input type="checkbox" id="easy"> tylko łatwe (poziom 1)</label>
+      </div>
+    </aside>
+    <section class="kat-list" aria-label="Techniki">
+      <div class="kat-head"><p id="count"></p></div>
+      <div id="list"></div>
+    </section>
+    <article class="kat-d" id="detail" aria-live="polite"></article>
+  </div>
+</main>
+<script src="assets/common.js?v=3"></script>
+<script src="assets/techniki-1.js?v=3"></script>
+<script src="assets/techniki-2.js?v=3"></script>
+<script>
+const T = (window.TECHNIKI || []).slice().sort((a, b) => a.nr - b.nr);
+const GROUPS = { G1: 'Czas i ruch', G2: 'Nakładanie i łączenie', G3: 'Przed obiektywem i optyka', G4: 'Światło', G5: 'Kolor w aparacie i w chemii', G6: 'Kompozycja i perspektywa', G7: 'Niebo i noc', G8: 'Bez aparatu' };
+const DEV = { S: 'Sony', T: 'Telefon', A: 'Analog' };
+const DEVLONG = { S: 'Sony a6300 + Minolta', T: 'Galaxy S23+', A: 'Analog' };
+const DEVC = { S: 'var(--cmp1)', T: 'var(--cmp2)', A: 'var(--cmp3)' };
+const esc = N.esc;
+const lessonById = Object.fromEntries(N.LESSONS.map((l) => [l.id, l]));
+const lessonLink = (n) => lessonById[n] ? `<a href="lekcje/${lessonById[n].file}">${n}. ${esc(lessonById[n].title)}</a>` : `<span class="note">lekcja ${n}</span>`;
+const dvClass = (v) => (v === '✓' ? 'y' : v === '~' ? 'w' : 'n');
+const devBadges = (t) => `<span class="devs">${['S', 'T', 'A'].map((k) => `<span class="dv ${dvClass(t.dev && t.dev[k])}" title="${DEVLONG[k]}: ${esc((t.devNote && t.devNote[k]) || '')}">${DEV[k]} ${esc((t.dev && t.dev[k]) || '?')}</span>`).join('')}</span>`;
+
+let state = { g: null, sel: null };
+try { const s = JSON.parse(localStorage.getItem('nauczyciel.kat') || '{}'); ['S', 'T', 'A'].forEach((k) => { N.$('#d' + k).checked = !!(s.dev && s.dev[k]); }); } catch (e) {}
+
+function filtered(skipGroup) {
+  const q = N.$('#q').value.trim().toLowerCase();
+  const have = ['S', 'T', 'A'].filter((k) => N.$('#d' + k).checked), strict = N.$('#strict').checked;
+  return T.filter((t) => {
+    if (!skipGroup && state.g && t.g !== state.g) return false;
+    if (have.length && !have.some((k) => t.dev && (t.dev[k] === '✓' || (!strict && t.dev[k] === '~')))) return false;
+    if (N.$('#sim').checked && !t.sim) return false;
+    if (N.$('#easy').checked && t.level > 1) return false;
+    if (q && !(t.name + ' ' + t.short + ' ' + (t.co || '') + ' ' + (t.gear || []).join(' ')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function render() {
+  try { localStorage.setItem('nauczyciel.kat', JSON.stringify({ dev: { S: N.$('#dS').checked, T: N.$('#dT').checked, A: N.$('#dA').checked } })); } catch (e) {}
+  const allF = filtered(true), list = filtered(false);
+  const cats = N.$('#cats');
+  cats.innerHTML = `<button type="button" data-g="" class="${state.g ? '' : 'on'}">Wszystkie <span>${allF.length}</span></button>` +
+    Object.entries(GROUPS).map(([g, name]) => `<button type="button" data-g="${g}" class="${state.g === g ? 'on' : ''}">${name} <span>${allF.filter((t) => t.g === g).length}</span></button>`).join('');
+  N.$('#count').textContent = T.length ? `${list.length} z ${T.length} technik` : '';
+  const el = N.$('#list');
+  if (!T.length) { el.innerHTML = '<p class="empty">Katalog jest w przygotowaniu: brak danych technik.</p>'; return; }
+  if (!list.length) { el.innerHTML = '<p class="empty">Nic nie pasuje do filtrów. Odznacz część sprzętu albo wyczyść wyszukiwanie.</p>'; return; }
+  el.innerHTML = Object.entries(GROUPS).map(([g, name]) => {
+    const items = list.filter((t) => t.g === g); if (!items.length) return '';
+    return `<section class="grp"><h2>${g.replace('G', 'G')} · ${name}</h2><div class="cards">${items.map((t) =>
+      `<button type="button" class="card${state.sel === t.id ? ' on' : ''}" data-id="${esc(t.id)}">
+        <span class="nm"><small>${t.nr}.</small>${esc(t.name)}</span>
+        <span class="sh">${esc(t.short || '')}</span>
+        <span class="devs">${devBadges(t)}${t.sim ? `<span class="simb">symulacja ${t.sim}</span>` : ''}<span class="lvl">${'●'.repeat(t.level || 1)}${'○'.repeat(3 - (t.level || 1))}</span></span>
+      </button>`).join('')}</div></section>`;
+  }).join('');
+}
+
+function steps(arr) { return arr && arr.length ? `<ol>${arr.map((s) => `<li>${s}</li>`).join('')}</ol>` : ''; }
+function show(id, scroll) {
+  const t = T.find((x) => x.id === id); const d = N.$('#detail');
+  if (!t) { d.innerHTML = T.length ? '<p class="empty">Wybierz technikę z listy, a tutaj zobaczysz, co się dzieje, dlaczego to działa i jak ją zrobić na Twoim sprzęcie.</p>' : ''; return; }
+  state.sel = id;
+  N.$$('.card').forEach((c) => c.classList.toggle('on', c.dataset.id === id));
+  const how = ['S', 'T', 'A'].map((k) => {
+    const key = { S: 'sony', T: 'phone', A: 'analog' }[k], v = t.dev && t.dev[k];
+    const body = v === '✗' || !(t[key] && t[key].length) ? `<p class="na">${esc((t.devNote && t.devNote[k]) || 'Tym sprzętem się nie da.')}</p>` : steps(t[key]);
+    return `<div style="--c:${DEVC[k]}"><h4>${DEVLONG[k]} <span class="dv ${dvClass(v)}">${esc(v || '?')}</span></h4>${v === '~' && t.devNote && t.devNote[k] ? `<p class="note">Obejście: ${esc(t.devNote[k])}</p>` : ''}${body}</div>`;
+  }).join('');
+  d.innerHTML = `<p class="note">${t.nr}. · ${GROUPS[t.g] || ''}</p><h2>${esc(t.name)}</h2><p class="sh">${esc(t.short || '')}</p>
+    ${devBadges(t)}
+    <p class="meta"><span>Trudność: ${'●'.repeat(t.level || 1)}${'○'.repeat(3 - (t.level || 1))}</span>${t.gear && t.gear.length ? `<span>Sprzęt: ${t.gear.map(esc).join(', ')}</span>` : ''}</p>
+    <h3>Co się dzieje</h3><p>${t.co || ''}</p>
+    <h3>Dlaczego działa</h3><p>${t.dlaczego || ''}</p>
+    ${t.ops && t.ops.length ? `<p>${t.ops.map((o) => `<span class="op">op ${o} · ${N.OPS[o]}</span>`).join('')}</p>` : ''}
+    <h3>Jak to zrobić</h3><div class="how">${how}</div>
+    ${t.edycja ? `<h3>W edycji</h3><p>${t.edycja}</p>` : ''}
+    ${t.pulapki && t.pulapki.length ? `<h3>Pułapki</h3><ul>${t.pulapki.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
+    ${(t.sim || (t.lessons && t.lessons.length)) ? `<h3>Powiązane lekcje</h3><p class="links">${t.sim ? lessonLink(t.sim) : ''}${(t.lessons || []).map(lessonLink).join('')}</p>` : ''}`;
+  d.scrollTop = 0;
+  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  if (scroll && getComputedStyle(d).position !== 'sticky') d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+N.$('#cats').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.g = b.dataset.g || null; render(); });
+N.$('#list').addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) show(c.dataset.id, true); });
+['q', 'dS', 'dT', 'dA', 'strict', 'sim', 'easy'].forEach((id) => N.$('#' + id).addEventListener('input', render));
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+render();
+show(location.hash.slice(1) || (T[0] && T[0].id));
+</script>
+</body>
+</html>

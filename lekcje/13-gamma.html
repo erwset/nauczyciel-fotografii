@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamma i krzywa</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .strip{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px}
+  .strip .sw{height:60px;border-radius:4px;border:1px solid var(--line)}
+  @media (max-width:899px){.strip .sw{height:46px}}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #yours.wide > h2,#yours.wide > p{grid-column:1/-1}
+  .strip .lb{font-size:.66rem;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3;padding-top:2px;overflow:hidden}
+  .striphead{font-size:.88rem;font-weight:600;margin:12px 0 4px}
+  table.dist{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+  table.dist th,table.dist td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  table.dist th{font-weight:600;color:var(--muted);font-size:.78rem}
+  table.dist td.n{width:3.2em;text-align:right;font-weight:650}
+  table.dist td.bar{width:36%}
+  .bar i{display:block;height:12px;border-radius:3px;min-width:1px}
+  .bar.lin i{background:var(--t5)} .bar.gam i{background:var(--t3)}
+  .bar i.zero{background:var(--bad);opacity:.35;width:100%!important;height:2px}
+  #tc{touch-action:pan-y;cursor:crosshair}
+</style>
+</head>
+<body>
+<main>
+  <h1>Gamma: dlaczego obraz ma krzywą</h1>
+  <p class="lead">Matryca liczy światło równo, a oko widzi proporcje. Gamma to krzywa, która rozdaje kody w pliku tak, jak rozdziela je wzrok.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, co dzieje się przed pierwszym suwakiem</h2>
+    <p>RAW z a6300 jest <b>liniowy</b>: dwa razy więcej fotonów to dwa razy większa liczba. Camera Raw, zanim pokaże Ci cokolwiek, nakłada na te dane krzywą. Kiedy eksportujesz TIFF do Color.io i wybierasz tam <i>input color space</i>, mówisz programowi, jaka krzywa siedzi w pliku. Zły wybór daje obraz za ciemny albo wyprany, a LUT w warstwie Color Lookup trafia w złe tony.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Ucho, oko i decybele</h2>
+    <p>Wzmacniacz z dwa razy większą mocą nie gra dwa razy głośniej. Ucho słyszy niewielki krok, bo reaguje na <b>proporcje</b>, a nie na dodane waty. Dlatego głośność mierzy się w decybelach.</p>
+    <p>Oko działa tak samo. Zapalona świeczka w ciemnym pokoju zmienia wszystko, ta sama świeczka w słońcu nie zmienia nic. Z <a href="04-ekspozycja.html">lekcji 4</a> wiesz, że każdy stopień to podwojenie światła, a oko widzi kolejne stopnie jako równe kroki.</p>
+    <p>Plik ma ograniczoną liczbę kodów (JPEG: 256 na kanał). Opłaca się więc rozdać je <b>równo na stopnie</b>, a nie równo na fotony. To robi gamma: zapisuje ciemne tony gęsto, jasne rzadziej. Monitor przy wyświetlaniu odwraca tę krzywą, więc gamma niczego nie rozjaśnia. Ona tylko pakuje.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Zobacz: równo dla liczb, równo dla oka</h2>
+    <p class="striphead">Kroki równe w liczbach (liniowo, co 10% światła)</p>
+    <div class="strip" id="stripLin"></div>
+    <p class="striphead">Kroki równe dla oka (zakodowane krzywą sRGB)</p>
+    <div class="strip" id="stripGam"></div>
+    <p class="note" style="margin-top:8px">Pod polami: ile procent światła bieli niesie każde pole. W górnym pasku skok od 0 do 10% jest ogromny, a 70, 80, 90 i 100% prawie się zlewają: pasek „ucieka” w jasne. W dolnym pasku kroki wyglądają równo, choć w procentach światła rosną od 1% do ponad 20%.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: RAW bez krzywej i z krzywą</h2>
+    <div class="split">
+      <div class="view">
+        <div id="picker"></div>
+        <div id="grid"></div>
+        <p class="note" style="margin:0">Możesz wczytać 2–3 własne zdjęcia. Wszystkie dostają tę samą krzywą, więc widać, że bez krzywej każde jest za ciemne, nie tylko przykładowa scena.</p>
+      </div>
+      <div class="panel">
+        <div class="readout" style="margin-top:0">
+          <span>Szara karta 18% → kod <b id="grayTxt">46</b> z 255</span>
+          <span id="lookTxt"></span>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Gamma</span><input type="range" id="gam" min="1" max="2.6" step="0.05" value="1"><output></output></label>
+        </div>
+        <div class="row">
+          <button class="btn" id="bLin">Liniowo (1,0), jak RAW bez krzywej</button>
+          <button class="btn" id="b22">2,2</button>
+          <button class="btn" id="bSrgb">Dokładna krzywa sRGB</button>
+        </div>
+        <h3>Krzywa transferu: światło → kod</h3>
+        <div class="row">
+          <span class="note">Oś pozioma:</span>
+          <button class="btn on" id="axLin">% światła</button>
+          <button class="btn" id="axEv">stopnie (EV)</button>
+        </div>
+        <canvas id="tc" class="plain" aria-label="Wykres krzywej transferu"></canvas>
+        <div class="readout" id="tcRead" style="margin-top:0"><span>Przesuń kursorem albo palcem po wykresie.</span></div>
+        <p class="note" style="margin:0"><span style="color:var(--t3)">■</span> sRGB &nbsp; <span style="color:var(--t1)">■</span> Twoja gamma &nbsp; <span style="color:var(--muted)">■</span> bez krzywej. W widoku stopni krzywa sRGB jest w górnych stopniach prawie prostą linią: każdy stopień dostaje podobny kawałek skali kodów.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h2>Sedno: na co idą kody</h2>
+    <div class="split">
+      <div class="view">
+        <div class="scroll"><table class="dist" id="dist"></table></div>
+      </div>
+      <div class="panel">
+        <p style="margin:0">Każdy wiersz to jeden stopień światła w dół od bieli. Liczby mówią, ile kodów pliku przypada na ten stopień przy zapisie liniowym i przy zapisie z krzywą sRGB.</p>
+        <div class="row">
+          <button class="btn on" id="bits8">8 bitów (JPEG, 256 kodów)</button>
+          <button class="btn" id="bits12">12 bitów (Twój ARW, 4 096 kodów)</button>
+        </div>
+        <p class="note" style="margin:0" id="distNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Logarytm w oku, krzywa w pliku</h2>
+    <span class="op">op 2 · Logarytm</span><span class="op">op 4 · Krzywa</span>
+    <p><b>Logarytm</b> zamienia pytanie „o ile więcej?” na „ile razy więcej?”. Ucho i oko liczą właśnie tak. Różnicę jasności zauważasz wtedy, gdy zmienia się ona o mniej więcej ten sam <i>procent</i> (około 1–2%), bez względu na to, czy to cień, czy niebo. To prawo Webera. W dźwięku każde +10 dB oznacza dziesięć razy więcej mocy, niezależnie od tego, czy zaczynasz od szeptu, czy od koncertu.</p>
+    <p><b>Krzywa</b> to przepis: dla każdej ilości światła podaje kod w pliku. Krzywa sRGB jest stroma w cieniach (mały przyrost światła dostaje wiele kodów) i płaska w światłach (duży przyrost światła dostaje mało kodów). Szara karta 18% ląduje w okolicy kodu 118, prawie w połowie skali, a nie na kodzie 46.</p>
+    <p>Telefonia robi to samo z głosem. Klasyczna cyfrowa linia telefoniczna (standard G.711) zapisuje głos w 8 bitach przez krzywą (w Europie A-law), żeby ciche głoski dostały więcej poziomów niż krzyk. Odbiornik odwraca krzywą i słyszysz naturalny głos. Plik z gammą i monitor to ta sama para.</p>
+    <p><b>Profile log</b> to mocniejsza wersja tego pomysłu. S-Log2 (i S-Log3) w a6300 to krzywa logarytmiczna na prawie całym zakresie, więc każdy stopień dostaje podobną porcję kodów, także kilka stopni ponad zwykłą bielą. Mieści więcej stopni, ale obraz wygląda szaro i płasko, dopóki ktoś nie odwróci krzywej. W Color.io robi to wybór <i>input color space</i> (Sony S-Log), w PS odpowiedni LUT.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">krzywa sRGB (L = światło 0..1, V = kod 0..1):
+V = 12,92 · L                    gdy L ≤ 0,0031308
+V = 1,055 · L^(1/2,4) − 0,055    gdy L większe
+
+w przybliżeniu: V ≈ L^(1/2,2)
+monitor odwraca: L ≈ V^2,2
+
+przykład: L = 0,18 → V ≈ 0,461 → kod 0,461 · 255 ≈ 118
+prawo Webera: ΔL / L ≈ stała (ok. 0,01–0,02)</div>
+      <p class="note">Liczba 2,2 to „gamma”. Suwak w widgecie zmienia właśnie ją: 1,0 to brak krzywej, 2,2 to prawie sRGB, 2,4–2,6 to jeszcze mocniejsze rozciągnięcie cieni.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł B, nić „Ton”</h2>
+    <p>Ogniwa: <b>Plik</b> oraz <b>Oko i mózg</b>. Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w stopniach EV</a>: stopnie to podwojenia, a gamma rozdaje kody tak, by każdy stopień coś dostał.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: im mniej bitów, tym ważniejsze, gdzie trafiają kody.</li>
+      <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a>: histogram pokazuje kody po gammie, dlatego szara karta wypada blisko środka.</li>
+      <li><a href="26-krzywe.html">26. Krzywe</a>: ta sama idea, tylko krzywą rysujesz Ty.</li>
+      <li><a href="22-lut.html">22. LUT od środka</a>: LUT działa poprawnie tylko na danych z krzywą, której się spodziewa.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Dlaczego dane liniowe wyświetlone wprost (gamma 1,0 w widgecie) wyglądają za ciemno i za kontrastowo?</p>
+      <div class="opts"><button>Bo RAW jest niedoświetlony</button><button>Bo monitor zakłada, że liczby są zakodowane krzywą, i odwraca ją jeszcze raz</button><button>Bo brakuje balansu bieli</button></div>
+      <p class="expl">Monitor zawsze „odkodowuje” gammę. Jeśli dostanie liczby bez krzywej, przyciemnia je, choć nie powinien. Szara karta trafia wtedy na kod 46 zamiast ok. 118.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Zapis 8-bitowy <b>bez</b> krzywej. Ile z 256 kodów przypada na najjaśniejszy stopień (od połowy bieli do bieli)?</p>
+      <div class="opts"><button>Około 32, czyli tyle samo, co na inne stopnie</button><button>68</button><button>128, czyli połowa</button></div>
+      <p class="expl">Najjaśniejszy stopień to wartości od 0,5 do 1, czyli połowa liczb. Dostaje 128 kodów, a ósmy stopień w dół już tylko jeden. Z krzywą sRGB proporcje są dużo równiejsze: 68 na górze i 9 na ósmym stopniu.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Film nagrany w S-Log2 wygląda szaro i płasko. Co trzeba zrobić w Color.io?</p>
+      <div class="opts"><button>Ustawić input color space na Sony S-Log, żeby program odwrócił krzywą</button><button>Podnieść Smart Contrast do maksimum</button><button>Nic, tak ma wyglądać gotowy obraz</button></div>
+      <p class="expl">S-Log to tylko sposób pakowania. Program musi wiedzieć, jaką krzywą rozpakować dane. Podbijanie kontrastu na oko daje złe kolory i złe tony.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(13);
+
+// ==core==
+const BINS = 4096;
+// kod 0..255 dla światła liniowego v (0..1) przy gammie g albo dokładnej krzywej sRGB
+function encode(v, g, srgb) { v = N.clamp(v); return srgb ? N.linToSrgb(v) : Math.pow(v, 1 / g); }
+function encodeLUT(g, srgb) {
+  const t = new Uint8ClampedArray(BINS + 1);
+  for (let i = 0; i <= BINS; i++) t[i] = Math.round(255 * encode(i / BINS, g, srgb));
+  return t;
+}
+// ile kodów (bez zera) wypada na kolejne stopnie w dół od bieli: [najjaśniejszy, ...]
+function codeDist(bits, gamma, stops) {
+  const M = 2 ** bits - 1, cnt = new Array(stops).fill(0);
+  for (let c = 1; c <= M; c++) {
+    const v = gamma ? N.srgbToLin(c / M) : c / M;
+    const k = Math.floor(-Math.log2(v));    // v w [2^-(k+1), 2^-k)
+    if (k < stops) cnt[k]++;
+  }
+  return cnt;
+}
+// ==/core==
+
+/* ---------- (a) dwa paski ---------- */
+const pct = (x) => (x < 10 ? N.fmt(x, 1) : N.fmt(x, 0)) + '%';
+function strip(el, colorOf, labelOf) {
+  for (let i = 0; i <= 10; i++) {
+    const cell = document.createElement('div'), sw = document.createElement('div'), lb = document.createElement('div');
+    const c = colorOf(i / 10); sw.className = 'sw'; sw.style.background = `rgb(${c},${c},${c})`;
+    lb.className = 'lb'; lb.textContent = labelOf(i / 10);
+    cell.append(sw, lb); el.appendChild(cell);
+  }
+}
+strip(N.$('#stripLin'), (v) => N.lin8(v), (v) => Math.round(v * 100) + '%');
+strip(N.$('#stripGam'), (v) => Math.round(v * 255), (v) => (v === 0 ? '0%' : pct(N.srgbToLin(v) * 100)));
+
+/* ---------- (b) scena z krzywą ---------- */
+const grid = N.$('#grid'), gam = N.$('#gam');
+let imgs = [], g = 1, srgb = false, raf = 0;
+const bLin = N.$('#bLin'), b22 = N.$('#b22'), bSrgb = N.$('#bSrgb');
+
+function markButtons() {
+  bLin.classList.toggle('on', !srgb && g === 1);
+  b22.classList.toggle('on', !srgb && Math.abs(g - 2.2) < 1e-6);
+  bSrgb.classList.toggle('on', srgb);
+}
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    if (!imgs.length) return;
+    const lut = encodeLUT(g, srgb), panels = N.compareGrid(grid, imgs.length);   // jedna tablica dla wszystkich zdjęć
+    imgs.forEach((img, k) => {
+      const { fig, canvas: cv, cap } = panels[k], d = img.d, n = img.w * img.h;
+      fig.style.setProperty('--c', N.cmpColor(k));
+      cap.style.display = imgs.length > 1 ? '' : 'none';
+      cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span></span>`; cap.lastChild.textContent = N.shortName(img.name || '');
+      cv.setAttribute('aria-label', 'Podgląd z wybraną krzywą: ' + (img.name || ''));
+      cv.width = img.w; cv.height = img.h;
+      const ctx = cv.getContext('2d'), out = ctx.createImageData(img.w, img.h), o = out.data;
+      for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
+        for (let c = 0; c < 3; c++) { const v = d[i + c]; o[j + c] = v <= 0 ? 0 : v >= 1 ? 255 : lut[(v * BINS) | 0]; }
+        o[j + 3] = 255;
+      }
+      ctx.putImageData(out, 0, 0);
+      N.fit(cv, imgs.length > 1 ? 0.55 : 0.72);
+    });
+    N.$('#grayTxt').textContent = Math.round(255 * encode(0.18, g, srgb));
+    N.$('#lookTxt').textContent = srgb ? 'tak zapisuje JPEG i tak oglądasz zdjęcia'
+      : g < 1.3 ? 'dane liniowe wysłane wprost na ekran: za ciemno, cienie zatopione'
+      : g < 2.0 ? 'krzywa za słaba: nadal ciemnawo' : g <= 2.4 ? 'blisko sRGB: tony wyglądają naturalnie' : 'krzywa mocniejsza niż sRGB: cienie wyciągnięte, obraz płaski';
+    markButtons();
+    drawCurve();
+  });
+}
+/* ---------- ramka „Na Twoim zdjęciu” ---------- */
+const DARK = 1 / 32;   // 5 stopni pod bielą, ok. 3% jej światła
+const codesBelow = (bits, gamma) => codeDist(bits, gamma, 40).slice(5).reduce((a, b) => a + b, 0);
+function yourLines(im, st, meta) {
+  const L = [], med = st.medianLin, code = st.medianCode;
+  L.push(`Połowa pikseli ma mniej niż <b>${pct(med * 100)}</b> światła bieli, a na ekranie mediana to kod <b>${code}</b> z 255, czyli ${Math.round(code / 2.55)}% skali. Bez krzywej ten sam ton dostałby kod ${Math.round(255 * med)} i wyglądałby dużo ciemniej.`);
+  if (im._dark === undefined) {
+    const d = im.d; let c = 0;
+    for (let i = 0; i < d.length; i += 3) if (N.luma(Math.min(1, d[i]), Math.min(1, d[i + 1]), Math.min(1, d[i + 2])) < DARK) c++;
+    im._dark = c / (im.w * im.h);
+  }
+  let used = 0; for (let c = 1; c < 256 && N.srgbToLin(c / 255) < DARK; c++) if (st.hist[c]) used++;
+  const dk = im._dark;
+  L.push(`<b>${pct(dk * 100)}</b> pikseli leży ponad 5 stopni pod bielą (poniżej ok. 3% jej światła). Z krzywą sRGB te tony mają w 8 bitach ${codesBelow(8, true)} kodów (to zdjęcie używa ${used} z nich), bez krzywej miałyby tylko ${codesBelow(8, false)}.` +
+    (dk < 0.01 ? ' Tu to prawie nic, więc cienie nie są na tym zdjęciu wyzwaniem.' : dk > 0.3 ? ' To duża część kadru: właśnie po to krzywa daje cieniom gęste kody.' : ''));
+  if (meta && (meta.kind === 'ARW' || meta.kind === 'DNG')) {
+    L.push(`Uczciwie: to liczby z podglądu JPEG zapisanego w pliku ${meta.kind}. Aparat nałożył na niego już swoją krzywą, więc mediana i cienie są takie, jak je „wywołał” aparat. Surowe dane są liniowe` +
+      (meta.rawBits ? ` i mają ${meta.rawBits} bitów: na tony poniżej 3% bieli przypada w nich ok. ${(2 ** meta.rawBits / 32).toLocaleString('pl-PL')} kodów.` : '.'));
+  }
+  if (meta && /P3/i.test(meta.icc || '')) L.push('Profil Display P3 ma tę samą krzywą co sRGB, różni się tylko zakresem barw. Liczby powyżej się więc zgadzają.');
+  if (meta && meta.bits > 8 && meta.kind !== 'ARW' && meta.kind !== 'DNG') L.push(`Plik ma ${meta.bits} bitów, ale przeglądarka pokazuje go w 8. Liczby dotyczą wersji 8-bitowej.`);
+  return L;
+}
+N.multiPicker(N.$('#picker'), (list) => {
+  imgs = list; render();
+  const y = N.$('#yours'); N.yourPhoto(y, list, yourLines);
+  y.classList.toggle('wide', list.filter((im) => !im.isScene).length > 1);   // 2–3 zdjęcia: opisy w kolumnach obok siebie
+}, { max: 3 });
+N.bind(gam, (v) => N.fmt(v, 2), (v) => { g = v; srgb = false; render(); });
+bLin.onclick = () => { gam.value = 1; gam.dispatchEvent(new Event('input')); };
+b22.onclick = () => { gam.value = 2.2; gam.dispatchEvent(new Event('input')); };
+bSrgb.onclick = () => { srgb = true; render(); };
+
+/* ---------- (c) wykres krzywej transferu ---------- */
+const tc = N.$('#tc'), PL = 40, PR = 10, PT = 10, PB = 34;
+let TW = 360, TH = 270;   // rozmiar wykresu w px CSS, dopasowywany do szerokości panelu
+const EVMIN = -10;
+let axisEv = false, hoverX = null;
+let pw = TW - PL - PR, ph = TH - PT - PB;
+// x w pikselach <-> światło liniowe
+const xToL = (x) => { const t = N.clamp((x - PL) / pw); return axisEv ? Math.pow(2, EVMIN * (1 - t)) : t; };
+const lToX = (L) => PL + pw * (axisEv ? N.clamp(1 - Math.log2(Math.max(L, 2 ** EVMIN)) / EVMIN) : L);
+const vToY = (v) => PT + ph * (1 - v);
+
+function drawCurve() {
+  TW = Math.round(N.clamp((tc.parentElement && tc.parentElement.clientWidth) || 360, 260, 560)); TH = Math.round(TW * 0.74);
+  pw = TW - PL - PR; ph = TH - PT - PB;
+  const ctx = N.chart(tc, TW, TH);
+  const ink = N.css('--ink'), muted = N.css('--muted'), line = N.css('--line');
+  ctx.font = '11px system-ui, sans-serif'; ctx.lineWidth = 1;
+  // siatka
+  ctx.strokeStyle = line; ctx.fillStyle = muted; ctx.textAlign = 'center';
+  const ticks = axisEv ? [-10, -8, -6, -4, -2, 0].map((e) => [2 ** e, (e === 0 ? '0' : '−' + -e) + ' EV'])
+                       : [0, 0.25, 0.5, 0.75, 1].map((v) => [v, Math.round(v * 100) + '%']);
+  for (const [L, t] of ticks) { const x = lToX(L); ctx.beginPath(); ctx.moveTo(x, PT); ctx.lineTo(x, PT + ph); ctx.stroke(); ctx.fillText(t, x, PT + ph + 14); }
+  ctx.textAlign = 'right';
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) { const y = vToY(v); ctx.beginPath(); ctx.moveTo(PL, y); ctx.lineTo(PL + pw, y); ctx.stroke(); ctx.fillText(Math.round(v * 255), PL - 5, y + 4); }
+  ctx.textAlign = 'center'; ctx.fillText(axisEv ? 'światło w stopniach od bieli' : 'światło (liniowo, % bieli)', PL + pw / 2, TH - 4);
+  ctx.save(); ctx.translate(11, PT + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('kod w pliku', 0, 0); ctx.restore();
+  // krzywe
+  const plot = (fn, color, w, dash) => {
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath();
+    for (let x = PL; x <= PL + pw; x += 1) { const y = vToY(fn(xToL(x))); x === PL ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  plot((L) => L, muted, 1.5, [4, 4]);
+  plot((L) => N.linToSrgb(L), N.css('--t3'), 2.5);
+  if (!srgb) plot((L) => Math.pow(L, 1 / g), N.css('--t1'), 2);
+  // punkt 18%
+  const v18 = encode(0.18, g, srgb), x18 = lToX(0.18), y18 = vToY(v18);
+  ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x18, y18, 4, 0, 7); ctx.fill();
+  ctx.textAlign = 'left'; ctx.fillText('18%', x18 + 6, y18 + 14);
+  // kursor
+  if (hoverX !== null) {
+    const L = xToL(hoverX), x = lToX(L), v = encode(L, g, srgb), y = vToY(v);
+    ctx.strokeStyle = ink; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x, PT + ph); ctx.lineTo(x, y); ctx.lineTo(PL, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = N.css('--accent'); ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 7); ctx.fill();
+    const ev = Math.log2(Math.max(L, 1e-6));
+    N.$('#tcRead').innerHTML = `<span>Światło <b>${pct(L * 100)}</b> bieli (${ev > -0.05 ? '0' : N.fmt(ev, 1)} EV)</span>` +
+      `<span>kod z krzywą: <b>${Math.round(v * 255)}</b></span><span>kod bez krzywej: <b>${Math.round(L * 255)}</b></span>`;
+  }
+}
+function pointer(e) { const r = tc.getBoundingClientRect(); hoverX = (e.clientX - r.left) / r.width * TW; drawCurve(); }
+tc.addEventListener('pointermove', pointer);
+tc.addEventListener('pointerdown', pointer);
+const setAxis = (ev) => { axisEv = ev; N.$('#axLin').classList.toggle('on', !ev); N.$('#axEv').classList.toggle('on', ev); drawCurve(); };
+N.$('#axLin').onclick = () => setAxis(false);
+N.$('#axEv').onclick = () => setAxis(true);
+
+/* ---------- (d) rozkład kodów ---------- */
+const STOPS = 10;
+function drawDist(bits) {
+  const lin = codeDist(bits, false, STOPS), gm = codeDist(bits, true, STOPS);
+  const mx = Math.max(...lin, ...gm);
+  let h = '<tr><th>stopień od bieli</th><th colspan="2">liniowo</th><th colspan="2">z krzywą sRGB</th></tr>';
+  const bar = (n, cls) => `<td class="bar ${cls}">${n ? `<i style="width:${Math.max(0.5, n / mx * 100)}%"></i>` : '<i class="zero"></i>'}</td><td class="n">${n.toLocaleString('pl-PL')}</td>`;
+  for (let k = 0; k < STOPS; k++) h += `<tr><td>${k + 1}.${k === 0 ? ' (najjaśniejszy)' : ''}</td>${bar(lin[k], 'lin')}${bar(gm[k], 'gam')}</tr>`;
+  N.$('#dist').innerHTML = h;
+  N.$('#bits8').classList.toggle('on', bits === 8); N.$('#bits12').classList.toggle('on', bits === 12);
+  N.$('#distNote').textContent = bits === 8
+    ? 'JPEG bez krzywej oddałby połowę wszystkich kodów najjaśniejszemu stopniowi, a 9. i 10. stopień nie dostałyby nic: wszystko tam byłoby czystą czernią. Z krzywą każdy z tych stopni coś dostaje. Kod 0 (czerń) nie jest liczony.'
+    : 'Skompresowane ARW z a6300 mają w nagłówku 12 bitów, a po rozpakowaniu dane są liniowe. 8. stopień w dół dostaje jeszcze 16 kodów, a 10. cztery, czyli o wiele więcej niż JPEG bez krzywej. Dlatego RAW może sobie pozwolić na brak krzywej. Krzywą nakłada dopiero Camera Raw przy wywołaniu.';
+}
+N.$('#bits8').onclick = () => drawDist(8);
+N.$('#bits12').onclick = () => drawDist(12);
+drawDist(8);
+
+/* zmiana motywu jasny/ciemny: przerysuj wykres */
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawCurve); } catch (e) {}
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(drawCurve, 150); });
+new MutationObserver(drawCurve).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nauczyciel fotografii</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1d1c1a; --muted:#6b6862; --line:#d9d5cc;
+  --t1:#c77d0a; --t2:#c03a86; --t3:#2f6fd0; --t4:#23885a; --t5:#6f747c; --arc:#8a6fd1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151514; --card:#1f1f1d; --ink:#ecebe7; --muted:#a29f98; --line:#3a3936;
+    --t1:#f0a63a; --t2:#ea6db4; --t3:#6aa2ff; --t4:#4fc28a; --t5:#a3a8b0; --arc:#b49cff; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151514; --card:#1f1f1d; --ink:#ecebe7; --muted:#a29f98; --line:#3a3936;
+  --t1:#f0a63a; --t2:#ea6db4; --t3:#6aa2ff; --t4:#4fc28a; --t5:#a3a8b0; --arc:#b49cff; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1320px;margin:0 auto;padding:20px 32px 56px}
+/* PC / tablet poziomo: mapa po lewej, szczegóły po prawej (przyklejone) */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,42%);gap:24px;align-items:start}
+.side{position:sticky;top:12px;display:grid;gap:12px;max-height:calc(100vh - 24px);overflow:auto}
+.side #panel{margin-top:0}
+.mapcard svg{max-width:640px;margin:0 auto}
+.kat-cta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--arc);border-radius:14px;padding:12px 16px}
+.kat-cta a{font-weight:700;color:var(--arc);text-decoration:none}
+.mods{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+@media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+  main{padding:16px 16px 48px}
+  .hero{grid-template-columns:1fr}
+  .side{position:static;max-height:none;overflow:visible}
+}
+h1{font-size:1.5rem;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{border:1.5px solid var(--c);color:var(--ink);background:transparent;border-radius:999px;padding:4px 12px;font:inherit;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed="true"]{background:var(--c);color:var(--bg)}
+.chip[aria-pressed="true"]::before{background:var(--bg)}
+.mapcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 4px}
+svg{width:100%;height:auto;display:block}
+.row{cursor:pointer}
+.row .hit{fill:transparent}
+.row:hover .hit,.row.sel .hit{fill:var(--line);opacity:.45}
+.name{font-weight:650;font-size:14px;fill:var(--ink)}
+.sub{font-size:10.5px;fill:var(--muted)}
+.dim{opacity:.18;transition:opacity .2s}
+g,path,circle,line{transition:opacity .2s}
+.arc{fill:none;stroke:var(--arc);stroke-width:1.6;cursor:pointer}
+.badge circle{fill:var(--card);stroke:var(--arc);stroke-width:1.5}
+.badge text{font-size:10px;font-weight:700;fill:var(--arc);text-anchor:middle;dominant-baseline:central}
+.badge{cursor:pointer}
+.thead{font-size:11px;font-weight:600}
+#panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;min-height:120px}
+#panel h2{margin:0 0 6px;font-size:1.15rem}
+#panel p{margin:0 0 10px}
+#panel .muted{color:var(--muted)}
+#panel ol,#panel ul{margin:6px 0 0;padding-left:22px}
+#panel li{margin:2px 0}
+.tag{display:inline-block;font-size:.78rem;border-radius:6px;padding:1px 8px;margin:2px 4px 2px 0;color:var(--bg);background:var(--c)}
+h3{font-size:1rem;margin:22px 0 8px}
+.links{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.links li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.links li:hover{border-color:var(--arc)}
+#panel a{color:var(--t3)}
+.done{color:var(--t4);font-weight:700}
+.soon{color:var(--muted)}
+.mods{display:grid;gap:10px}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.mod b{display:block;margin-bottom:4px}
+.mod a{display:block;color:var(--ink);text-decoration:none;padding:3px 0}
+.mod a:hover{color:var(--t3)}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.ops div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.ops b{color:var(--arc)}
+.ops span{display:block;color:var(--muted);font-size:.84rem}
+.num{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--arc);color:var(--arc);font-size:.75rem;font-weight:700;display:grid;place-items:center;margin-top:1px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Mapa: od światła do oka</h1>
+  <p class="lead">Pionowo idzie łańcuch, przez który przechodzi każde zdjęcie. Kolorowe linie to nici, czyli tematy biegnące przez cały łańcuch. Fioletowe łuki pokazują, skąd co wynika. Kliknij ogniwo, nić albo łuk.</p>
+  <div class="hero">
+    <div>
+      <div class="chips" id="chips"></div>
+      <div class="mapcard"><svg id="map" role="img" aria-label="Mapa zależności w fotografii"></svg></div>
+    </div>
+    <div class="side">
+      <section id="panel"></section>
+      <div class="kat-cta"><span><b>Moduł G: Techniki artystyczne</b><br><span class="soon">74 techniki z instrukcją dla Sony, telefonu i analogu</span></span><a href="techniki.html">Otwórz katalog →</a></div>
+      <div><h3 style="margin-top:4px">Skąd co wynika</h3><ul class="links" id="arcs"></ul></div>
+    </div>
+  </div>
+  <h3>Gotowe lekcje</h3>
+  <div class="mods" id="mods"></div>
+  <h3>Matma kursu: 11 operacji</h3>
+  <p class="lead" style="margin-bottom:10px">Cała technika zdjęcia stoi na tych jedenastu ruchach. W każdej lekcji ramka „Matma słowami” mówi, które z nich pracują.</p>
+  <div class="ops" id="ops"></div>
+</main>
+<script src="assets/common.js?v=3"></script>
+<script>
+const threads = [
+  {id:'i', name:'Ilość światła', short:'ilość', c:'--t1', desc:'Ile światła dociera do zdjęcia i jaki zakres jasności da się zapisać: ekspozycja i zakres dynamiki.', start:'scena, przysłona, migawka, ISO', end:'krzywe, czernie i biele na ekranie'},
+  {id:'k', name:'Kolor', short:'kolor', c:'--t2', desc:'Barwa światła i obiektów oraz to, jak liczby RGB zamieniają się w kolor, który widzisz.', start:'temperatura światła, filtr Bayera', end:'balans bieli, przestrzeń barw, profil monitora'},
+  {id:'t', name:'Ton', short:'ton', c:'--t3', desc:'Jak jasności rozkładają się w obrazie: kontrast, miękkość, „filmowość”.', start:'liniowy sygnał z matrycy', end:'gamma, krzywe, kontrast, look'},
+  {id:'d', name:'Detal', short:'detal', c:'--t4', desc:'Ostrość, ruch i szum, czyli co jest wyraźne, a co rozmyte lub ziarniste.', start:'obiektyw, głębia ostrości, czas naświetlania', end:'odszumianie, ostrzenie, kompresja'},
+  {id:'b', name:'Dane', short:'dane', c:'--t5', desc:'Ile informacji przetrwa po drodze: bity, kompresja, LUT-y. Po utracie danych nie da się ich odzyskać.', start:'bity w RAW', end:'8 czy 16 bitów, LUT, JPEG'},
+];
+const links = [
+  {name:'Scena', sub:'światło: ile, jakie, skąd', th:'ik', les:[9,11,41], desc:'Wszystko zaczyna się od światła: jego ilości, barwy (Kelvin) i kierunku. Tu decyduje się, ile będzie pracy dalej.'},
+  {name:'Obiektyw', sub:'kadr, głębia ostrości, bokeh', th:'id', les:[3,7,8,42,43,44], desc:'Ogniskowa decyduje o kadrze, a odległość od tematu o perspektywie. Przysłona ustala, ile światła wpada i jak głęboka jest strefa ostrości.'},
+  {name:'Migawka', sub:'czas: ruch i poruszenie', th:'id', les:[4,6,35,36,37,38,39,40], desc:'Ustala, jak długo światło pada na matrycę albo film. Krótki czas zamraża ruch, długi go rozmywa.'},
+  {name:'Zapis światła', sub:'film (chemia) / matryca', th:'ikdb', les:[1,2,5,45,46], desc:'Film zapisuje światło chemicznie, a matryca elektronicznie. Tu powstaje szum lub ziarno i tu kończy się zakres dynamiki. ISO pochodzi z filmu: oznaczało czułość emulsji.'},
+  {name:'Procesor', sub:'aparat / telefon przerabia', th:'ktd', les:[10], desc:'Aparat lekko przerabia sygnał, a telefon bardzo mocno: łączy kilka klatek, odszumia i robi HDR, zanim w ogóle zobaczysz zdjęcie.'},
+  {name:'Plik', sub:'RAW albo JPEG / HEIC', th:'tb', les:[12,13,14], desc:'RAW to surowe, liniowe dane z matrycy. JPEG to już ugotowane danie: ma nałożoną gammę, ma 8 bitów i część informacji jest wyrzucona.'},
+  {name:'Wywołanie', sub:'Camera Raw: neutralna baza', th:'iktd', les:[11,15,24,26,27], desc:'Robisz z danych poprawny obraz: balans bieli, ekspozycja, szum, płaska baza pod grading (kroki 1–4 Twojego workflow).'},
+  {name:'Grading', sub:'Color.io / Photoshop: look', th:'ktb', les:[17,21,22,25,28,29,30,31,32,33], desc:'Nadajesz zdjęciu nastrój: separację kolorów, gęstość, skórę i emulację filmu. Color Match działa tu jak statystyka: przenosi średnie i rozrzut kolorów z referencji.'},
+  {name:'Eksport', sub:'przestrzeń barw, bity', th:'kdb', les:[18,19,34], desc:'Pakujesz obraz na wyjście: wybierasz przestrzeń barw, głębię bitową i kompresję, a na koniec ostrzysz pod docelowy rozmiar.'},
+  {name:'Ekran / druk', sub:'monitor, telefon, Instagram', th:'ktb', les:[20,23], desc:'To samo RGB wygląda inaczej na różnych ekranach. Profil monitora i punkt bieli D65 decydują, czy widzisz prawdę.'},
+  {name:'Oko i mózg', sub:'cel całego łańcucha', th:'kt', les:[16], desc:'Cały łańcuch jest zbudowany pod ludzki wzrok: trzy rodzaje czopków i czucie proporcji zamiast różnic.'},
+];
+const arcs = [
+  {from:11, to:8, title:'Przestrzenie barw', text:'Mamy trzy rodzaje czopków, więc trzy liczby (RGB) wystarczą, żeby opisać kolor. Z tego wynikają wszystkie przestrzenie barw.', les:[16,17,18]},
+  {from:11, to:6, title:'Gamma i log', text:'Oko czuje proporcje, nie różnice, tak jak ucho słyszy w decybelach. Dlatego pliki mają gammę, a profile log oszczędzają dane w cieniach.', les:[13,21]},
+  {from:4, to:8, title:'Emulacja filmu', text:'Krzywa, halacja i ziarno w Color.io to fizyka analogowego filmu odtworzona cyfrowo.', les:[1,31]},
+  {from:7, to:8, title:'Preset a LUT', text:'Preset to przepis na suwaki (da się go zmieniać), a LUT to zapisany wynik takiego przepisu (tylko siła).', les:[22,32]},
+  {from:1, to:7, title:'Balans bieli', text:'Barwa światła w scenie (Kelvin) wraca jako suwak Temperature w Camera Raw: poprawiasz to, co zrobiło światło.', les:[11]},
+  {from:10, to:7, title:'Monitor', text:'Oceniasz zdjęcie przez swój monitor. Jeśli ekran przekłamuje kolory, każda decyzja w wywołaniu i gradingu też będzie przekłamana.', les:[20,23]},
+];
+const lessons = {1:'Cztery aparaty, jedna zasada (analog, lustrzanka, bezlusterkowiec, telefon)',2:'Od fotonu do piksela: filtr Bayera',3:'Wielkość matrycy i crop 1,5×',4:'Ekspozycja w stopniach EV',5:'ISO i szum',6:'Migawka i poruszenie',7:'Głębia ostrości i zone focusing',8:'Obiektywy: perspektywa, bokeh, dyfrakcja',9:'Pomiar światła, ETTR, S-Log2',10:'Fotografia obliczeniowa w telefonie',11:'Barwa światła: Kelvin i tint',12:'RAW: surowe, liniowe dane',13:'Gamma: dlaczego obraz ma krzywą',14:'Bity i banding',15:'Kolejność: szum → ostrzenie → kolor',16:'Jak widzimy kolor',17:'RGB, HSL, Lab, LCh',18:'Gamut na diagramie',19:'Konwersja a przypisanie profilu',20:'Zarządzanie kolorem w Twoim zestawie',21:'Log a obraz gotowy do wyświetlenia',22:'LUT od środka',23:'Monitor, D65 i Instagram',24:'Histogram i waveform',25:'Vectorscope i linia skóry',26:'Krzywe',27:'Korekcja a grading',28:'Kontrast tonalny a kontrast koloru',29:'Separacja kolorów i gęstość',30:'Skóra i kolory pamięciowe',31:'Emulacja filmu',32:'Anatomia presetu',33:'Kradzież koloru z referencji',34:'Eksport na sieć',35:'Panning',36:'Duchy w tłumie i długi czas'};
+const ready = Object.fromEntries(N.LESSONS.map(l => [l.id, l]));
+const prog = N.progress();
+const mark = n => prog[n] && prog[n].done ? ' <span class="done" title="quiz zaliczony">✓</span>' : '';
+const opsInfo = {1:'stopień = oktawa',2:'decybele: liczą się proporcje',3:'gałka głośności',4:'kompresor: wejście → wyjście',5:'miks dwóch śladów',6:'3 wejścia na 3 wyjścia',7:'sampler: próbki i domysł pomiędzy',8:'koło kwintowe',9:'analizator widma',10:'16 a 24 bity w audio',11:'EQ: góra to detal, dół to bryła'};
+
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('map');
+const W=420, TOP=78, STEP=52, LX=30, TX0=196, TDX=22, AX=300;
+const H=TOP+STEP*(links.length-1)+30;
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+const y=i=>TOP+i*STEP;
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const col=c=>`var(${c})`;
+
+const defs=el('defs',{});
+const mk=el('marker',{id:'ah',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs);
+el('path',{d:'M0,0 L10,5 L0,10 z',fill:'var(--arc)'},mk);
+
+// spine
+el('line',{x1:14,y1:y(0),x2:14,y2:y(links.length-1),stroke:'var(--line)','stroke-width':2});
+// rows
+const rowEls=links.map((l,i)=>{
+  const g=el('g',{class:'row',tabindex:0,role:'button','aria-label':l.name});
+  el('rect',{class:'hit',x:2,y:y(i)-STEP/2+2,width:AX-6,height:STEP-4,rx:8},g);
+  el('circle',{cx:14,cy:y(i),r:6,fill:'var(--card)',stroke:'var(--ink)','stroke-width':1.6},g);
+  const n=el('text',{x:LX,y:y(i)-3,class:'name'},g); n.textContent=l.name;
+  const s=el('text',{x:LX,y:y(i)+12,class:'sub'},g); s.textContent=l.sub;
+  g.addEventListener('click',()=>showLink(i));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showLink(i)}});
+  return g;
+});
+// threads
+const thEls=threads.map((t,j)=>{
+  const x=TX0+j*TDX, g=el('g',{});
+  const h=el('text',{x, y:TOP-30, class:'thead', fill:col(t.c), transform:`rotate(-55 ${x} ${TOP-30})`},g); h.textContent=t.short;
+  el('line',{x1:x,y1:y(0),x2:x,y2:y(links.length-1),stroke:'var(--line)','stroke-width':1,'stroke-dasharray':'2 4'},g);
+  const idx=links.map((l,i)=>l.th.includes(t.id)?i:-1).filter(i=>i>=0);
+  el('line',{x1:x,y1:y(idx[0]),x2:x,y2:y(idx[idx.length-1]),stroke:col(t.c),'stroke-width':3.5,'stroke-linecap':'round',opacity:.85},g);
+  idx.forEach(i=>el('circle',{cx:x,cy:y(i),r:5.5,fill:col(t.c),stroke:'var(--card)','stroke-width':2},g));
+  return g;
+});
+// arcs
+const arcEls=arcs.map((a,k)=>{
+  const y1=y(a.from-1), y2=y(a.to-1), b=16+Math.abs(a.from-a.to)*14+k*3, g=el('g',{});
+  el('path',{class:'arc',d:`M${AX} ${y1} C ${AX+b} ${y1}, ${AX+b} ${y2}, ${AX+2} ${y2}`,'marker-end':'url(#ah)'},g);
+  const bg=el('g',{class:'badge'},g);
+  const bx=AX+b*0.75, by=(y1+y2)/2;
+  el('circle',{cx:bx,cy:by,r:8},bg);
+  const t=el('text',{x:bx,y:by},bg); t.textContent=k+1;
+  g.addEventListener('click',()=>showArc(k));
+  return g;
+});
+
+// chips
+const chips=document.getElementById('chips');
+const chipEls=threads.map((t,j)=>{
+  const b=document.createElement('button');
+  b.className='chip'; b.style.setProperty('--c',col(t.c)); b.textContent=t.name; b.setAttribute('aria-pressed','false');
+  b.onclick=()=>showThread(j); chips.appendChild(b); return b;
+});
+// arc list
+const arcList=document.getElementById('arcs');
+arcs.forEach((a,k)=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="num">${k+1}</span><span><b>${a.title}</b>: ${links[a.from-1].name} → ${links[a.to-1].name}</span>`;
+  li.onclick=()=>{showArc(k);document.getElementById('panel').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  arcList.appendChild(li);
+});
+
+const panel=document.getElementById('panel');
+const lt=n=>lessons[n]||(ready[n]&&ready[n].title)||('Lekcja '+n);
+const lesList=ls=>`<ol>${ls.map(n=>`<li value="${n}">${ready[n]?`<a href="lekcje/${ready[n].file}">${lt(n)}</a>${mark(n)}`:`<span class="soon">${lt(n)}</span>`}</li>`).join('')}</ol>`;
+// lista gotowych lekcji wg modułów + operacje
+const mods=document.getElementById('mods');
+Object.entries(N.MODULES).forEach(([k,name])=>{
+  const ls=N.LESSONS.filter(l=>l.mod===k); if(!ls.length) return;
+  const d=document.createElement('div'); d.className='mod';
+  d.innerHTML=`<b>${k}. ${name}</b>`+ls.map(l=>`<a href="lekcje/${l.file}">${l.id}. ${l.title}${mark(l.id)}</a>`).join('');
+  mods.appendChild(d);
+});
+document.getElementById('ops').innerHTML=Object.entries(N.OPS).map(([n,t])=>`<div><b>op ${n}</b> · ${t}<span>${opsInfo[n]}</span></div>`).join('');
+const tag=t=>`<span class="tag" style="--c:${col(t.c)}">${t.name}</span>`;
+function reset(){
+  [...rowEls,...thEls,...arcEls].forEach(e=>e.classList.remove('dim','sel'));
+  chipEls.forEach(c=>c.setAttribute('aria-pressed','false'));
+}
+function showLink(i){
+  reset(); const l=links[i];
+  rowEls[i].classList.add('sel');
+  threads.forEach((t,j)=>{if(!l.th.includes(t.id))thEls[j].classList.add('dim')});
+  arcs.forEach((a,k)=>{if(a.from-1!==i&&a.to-1!==i)arcEls[k].classList.add('dim')});
+  const rel=arcs.map((a,k)=>({a,k})).filter(({a})=>a.from-1===i||a.to-1===i);
+  panel.innerHTML=`<h2>${i+1}. ${l.name}</h2><p>${l.desc}</p>
+    <p class="muted">Nici: ${threads.filter(t=>l.th.includes(t.id)).map(tag).join('')}</p>
+    <b>Lekcje</b>${lesList(l.les)}
+    ${rel.length?`<p style="margin-top:10px"><b>Powiązania:</b> ${rel.map(({a,k})=>`${k+1}. ${a.title}`).join(', ')}</p>`:''}`;
+}
+function showThread(j){
+  reset(); const t=threads[j];
+  chipEls[j].setAttribute('aria-pressed','true');
+  thEls.forEach((e,k)=>{if(k!==j)e.classList.add('dim')});
+  links.forEach((l,i)=>{if(!l.th.includes(t.id))rowEls[i].classList.add('dim')});
+  arcEls.forEach(e=>e.classList.add('dim'));
+  const ls=[...new Set(links.filter(l=>l.th.includes(t.id)).flatMap(l=>l.les))].sort((a,b)=>a-b);
+  panel.innerHTML=`<h2>Nić: ${t.name}</h2><p>${t.desc}</p>
+    <p><b>Zaczyna się:</b> ${t.start}<br><b>Kończy się:</b> ${t.end}</p>
+    <p class="muted">Przechodzi przez: ${links.filter(l=>l.th.includes(t.id)).map(l=>l.name).join(' → ')}</p>
+    <b>Lekcje na tej nici</b>${lesList(ls)}`;
+}
+function showArc(k){
+  reset(); const a=arcs[k];
+  arcEls.forEach((e,m)=>{if(m!==k)e.classList.add('dim')});
+  rowEls.forEach((e,i)=>{if(i!==a.from-1&&i!==a.to-1)e.classList.add('dim')});
+  thEls.forEach(e=>e.classList.add('dim'));
+  panel.innerHTML=`<h2>${k+1}. ${a.title}</h2><p class="muted">${links[a.from-1].name} → ${links[a.to-1].name}</p><p>${a.text}</p><b>Lekcje</b>${lesList(a.les)}`;
+}
+panel.innerHTML='<h2>Jak czytać mapę</h2><p>Zdjęcie przechodzi z góry na dół przez 11 ogniw. Kolorowa kropka oznacza, że dana nić dotyczy tego ogniwa. Kliknij dowolne ogniwo, nić albo numerowany łuk, a tutaj pojawi się opis i lista lekcji. Gotowe lekcje są linkami, szare dopiero powstaną.</p>';
+</script>
+</body>
+</html>

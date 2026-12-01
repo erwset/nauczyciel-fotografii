@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krzywe tonalne</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .split.curve{grid-template-columns:minmax(0,1fr) clamp(300px,34%,440px)}   /* szerszy panel: edytor krzywej ok. 360–440 px */
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.split.curve{grid-template-columns:1fr}}
+  #ed{touch-action:none;cursor:crosshair;max-width:440px;margin:0 auto;border:1px solid var(--line)}
+  #yours.wide{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #yours.wide > h2,#yours.wide > p{grid-column:1/-1}
+  #grid figure > canvas + figcaption + canvas{margin-top:2px}
+  .chs .btn{min-width:46px}
+  .zones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:.82rem;color:var(--muted)}
+  .zones div{background:var(--soft);border-radius:8px;padding:5px 2px}
+  .zones b{display:block;font-size:1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+  #cur{min-height:3.2em}
+</style>
+</head>
+<body>
+<main>
+  <h1>Krzywe</h1>
+  <p class="lead">Krzywa to przepis: jaki ton wchodzi, jaki wychodzi. Żeby ją czytać, wystarczy patrzeć, gdzie jest stroma, a gdzie płaska.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Bo połowa każdego looku to krzywa</h2>
+    <p>S-krzywa w Snapseedzie, „fade” w VSCO, Krzywa tonalna w Lightroom mobile i w Camera Raw, Exposure Curve i Contrast Curve w Color.io: to jedno narzędzie w różnych ubraniach. Kiedy umiesz przeczytać krzywą, wiesz, co robi preset, zanim go klikniesz, i umiesz poprawić jego jeden kawałek, zamiast przesuwać cały suwak „Intensywność”.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Charakterystyka kompresora</h2>
+    <p>Kompresor w studiu opisuje wykres: poziom na wejściu w poziomie, poziom na wyjściu w pionie. Krzywa tonalna to dokładnie taki wykres dla jasności. Prosta ukośna linia oznacza „nic nie zmieniaj”.</p>
+    <p>Liczy się <b>nachylenie</b>. Tam, gdzie krzywa jest stroma, bliskie sobie tony rozjeżdżają się na wyjściu: rośnie kontrast. Tam, gdzie jest płaska, różne tony zlewają się w podobne: kontrast spada, jak przy mocnej kompresji.</p>
+    <p>Krzywa zaczyna się w czerni i kończy w bieli. Jeśli końce stoją w miejscu, a gdzieś zrobisz ją stromą, gdzie indziej musi zrobić się płaska. <b>Kontrast się pożycza</b>: S-krzywa daje go półtonom, zabierając cieniom i światłom.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: edytor krzywej</h2>
+    <div class="split curve">
+      <div class="view">
+        <div id="picker"></div>
+        <div id="grid"></div>
+        <p class="note" style="margin:0">Histogram pod zdjęciem: <span style="opacity:.6">szary</span> przed krzywą, kolorowy po krzywej. Stromy odcinek rozsuwa słupki, płaski je zgniata.</p>
+        <p class="note" style="margin:0">Kliknij albo tapnij w wykres, żeby dodać punkt (do 12 na kanał). Przeciągnij, żeby przesunąć. Kliknij dwa razy w punkt, żeby go usunąć. Pod krzywą jest histogram obrazu przed krzywą, tak jak w Photoshopie i Camera Raw. Wczytaj 2–3 zdjęcia, a ta sama krzywa zadziała na wszystkie naraz; ich histogramy pojawią się pod krzywą w kolorach liter A, B, C.</p>
+      </div>
+      <div class="panel">
+        <div class="row chs">
+          <span class="note">Kanał:</span>
+          <button class="btn on" data-ch="rgb">RGB</button><button class="btn" data-ch="r">R</button><button class="btn" data-ch="g">G</button><button class="btn" data-ch="b">B</button>
+          <button class="btn" id="resetCh">Wyzeruj kanał</button>
+        </div>
+        <canvas id="ed" class="plain" aria-label="Edytor krzywej. Kliknij, aby dodać punkt, przeciągnij, aby przesunąć, kliknij dwa razy, aby usunąć."></canvas>
+        <div class="readout" id="cur" style="margin-top:0"><span>Najedź na wykres albo przeciągnij punkt, żeby zobaczyć nachylenie.</span></div>
+        <div class="zones" id="zones"></div>
+        <div class="row" id="hsel" style="display:none"></div>
+        <div class="row" id="presets">
+          <span class="note">Presety:</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box">
+    <h2>Jak czytać presety</h2>
+    <ul>
+      <li><b>S-krzywa</b>: stroma w półtonach, płaska w cieniach i światłach. Więcej „mocy” w twarzach i trawie, mniej szczegółu w głębokich cieniach.</li>
+      <li><b>Fade</b>: lewy koniec podniesiony, więc czerń staje się ciemnoszara. Cała krzywa jest trochę płaska, stąd matowy, filmowy wygląd z VSCO.</li>
+      <li><b>Odwrócenie</b>: nachylenie ujemne. Jasne staje się ciemne, jak na negatywie.</li>
+      <li><b>Cross-process</b>: różne krzywe w kanałach R, G i B. Kolor zależy wtedy od jasności: inne zabarwienie w cieniach, inne w światłach.</li>
+      <li><b>Ciepłe światła, zimne cienie</b>: kanał B podniesiony w cieniach i obniżony w światłach, R odwrotnie. To najprostszy split-toning.</li>
+    </ul>
+    <p><b>Ten sam preset, różne zdjęcia.</b> Krzywa działa na tony, a nie na „zdjęcie”. Na ciemnym kadrze pracuje głównie jej lewa część, na jasnym prawa, więc ta sama S-krzywa jednemu zdjęciu doda mocy, a drugiemu zatopi cienie. Dlatego preset z VSCO czy Color.io prawie zawsze trzeba dostroić: najpierw wyrównaj ekspozycję, potem nakładaj look. Wczytaj 2–3 różne zdjęcia i sprawdź, gdzie pod krzywą leżą ich histogramy.</p>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Przepis wejście → wyjście i zgadywanie pomiędzy</h2>
+    <span class="op">op 4 · Krzywa</span><span class="op">op 7 · Tablica + zgadywanie pomiędzy</span>
+    <p><b>Krzywa</b> to funkcja przejścia, jak charakterystyka kompresora: każdemu poziomowi wejścia przypisuje poziom wyjścia. Nachylenie mówi, ile razy różnica między dwoma sąsiednimi tonami urośnie (powyżej 1) albo zmaleje (poniżej 1). Średnie nachylenie całej krzywej to po prostu „o ile wyszła biel ponad czerń”. Jeśli końce stoją w miejscu, ta średnia wynosi dokładnie 1, więc każda nadwyżka stromości w jednym miejscu musi zostać oddana gdzie indziej. Sprawdź w kafelkach nad przyciskami: kolumna „średnio” nie drgnie, dopóki nie ruszysz końców.</p>
+    <p><b>Tablica i zgadywanie pomiędzy.</b> Ty stawiasz kilka punktów, a program musi wymyślić linię między nimi. Sampler robi to samo: ma próbki dźwięku i dopowiada wartości pomiędzy nimi. Tu użyta jest interpolacja <i>monotoniczna</i>: kiedy punkty rosną, linia między nimi też rośnie i nie robi garbów ponad punktami. Gotowa krzywa jest potem zapisywana jako tablica 256 odpowiedzi, po jednej na każdy kod wejścia. Obraz nie liczy żadnej matematyki, tylko zagląda do tablicy. To jest jednowymiarowy LUT.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">wyjście = krzywa(wejście)                       (0..1 albo 0..255)
+nachylenie ≈ [krzywa(x + h) − krzywa(x − h)] / 2h
+
+średnie nachylenie od a do b = [krzywa(b) − krzywa(a)] / (b − a)
+cała krzywa: [krzywa(1) − krzywa(0)] / 1 = 1, gdy końce stoją
+
+między punktami: wielomian 3. stopnia (Hermite),
+styczne dobrane metodą Fritscha–Carlsona, żeby linia nie przestrzeliła
+
+tablica: T[k] = zaokrąglij(255 · krzywa(k / 255)),  k = 0..255
+kanał R po krzywej = T_R[ T_RGB[ R ] ]</div>
+      <p class="note">Krzywa działa na wartościach z krzywą gamma (przestrzeń wyświetlania), tak jak w Photoshopie i Camera Raw. Ten sam kształt nałożony na dane liniowe dałby inny efekt.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł D, nić „Ton”</h2>
+    <p>Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="13-gamma.html">13. Gamma</a>: pierwsza krzywa, jaką widzi każdy obraz, zanim Ty narysujesz swoją.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: stromy odcinek rozciąga schodki, więc przy 8 bitach łatwo o pasy.</li>
+      <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a>: krzywa przesuwa i rozciąga histogram.</li>
+      <li><a href="22-lut.html">22. LUT od środka</a>: krzywa to LUT jednowymiarowy, a LUT 3D to ten sam pomysł dla całych kolorów.</li>
+      <li><a href="29-separacja-gestosc.html">29. Separacja kolorów i gęstość</a> oraz <a href="31-emulacja-filmu.html">31. Emulacja filmu</a>: krzywe na kanałach to podstawa looków filmowych.</li>
+    </ul>
+    <p>W Color.io krzywe tonalne to Exposure Curve i Contrast Curve. Density, Chroma, Radiance i Saturation Curve działają na tej samej zasadzie, tylko na osiach są inne wielkości niż sama jasność.</p>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="2">
+      <p>Robisz klasyczną S-krzywą, końce zostają na miejscu. Co dzieje się z kontrastem w głębokich cieniach?</p>
+      <div class="opts"><button>Rośnie, tak jak w półtonach</button><button>Nie zmienia się</button><button>Spada, bo krzywa jest tam płaska; kontrast poszedł do półtonów</button></div>
+      <p class="expl">Średnie nachylenie zostaje równe 1. Strome półtony muszą się rozliczyć z płaskimi cieniami i światłami. Dlatego mocna S-krzywa „zatapia” szczegóły w czerni.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Podnosisz lewy dolny punkt krzywej z 0 na 30 (fade). Co widać na zdjęciu?</p>
+      <div class="opts"><button>Czerń robi się ciemnoszara i obraz wygląda matowo</button><button>Cienie stają się bardziej kontrastowe</button><button>Zmienia się balans bieli</button></div>
+      <p class="expl">Najciemniejszy ton wyjściowy to teraz 30, a nie 0. Krzywa na całej długości jest trochę płaska, więc ogólny kontrast spada. Stąd matowy look.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>Na kanale B podnosisz cienie i obniżasz światła. Jaki będzie efekt?</p>
+      <div class="opts"><button>Niebieskie światła i żółte cienie</button><button>Chłodne (niebieskie) cienie i cieplejsze (żółtawe) światła</button><button>Cały obraz bardziej niebieski</button></div>
+      <p class="expl">Więcej niebieskiego w cieniach chłodzi je. Mniej niebieskiego w światłach to przesunięcie w stronę żółci, czyli ocieplenie. To prosty split-toning krzywą.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(26);
+
+// ==core==
+// Monotoniczna interpolacja (Hermite + styczne Fritscha–Carlsona). pts: [[x,y],...] posortowane po x, 0..1.
+function makeSpline(pts) {
+  const n = pts.length, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  if (n < 2) return () => ys[0];
+  const h = [], d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) { h[i] = xs[i + 1] - xs[i]; d[i] = (ys[i + 1] - ys[i]) / h[i]; }
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+  }
+  return (x) => {
+    if (x <= xs[0]) return ys[0];
+    if (x >= xs[n - 1]) return ys[n - 1];
+    let i = 0; while (x > xs[i + 1]) i++;
+    const t = (x - xs[i]) / h[i], t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h[i] * m[i + 1];
+  };
+}
+// tablica 256 wartości (0..255)
+function curveLUT(f) {
+  const t = new Uint8ClampedArray(256);
+  for (let k = 0; k < 256; k++) t[k] = Math.round(255 * N.clamp(f(k / 255)));
+  return t;
+}
+// nachylenie w punkcie (pochodna liczona z bliskich sąsiadów)
+function slopeAt(f, x, e = 0.004) {
+  const a = Math.max(0, x - e), b = Math.min(1, x + e);
+  return (N.clamp(f(b)) - N.clamp(f(a))) / (b - a);
+}
+// średnie nachylenie na odcinku [a, b]
+const meanSlope = (f, a, b) => (N.clamp(f(b)) - N.clamp(f(a))) / (b - a);
+// tony zdjęcia w kodach 0..255: średnia jasność, % przepaleń (któryś kanał = 255), % czystej czerni (wszystkie ≤ 3)
+function toneStats(px, step = 3) {
+  let sum = 0, clip = 0, crush = 0, n = 0;
+  for (let i = 0; i + 2 < px.length; i += step, n++) {
+    const r = px[i], g = px[i + 1], b = px[i + 2];
+    sum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    if (r >= 255 || g >= 255 || b >= 255) clip++;
+    if (r <= 3 && g <= 3 && b <= 3) crush++;
+  }
+  return { mean: sum / n, clip: clip / n, crush: crush / n };
+}
+// średnie nachylenie krzywej "w tonach tego zdjęcia": nachylenie w każdym kodzie ważone liczbą pikseli o tej jasności
+function photoSlope(T, hist) {
+  let s = 0, w = 0;
+  for (let v = 0; v < 256; v++) {
+    if (!hist[v]) continue;
+    const a = Math.max(0, v - 3), b = Math.min(255, v + 3), sl = (C) => (T[C][b] - T[C][a]) / (b - a);
+    s += hist[v] * (0.2126 * sl(0) + 0.7152 * sl(1) + 0.0722 * sl(2)); w += hist[v];
+  }
+  return w ? s / w : 1;
+}
+const ID = () => [[0, 0], [1, 1]];
+const PRESETS = {
+  'Liniowa': {},
+  'S-krzywa': { rgb: [[0, 0], [0.25, 0.18], [0.75, 0.82], [1, 1]] },
+  'Fade': { rgb: [[0, 0.12], [0.25, 0.28], [0.75, 0.77], [1, 0.96]] },
+  'Odwrócenie': { rgb: [[0, 1], [1, 0]] },
+  'Cross-process': {
+    r: [[0, 0], [0.25, 0.17], [0.75, 0.86], [1, 1]],
+    g: [[0, 0], [0.25, 0.21], [0.75, 0.82], [1, 1]],
+    b: [[0, 0.14], [0.5, 0.5], [1, 0.84]],
+  },
+  'Ciepłe światła, zimne cienie': {
+    r: [[0, 0], [0.25, 0.22], [0.75, 0.79], [1, 1]],
+    b: [[0, 0.05], [0.25, 0.3], [0.75, 0.7], [1, 0.96]],
+  },
+};
+// ==/core==
+
+const CH = ['rgb', 'r', 'g', 'b'];
+let curves = { rgb: ID(), r: ID(), g: ID(), b: ID() }, ch = 'rgb';
+let splines = {}, luts = {};
+function rebuild() { for (const c of CH) { splines[c] = makeSpline(curves[c]); luts[c] = curveLUT(splines[c]); } }
+rebuild();
+
+/* ---------- obrazy (1–3, ta sama krzywa dla wszystkich) ---------- */
+const grid = N.$('#grid'), hsel = N.$('#hsel');
+let items = [], imgList = [], raf = 0, histPick = -1;   // histPick: który histogram wejścia pokazać pod krzywą (−1 = wszystkie)
+const lum8 = (r, g, b) => Math.round(0.2126 * r + 0.7152 * g + 0.0722 * b);   // jasność do histogramu RGB
+const mkHist = () => ({ r: new Uint32Array(256), g: new Uint32Array(256), b: new Uint32Array(256), rgb: new Uint32Array(256) });
+const cache = new WeakMap();
+function prepare(im) {   // do przestrzeni wyświetlania (sRGB 8 bit), jak w PS, + histogram wejścia; liczone raz na zdjęcie
+  if (cache.has(im)) return cache.get(im);
+  const src8 = new Uint8ClampedArray(im.w * im.h * 3), hIn = mkHist();
+  for (let i = 0; i < src8.length; i++) src8[i] = N.lin8(im.d[i]);
+  for (let i = 0; i < src8.length; i += 3) {
+    hIn.r[src8[i]]++; hIn.g[src8[i + 1]]++; hIn.b[src8[i + 2]]++; hIn.rgb[lum8(src8[i], src8[i + 1], src8[i + 2])]++;
+  }
+  const it = { name: im.name || '', W: im.w, H: im.h, src8, hIn, hOut: mkHist(), before: toneStats(src8), after: null };
+  cache.set(im, it); return it;
+}
+
+N.multiPicker(N.$('#picker'), (list) => {
+  imgList = list; items = list.map(prepare);
+  const n = items.length;
+  N.compareGrid(grid, n, { extra: (fig) => { const h = document.createElement('canvas'); h.className = 'plain'; fig.appendChild(h); } });
+  // przełącznik histogramów pod krzywą (tylko przy kilku zdjęciach)
+  histPick = -1; hsel.innerHTML = ''; hsel.style.display = n > 1 ? '' : 'none';
+  if (n > 1) {
+    hsel.insertAdjacentHTML('beforeend', '<span class="note">Histogram pod krzywą:</span>');
+    const mk = (label, k) => {
+      const b = document.createElement('button'); b.className = 'btn' + (k === histPick ? ' on' : ''); b.textContent = label; b.dataset.h = k;
+      if (k >= 0) b.style.borderColor = N.cmpColor(k);
+      b.onclick = () => { histPick = k; N.$$('button', hsel).forEach((x) => x.classList.toggle('on', +x.dataset.h === k)); render(); };
+      hsel.appendChild(b);
+    };
+    items.forEach((_, k) => mk(N.cmpLetter(k), k));
+    mk('wszystkie', -1);
+  }
+  render();
+}, { max: 3 });
+
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    drawEditor(); drawZones();
+    if (!items.length) return;
+    // tablice końcowe liczone raz dla wszystkich zdjęć: najpierw krzywa RGB, potem kanałowa
+    const T = [new Uint8Array(256), new Uint8Array(256), new Uint8Array(256)];
+    for (let k = 0; k < 256; k++) { const v = luts.rgb[k]; T[0][k] = luts.r[v]; T[1][k] = luts.g[v]; T[2][k] = luts.b[v]; }
+    const panels = N.compareGrid(grid, items.length);
+    items.forEach((it, k) => {
+      const { fig, canvas: cv, cap } = panels[k], src8 = it.src8, hOut = it.hOut;
+      fig.style.setProperty('--c', N.cmpColor(k));
+      cap.style.display = items.length > 1 ? '' : 'none';
+      cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span></span>`; cap.lastChild.textContent = N.shortName(it.name);
+      cv.setAttribute('aria-label', 'Podgląd z krzywą: ' + it.name);
+      cv.width = it.W; cv.height = it.H;
+      const ctx = cv.getContext('2d'), out = ctx.createImageData(it.W, it.H), o = out.data;
+      for (const c in hOut) hOut[c].fill(0);
+      for (let i = 0, j = 0; i < src8.length; i += 3, j += 4) {
+        const r = T[0][src8[i]], g = T[1][src8[i + 1]], b = T[2][src8[i + 2]];
+        o[j] = r; o[j + 1] = g; o[j + 2] = b; o[j + 3] = 255;
+        hOut.r[r]++; hOut.g[g]++; hOut.b[b]++; hOut.rgb[lum8(r, g, b)]++;
+      }
+      ctx.putImageData(out, 0, 0);
+      N.fit(cv, items.length > 1 ? 0.5 : 0.62);
+      it.after = toneStats(out.data, 4);
+      it.slope = photoSlope(T, it.hIn.rgb);
+      drawHist(fig.lastChild, it, items.length);
+    });
+    drawYours();
+  });
+}
+
+const CHCOL = () => ({ rgb: N.css('--ink'), r: '#e5484d', g: '#30a46c', b: '#3e7bfa' });
+
+/* ---------- ramka „Na Twoim zdjęciu” ---------- */
+const fp = (x) => N.fmt(x * 100, x < 0.1 ? 1 : 0) + '%';
+const curveIsFlat = () => CH.every((c) => isIdentity(curves[c]));
+function startHint(st) {
+  const tips = [], R = N.fmt(st.rangeStops, 1);
+  const dark = st.medianLin < 0.06, bright = st.medianLin > 0.35, clipped = st.clipHi > 0.02;
+  const flat = st.rangeStops < 4, contrasty = st.rangeStops > 9 || (st.clipHi > 0.01 && st.clipLo > 0.01);
+  if (clipped) tips.push(`ma ${fp(st.clipHi)} przepaleń: tych miejsc krzywa już nie odzyska, a podniesiony prawy koniec przepali kolejne`);
+  if (flat) tips.push(bright || clipped ? `jest płaskie (rozpiętość ${R} stopnia), ale jasne: kontrast dodaj, obniżając cienie i środek, a nie podnosząc świateł`
+    : dark ? `jest płaskie i ciemne (rozpiętość ${R} stopnia): najpierw podnieś środek, dopiero potem dodaj łagodną S-krzywą`
+    : `jest płaskie i szare (rozpiętość tylko ${R} stopnia): zacznij od S-krzywej albo przesuń końce krzywej do brzegów histogramu`);
+  else if (contrasty) tips.push('jest już kontrastowe: S-krzywa zatopi cienie i przepali światła, więc ostrożnie albo nawet odwrotnie, spłaszcz końce');
+  else if (dark) tips.push('jest ciemne: podnieś środek krzywej (punkt przy 25–50% w górę) zamiast całej ekspozycji; stromy odcinek w cieniach wyciąga też szum');
+  else if (bright) tips.push('jest jasne: S-krzywa łatwo przepali tu światła, więc jeśli już, to łagodna, z prawym końcem na miejscu');
+  else if (!clipped) tips.push('ma normalną rozpiętość: łagodna S-krzywa doda mocy w półtonach i to zwykle wystarczy');
+  return 'Na start: to zdjęcie ' + tips.join('; ') + '.';
+}
+function yourLines(im, st) {
+  const it = cache.get(im), L = [];
+  if (!it) return L;
+  const sh = it.hIn.rgb, n = it.W * it.H; let a = 0, c = 0;
+  for (let v = 0; v < 256; v++) { if (v < 64) a += sh[v]; else if (v >= 192) c += sh[v]; }
+  L.push(`Tony: klucz <b>${st.key}</b>, mediana na kodzie ${st.medianCode}, rozpiętość (2–98% pikseli) <b>${N.fmt(st.rangeStops, 1)}</b> stopnia, przepalone ${fp(st.clipHi)}. W cieniach (kody 0–63) leży ${fp(a / n)} pikseli, w światłach (192–255) ${fp(c / n)}.`);
+  L.push(startHint(st));
+  if (im.meta && (im.meta.kind === 'ARW' || im.meta.kind === 'DNG')) L.push(`Uczciwie: to wbudowany podgląd JPEG z pliku ${im.meta.kind}, z krzywą aparatu. Camera Raw wywoła surowe dane po swojemu, więc tam punkt wyjścia może wyglądać inaczej niż tutaj.`);
+  if (!it.after) return L;
+  if (curveIsFlat()) { L.push('Krzywa jest teraz prosta, więc nic nie zmienia. Kliknij preset albo przesuń punkt, a tu zobaczysz skutki.'); return L; }
+  const s = it.slope, word = s > 1.08 ? 'więcej kontrastu' : s < 0.92 ? 'mniej kontrastu' : 'kontrast prawie bez zmian';
+  L.push(`Obecna krzywa: średnia jasność <b>${Math.round(it.before.mean)} → ${Math.round(it.after.mean)}</b>, przepalone ${fp(it.before.clip)} → <b>${fp(it.after.clip)}</b>, czysta czerń ${fp(it.before.crush)} → <b>${fp(it.after.crush)}</b>. W tonach tego zdjęcia nachylenie wynosi średnio <b>×${N.fmt(s, 2)}</b>: ${word}.`);
+  return L;
+}
+function drawYours() {
+  const el = N.$('#yours'); if (!el) return;
+  N.yourPhoto(el, imgList, yourLines);
+  el.classList.toggle('wide', imgList.filter((im) => !im.isScene).length > 1);   // 2–3 zdjęcia: opisy w kolumnach
+  const own = imgList.filter((im) => !im.isScene), shown = own.length ? own : imgList.slice(0, 1);
+  if (shown.length > 1 && !curveIsFlat()) {
+    const parts = shown.map((im) => {
+      const i = imgList.indexOf(im), it = cache.get(im), d = it.after.mean - it.before.mean;
+      return `${N.cmpLetter(i)}: ×${N.fmt(it.slope, 2)}, jasność ${d >= 0 ? '+' : '−'}${Math.abs(Math.round(d))}`;
+    });
+    el.insertAdjacentHTML('beforeend', `<p class="note">Ta sama krzywa, różne skutki (${parts.join(' · ')}). Krzywa pracuje tam, gdzie zdjęcie ma piksele, a każde ma je gdzie indziej. Dlatego jeden preset trzeba dostroić do każdego zdjęcia.</p>`);
+  }
+}
+
+function drawHist(canvas, it, n) {
+  // szerokość jak obraz nad nim (N.fit może go zwęzić, gdy ogranicza go wysokość ekranu)
+  const img = canvas.parentElement && canvas.parentElement.querySelector('canvas');
+  const iw = (img && parseFloat(img.style.width)) || (canvas.parentElement && canvas.parentElement.clientWidth) || 480;
+  const HW = Math.round(N.clamp(iw, 160, 1000)), HH = n > 1 ? 64 : 84;
+  canvas.style.width = HW + 'px'; canvas.style.marginInline = 'auto';
+  const ctx = N.chart(canvas, HW, HH), bw = HW / 256;
+  ctx.fillStyle = N.css('--soft'); ctx.fillRect(0, 0, HW, HH);
+  const hi = it.hIn[ch], ho = it.hOut[ch];
+  let mx = 1; for (let v = 0; v < 256; v++) mx = Math.max(mx, hi[v], ho[v]);
+  const bar = (hh, col, a) => {
+    ctx.fillStyle = col; ctx.globalAlpha = a;
+    for (let v = 0; v < 256; v++) if (hh[v]) { const h = Math.max(1, Math.sqrt(hh[v] / mx) * (HH - 4)); ctx.fillRect(v * bw, HH - h, Math.max(1, bw - 0.2), h); }
+  };
+  bar(hi, N.css('--muted'), 0.45);
+  bar(ho, ch === 'rgb' ? N.css('--accent') : CHCOL()[ch], 0.85);
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- edytor ---------- */
+const ed = N.$('#ed'), P = 10;
+let S = 320, PW = S - 2 * P;   // bok edytora w px CSS: szerokość panelu, 280–440
+const toPx = (x, y) => [P + x * PW, P + (1 - y) * PW];
+let cursor = null, drag = -1, lastTap = { t: 0, i: -1 };
+
+function drawEditor() {
+  S = Math.round(N.clamp((ed.parentElement && ed.parentElement.clientWidth) || 320, 280, 440)); PW = S - 2 * P;
+  const ctx = N.chart(ed, S, S), line = N.css('--line'), muted = N.css('--muted'), cols = CHCOL();
+  ctx.fillStyle = N.css('--card'); ctx.fillRect(0, 0, S, S);
+  // histogram wejścia pod krzywą
+  // (jedno zdjęcie: szary jak w PS; kilka: w kolorach zdjęć, wybrane albo wszystkie jako kontury)
+  const fillHist = (hh, col, a) => {
+    let mx = 1; for (let v = 0; v < 256; v++) mx = Math.max(mx, hh[v]);
+    ctx.fillStyle = col; ctx.globalAlpha = a;
+    for (let v = 0; v < 256; v++) { const h = Math.sqrt(hh[v] / mx) * PW * 0.9; ctx.fillRect(P + v / 256 * PW, P + PW - h, PW / 256 + 0.6, h); }
+    ctx.globalAlpha = 1;
+  };
+  const lineHist = (hh, col) => {   // kontur wygładzony o ±2 kody, żeby trzy linie dało się odróżnić
+    const sm = new Float32Array(256); let mx = 1e-9;
+    for (let v = 0; v < 256; v++) { let s = 0, c = 0; for (let d = -2; d <= 2; d++) { const u = v + d; if (u >= 0 && u < 256) { s += hh[u]; c++; } } sm[v] = s / c; mx = Math.max(mx, sm[v]); }
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.beginPath();
+    for (let v = 0; v < 256; v++) { const x = P + (v + 0.5) / 256 * PW, y = P + PW - Math.sqrt(sm[v] / mx) * PW * 0.9; v ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  };
+  if (items.length === 1) fillHist(items[0].hIn[ch], N.css('--soft'), 1);
+  else if (histPick >= 0 && items[histPick]) fillHist(items[histPick].hIn[ch], N.cmpColor(histPick), 0.3);
+  else items.forEach((it, k) => lineHist(it.hIn[ch], N.cmpColor(k)));
+  ctx.strokeStyle = line; ctx.lineWidth = 1;
+  for (let q = 0; q <= 4; q++) {
+    const a = P + q / 4 * PW;
+    ctx.beginPath(); ctx.moveTo(a, P); ctx.lineTo(a, P + PW); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(P, a); ctx.lineTo(P + PW, a); ctx.stroke();
+  }
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = muted; ctx.beginPath(); ctx.moveTo(...toPx(0, 0)); ctx.lineTo(...toPx(1, 1)); ctx.stroke(); ctx.setLineDash([]);
+  const plot = (f, col, w, a) => {
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.globalAlpha = a; ctx.beginPath();
+    for (let k = 0; k <= 160; k++) { const x = k / 160, [px, py] = toPx(x, N.clamp(f(x))); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  };
+  // pozostałe kanały cienko, jeśli zmienione
+  for (const c of CH) if (c !== ch && !isIdentity(curves[c])) plot(splines[c], cols[c], 1.2, 0.55);
+  plot(splines[ch], cols[ch], 2.5, 1);
+  // styczna pod kursorem
+  if (cursor !== null) {
+    const f = splines[ch], x = cursor, y = N.clamp(f(x)), s = slopeAt(f, x), L = 0.12;
+    const dx = L / Math.sqrt(1 + s * s);
+    ctx.strokeStyle = N.css('--accent'); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(...toPx(x - dx, y - s * dx)); ctx.lineTo(...toPx(x + dx, y + s * dx)); ctx.stroke();
+    ctx.fillStyle = N.css('--accent'); ctx.beginPath(); ctx.arc(...toPx(x, y), 3.5, 0, 7); ctx.fill();
+  }
+  // punkty
+  curves[ch].forEach((p, i) => {
+    const [px, py] = toPx(p[0], p[1]);
+    ctx.beginPath(); ctx.arc(px, py, 6, 0, 7);
+    ctx.fillStyle = i === drag ? N.css('--accent') : N.css('--card'); ctx.fill();
+    ctx.strokeStyle = cols[ch]; ctx.lineWidth = 2; ctx.stroke();
+  });
+  // odczyt
+  if (cursor !== null) {
+    const f = splines[ch], s = slopeAt(f, cursor), xin = Math.round(cursor * 255), yout = Math.round(255 * N.clamp(f(cursor)));
+    const word = s < -0.05 ? 'odwrócone: jaśniejsze wychodzi ciemniejsze' : s < 0.15 ? 'prawie płasko: tony zlewają się w jeden'
+      : s < 0.85 ? 'płasko: tony ściśnięte, mniej kontrastu' : s <= 1.15 ? 'prawie bez zmiany kontrastu' : 'stromo: więcej kontrastu w tych tonach';
+    N.$('#cur').innerHTML = `<span>Wejście <b>${xin}</b> → wyjście <b>${yout}</b></span><span>Nachylenie <b>×${N.fmt(s, 2)}</b></span><span>${word}</span>`;
+  }
+}
+const isIdentity = (pts) => pts.length === 2 && pts[0][0] === 0 && pts[0][1] === 0 && pts[1][0] === 1 && pts[1][1] === 1;
+
+function drawZones() {
+  const f = splines[ch], z = [['Cienie', 0, 0.25], ['Półtony', 0.25, 0.75], ['Światła', 0.75, 1], ['Średnio', 0, 1]];
+  N.$('#zones').innerHTML = z.map(([n, a, b]) => `<div><b>×${N.fmt(meanSlope(f, a, b), 2)}</b>${n}</div>`).join('');
+}
+
+function pos(e) {
+  const r = ed.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width * S, py = (e.clientY - r.top) / r.height * S;
+  return [(px - P) / PW, 1 - (py - P) / PW];
+}
+ed.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  const [x, y] = pos(e), pts = curves[ch], R = e.pointerType === 'mouse' ? 12 : 22;
+  let best = -1, bd = 1e9;
+  pts.forEach((p, i) => { const dd = Math.hypot((p[0] - x) * PW, (p[1] - y) * PW); if (dd < bd) { bd = dd; best = i; } });
+  const now = performance.now();
+  if (bd <= R && best === lastTap.i && now - lastTap.t < 380) {   // drugie kliknięcie w ten sam punkt = usuń
+    lastTap = { t: 0, i: -1 };
+    if (best > 0 && best < pts.length - 1) { pts.splice(best, 1); drag = -1; rebuild(); render(); }
+    return;
+  }
+  if (bd > R) {   // nowy punkt: na krzywej, jeśli kliknięto blisko niej, inaczej tam, gdzie kliknięto
+    const cx = N.clamp(x), fy = N.clamp(splines[ch](cx));
+    if (pts.length >= 12 || cx <= pts[0][0] + 0.01 || cx >= pts[pts.length - 1][0] - 0.01 || pts.some((p) => Math.abs(p[0] - cx) < 0.01)) { lastTap = { t: 0, i: -1 }; cursor = cx; render(); return; }
+    const ny = Math.abs(N.clamp(y) - fy) * PW < 24 ? fy : N.clamp(y);
+    pts.push([cx, ny]); pts.sort((a, b) => a[0] - b[0]);
+    best = pts.findIndex((p) => p[0] === cx);
+    rebuild();
+  }
+  drag = best; lastTap = { t: now, i: best }; cursor = pts[best][0];
+  ed.setPointerCapture(e.pointerId);
+  render();
+});
+ed.addEventListener('pointermove', (e) => {
+  const [x, y] = pos(e);
+  if (drag >= 0) {
+    const pts = curves[ch], lo = drag > 0 ? pts[drag - 1][0] + 0.01 : 0, hi = drag < pts.length - 1 ? pts[drag + 1][0] - 0.01 : 1;
+    pts[drag] = [N.clamp(x, lo, hi), N.clamp(y)];
+    cursor = pts[drag][0]; rebuild(); render();
+  } else if (e.pointerType === 'mouse') { cursor = N.clamp(x); render(); }
+});
+const endDrag = () => { if (drag >= 0) { drag = -1; render(); } };
+ed.addEventListener('pointerup', endDrag);
+ed.addEventListener('pointercancel', endDrag);
+ed.addEventListener('pointerleave', () => { if (drag < 0 && cursor !== null) { cursor = null; render(); } });
+
+/* ---------- kanały i presety ---------- */
+N.$$('[data-ch]').forEach((b) => (b.onclick = () => {
+  ch = b.dataset.ch; N.$$('[data-ch]').forEach((x) => x.classList.toggle('on', x === b)); render();
+}));
+N.$('#resetCh').onclick = () => { curves[ch] = ID(); rebuild(); render(); };
+const pr = N.$('#presets');
+for (const name in PRESETS) {
+  const b = document.createElement('button'); b.className = 'btn'; b.textContent = name;
+  b.onclick = () => {
+    const p = PRESETS[name];
+    for (const c of CH) curves[c] = (p[c] || ID()).map((q) => q.slice());
+    N.$$('#presets .btn').forEach((x) => x.classList.toggle('on', x === b));
+    const first = CH.find((c) => p[c]) || 'rgb';   // pokaż kanał, w którym preset coś zmienia
+    N.$(`[data-ch="${first}"]`).click();
+    rebuild(); render();
+  };
+  pr.appendChild(b);
+}
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
+new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(render, 150); });
+render();
+</script>
+</body>
+</html>

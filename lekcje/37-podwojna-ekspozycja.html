@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Podwójna ekspozycja</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ol,.how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+  .thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .thumbs figure{margin:0;display:grid;gap:2px;min-width:0}
+  .thumbs figcaption{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .modes{gap:6px}
+  .modes .btn{padding:4px 9px;font-size:.85rem}
+  #cv{touch-action:none;cursor:move}
+  .panel select{min-width:0;width:100%;font:inherit;font-size:.88rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:3px 6px}
+  #modeTxt{margin:0;font-size:.88rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>Podwójna ekspozycja</h1>
+  <p class="lead">Dwa zdjęcia na jednej klatce. Na filmie światło z obu ekspozycji po prostu się dodaje, a w cyfrze wybierasz, jak je zmieszać. Od tego wyboru zależy, która część którego zdjęcia przetrwa.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby sylwetka wypełniona lasem wychodziła za pierwszym razem</h2>
+    <p>Klasyczny portret z podwójnej ekspozycji to ciemna sylwetka na jasnym niebie, w której „siedzi” druga fotografia: las, miasto, kwiaty. a6300 nie ma wielokrotnej ekspozycji w menu, więc i tak złożysz to w Photoshopie albo w Snapseedzie. Telefon i analog robią to w aparacie. W każdym z tych miejsc obowiązuje ta sama zasada: <b>jasne dodaje się do ciemnego, a ciemne miejsca zostawiają wolne pole</b>.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Dwa ślady na jednej taśmie</h2>
+    <p>Nagrywasz dwa ślady na tę samą taśmę. Gdzie pierwszy ślad milczy, słychać czysto drugi. Gdzie pierwszy gra głośno, drugi ginie albo oba się sumują i przesterowują.</p>
+    <p>Ze światłem jest tak samo. Czerń to cisza, czyli brak światła: nic nie dokłada i zostawia miejsce drugiemu zdjęciu. Biel to pełna głośność: niczego już do niej nie dodasz. Dlatego <b>ciemna sylwetka na jasnym tle</b> działa jak szablon. Tło zostaje białe, a w ciemnej sylwetce pojawia się drugie zdjęcie.</p>
+    <p>W Snapseedzie to narzędzie „Podwójna ekspozycja” z trybami Jaśniej i Ciemniej, w Photoshopie tryby mieszania warstw. Tutaj zobaczysz je wszystkie obok siebie.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: zmieszaj dwie klatki</h2>
+    <div id="pick"></div>
+    <div class="split" style="margin-top:10px">
+      <div class="view">
+        <canvas id="cv" class="fit" data-fitvh="0.66" width="480" height="300" aria-label="Wynik podwójnej ekspozycji"></canvas>
+        <p class="note" style="margin:0">Przeciągnij po obrazie, żeby przesunąć zdjęcie B. Poza kadrem B nie ma światła z drugiej klatki.</p>
+      </div>
+      <div class="panel">
+        <div class="thumbs">
+          <figure><canvas id="tA" aria-label="Zdjęcie A"></canvas><figcaption id="capA">A</figcaption></figure>
+          <figure><canvas id="tB" aria-label="Zdjęcie B"></canvas><figcaption id="capB">B</figcaption></figure>
+        </div>
+        <label class="ctrl" id="pairRow"><span>Para</span>
+          <select id="pair" style="grid-column:span 2">
+            <option value="sil">Sylwetka z A + las (klasyka)</option>
+            <option value="tex">A + las</option>
+            <option value="flip">A + A odbite w poziomie</option>
+            <option value="dark">A + A ciemniejsze o 2 EV</option>
+          </select>
+        </label>
+        <h3>Tryb mieszania</h3>
+        <div class="row modes" id="modes">
+          <button class="btn" data-m="avg">Średnia</button>
+          <button class="btn" data-m="sum">Suma (film)</button>
+          <button class="btn on" data-m="screen">Screen</button>
+          <button class="btn" data-m="lighten">Lighten</button>
+          <button class="btn" data-m="multiply">Multiply</button>
+          <button class="btn" data-m="darken">Darken</button>
+        </div>
+        <p class="note" id="modeTxt"></p>
+        <div class="ctrls">
+          <label class="ctrl"><span id="mixLbl">Krycie B</span><input type="range" id="mix" min="0" max="100" step="1" value="100"><output></output></label>
+          <label class="ctrl"><span>Ekspozycja klatek</span><input type="range" id="ev" min="-2" max="1" step="0.1" value="0"><output></output></label>
+          <label class="ctrl"><span>B w poziomie</span><input type="range" id="dx" min="-50" max="50" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>B w pionie</span><input type="range" id="dy" min="-50" max="50" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Skala B</span><input type="range" id="sc" min="50" max="200" step="1" value="100"><output></output></label>
+        </div>
+        <div class="readout">
+          <span>Przepalone: <b id="clipTxt">0%</b></span>
+          <span>Średnia jasność: <b id="meanTxt">0</b></span>
+        </div>
+        <div class="row"><button class="btn" id="reset">Zeruj położenie B</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box">
+    <h2>Średnia, suma i tryby z Photoshopa</h2>
+    <p><b>Suma</b> to fizyka filmu: obie ekspozycje padają na tę samą emulsję i światło się dodaje. Dwie poprawne ekspozycje dają razem dwa razy więcej światła, czyli +1 EV. Dlatego na filmie każdą z dwóch klatek naświetla się ok. <b>1 EV ciemniej</b>. Ustaw w widgecie Sumę i „Ekspozycję klatek” na −1 EV: wynik będzie identyczny jak Średnia.</p>
+    <p><b>Średnia</b> robi to samo z automatu. Wiele aparatów cyfrowych z wielokrotną ekspozycją (np. Canon i Nikon, tryb „średnia” albo z automatycznym wyrównaniem) dzieli sumę przez liczbę klatek, żeby wynik miał jasność jednego zdjęcia. Średnia i suma liczone są tu na świetle liniowym, tak jak w aparacie.</p>
+    <p><b>Screen, Lighten, Multiply i Darken</b> to tryby warstw z Photoshopa. Działają na wartościach pikseli po krzywej gamma (lekcja 13), tak jak program. Screen przypomina film, ale nigdy nie przepala: biel zostaje bielą, a czerń nic nie zmienia. Multiply to jego lustro: tam miejsce robią jasne partie.</p>
+  </section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Twoje trzy aparaty</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300 + Minolta</h3>
+        <ol>
+          <li>a6300 nie ma wielokrotnej ekspozycji w menu. Zrób dwa osobne zdjęcia w RAW, najlepiej w trybie M, żeby jasność się nie zmieniała.</li>
+          <li>Sylwetka: ustaw osobę na tle jasnego nieba albo białej ściany i naświetl na niebo (kompensacja +1 do +2 EV w trybie A albo pomiar punktowy na niebie). Postać ma wyjść prawie czarna, tło prawie białe. Minolta 50 mm na APS-C to ok. 75 mm, dobra ogniskowa do portretu.</li>
+          <li>Tekstura: las, gałęzie na tle nieba, światła miasta. Najlepiej z wyraźnymi ciemnymi i jasnymi partiami.</li>
+          <li>Photoshop: oba zdjęcia jako warstwy (File → Scripts → Load Files into Stack), teksturę na górę, tryb warstwy <b>Screen</b>, przesuń i przeskaluj (Ctrl+T). Maską warstwy wymaż teksturę tam, gdzie ma jej nie być (np. z twarzy).</li>
+          <li>Snapseed: Narzędzia → Podwójna ekspozycja, dodaj drugie zdjęcie, tryb „Jaśniej” (działa podobnie do Lighten) i suwak krycia.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ol>
+          <li>Zainstaluj <b>Expert RAW</b> z Galaxy Store. Ma tryb wielokrotnej ekspozycji: wybierasz liczbę klatek i sposób mieszania (np. średnia, jaśniej, ciemniej; nazwy mogą się różnić w zależności od wersji aplikacji).</li>
+          <li>Pierwsza klatka zostaje na ekranie jako półprzezroczysty podgląd, więc drugą kadrujesz tak, żeby tekstura trafiła w sylwetkę.</li>
+          <li>Wynik zapisuje się jako DNG i JPEG, więc dalej możesz go poprawić w Lightroom mobile albo Camera Raw.</li>
+          <li>Bez Expert RAW: dwa zdjęcia i Snapseed (Podwójna ekspozycja) albo Photoshop.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Analog</h3>
+        <ol>
+          <li>Aparat z dźwignią <b>MX</b> (wielokrotna ekspozycja): przestaw ją przed naciągnięciem migawki, film się nie przesunie, a migawka się napnie.</li>
+          <li>Bez MX: przytrzymaj wciśnięty przycisk zwalniania przewijania pod spodem, napnij korbkę przewijania i dopiero wtedy naciągnij dźwignię. Film może się przesunąć o milimetr, więc kadruj z zapasem.</li>
+          <li>Albo cały film dwa razy: zaznacz markerem pozycję startu na początku filmu, naświetl go, cofnij z wystającym końcem i załaduj drugi raz w tym samym miejscu.</li>
+          <li>Każdą z dwóch ekspozycji naświetl ok. <b>1 EV ciemniej</b> (np. ISO 400 ustaw jak ISO 800). Sylwetki nie musisz przyciemniać, bo jej tło ma być białe.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Miks, podwajanie i mnożenie</h2>
+    <span class="op">op 5 · Średnia ważona</span><span class="op">op 1 · Podwajanie</span><span class="op">op 3 · Mnożenie</span>
+    <p><b>Średnia ważona.</b> Średnia to miks dwóch śladów: każdy dostaje połowę głośności. Suwak udziału przesuwa proporcję, np. 70% A i 30% B. Suma to ten sam miks, ale bez ściszania, więc wychodzi dwa razy głośniej.</p>
+    <p><b>Podwajanie.</b> Dwa razy więcej światła to jedna oktawa w górę, czyli +1 EV. Dlatego w Sumie wynik jest o 1 EV jaśniejszy od Średniej, a na filmie każdą z dwóch klatek naświetla się o 1 EV krócej. Przy trzech klatkach światła jest trzy razy więcej, czyli ok. 1,6 EV.</p>
+    <p><b>Mnożenie.</b> Multiply mnoży jasności zapisane jako ułamki od 0 do 1. Biel to 1, więc niczego nie zmienia. Czerń to 0, więc wszystko gasi. To jak gałka głośności: ustawiona na maksimum przepuszcza dźwięk bez zmian, skręcona do zera ucisza go całkiem. Screen robi to samo „od drugiej strony”: odwraca oba obrazy, mnoży je i odwraca wynik. Dlatego tam czerń niczego nie zmienia, a biel daje biel.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">liniowo (światło):
+Średnia   = (1 − u)·A + u·B          u = udział B
+Suma      = 2·[(1 − u)·A + u·B]      przy u = 50%: A + B
+
+po krzywej gamma (wartości 0…1, jak w Photoshopie):
+Screen    = 1 − (1 − a)·(1 − b)
+Multiply  = a · b
+Lighten   = max(a, b)
+Darken    = min(a, b)
+wynik     = a + krycie·(tryb − a)</div>
+      <p class="note">Ile EV daje k klatek w sumie: log₂(k). Dwie klatki to 1 EV, cztery to 2 EV.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Nici „Ilość światła” i „Ton”</h2>
+    <p>Moduł G, techniki artystyczne. Ta lekcja korzysta z:</p>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: dwa razy więcej światła to +1 EV, stąd −1 EV na klatkę.</li>
+      <li><a href="13-gamma.html">13. Gamma</a>: dlaczego Screen w Photoshopie daje inny wynik niż suma światła na filmie.</li>
+      <li><a href="36-duchy-dlugi-czas.html">36. Duchy w tłumie</a>: długi czas to też średnia wielu chwil.</li>
+      <li><a href="41-hdr-bracketing.html">41. HDR i bracketing</a>: tam kilka ekspozycji też się łączy, ale z wagami za dobre naświetlenie.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Na filmie robisz dwie ekspozycje na jednej klatce, każdą naświetloną tak, jak pojedyncze zdjęcie. Co wyjdzie?</p>
+      <div class="opts"><button>Średnia z dwóch zdjęć, jasność bez zmian</button><button>Zdjęcie o ok. 1 EV za jasne, bo światło się sumuje</button><button>Zdjęcie o 1 EV za ciemne</button></div>
+      <p class="expl">Emulsja zbiera całe światło z obu ekspozycji. Dwa razy więcej światła to +1 EV. Dlatego każdą klatkę naświetla się ok. 1 EV ciemniej.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Ciemna sylwetka na białym tle i zdjęcie lasu, tryb Screen. Gdzie zobaczysz las?</p>
+      <div class="opts"><button>Wszędzie po równo</button><button>Tylko na białym tle</button><button>W ciemnej sylwetce, bo czerń nic nie dokłada i zostawia miejsce</button></div>
+      <p class="expl">W Screen biel daje biel, więc tło zostaje białe. Czerń niczego nie zmienia, więc w sylwetce widać las w pełnej jasności.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Warstwa B w trybie Multiply. Co dzieje się tam, gdzie B jest białe?</p>
+      <div class="opts"><button>Nic: biel to 1, a mnożenie przez 1 nie zmienia A</button><button>Wszystko robi się białe</button><button>Wszystko robi się czarne</button></div>
+      <p class="expl">Multiply mnoży wartości 0–1. Biel (1) przepuszcza A bez zmian, czerń (0) daje czerń. Tu miejsce robią jasne partie, odwrotnie niż w Screen.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(37);
+
+// ==PURE==
+/* deterministyczny generator losowy (te same drzewa przy każdym otwarciu) */
+function rng(seed) {
+  return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+/* tekstura: las na tle mglistego nieba (liniowe światło, 0…0,85) */
+function forest(w, h) {
+  const im = N.makeImage(w, h), d = im.d, R = rng(7), trees = [], segs = [];
+  for (let k = 0; k < 15; k++) {
+    const t = { x: (k + 0.2 + R() * 0.6) / 15 * w, wd: (0.008 + R() * 0.022) * w, lean: (R() - 0.5) * 0.12, fog: R() * 0.6 };
+    trees.push(t);
+    for (let b = 0; b < 5; b++) {   // gałęzie: odcinki od pnia w górę i na bok
+      const y0 = h * (0.08 + R() * 0.5), side = R() < 0.5 ? -1 : 1, len = (0.05 + R() * 0.12) * w;
+      const x0 = t.x + t.lean * (h - y0);
+      const s = { x0, y0, x1: x0 + side * len, y1: y0 - len * (0.4 + R() * 0.6), th: Math.max(1, t.wd * 0.18), fog: t.fog };
+      s.bx0 = Math.min(s.x0, s.x1) - s.th; s.bx1 = Math.max(s.x0, s.x1) + s.th; s.by0 = s.y1 - s.th; s.by1 = s.y0 + s.th;
+      segs.push(s);
+    }
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const v = y / h, i = (y * w + x) * 3;
+    const sky = 0.5 + 0.3 * v;
+    let r = sky * 0.93, g = sky * 0.97, b = sky, dark = 0;
+    for (const t of trees) {
+      const cx = t.x + t.lean * (h - y), half = t.wd * (0.55 + 0.45 * v) / 2;
+      if (Math.abs(x - cx) < half) dark = Math.max(dark, 1 - t.fog * 0.8);
+    }
+    for (const s of segs) {
+      if (x < s.bx0 || x > s.bx1 || y < s.by0 || y > s.by1) continue;
+      const ex = s.x1 - s.x0, ey = s.y1 - s.y0, L2 = ex * ex + ey * ey;
+      const q = Math.max(0, Math.min(1, ((x - s.x0) * ex + (y - s.y0) * ey) / L2));
+      const dx = x - s.x0 - q * ex, dy = y - s.y0 - q * ey;
+      if (dx * dx + dy * dy < s.th * s.th * (1 - 0.7 * q)) dark = Math.max(dark, 1 - s.fog * 0.8);
+    }
+    const n = Math.sin(x * 0.09) * Math.sin(y * 0.13 + x * 0.02) + 0.6 * Math.sin(x * 0.031 + y * 0.047);
+    if (v < 0.3 && n > 0.45 + v * 2.4) dark = Math.max(dark, 0.85);
+    if (v > 0.88) dark = Math.max(dark, 0.9);
+    if (dark) { const k = 1 - dark; r = r * k + 0.012 * dark; g = g * k + 0.02 * dark; b = b * k + 0.012 * dark; }
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
+  }
+  im.m.fill(1);
+  return im;
+}
+/* sylwetka: scena -> ciemna postać na prawie białym tle; zdjęcie -> ciemne partie czarne, jasne białe */
+function silhouette(src) {
+  const { w, h } = src, im = N.makeImage(w, h), d = im.d;
+  let thr = 0.18;
+  if (!src.isScene) {
+    const L = new Float32Array(w * h);
+    for (let p = 0; p < w * h; p++) L[p] = N.luma(src.d[p * 3], src.d[p * 3 + 1], src.d[p * 3 + 2]);
+    thr = Math.max(1e-3, L.slice().sort()[(L.length / 2) | 0]);
+  }
+  for (let p = 0; p < w * h; p++) {
+    let k;   // 1 = jasne tło, 0 = sylwetka
+    if (src.isScene) k = 1 - src.m[p];
+    else { const l = N.luma(src.d[p * 3], src.d[p * 3 + 1], src.d[p * 3 + 2]), t = N.clamp((Math.log2(l / thr) + 1) / 2); k = t * t * (3 - 2 * t); }
+    const y = Math.floor(p / w) / h, bg = 0.72 + 0.12 * y;
+    d[p * 3] = 0.006 + k * bg; d[p * 3 + 1] = 0.006 + k * bg * 0.98; d[p * 3 + 2] = 0.006 + k * bg * 0.95;
+  }
+  im.isScene = src.isScene; im.name = src.name;
+  return im;
+}
+/* zmiana jasności o ev stopni i odbicie lustrzane */
+function variant(src, ev, flip) {
+  const { w, h } = src, im = N.makeImage(w, h), k = Math.pow(2, ev);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 3, j = (y * w + (flip ? w - 1 - x : x)) * 3;
+    im.d[i] = src.d[j] * k; im.d[i + 1] = src.d[j + 1] * k; im.d[i + 2] = src.d[j + 2] * k;
+  }
+  im.m.fill(1);
+  return im;
+}
+/* przeskaluj obraz tak, żeby wypełnił w × h (przycięcie po bokach, jak „wypełnij” w telefonie) */
+function fitTo(src, w, h) {
+  if (src.w === w && src.h === h) return src;
+  const out = N.makeImage(w, h), s = Math.max(w / src.w, h / src.h), ox = (src.w - w / s) / 2, oy = (src.h - h / s) / 2;
+  for (let y = 0; y < h; y++) {
+    const sy = N.clamp(oy + (y + 0.5) / s - 0.5, 0, src.h - 1), y0 = Math.floor(sy), y1 = Math.min(src.h - 1, y0 + 1), fy = sy - y0;
+    for (let x = 0; x < w; x++) {
+      const sx = N.clamp(ox + (x + 0.5) / s - 0.5, 0, src.w - 1), x0 = Math.floor(sx), x1 = Math.min(src.w - 1, x0 + 1), fx = sx - x0;
+      const o = (y * w + x) * 3, a = (y0 * src.w + x0) * 3, b = (y0 * src.w + x1) * 3, c = (y1 * src.w + x0) * 3, e = (y1 * src.w + x1) * 3;
+      for (let k = 0; k < 3; k++) out.d[o + k] = (src.d[a + k] * (1 - fx) + src.d[b + k] * fx) * (1 - fy) + (src.d[c + k] * (1 - fx) + src.d[e + k] * fx) * fy;
+    }
+  }
+  out.m.fill(1);
+  return out;
+}
+/* Złożenie A i B. o = {mode, u (udział / krycie 0…1), ev, dx, dy (ułamek kadru), s (skala)}.
+   px = RGBA wyniku. Zwraca {clip (ułamek przepalonych), mean (średnia jasność 0…255)}. */
+function compose(A, B, o, px) {
+  const w = A.w, h = A.h, ad = A.d, bd = B.d, g = Math.pow(2, o.ev), u = o.u, mode = o.mode;
+  const lin = mode === 'avg' || mode === 'sum', amp = mode === 'sum' ? 2 : 1;
+  const wa = lin ? amp * (1 - u) * g : g, wb = lin ? amp * u * g : g;
+  const cx = w / 2 + o.dx * w, cy = h / 2 + o.dy * h, s = o.s;
+  const darkModes = mode === 'multiply' || mode === 'darken';
+  let clip = 0, sum = 0;
+  const bb = [0, 0, 0];
+  for (let y = 0; y < h; y++) {
+    const by = (y + 0.5 - cy) / s + h / 2 - 0.5;
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x, i = p * 3, j = p * 4;
+      const bx = (x + 0.5 - cx) / s + w / 2 - 0.5;
+      let inside = bx > -0.5 && by > -0.5 && bx < w - 0.5 && by < h - 0.5;
+      if (inside) {
+        const x0 = Math.max(0, Math.floor(bx)), y0 = Math.max(0, Math.floor(by)), x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1);
+        const fx = N.clamp(bx - x0), fy = N.clamp(by - y0);
+        const q00 = (y0 * w + x0) * 3, q01 = (y0 * w + x1) * 3, q10 = (y1 * w + x0) * 3, q11 = (y1 * w + x1) * 3;
+        for (let k = 0; k < 3; k++) bb[k] = (bd[q00 + k] * (1 - fx) + bd[q01 + k] * fx) * (1 - fy) + (bd[q10 + k] * (1 - fx) + bd[q11 + k] * fx) * fy;
+      } else { bb[0] = bb[1] = bb[2] = 0; }
+      let r, gg, b, cl = false;
+      if (lin) {
+        r = wa * ad[i] + wb * bb[0]; gg = wa * ad[i + 1] + wb * bb[1]; b = wa * ad[i + 2] + wb * bb[2];
+        if (r >= 1 || gg >= 1 || b >= 1) cl = true;
+        px[j] = N.lin8(r); px[j + 1] = N.lin8(gg); px[j + 2] = N.lin8(b);
+      } else {
+        for (let k = 0; k < 3; k++) {
+          const a = N.lin8(wa * ad[i + k]) / 255;
+          let res = a;
+          if (inside || !darkModes) {
+            const v = inside ? N.lin8(wb * bb[k]) / 255 : 0;
+            const f = mode === 'screen' ? 1 - (1 - a) * (1 - v) : mode === 'lighten' ? Math.max(a, v) : mode === 'multiply' ? a * v : Math.min(a, v);
+            res = a + (f - a) * u;
+          }
+          const byte = Math.round(res * 255);
+          px[j + k] = byte; if (byte >= 255) cl = true;
+        }
+      }
+      px[j + 3] = 255;
+      if (cl) clip++;
+      sum += 0.2126 * px[j] + 0.7152 * px[j + 1] + 0.0722 * px[j + 2];
+    }
+  }
+  return { clip: clip / (w * h), mean: sum / (w * h) };
+}
+/* średnia jasność (0…255 po krzywej) w 9 strefach kadru */
+function zones(im) {
+  const z = new Float64Array(9), n = new Float64Array(9);
+  for (let y = 0; y < im.h; y += 2) for (let x = 0; x < im.w; x += 2) {
+    const i = (y * im.w + x) * 3, k = Math.min(2, (3 * y / im.h) | 0) * 3 + Math.min(2, (3 * x / im.w) | 0);
+    z[k] += N.lin8(N.luma(Math.min(1, im.d[i]), Math.min(1, im.d[i + 1]), Math.min(1, im.d[i + 2]))); n[k]++;
+  }
+  return Array.from(z, (v, k) => v / n[k]);
+}
+// ==/PURE==
+
+const ZN = ['lewy górny róg', 'góra pośrodku', 'prawy górny róg', 'lewa strona', 'środek', 'prawa strona', 'lewy dolny róg', 'dół pośrodku', 'prawy dolny róg'];
+const MODE_TXT = {
+  avg: 'Średnia: każda klatka daje połowę światła, więc wynik ma jasność jednego zdjęcia. Tak składa wiele aparatów cyfrowych z automatycznym wyrównaniem. Suwak przesuwa proporcję A do B.',
+  sum: 'Suma: światło obu klatek się dodaje, jak na filmie. Wynik jest o 1 EV jaśniejszy od Średniej. Ustaw ekspozycję klatek na −1 EV i porównaj ze Średnią.',
+  screen: 'Screen: czerń nic nie zmienia, biel daje biel. Ciemne miejsca A robią miejsce na B. Przypomina film, tylko nigdy nie przepala.',
+  lighten: 'Lighten: w każdym pikselu wygrywa jaśniejsze z dwóch zdjęć. Granice są ostrzejsze niż w Screen.',
+  multiply: 'Multiply: biel nic nie zmienia, czerń daje czerń. Tu miejsce robią jasne partie, a ciemne zostają ciemne.',
+  darken: 'Darken: w każdym pikselu wygrywa ciemniejsze z dwóch zdjęć.',
+};
+const cv = N.$('#cv'), mixI = N.$('#mix'), evI = N.$('#ev'), dxI = N.$('#dx'), dyI = N.$('#dy'), scI = N.$('#sc'), pairSel = N.$('#pair');
+let list = [], mode = 'screen', A = null, B = null, imgData = null, raf = 0;
+const texCache = {};
+const tex = (w, h) => texCache[w + 'x' + h] || (texCache[w + 'x' + h] = forest(w, h));
+
+function buildPair() {
+  const a0 = list[0];
+  N.$('#pairRow').hidden = list.length > 1;
+  if (list.length > 1) { A = a0; B = fitTo(list[1], a0.w, a0.h); }
+  else {
+    const k = pairSel.value;
+    A = k === 'sil' ? silhouette(a0) : a0;
+    B = k === 'sil' || k === 'tex' ? tex(a0.w, a0.h) : k === 'flip' ? variant(a0, 0, true) : variant(a0, -2, false);
+  }
+  const nm = (im) => (im.isScene ? 'Przykładowa scena' : N.shortName(im.name || 'zdjęcie', 26));
+  const k = pairSel.value;
+  N.$('#capA').innerHTML = 'A · ' + (list.length > 1 ? nm(list[0]) : k === 'sil' ? 'sylwetka z ' + nm(a0) : nm(a0));
+  N.$('#capB').innerHTML = 'B · ' + (list.length > 1 ? nm(list[1]) : k === 'sil' || k === 'tex' ? 'las (wygenerowany)' : k === 'flip' ? 'odbicie lustrzane' : 'o 2 EV ciemniej');
+  N.show(N.$('#tA'), A); N.show(N.$('#tB'), B);
+  imgData = null;
+  render();
+}
+
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+function draw() {
+  if (!A) return;
+  if (cv.width !== A.w || cv.height !== A.h || !imgData) { cv.width = A.w; cv.height = A.h; imgData = cv.getContext('2d').createImageData(A.w, A.h); }
+  const r = compose(A, B, { mode, u: +mixI.value / 100, ev: +evI.value, dx: +dxI.value / 100, dy: +dyI.value / 100, s: +scI.value / 100 }, imgData.data);
+  cv.getContext('2d').putImageData(imgData, 0, 0);
+  N.fit(cv, 0.66);
+  N.$('#clipTxt').textContent = N.fmt(r.clip * 100, 1) + '%';
+  N.$('#meanTxt').textContent = Math.round(r.mean) + ' z 255';
+}
+
+function setMode(m) {
+  const lin = (x) => x === 'avg' || x === 'sum', changed = lin(m) !== lin(mode);
+  mode = m;
+  N.$$('#modes .btn').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+  N.$('#modeTxt').textContent = MODE_TXT[m];
+  N.$('#mixLbl').textContent = lin(m) ? 'Udział B' : 'Krycie B';
+  if (changed) { mixI.value = lin(m) ? 50 : 100; mixI.dispatchEvent(new Event('input')); }
+  render();
+}
+N.$$('#modes .btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.m)));
+N.bind(mixI, (v) => v + '%', render);
+N.bind(evI, (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + N.fmt(Math.abs(v), 1) + ' EV', render);
+N.bind(dxI, (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%', render);
+N.bind(dyI, (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '%', render);
+N.bind(scI, (v) => v + '%', render);
+pairSel.addEventListener('change', () => { buildPair(); explain(); });
+N.$('#reset').onclick = () => { for (const [el, v] of [[dxI, 0], [dyI, 0], [scI, 100]]) { el.value = v; el.dispatchEvent(new Event('input')); } };
+
+/* przeciąganie B po obrazie */
+let drag = null;
+cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, dx: +dxI.value, dy: +dyI.value }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const r = cv.getBoundingClientRect();
+  dxI.value = Math.round(N.clamp(drag.dx + (e.clientX - drag.x) / r.width * 100, -50, 50));
+  dyI.value = Math.round(N.clamp(drag.dy + (e.clientY - drag.y) / r.height * 100, -50, 50));
+  dxI.dispatchEvent(new Event('input')); dyI.dispatchEvent(new Event('input'));
+});
+cv.addEventListener('pointerup', () => (drag = null));
+cv.addEventListener('pointercancel', () => (drag = null));
+
+/* ---------- Na Twoim zdjęciu ---------- */
+function yourLines(im, st) {
+  const L = [], z = zones(im), n = st.n;
+  let dark = 0, bright = 0;
+  for (let k = 0; k < 256; k++) { if (k < 50) dark += st.hist[k]; if (k > 200) bright += st.hist[k]; }
+  dark /= n; bright /= n;
+  const zmin = z.indexOf(Math.min(...z)), zmax = z.indexOf(Math.max(...z)), pct = (v) => Math.round(v * 100) + '%';
+  L.push(`Ciemne partie (poniżej 50 z 255) zajmują ${pct(dark)} kadru, najciemniej jest: <b>${ZN[zmin]}</b> (średnio ${Math.round(z[zmin])} z 255). Jasne (powyżej 200) to ${pct(bright)}, najjaśniej: <b>${ZN[zmax]}</b> (${Math.round(z[zmax])} z 255).`);
+  if (z[zmax] - z[zmin] < 40) L.push('Strefy różnią się jasnością niewiele, więc żadna nie zrobi wyraźnego miejsca. W Screen drugie zdjęcie rozleje się po całości równo i obraz zrobi się mglisty. Do klasycznego efektu potrzebujesz mocniejszego kontrastu albo sylwetki.');
+  else L.push(`W Screen i Lighten najciemniejsza strefa (${ZN[zmin]}) zrobi miejsce drugiemu zdjęciu: tam B będzie widać prawie w całości. W najjaśniejszej (${ZN[zmax]}) B prawie zniknie. W Multiply i Darken odwrotnie: B pojawi się w jasnych partiach, a ciemne zostaną ciemne.`);
+  if (dark > 0.45) L.push(`Aż ${pct(dark)} kadru jest ciemne, więc to zdjęcie nadaje się na „pojemnik” w Screen. Jako tekstura wniesie za to mało, bo ciemne piksele niczego nie dokładają.`);
+  if (bright > 0.4) L.push(`Dużo jasnych partii (${pct(bright)}). W Screen wybieli drugie zdjęcie, za to jako tło sylwetki w Multiply przepuści teksturę.`);
+  let hot = 0, clipped = 0;
+  for (let p = 0, i = 0; p < n; p++, i += 3) { const mx = Math.max(im.d[i], im.d[i + 1], im.d[i + 2]); if (mx >= 0.5) hot++; if (mx >= 0.995) clipped++; }
+  L.push(`W Sumie z drugą, równie jasną klatką przepali się ok. ${pct(hot / n)} kadru: wszystko, co ma choć połowę światła bieli (od ok. 188 z 255 w górę). Z korektą −1 EV na klatkę zostanie przepalone tylko to, co już jest białe: ${pct(clipped / n)}.`);
+  if (list.length > 1 && im === list[0]) {
+    const s1 = list[1]._stats || (list[1]._stats = N.photoStats(list[1]));
+    const dEv = Math.log2(Math.max(st.medianLin, 1e-4) / Math.max(s1.medianLin, 1e-4));
+    L.push(Math.abs(dEv) < 0.3 ? 'A i B mają podobną medianę jasności, więc w Średniej oba będą widoczne mniej więcej po równo.'
+      : `A jest ${N.fmt(Math.abs(dEv), 1)} EV ${dEv > 0 ? 'jaśniejsze' : 'ciemniejsze'} od B (mediana). W Średniej przy udziale 50% przeważy ${dEv > 0 ? 'A' : 'B'}. Żeby je zrównać, ${dEv > 0 ? 'zwiększ' : 'zmniejsz'} udział B.`);
+  }
+  return L;
+}
+function explain() { N.yourPhoto(N.$('#yours'), list, yourLines); }
+
+N.multiPicker(N.$('#pick'), (l) => { list = l; buildPair(); explain(); }, { max: 2 });
+setMode('screen');
+</script>
+</body>
+</html>

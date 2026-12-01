@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamut na diagramie</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  #cv{touch-action:pan-y;cursor:crosshair}
+  .sp i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+  .sp.on i{outline:1.5px solid var(--bg)}
+  div.fit{display:flex;flex-wrap:wrap;gap:6px}
+  .fit span{font-size:.85rem;border:1px solid var(--line);border-radius:7px;padding:2px 8px;background:var(--soft)}
+  .fit span.yes{border-color:var(--ok)}
+  .fit span.no{border-color:var(--bad);color:var(--muted)}
+  #probeTxt{min-height:3.2em}
+  .ser{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 6px;text-align:left;max-width:100%}
+  .ser small{color:var(--muted);font-size:.76rem;flex-basis:100%;padding-left:24px}
+  .ser.off{opacity:.45}
+  .ser.off span{text-decoration:line-through}
+  .chip{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c)}
+  .info{font-size:.92rem;color:var(--muted);margin:10px 0 0}
+  .info b{color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+  <h1>Gamut na diagramie</h1>
+  <p class="lead">Wszystkie kolory, które widzi oko, mieszczą się w kształcie podkowy. Każda przestrzeń barw to trójkąt wycięty z tej podkowy. Kolor spoza trójkąta przy konwersji trzeba przyciąć.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, co tracisz przy eksporcie</h2>
+    <p>Telefon zapisuje zdjęcia w Display P3. Color.io do współpracy z Photoshopem też używa Display P3, ale Twój Windows nie ma profilu Display P3, więc zapasową przestrzenią wymiany jest Adobe RGB. Instagram i przeglądarki dostają sRGB. Po drodze kolor przechodzi przez trzy różne trójkąty.</p>
+    <p>Kiedy widzisz je na jednym rysunku, wiesz, które barwy przetrwają eksport, a które zostaną spłaszczone. Najczęściej dotyczy to soczystej zieleni, turkusu morza, neonów i głębokiej czerwieni zachodu.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Skala instrumentu</h2>
+    <p>Ucho słyszy mniej więcej od 20 Hz do 20 kHz. Flet gra tylko kawałek tego zakresu, fortepian dużo większy. Jeśli utwór na fortepian zagrasz na flecie, dźwięki spoza skali fletu trzeba przenieść albo zagrać najbliższym dźwiękiem, jaki flet ma.</p>
+    <p>Na diagramie <b>podkowa to cały „słuch” oka</b>, a <b>trójkąt to skala instrumentu</b>, czyli przestrzeni barw. Wierzchołki trójkąta to trzy „struny”: najczystsza czerwień, zieleń i niebieski, jakie ta przestrzeń zna. Każdy kolor w środku to ich mieszanka.</p>
+    <p>Na łuku podkowy leżą czyste barwy tęczy (liczby to długość fali w nanometrach). Prosta u dołu to purpury, których w tęczy nie ma. W środku jest biel. Suwak nasycenia w Snapseedzie albo Vibrance w Lightroom mobile przesuwa kolor od bieli w stronę krawędzi.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: trójkąty przestrzeni barw</h2>
+    <div class="split">
+      <div class="view">
+        <canvas id="cv" class="plain" aria-label="Diagram chromatyczności CIE 1931 z trójkątami przestrzeni barw"></canvas>
+      </div>
+      <div class="panel">
+        <h3>Przestrzenie barw</h3>
+        <div class="row" id="spaces"></div>
+        <h3>Dotknięty kolor</h3>
+        <p class="info" id="probeTxt">Dotknij diagramu, żeby sprawdzić, w których przestrzeniach mieści się dany kolor.</p>
+        <div class="fit" id="fit"></div>
+        <h3>Kolory z obrazu</h3>
+        <div class="row">
+          <button class="btn" id="ptsBtn">Pokaż kolory z obrazu</button>
+        </div>
+        <div id="picker">
+          <div class="row">
+            <button class="btn on" id="pkScene">Przykładowa scena</button>
+            <label class="btn">Wczytaj zdjęcia (1–3)<input type="file" accept="image/*" multiple hidden id="pkInp"></label>
+            <label class="btn" id="pkAddBtn">+ Dodaj do porównania<input type="file" accept="image/*" multiple hidden id="pkAdd"></label>
+          </div>
+          <div class="row" id="legend"></div>
+          <p class="note" style="margin-top:8px">Wgraj referencję i własne zdjęcie (do trzech), a od razu zobaczysz, które ma szerszą paletę: obrys wokół punktów pokazuje zasięg barw każdego z nich. Dotknij nazwy, żeby ukryć albo pokazać serię. Zdjęcia zostają na Twoim urządzeniu.</p>
+          <p class="note" id="ptsNote"></p>
+        </div>
+        <p class="note">Uczciwie: ekran nie pokaże wszystkich barw z podkowy. Wnętrze jest narysowane najbliższymi kolorami, jakie umie wyświetlić monitor sRGB, więc brzeg podkowy wygląda prawie tak samo jak brzeg trójkąta sRGB. W rzeczywistości jest dużo bardziej nasycony.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box">
+    <h2>Pięć trójkątów, które spotkasz</h2>
+    <div class="scroll">
+      <table class="ladder">
+        <tr><th>Przestrzeń</th><th>Gdzie ją spotkasz</th><th>Pole na diagramie (sRGB = 1)</th></tr>
+        <tr><th>sRGB / Rec.709</th><td>internet, Instagram, większość monitorów, wideo HD</td><td>1,00</td></tr>
+        <tr><th>Display P3</th><td>telefony, MacBooki, Color.io</td><td>1,36</td></tr>
+        <tr><th>Adobe RGB (1998)</th><td>aparat (opcja w menu a6300), druk, zapasowa wymiana z Color.io</td><td>1,35</td></tr>
+        <tr><th>Rec.2020</th><td>wideo HDR, telewizory 4K</td><td>1,89</td></tr>
+        <tr><th>ProPhoto RGB</th><td>wnętrze Lightrooma i Camera Raw (praca w 16 bitach)</td><td>2,47</td></tr>
+      </table>
+    </div>
+    <p class="note" style="margin-top:8px">Diagram xy przesadza z zielenią: zielony obszar wygląda na ogromny, choć oko rozróżnia tam mniej odcieni niż w czerwieniach i błękitach. Pola porównuj więc ostrożnie. Display P3 i Adobe RGB mają prawie to samo pole, ale inne kształty: P3 sięga dalej w czerwień i pomarańcz, Adobe RGB dalej w zieleń i turkus.</p>
+  </section>
+
+  <section class="box">
+    <h2>Przycinanie przy konwersji</h2>
+    <p>Kiedy zamieniasz plik z szerszej przestrzeni na węższą (Edit → Convert to Profile albo Export As z zaznaczonym „Convert to sRGB”), kolory w środku trójkąta sRGB zostają bez zmian. Kolory spoza niego program spycha na najbliższą krawędź. Na diagramie widzisz to jako strzałkę: dotknij punktu poza trójkątem sRGB.</p>
+    <p>Skutki: dwa różne, bardzo nasycone odcienie zieleni lądują w tym samym miejscu krawędzi, więc w liściach znika rysunek. Czasem lekko zmienia się też odcień, bo przycinanie działa kanał po kanale.</p>
+    <p>Co z tym robić przed eksportem na Instagram (sRGB):</p>
+    <ul>
+      <li>W Photoshopie włącz View → Proof Setup → Custom → sRGB, a potem View → Gamut Warning (Shift+Ctrl+Y). Szara plama pokaże miejsca spoza sRGB.</li>
+      <li>W tych miejscach sam zmniejsz nasycenie albo przesuń odcień. Dzięki temu decydujesz, jak kolor wróci do trójkąta, zamiast zostawiać to przycinaniu.</li>
+      <li>Jeśli wymieniasz pliki z Color.io przez Adobe RGB, tracisz najgłębsze czerwienie P3, ale całe sRGB mieści się w obu trójkątach, więc eksport na Instagram na tym nie cierpi.</li>
+    </ul>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Mikser 3×3 i kompas wokół bieli</h2>
+    <span class="op">op 6 · Mikser 3×3</span><span class="op">op 8 · Kąt i odległość</span>
+    <p><b>Zmiana przestrzeni to mikser 3×3.</b> Masz trzy ślady wejściowe (R, G, B jednej przestrzeni) i trzy wyjścia (R, G, B drugiej albo „uniwersalne” X, Y, Z). Każde wyjście to mieszanka trzech wejść, każde z własną gałką. Dziewięć gałek, i tyle. Gdy któraś mieszanka wychodzi ujemna albo większa niż maksimum, kolor nie mieści się w nowym trójkącie i trzeba go przyciąć.</p>
+    <p>Środkowy wiersz miksera sRGB → XYZ to jasność. Zielony ma w nim gałkę na ok. 72%, czerwony 21%, niebieski 7%. Dlatego pełna zieleń wydaje się dużo jaśniejsza niż pełny niebieski.</p>
+    <p><b>Odcień i nasycenie to kompas wokół bieli.</b> Stań w punkcie bieli i spójrz na kolor. Kierunek, w którym patrzysz, to odcień (jak pozycja na kole kwintowym: obrót o kawałek koła zmienia tonację). Odległość od bieli to nasycenie. Szary leży w samym środku, czysta barwa tęczy na krawędzi. Odczyt pod diagramem pokazuje oba te liczby dla dotkniętego punktu.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">liniowe sRGB → XYZ (biel D65):
+X = 0,4124·R + 0,3576·G + 0,1805·B
+Y = 0,2126·R + 0,7152·G + 0,0722·B
+Z = 0,0193·R + 0,1192·G + 0,9505·B
+
+położenie na diagramie:
+x = X / (X + Y + Z)        y = Y / (X + Y + Z)
+
+odcień     = kąt kierunku od bieli (0,3127; 0,3290) do (x, y)
+nasycenie  ≈ odległość od bieli do (x, y)</div>
+      <p class="note">Macierz działa na wartościach liniowych, czyli przed krzywą gamma. Odwrotny mikser (XYZ → sRGB) ma już ujemne gałki, np. R = 3,24·X − 1,54·Y − 0,50·Z. To z nich biorą się wyniki spoza zakresu przy szerokich kolorach. Dla ProPhoto (biel D50) dochodzi jeszcze krok adaptacji bieli, też mikserem 3×3.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Nić „Kolor”: grading, eksport, ekran</h2>
+    <p>Ta lekcja to ogniwa <b>Grading → Eksport → Ekran</b>. Łączy się z:</p>
+    <ul>
+      <li><a href="13-gamma.html">13. Gamma</a>: trójkąt mówi, jakie barwy, a krzywa gamma mówi, jak zapisane są jasności. Przestrzeń barw to oba te elementy.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: szeroki trójkąt (ProPhoto) w 8 bitach rozciąga te same 256 schodków na większy obszar, stąd praca w 16 bitach.</li>
+      <li><a href="22-lut.html">22. LUT od środka</a>: LUT z Color.io zakłada konkretną przestrzeń wejściową. Zła przestrzeń oznacza zły wynik.</li>
+      <li><a href="29-separacja-gestosc.html">29. Separacja kolorów</a>: rozsuwanie odcieni na kompasie wokół bieli.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="2">
+      <p>Zdjęcie z telefonu (Display P3) ma bardzo nasyconą zieleń liści. Eksportujesz je do sRGB na Instagram. Co się stanie z zielenią spoza trójkąta sRGB?</p>
+      <div class="opts"><button>Zostanie bez zmian, bo Instagram obsługuje każdy kolor</button><button>Zamieni się w szarość</button><button>Zostanie zepchnięta na krawędź trójkąta sRGB, a najbardziej nasycone odcienie zleją się w jeden</button></div>
+      <p class="expl">Konwersja przycina kolory spoza docelowego trójkąta do jego krawędzi. Kolor nie znika, ale traci nasycenie, a różnice między najmocniejszymi odcieniami przepadają.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Dlaczego o prymariach ProPhoto RGB mówi się, że są „wyobrażone”?</p>
+      <div class="opts"><button>Bo zielony i niebieski wierzchołek leżą poza podkową, czyli poza barwami, które istnieją</button><button>Bo ProPhoto nie ma punktu bieli</button><button>Bo żaden program go nie używa</button></div>
+      <p class="expl">Dwa wierzchołki ProPhoto wychodzą poza krzywą widmową. Takiego światła nie da się wytworzyć, ale trójkąt dzięki temu obejmuje prawie wszystkie realne barwy. Camera Raw i Lightroom liczą w nim wewnętrznie.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>Nie masz w Windowsie profilu Display P3 i wymieniasz pliki z Color.io przez Adobe RGB. Co jest prawdą?</p>
+      <div class="opts"><button>Adobe RGB jest węższe od sRGB, więc stracisz kolory na Instagramie</button><button>Adobe RGB i P3 mają podobne pole, ale inny kształt; obie mieszczą całe sRGB</button><button>Adobe RGB i Display P3 to ta sama przestrzeń pod inną nazwą</button></div>
+      <p class="expl">Adobe RGB sięga dalej w zieleń i turkus, P3 dalej w czerwień. Obie zawierają cały trójkąt sRGB, więc końcowy eksport na Instagram wygląda tak samo.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(18);
+
+// ==PURE==
+/* Krzywa widmowa CIE 1931 2°: [nm, x, y] co 5 nm */
+const LOCUS = [[380,.1741,.0050],[385,.1740,.0050],[390,.1738,.0049],[395,.1736,.0049],[400,.1733,.0048],[405,.1730,.0048],[410,.1726,.0048],[415,.1721,.0048],[420,.1714,.0051],[425,.1703,.0058],[430,.1689,.0069],[435,.1669,.0086],[440,.1644,.0109],[445,.1611,.0138],[450,.1566,.0177],[455,.1510,.0227],[460,.1440,.0297],[465,.1355,.0399],[470,.1241,.0578],[475,.1096,.0868],[480,.0913,.1327],[485,.0687,.2007],[490,.0454,.2950],[495,.0235,.4127],[500,.0082,.5384],[505,.0039,.6548],[510,.0139,.7502],[515,.0389,.8120],[520,.0743,.8338],[525,.1142,.8262],[530,.1547,.8059],[535,.1929,.7816],[540,.2296,.7543],[545,.2658,.7243],[550,.3016,.6923],[555,.3373,.6589],[560,.3731,.6245],[565,.4087,.5896],[570,.4441,.5547],[575,.4788,.5202],[580,.5125,.4866],[585,.5448,.4544],[590,.5752,.4242],[595,.6029,.3965],[600,.6270,.3725],[605,.6482,.3514],[610,.6658,.3340],[615,.6801,.3197],[620,.6915,.3083],[625,.7006,.2993],[630,.7079,.2920],[635,.7140,.2859],[640,.7190,.2809],[645,.7230,.2770],[650,.7260,.2740],[655,.7283,.2717],[660,.7300,.2700],[665,.7311,.2689],[670,.7320,.2680],[675,.7327,.2673],[680,.7334,.2666],[685,.7340,.2660],[690,.7344,.2656],[695,.7346,.2654],[700,.7347,.2653]];
+const D65 = [0.3127, 0.3290], D50 = [0.3457, 0.3585];
+const SPACES = {
+  srgb:     { name: 'sRGB / Rec.709',   r: [0.64, 0.33],     g: [0.30, 0.60],     b: [0.15, 0.06],     w: D65, tok: '--ink' },
+  p3:       { name: 'Display P3',       r: [0.680, 0.320],   g: [0.265, 0.690],   b: [0.150, 0.060],   w: D65, tok: '--t2' },
+  adobe:    { name: 'Adobe RGB (1998)', r: [0.64, 0.33],     g: [0.21, 0.71],     b: [0.15, 0.06],     w: D65, tok: '--t4' },
+  rec2020:  { name: 'Rec.2020',         r: [0.708, 0.292],   g: [0.170, 0.797],   b: [0.131, 0.046],   w: D65, tok: '--t3' },
+  prophoto: { name: 'ProPhoto RGB',     r: [0.7347, 0.2653], g: [0.1596, 0.8404], b: [0.0366, 0.0001], w: D50, tok: '--t1' },
+};
+const mul3 = (m, v) => [m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2], m[1][0] * v[0] + m[1][1] * v[1] + m[1][2] * v[2], m[2][0] * v[0] + m[2][1] * v[1] + m[2][2] * v[2]];
+function inv3(m) {
+  const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+  const A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, det = a * A + b * B + c * C;
+  return [[A / det, (c * h - b * i) / det, (b * f - c * e) / det],
+          [B / det, (a * i - c * g) / det, (c * d - a * f) / det],
+          [C / det, (b * g - a * h) / det, (a * e - b * d) / det]];
+}
+const xyY1 = (p) => [p[0] / p[1], 1, (1 - p[0] - p[1]) / p[1]];
+/* macierz RGB(liniowe) -> XYZ z prymariów i bieli: kolumny = XYZ prymariów przeskalowane tak, by R=G=B=1 dało biel */
+function rgbToXyz(sp) {
+  const P = [sp.r, sp.g, sp.b].map(xyY1);
+  const m = [[P[0][0], P[1][0], P[2][0]], [1, 1, 1], [P[0][2], P[1][2], P[2][2]]];
+  const s = mul3(inv3(m), xyY1(sp.w));
+  return m.map((row) => row.map((v, j) => v * s[j]));
+}
+const xyzToXy = (X) => { const s = X[0] + X[1] + X[2]; return s > 0 ? [X[0] / s, X[1] / s] : null; };
+const side = (p, a, b) => (p[0] - b[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (p[1] - b[1]);
+function inTri(p, sp, eps = 1e-6) {
+  const d1 = side(p, sp.r, sp.g), d2 = side(p, sp.g, sp.b), d3 = side(p, sp.b, sp.r);
+  return !((d1 < -eps || d2 < -eps || d3 < -eps) && (d1 > eps || d2 > eps || d3 > eps));
+}
+function inLocus(p) {   // wielokąt = łuk 380–700 nm zamknięty linią purpur; punkty na samej krawędzi (lasery, Rec.2020) też się liczą
+  let ins = false, dmin = Infinity;
+  for (let i = 0, j = LOCUS.length - 1; i < LOCUS.length; j = i++) {
+    const xi = LOCUS[i][1], yi = LOCUS[i][2], xj = LOCUS[j][1], yj = LOCUS[j][2];
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) ins = !ins;
+    const ex = xj - xi, ey = yj - yi, t = Math.max(0, Math.min(1, ((p[0] - xi) * ex + (p[1] - yi) * ey) / (ex * ex + ey * ey)));
+    dmin = Math.min(dmin, Math.hypot(p[0] - xi - t * ex, p[1] - yi - t * ey));
+  }
+  return ins || dmin < 0.002;
+}
+const triArea = (s) => Math.abs((s.g[0] - s.r[0]) * (s.b[1] - s.r[1]) - (s.b[0] - s.r[0]) * (s.g[1] - s.r[1])) / 2;
+const SRGB_TO_XYZ = rgbToXyz(SPACES.srgb), XYZ_TO_SRGB = inv3(SRGB_TO_XYZ);
+const P3_TO_XYZ = rgbToXyz(SPACES.p3);
+/* przycięcie koloru (x,y) do sRGB: kanały ujemne -> 0, wynik z powrotem na diagram */
+function clipToSrgb(p) {
+  const rgb = mul3(XYZ_TO_SRGB, xyY1(p)).map((v) => Math.max(0, v));
+  return xyzToXy(mul3(SRGB_TO_XYZ, rgb));
+}
+/* kierunek (odcień, stopnie) i odległość (nasycenie) od bieli */
+function polar(p, w = D65) {
+  const dx = p[0] - w[0], dy = p[1] - w[1];
+  return { ang: (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, dist: Math.hypot(dx, dy) };
+}
+/* otoczka wypukła (łańcuch monotoniczny) punktów [x0,y0,x1,y1,...] i pole wielokąta */
+function convexHull(flat) {
+  const p = []; for (let i = 0; i < flat.length; i += 2) p.push([flat[i], flat[i + 1]]);
+  if (p.length < 3) return p;
+  p.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length > 1 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length > 1 && cross(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function polyArea(P) { let a = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += (P[j][0] + P[i][0]) * (P[j][1] - P[i][1]); return Math.abs(a) / 2; }
+// ==/PURE==
+
+/* ---------- rysowanie ---------- */
+const W = 400, ML = 34, MB = 28, MT = 8, MR = 10, SC = (W - ML - MR) / 0.8, H = Math.round(0.9 * SC + MB + MT);
+const X = (x) => ML + x * SC, Y = (y) => H - MB - y * SC;
+const cv = N.$('#cv');
+const active = { srgb: true, p3: true, adobe: false, rec2020: false, prophoto: false };
+let probe = null, fillCanvas = null, fillDpr = 0;
+
+function makeFill(dpr) {   // wnętrze podkowy: najbliższe kolory, jakie pokaże ekran sRGB
+  const pw = Math.round(0.8 * SC * dpr), ph = Math.round(0.9 * SC * dpr);
+  const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+  const cx = c.getContext('2d'), id = cx.createImageData(pw, ph), o = id.data, M = XYZ_TO_SRGB;
+  for (let j = 0; j < ph; j++) {
+    const y = 0.9 * (1 - (j + 0.5) / ph);
+    for (let i = 0; i < pw; i++) {
+      const x = 0.8 * (i + 0.5) / pw, k = (j * pw + i) * 4;
+      if (y <= 0.002 || x + y > 1) continue;
+      const Xv = x / y, Zv = (1 - x - y) / y;
+      let r = M[0][0] * Xv + M[0][1] + M[0][2] * Zv, g = M[1][0] * Xv + M[1][1] + M[1][2] * Zv, b = M[2][0] * Xv + M[2][1] + M[2][2] * Zv;
+      r = Math.max(0, r); g = Math.max(0, g); b = Math.max(0, b);
+      const mx = Math.max(r, g, b) || 1;
+      o[k] = 255 * N.linToSrgb(r / mx); o[k + 1] = 255 * N.linToSrgb(g / mx); o[k + 2] = 255 * N.linToSrgb(b / mx); o[k + 3] = 255;
+    }
+  }
+  cx.putImageData(id, 0, 0);
+  return c;
+}
+
+function locusPath(ctx) {
+  ctx.beginPath();
+  LOCUS.forEach((p, i) => (i ? ctx.lineTo(X(p[1]), Y(p[2])) : ctx.moveTo(X(p[1]), Y(p[2]))));
+  ctx.closePath();
+}
+
+let raf = 0;
+function draw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawNow); }
+function drawNow() {
+  // rozmiar: diagram dopasowany do kolumny i ~78% wysokości ekranu, rysowany w skali ekranu (ostry na PC)
+  if (Math.abs(cv.width / cv.height - W / H) > 0.01) { cv.width = W; cv.height = H; }
+  N.fit(cv, 0.78);
+  const dpr = Math.min(2, window.devicePixelRatio || 1), cssW = parseFloat(cv.style.width) || cv.clientWidth || W;
+  const k = Math.round(Math.max(1, cssW / W) * dpr * 4) / 4;
+  cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+  const ctx = cv.getContext('2d'); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, W, H);
+  const ink = N.css('--ink'), muted = N.css('--muted'), line = N.css('--line'), card = N.css('--card');
+  if (!fillCanvas || fillDpr !== k) { fillCanvas = makeFill(k); fillDpr = k; }
+  // siatka i osie
+  ctx.font = '10px system-ui, sans-serif'; ctx.lineWidth = 1;
+  for (let v = 0; v <= 0.81; v += 0.1) {
+    ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(X(v), Y(0)); ctx.lineTo(X(v), Y(0.9)); ctx.stroke();
+    ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.fillText(N.fmt(v, 1), X(v), H - MB + 13);
+  }
+  for (let v = 0; v <= 0.91; v += 0.1) {
+    ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(X(0), Y(v)); ctx.lineTo(X(0.8), Y(v)); ctx.stroke();
+    ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.fillText(N.fmt(v, 1), ML - 5, Y(v) + 3);
+  }
+  ctx.textAlign = 'center'; ctx.fillText('x', X(0.8) - 6, H - 3); ctx.textAlign = 'left'; ctx.fillText('y', 4, MT + 8);
+  // wnętrze podkowy
+  ctx.save(); locusPath(ctx); ctx.clip();
+  ctx.drawImage(fillCanvas, X(0), Y(0.9), 0.8 * SC, 0.9 * SC);
+  ctx.restore();
+  locusPath(ctx); ctx.strokeStyle = muted; ctx.lineWidth = 1; ctx.stroke();
+  // długości fal
+  ctx.fillStyle = muted; ctx.strokeStyle = muted;
+  for (const nm of [460, 470, 480, 490, 500, 510, 520, 540, 560, 580, 600, 620, 700]) {
+    const p = LOCUS.find((q) => q[0] === nm), d = polar([p[1], p[2]]), a = d.ang * Math.PI / 180;
+    const ux = Math.cos(a), uy = -Math.sin(a), x0 = X(p[1]), y0 = Y(p[2]);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + ux * 5, y0 + uy * 5); ctx.stroke();
+    ctx.textAlign = ux > 0.3 ? 'left' : ux < -0.3 ? 'right' : 'center';
+    ctx.fillText(nm, x0 + ux * 8, y0 + uy * 8 + 3);
+  }
+  // trójkąty
+  for (const k of Object.keys(SPACES)) {
+    if (!active[k]) continue;
+    const s = SPACES[k], col = N.css(s.tok);
+    ctx.beginPath(); ctx.moveTo(X(s.r[0]), Y(s.r[1])); ctx.lineTo(X(s.g[0]), Y(s.g[1])); ctx.lineTo(X(s.b[0]), Y(s.b[1])); ctx.closePath();
+    ctx.strokeStyle = card; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+    for (const c of ['r', 'g', 'b']) {
+      ctx.beginPath(); ctx.arc(X(s[c][0]), Y(s[c][1]), 3.2, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = card; ctx.lineWidth = 1; ctx.stroke();
+    }
+    if (k === 'prophoto') {
+      ctx.fillStyle = col; ctx.textAlign = 'left';
+      ctx.fillText('zieleń „wyobrażona”', X(s.g[0]) + 6, Y(s.g[1]) + 3);
+      ctx.fillText('niebieski „wyobrażony”', X(s.b[0]) + 6, Y(s.b[1]) - 6);
+    }
+  }
+  // punkty bieli
+  const wp = (p, label) => {
+    ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 3.5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = ink; ctx.textAlign = 'left'; ctx.font = '600 10px system-ui, sans-serif'; ctx.fillText(label, X(p[0]) + 6, Y(p[1]) + (label === 'D50' ? -5 : 11));
+    ctx.font = '10px system-ui, sans-serif';
+  };
+  wp(D65, 'D65');
+  if (active.prophoto) wp(D50, 'D50');
+  // kolory z obrazu: punkty + obrys (otoczka wypukła) każdej serii
+  if (showPts) series.forEach((s, si) => {
+    if (!s.on || !s.pts.length) return;
+    const col = series.length > 1 ? N.cmpColor(si) : ink, P = s.pts;
+    ctx.fillStyle = col; ctx.globalAlpha = series.length > 1 ? 0.5 : 0.45;
+    for (let i = 0; i < P.length; i += 2) ctx.fillRect(X(P[i]) - 1, Y(P[i + 1]) - 1, 2, 2);
+    ctx.globalAlpha = 1;
+    if (s.hull.length < 3) return;
+    ctx.beginPath(); s.hull.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)))); ctx.closePath();
+    ctx.globalAlpha = 0.07; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = card; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.stroke();
+  });
+  // sonda
+  if (probe) {
+    const c = clipToSrgb(probe), out = !inTri(probe, SPACES.srgb) && inLocus(probe);
+    if (out && c) {
+      ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(X(probe[0]), Y(probe[1])); ctx.lineTo(X(c[0]), Y(c[1])); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(X(c[0]), Y(c[1]), 3.5, 0, 7); ctx.fillStyle = ink; ctx.fill();
+    }
+    ctx.lineWidth = 2; ctx.strokeStyle = card; ctx.beginPath(); ctx.arc(X(probe[0]), Y(probe[1]), 7, 0, 7); ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = ink; ctx.beginPath(); ctx.arc(X(probe[0]), Y(probe[1]), 7, 0, 7); ctx.stroke();
+  }
+}
+
+/* ---------- przełączniki przestrzeni ---------- */
+const A0 = triArea(SPACES.srgb);
+const spBox = N.$('#spaces');
+for (const k of Object.keys(SPACES)) {
+  const b = document.createElement('button'); b.className = 'btn sp' + (active[k] ? ' on' : '');
+  b.style.setProperty('--c', `var(${SPACES[k].tok})`);
+  b.innerHTML = `<i></i>${SPACES[k].name}`;
+  b.title = 'pole względem sRGB: ' + N.fmt(triArea(SPACES[k]) / A0, 2);
+  b.onclick = () => { active[k] = !active[k]; b.classList.toggle('on', active[k]); draw(); };
+  spBox.appendChild(b);
+}
+
+/* ---------- sonda: dotknięcie diagramu ---------- */
+function setProbe(e) {
+  const r = cv.getBoundingClientRect();
+  const px = (e.clientX - r.left) * W / r.width, py = (e.clientY - r.top) * H / r.height;
+  const x = (px - ML) / SC, y = (H - MB - py) / SC;
+  if (x < 0 || x > 0.8 || y < 0 || y > 0.9) return;
+  probe = [x, y];
+  const vis = inLocus(probe), pol = polar(probe);
+  let t = `Punkt x ${N.fmt(x, 3)} · y ${N.fmt(y, 3)}. `;
+  if (!vis) t += 'Tego koloru oko nie widzi: punkt leży poza podkową. ';
+  else {
+    t += `Kierunek od bieli (odcień): <b>${Math.round(pol.ang)}°</b>, odległość (nasycenie): <b>${N.fmt(pol.dist, 3)}</b>. `;
+    if (!inTri(probe, SPACES.srgb)) {
+      const c = clipToSrgb(probe), pc = polar(c);
+      let dA = Math.abs(pc.ang - pol.ang); if (dA > 180) dA = 360 - dA;
+      t += `Poza sRGB. Po przycięciu: odległość ${N.fmt(pc.dist, 3)} (−${Math.round((1 - pc.dist / pol.dist) * 100)}%), kierunek przesunięty o ${N.fmt(dA, 0)}°.`;
+    } else t += 'Mieści się w sRGB, więc eksport na Instagram go nie zmieni.';
+  }
+  N.$('#probeTxt').innerHTML = t;
+  N.$('#fit').innerHTML = Object.keys(SPACES).map((k) => {
+    const ok = vis && inTri(probe, SPACES[k]);
+    return `<span class="${ok ? 'yes' : 'no'}">${ok ? '✓' : '✗'} ${SPACES[k].name}</span>`;
+  }).join('');
+  draw();
+}
+let down = false;
+cv.addEventListener('pointerdown', (e) => { down = true; cv.setPointerCapture(e.pointerId); setProbe(e); });
+cv.addEventListener('pointermove', (e) => { if (down) setProbe(e); });
+cv.addEventListener('pointerup', () => (down = false));
+cv.addEventListener('pointercancel', () => (down = false));
+
+/* ---------- kolory z obrazu (1–3 zdjęcia) ---------- */
+const MAXP = 3000, MAXI = 3;
+let series = [], showPts = false;
+const esc = (t) => String(t).replace(/[<>&"]/g, (ch) => '&#' + ch.charCodeAt(0) + ';');
+const HUE_NAMES = ['czerwienie', 'pomarańcze', 'żółcie', 'żółtozielone', 'zielenie', 'zielonoturkusowe', 'turkusy', 'błękity', 'niebieskie', 'fiolety', 'magenty', 'róże'];
+/* czy punkt (x,y) wychodzi poza sRGB: któryś kanał liniowego sRGB wyraźnie ujemny (z małą tolerancją na zaokrąglenia 8 bitów) */
+function outOfSrgb(p) {
+  const rgb = mul3(XYZ_TO_SRGB, xyY1(p)), mx = Math.max(rgb[0], rgb[1], rgb[2]);
+  return Math.min(rgb[0], rgb[1], rgb[2]) < -0.01 * mx;
+}
+/* nazwa odcienia punktu (x,y): odcień jego przyciętej wersji w sRGB, te same 12 nazw co w statystykach zdjęcia */
+function hueName(p) {
+  const v = mul3(XYZ_TO_SRGB, xyY1(p)).map((c) => Math.max(0, c)), m = Math.max(...v) || 1;
+  const [R, G, B] = v.map((c) => N.linToSrgb(c / m)), mx = Math.max(R, G, B), c = mx - Math.min(R, G, B) || 1e-6;
+  let h = mx === R ? ((G - B) / c) % 6 : mx === G ? (B - R) / c + 2 : (R - G) / c + 4; h = (h * 60 + 360) % 360;
+  return HUE_NAMES[Math.floor(h / 30) % 12];
+}
+function pointsFrom(data, w, h, toXyz, encoded) {   // data: RGBA bajty (encoded) albo Float32 RGB liniowe
+  const n = w * h, step = Math.max(1, Math.floor(n / MAXP)), out = [];
+  for (let p = 0; p < n; p += step) {
+    let r, g, b;
+    if (encoded) { const j = p * 4; r = N.S2L[data[j]]; g = N.S2L[data[j + 1]]; b = N.S2L[data[j + 2]]; }
+    else { const j = p * 3; r = Math.min(1, data[j]); g = Math.min(1, data[j + 1]); b = Math.min(1, data[j + 2]); }
+    const XYZ = mul3(toXyz, [r, g, b]);
+    if (XYZ[1] < 0.005) continue;           // w czerni odcień nie ma znaczenia (i jest tam dużo szumu)
+    const q = xyzToXy(XYZ); if (q) out.push(q[0], q[1]);
+  }
+  return out;
+}
+function mkSeries(im, pts, p3) {
+  const hull = convexHull(pts), names = {};
+  let out = 0;
+  for (let i = 0; i < pts.length; i += 2) {
+    const q = [pts[i], pts[i + 1]];
+    if (outOfSrgb(q)) { out++; const k = hueName(q); names[k] = (names[k] || 0) + 1; }
+  }
+  const outNames = Object.keys(names).sort((a, b) => names[b] - names[a]).filter((k) => names[k] >= out * 0.15).slice(0, 3);
+  const s = { im, name: im.name, pts, p3, scene: !!im.isScene, on: true, hull, area: polyArea(hull) / triArea(SPACES.srgb), out: pts.length ? out / (pts.length / 2) : 0, outNames };
+  im._series = s;
+  return s;
+}
+function sceneSeries() {
+  const im = N.scene(240, 150); im.name = 'Przykładowa scena'; im.isScene = true;
+  return mkSeries(im, pointsFrom(im.d, im.w, im.h, SRGB_TO_XYZ, false), false);
+}
+const isP3File = (m) => !!(m && (m.kind === 'JPEG' || m.kind === 'PNG') && /P3/i.test(m.icc || ''));
+/* plik z profilem P3: spróbuj odczytać piksele w Display P3 (Chrome, Safari); null, gdy przeglądarka nie umie */
+function readP3(file) {
+  return new Promise((res) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      try {
+        const sc = Math.min(1, 320 / img.naturalWidth), w = Math.max(1, Math.round(img.naturalWidth * sc)), h = Math.max(1, Math.round(img.naturalHeight * sc));
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d', { colorSpace: 'display-p3' });
+        if (!ctx || !ctx.getContextAttributes || ctx.getContextAttributes().colorSpace !== 'display-p3') return res(null);
+        ctx.drawImage(img, 0, 0, w, h);
+        res(pointsFrom(ctx.getImageData(0, 0, w, h, { colorSpace: 'display-p3' }).data, w, h, P3_TO_XYZ, true));
+      } catch (e) { res(null); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+}
+async function photoSeries(file) {
+  const im = await N.readPhotoFile(file, 320);   // JPG/PNG/HEIC/TIFF i podgląd z DNG/ARW, z EXIF i profilem
+  const p3pts = isP3File(im.meta) ? await readP3(file) : null;
+  return mkSeries(im, p3pts || pointsFrom(im.d, im.w, im.h, SRGB_TO_XYZ, false), !!p3pts);
+}
+function updatePts(msg) {
+  const multi = series.length > 1;
+  N.$('#pkScene').classList.toggle('on', series.length === 1 && series[0].scene);
+  N.$('#pkAddBtn').style.opacity = series.length >= MAXI ? 0.45 : '';
+  const box = N.$('#legend');
+  box.innerHTML = series.map((s, i) => `<button class="btn ser${s.on ? '' : ' off'}" type="button" data-i="${i}" style="--c:${multi ? `var(--cmp${i + 1})` : 'var(--ink)'}" aria-pressed="${s.on}">` +
+    `<b class="chip">${N.cmpLetter(i)}</b><span>${esc(N.shortName(s.name, 20))}</span><small>${N.fmt(s.out * 100, 0)}% poza sRGB · obrys ${N.fmt(s.area, 2)}× sRGB</small></button>`).join('');
+  N.$$('button[data-i]', box).forEach((b) => (b.onclick = () => { const s = series[+b.dataset.i]; s.on = !s.on; updatePts(); }));
+  N.$('#ptsNote').textContent = msg || '';
+  N.yourPhoto(N.$('#yours'), series.map((s) => s.im), yourLines);
+  draw();
+}
+/* ---------- „Na Twoim zdjęciu” ---------- */
+function yourLines(im, st, meta) {
+  const s = im._series, L = [], pct = (v) => N.fmt(v * 100, v < 0.1 ? 1 : 0) + '%';
+  if (!s) return L;
+  if (s.scene) L.push('Scena jest policzona w sRGB, więc wszystkie jej kolory leżą w trójkącie sRGB i eksport na Instagram niczego w nich nie zmieni.');
+  else {
+    const raw = meta.kind === 'ARW' || meta.kind === 'DNG', icc = meta.icc || '';
+    if (raw) L.push(`To wbudowany podgląd JPEG z pliku ${meta.kind}. Czytam go jako sRGB${meta.colorSpace ? ` (EXIF: przestrzeń ${esc(meta.colorSpace)})` : ''}, więc punkty nie wyjdą poza trójkąt sRGB. Surowe dane są zapisane w barwach czujnika: jaki trójkąt dostaną, zależy od wywołania (Camera Raw liczy wewnętrznie w ProPhoto).`);
+    else if (/P3/i.test(icc)) {
+      L.push(`Plik ma profil „${esc(icc)}”, czyli Display P3: trójkąt o ok. 36% większym polu niż sRGB${/samsung|apple/i.test(meta.make || '') ? `. Tak zapisuje Twój ${esc(meta.make)} ${esc(meta.model || '')}` : ''}.`);
+      L.push(s.p3 ? 'Ta przeglądarka odczytała piksele w Display P3, więc punkty pokazują prawdziwy zasięg pliku.' : 'Ta przeglądarka nie umie odczytać pikseli w P3 i przycina je do sRGB, więc punkty poza sRGB tu nie wyjdą. Otwórz lekcję w Chrome albo Safari, żeby zobaczyć pełny zasięg.');
+    } else if (/sRGB/i.test(icc)) L.push(`Plik ma profil „${esc(icc)}”: kolory już leżą w trójkącie sRGB, tym samym, którego używa Instagram.`);
+    else if (/Adobe/i.test(icc)) L.push(`Plik ma profil „${esc(icc)}”. Ta lekcja czyta go jako sRGB, więc punkty wyglądają na mniej nasycone, niż są. Przed wysłaniem na Instagram przekonwertuj go do sRGB (Edit → Convert to Profile), bo inaczej kolory wyjdą blade.`);
+    else if (icc) L.push(`Plik ma profil „${esc(icc)}”. Czytam go jako sRGB.`);
+    else L.push(`Plik ${meta.kind} nie ma dołączonego profilu${meta.colorSpace ? ` (EXIF: ${esc(meta.colorSpace)})` : ''}. Przeglądarki i Instagram traktują taki plik jako sRGB.`);
+    if (s.p3) {
+      if (s.out > 0.005) {
+        L.push(`<b>${pct(s.out)}</b> próbek leży poza sRGB${s.outNames.length ? `, głównie ${s.outNames.join(', ')}` : ''}.`);
+        L.push('Przy eksporcie na Instagram (sRGB) te barwy zostaną zepchnięte na krawędź trójkąta: stracą część nasycenia i różnice między sobą. W Photoshopie pokaże je Gamut Warning (Shift+Ctrl+Y) przy ustawionym podglądzie sRGB.');
+      } else L.push('Mimo profilu P3 prawie wszystkie próbki mieszczą się w sRGB, więc eksport na Instagram praktycznie nic tu nie zmieni.');
+    }
+  }
+  L.push(`Obrys palety ma <b>${N.fmt(s.area, 2)}×</b> pole trójkąta sRGB${st.hues.length ? `. Przeważają ${st.hues.map((h) => h.name).join(', ')}` : ''}.`);
+  const own = series.filter((x) => !x.scene), first = own.length ? own[0] : series[0];
+  if (series.length > 1 && s === first) {
+    const best = series.reduce((a, b) => (b.area > a.area ? b : a));
+    L.push(`Porównanie: najszerszą paletę ma <b>${N.cmpLetter(series.indexOf(best))}</b> (${series.map((x, i) => `${N.cmpLetter(i)} ${N.fmt(x.area, 2)}×`).join(', ')} pola sRGB). Obrys liczy też pojedyncze skrajne piksele, więc patrz również na to, gdzie leży większość punktów.`);
+  }
+  return L;
+}
+async function takeFiles(inp, append) {
+  const files = [...(inp.files || [])]; inp.value = ''; if (!files.length) return;
+  const room = append ? MAXI - series.length : MAXI;
+  if (room <= 0) { updatePts(`Najwyżej ${MAXI} zdjęcia naraz. Zacznij od nowa przyciskiem „Przykładowa scena” albo „Wczytaj zdjęcia”.`); return; }
+  try {
+    const ss = await Promise.all(files.slice(0, room).map(photoSeries));
+    series = append ? series.concat(ss) : ss;
+    showPts = true; N.$('#ptsBtn').classList.add('on');
+    updatePts(files.length > room ? `Pominięto ${files.length - room} (limit ${MAXI}).` : '');
+  } catch (e) { updatePts(e.message); }
+}
+N.$('#ptsBtn').onclick = (e) => {
+  showPts = !showPts;
+  e.currentTarget.classList.toggle('on', showPts);
+  draw();
+};
+N.$('#pkScene').onclick = () => { series = [sceneSeries()]; showPts = true; N.$('#ptsBtn').classList.add('on'); updatePts(); };
+N.$('#pkInp').onchange = (e) => takeFiles(e.target, false);
+N.$('#pkAdd').onchange = (e) => takeFiles(e.target, true);
+N.$('#pkInp').accept = N.ACCEPT; N.$('#pkAdd').accept = N.ACCEPT;
+series = [sceneSeries()];
+updatePts();
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(draw, 160); });
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gwiazdy: reguła 500, NPF i ślady</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .panel select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;width:100%;min-width:0}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .big > div{background:var(--soft);border-radius:10px;padding:6px 10px;min-width:0}
+  .big small{display:block;color:var(--muted);font-size:.78rem;line-height:1.3}
+  .big b{display:block;font-size:1.45rem;line-height:1.25;font-variant-numeric:tabular-nums}
+  .verdict{font-weight:650;border-radius:9px;padding:6px 10px;margin:0;background:var(--soft)}
+  .verdict.ok{color:var(--ok)} .verdict.warn{color:var(--warn)} .verdict.bad{color:var(--bad)}
+  .split > .panel .row{gap:6px}
+  .chk{display:flex;gap:8px;align-items:center;font-size:.9rem}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pair figure{margin:0;min-width:0;display:grid;gap:4px}
+  .pair figcaption{font-size:.85rem;color:var(--muted)}
+  .pair figcaption b{color:var(--ink)}
+  @media (max-width:560px){.pair{grid-template-columns:1fr}}
+  .how3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 14px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.98rem}
+  .how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:4px 0}
+  @media (max-width:899px),(orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+</style>
+<style>
+  /* Twoje zdjęcie */
+  #ysBox.box{margin:0}
+  @media (min-width:1200px), (min-width:900px) and (orientation:landscape){
+    #ys .split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  }
+  .ysIn{display:grid;gap:6px;font-size:.85rem;margin-top:4px}
+  .ysIn label{display:grid;gap:2px;color:var(--muted)}
+  .ysIn select,.ysIn input{width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px}
+  .ysIn .pre{display:flex;gap:4px;flex-wrap:wrap}
+  .ysIn .pre .btn{padding:1px 8px;font-size:.8rem}
+  .ysIn .btn[data-k="apply"]{font-size:.82rem;text-align:left}
+  .ysIn .note{margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Gwiazdy: reguła 500, NPF i ślady</h1>
+  <p class="lead">Niebo obraca się powoli, ale matryca ma bardzo drobne piksele. Po kilkunastu sekundach gwiazda przestaje być punktem. Policzysz, ile sekund możesz naświetlać, a potem zrobisz z tego ruchu ślady.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby gwiazdy były punktami albo pięknymi łukami, a nie czymś pomiędzy</h2>
+    <p>Na a6300 bez stabilizacji wszystko i tak robisz ze statywu. Pytanie brzmi tylko: ile sekund? Za krótko i niebo wychodzi czarne i zaszumione. Za długo i gwiazdy robią się fasolkami. Reguła 500 daje szybką odpowiedź, a dokładniejsza reguła NPF uczciwszą. Ślady gwiazd to odwrotny pomysł: ruch jest celem, a składa się go z wielu klatek.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Wskazówka zegara widziana przez lupę</h2>
+    <p>Niebo obraca się wokół Gwiazdy Polarnej o <b>15° na godzinę</b>, czyli dwa razy wolniej niż wskazówka godzinowa zegara (ta robi 30° na godzinę). Gołym okiem tego nie widać. Obiektyw działa jednak jak lupa: im dłuższa ogniskowa, tym bardziej powiększa ten ruch, a im mniejsze piksele, tym szybciej gwiazda wchodzi na sąsiedni.</p>
+    <p>Muzycznie: to jak długi dźwięk odrobinę fałszujący. Krótko brzmi czysto. Im dłużej trwa, tym wyraźniej słychać, że „płynie”. Reguła 500 i NPF mówią, jak długo możesz trzymać ten dźwięk, zanim ucho (tu: oko przy 100%) usłyszy fałsz.</p>
+  </section>
+
+  <section class="widget" id="w1">
+    <h2>Pokręć: gwiazda na pikselach matrycy</h2>
+    <div class="split">
+      <div class="view">
+        <canvas id="cvStar" aria-label="Powiększony fragment matrycy: gwiazda rozciąga się w kreskę"></canvas>
+        <canvas id="cvAxis" class="plain" aria-label="Oś czasu z granicami reguły 500 i NPF"></canvas>
+        <p class="note" style="margin:0">Każdy kwadracik to jeden piksel. Jasność zdjęcia jest wyrównana do tła nieba, tak jak przy prawidłowej ekspozycji: gdy ślad się wydłuża, ta sama ilość światła gwiazdy rozkłada się na więcej pikseli, więc gwiazda blednie. Dlatego czas ponad granicę nie daje jaśniejszych gwiazd, tylko jaśniejsze niebo.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Sprzęt</span>
+            <select id="cam" style="grid-column:span 2">
+              <option value="a28">a6300 + Minolta 28 mm</option>
+              <option value="a50">a6300 + Minolta 50 mm</option>
+              <option value="a135">a6300 + Minolta 135 mm</option>
+              <option value="s13">Galaxy S23+ 13 mm ekw. (szeroki)</option>
+              <option value="s23">Galaxy S23+ 23 mm ekw. (główny)</option>
+              <option value="ff28">Pełna klatka 24 Mpx + 28 mm</option>
+              <option value="ff50">Pełna klatka 24 Mpx + 50 mm</option>
+            </select>
+          </label>
+          <label class="ctrl"><span>Przysłona</span><input type="range" id="ap" min="0" max="9" step="1"><output></output></label>
+          <label class="ctrl"><span>Deklinacja</span><input type="range" id="dec" min="0" max="80" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Czas</span><input type="range" id="tt" min="0" max="160" step="1"><output></output></label>
+        </div>
+        <div class="big">
+          <div><small>Reguła 500</small><b id="r500"></b></div>
+          <div><small>NPF (dokładniej)</small><b id="rNpf"></b></div>
+          <div><small>Ślad przy tym czasie</small><b id="rTrail"></b></div>
+          <div><small>Gwiazda jedzie po matrycy</small><b id="rSpeed"></b></div>
+        </div>
+        <p class="verdict" id="verdict"></p>
+        <div class="row">
+          <button class="btn" id="play" type="button">▶ Naświetlaj od zera</button>
+          <button class="btn" id="setNpf" type="button">Czas z NPF</button>
+          <button class="btn" id="set500" type="button">Czas z reguły 500</button>
+        </div>
+        <p class="note" id="camNote" style="margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>Deklinacja, czyli gdzie celujesz</h2>
+    <p>Gwiazdy przy równiku niebieskim (np. pas Oriona) robią na niebie największe koła i suną najszybciej. Im bliżej Gwiazdy Polarnej, tym mniejsze koło i wolniejszy ruch, a sama Polarna prawie stoi. Deklinacja mówi, jak daleko od równika niebieskiego leży gwiazda: 0° to równik, 90° to biegun. Prędkość maleje jak cosinus deklinacji: przy 60° jest o połowę mniejsza, więc czas może być dwa razy dłuższy.</p>
+    <p class="note">W Polsce Polarna stoi ok. 50–54° nad horyzontem na północy. Droga Mleczna latem i Orion zimą leżą blisko równika niebieskiego, więc dla nich licz z deklinacją 0°. Kiedy masz w kadrze różne części nieba, licz dla najszybszych gwiazd.</p>
+  </section>
+
+  <section class="widget" id="w2">
+    <h2>Ślady gwiazd: dlaczego średnia gasi, a „jaśniej” rysuje</h2>
+    <div class="split">
+      <div class="view">
+        <div class="pair">
+          <figure><canvas id="cvMean" aria-label="Seria klatek złożona średnią"></canvas><figcaption><b>Średnia</b> (Stack Mode: Mean)</figcaption></figure>
+          <figure><canvas id="cvMax" aria-label="Seria klatek złożona trybem jaśniej"></canvas><figcaption><b>Jaśniej</b> (Lighten / Maximum)</figcaption></figure>
+        </div>
+        <p class="note" style="margin:0">Obie strony to te same klatki, złożone inaczej. Aparat patrzy na północ, biegun nieba jest w górnej części kadru. Każda klatka ma prawdziwy obrót nieba dla wybranego obiektywu na a6300 przy f/2.8.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Obiektyw</span>
+            <select id="tLens" style="grid-column:span 2">
+              <option value="28">Minolta 28 mm</option>
+              <option value="50">Minolta 50 mm</option>
+              <option value="135">Minolta 135 mm</option>
+            </select>
+          </label>
+          <label class="ctrl"><span>Liczba klatek</span><input type="range" id="tN" min="1" max="360" step="1" value="120"><output></output></label>
+          <label class="ctrl"><span>Czas klatki</span><input type="range" id="tX" min="5" max="60" step="5" value="25"><output></output></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="tNR"> Long Exposure NR włączony</label>
+        <label class="chk"><input type="checkbox" id="tArc" checked> pokaż kąt obrotu</label>
+        <div class="row">
+          <button class="btn" id="tPlay" type="button">▶ Składaj klatki</button>
+          <button class="btn" id="tAll" type="button">Od razu wszystkie</button>
+        </div>
+        <div class="big">
+          <div><small>Klatki złożone</small><b id="tK"></b></div>
+          <div><small>Łączny czas</small><b id="tTot"></b></div>
+          <div><small>Obrót nieba</small><b id="tDeg"></b></div>
+          <div><small>Ślad w średniej</small><b id="tMeanTr"></b></div>
+        </div>
+        <p class="note" id="tNote" style="margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Twoje zdjęcie: czy gwiazdy będą punktami?</h2>
+    <p class="note">Wczytaj 1–3 zdjęcia nieba (JPG, ARW, DNG). Z EXIF wezmę czas, ogniskową i przysłonę (dla Minolty wpiszesz je sam), policzę ślad w pikselach i porównam z regułą 500 i NPF. Pliki nie opuszczają Twojego urządzenia.</p>
+    <div id="ysPick"></div>
+    <div class="split" style="margin-top:12px">
+      <div class="view"><div id="ysCards"></div></div>
+      <div class="panel"><div id="ysBox"></div></div>
+    </div>
+  </section>
+
+  <section class="box wide">
+    <h2>Jak to zrobić</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300 + Minolta</h3>
+        <ul>
+          <li><b>Statyw, tryb M, RAW.</b> ISO 1600–3200, przysłona f/2.8 (28 mm) albo f/2–2.8 (50 mm). Przy f/1.4 stare obiektywy rozmazują gwiazdy w rogach w „mewy”; domknięcie o stopień zwykle to naprawia.</li>
+          <li><b>Ostrość ręcznie na jasną gwiazdę lub planetę.</b> Włącz powiększenie (Focus Magnifier), kręć pierścieniem, aż punkt będzie najmniejszy. Nie ufaj znaczkowi ∞: na adapterze Minolta często ostrzy „za nieskończoność”. Gdy trafisz, przyklej pierścień taśmą.</li>
+          <li><b>Czas z kalkulatora</b> (NPF, jeśli chcesz ostre punkty przy 100%). Wyzwalaj samowyzwalaczem 2 s albo pilotem, żeby nie poruszyć statywu.</li>
+          <li><b>Ślady:</b> a6300 nie ma wbudowanego interwałometru. Użyj zewnętrznego (do gniazda Multi/Micro USB) albo pilota z blokadą spustu: tryb zdjęć seryjnych, czas np. 25 s, zablokuj spust, a aparat robi klatkę za klatką.</li>
+          <li><b>Long Exposure NR wyłącz</b> przy seriach. Po każdej klatce aparat robi wtedy drugą, ciemną, tak samo długą, żeby odjąć gorące piksele. Seria trwa dwa razy dłużej, a w śladach powstają dziury.</li>
+          <li>Na zimnie bateria szybko siada. Weź zapasowe i trzymaj je w kieszeni, w cieple.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ul>
+          <li><b>Tryb Pro</b>: czas do 30 s, ISO 800–3200, ostrość ręczna przesunięta na nieskończoność, zapis RAW. Statyw albo oparcie telefonu jest konieczne.</li>
+          <li>Kalkulator pokazuje, że krótka prawdziwa ogniskowa (2,2 i 5,4 mm) pozwala na długie czasy mimo małych pikseli. Przy szerokim obiektywie 30 s mieści się w NPF.</li>
+          <li><b>Expert RAW, tryb astro</b> składa wiele klatek przez kilka minut. Gwiazdy wychodzą zwykle jako punkty, bo telefon dopasowuje klatki programowo. Czasu pojedynczej klatki nie ustawisz.</li>
+          <li><b>Ślady:</b> serię 30-sekundowych zdjęć z trybu Pro złożysz w Photoshopie tak samo jak z aparatu. W trybie Hyperlapse nowsze Galaxy mają też opcję śladów gwiazd, ale wynikiem jest film.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Analog</h3>
+        <ul>
+          <li>Film 35 mm to pełna klatka bez pikseli: liczy się reguła 500 bez cropu (28 mm → ok. 18 s). Film rozdziela drobny detal słabiej niż matryca a6300, więc reguła 500 zwykle wystarcza.</li>
+          <li><b>Ślady robi się jedną klatką</b> na B z wężykiem z blokadą: 30–60 min przy f/4–5.6. Film nie zbiera szumu tak jak matryca, a niebo nie przepala się szybko, bo przy słabym świetle film traci czułość (efekt Schwarzschilda, <a href="45-schwarzschild.html">lekcja 45</a>).</li>
+          <li>Jasność śladu nie zależy od czasu, tylko od przysłony i czułości filmu: każdy kawałek łuku dostaje światło tylko przez chwilę. Dłuższy czas daje dłuższe łuki i jaśniejsze tło.</li>
+          <li>Ostrość: w lustrzance Minolty znak ∞ jest zwykle wiarygodny, bo nie ma adaptera. Mimo to sprawdź na jasnej gwieździe w wizjerze z lupą.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Kąt, mnożenie i dwie statystyki</h2>
+    <span class="op">op 8 · Kąt i odległość</span><span class="op">op 3 · Mnożenie</span><span class="op">op 9 · Statystyka</span><span class="op">op 5 · Średnia ważona</span>
+    <p><b>Kąt.</b> Niebo robi pełny obrót (360°) w niecałą dobę, więc na godzinę wypada 15°, a na sekundę ok. 15 sekund łuku. To jak koło kwintowe, które obraca się o jedno pole co dwie godziny. Gwiazda daleko od bieguna jedzie po dużym kole, blisko bieguna po małym: ten sam kąt, inna droga. To robi deklinacja.</p>
+    <p><b>Mnożenie.</b> Droga gwiazdy na matrycy to kąt razy ogniskowa. Dzielisz ją przez wielkość piksela i masz ślad w pikselach. Dwa razy dłuższa ogniskowa: dwa razy dłuższy ślad. Dwa razy mniejszy piksel: też dwa razy dłuższy ślad. Reguła 500 zna tylko ogniskową (i crop). NPF dodaje piksel i przysłonę, bo przy otwartej przysłonie gwiazda i tak jest trochę rozlana, więc mały ruch się w niej chowa.</p>
+    <p><b>Statystyka: średnia czy maksimum.</b> Składanie serii to pytanie, co zrobić z wieloma wartościami jednego piksela. Średnia (miks wszystkich śladów z równymi suwakami) jest świetna na szum: przypadkowe drgania się znoszą. Ale gwiazda była w danym pikselu tylko w jednej klatce ze stu, więc w średniej zostaje z niej jedna setna. Maksimum („jaśniej”) bierze z każdego piksela najjaśniejszą klatkę, jak wskaźnik szczytowy na mikserze, który pamięta najgłośniejsze uderzenie. Dlatego rysuje cały łuk.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">reguła 500:   t = 500 / (ogniskowa · crop)               [s]
+NPF (prosty):  t = (35 · N + 30 · p) / ogniskowa          [s]
+               N = liczba f, p = piksel w µm, ogniskowa prawdziwa w mm
+deklinacja δ:  oba czasy dzielisz przez cos δ
+
+ślad [px] = ogniskowa · ω · cos δ · t / p
+            ω = 2π / 86164 s ≈ 0,0000729 rad/s (15,04°/h)
+
+przykład: a6300 (p = 3,92 µm), 28 mm, f/2.8, δ = 0°
+  reguła 500: 500 / (28 · 1,5) ≈ 11,9 s
+  NPF: (35 · 2,8 + 30 · 3,92) / 28 ≈ 7,7 s
+  ślad przy 11,9 s: 28 · 0,0000729 · 11,9 / 0,00392 ≈ 6,2 px
+
+średnia z n klatek: ślad gwiazdy ≈ 1/n jasności, szum ≈ 1/√n
+maksimum z n klatek: ślad gwiazdy = pełna jasność, szum trochę rośnie</div>
+      <p class="note">NPF w tej postaci to uproszczona wersja reguły Frédérica Michauda. Pełna ma jeszcze człony z deklinacją i ogniskową, ale wynik różni się zwykle o pojedyncze sekundy.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Ogniwa „Migawka” i „Zapis światła”, nić „Detal”</h2>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: noc to EV od −2 do −4, czyli ISO 3200, f/2.8 i kilkanaście sekund.</li>
+      <li><a href="36-duchy-dlugi-czas.html">36. Duchy i długi czas</a>: ta sama zasada „średnia czy maksimum”, tylko w dzień i na ludziach.</li>
+      <li><a href="45-schwarzschild.html">45. Długie czasy na filmie</a>: dlaczego ślad na filmie działa inaczej niż na matrycy.</li>
+      <li><a href="43-gwiazdki-slonca.html">43. Gwiazdki od słońca</a>: inne „gwiazdy”, z dyfrakcji na listkach przysłony.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>a6300 z Minoltą 28 mm przy f/2.8. Ile wychodzi z reguły 500, a ile z NPF?</p>
+      <div class="opts"><button>Ok. 18 s i ok. 18 s</button><button>Ok. 12 s i ok. 8 s</button><button>Ok. 8 s i ok. 12 s</button></div>
+      <p class="expl">500 / (28 · 1,5) ≈ 11,9 s. NPF uwzględnia drobne piksele a6300 (3,9 µm): (35 · 2,8 + 30 · 3,9) / 28 ≈ 7,7 s. 18 s byłoby z reguły 500 na pełnej klatce.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Składasz 200 klatek nieba w Photoshopie trybem średniej (Mean). Co stanie się ze śladami?</p>
+      <div class="opts"><button>Będą tak samo jasne jak w trybie „jaśniej”</button><button>Będą dwa razy jaśniejsze, bo łączysz dużo klatek</button><button>Prawie znikną, bo gwiazda była w danym pikselu tylko w jednej klatce na wiele</button></div>
+      <p class="expl">W średniej każdy piksel śladu dostaje jasność gwiazdy podzieloną przez liczbę klatek. Średnia nadaje się do odszumiania nieruchomego nieba, a ślady rysuje maksimum (Lighten).</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Po co wyłączać Long Exposure NR przy serii na ślady?</p>
+      <div class="opts"><button>Bo po każdej klatce aparat robi drugą, ciemną, tak samo długą: seria trwa dwa razy dłużej, a w śladach są przerwy</button><button>Bo włączony psuje kolory gwiazd</button><button>Bo przy włączonym aparat nie zapisuje RAW</button></div>
+      <p class="expl">Ciemna klatka służy do odjęcia gorących pikseli. W serii to strata połowy czasu i dziury w łukach. Gorące piksele usuniesz potem jedną własną ciemną klatką (zrobioną z zakrytym obiektywem na końcu serii) albo punktowo pędzlem.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(40);
+
+/* PHYS-START: fizyka bez DOM (testowana w node) */
+const OMEGA = 2 * Math.PI / 86164.1;             // obrót nieba [rad/s], doba gwiazdowa
+const DEG_H = 360 / 86164.1 * 3600;              // ≈ 15,04° na godzinę
+const LAM_UM = 0.55;                             // długość fali [µm]
+const PX6300 = 23.5 / 6000 * 1000;               // piksel a6300 [µm] ≈ 3,92
+const rad = (d) => d * Math.PI / 180;
+function rule500(f, crop, dec) { return 500 / (f * crop) / Math.cos(rad(dec || 0)); }
+function npf(Nf, pUm, f, dec) { return (35 * Nf + 30 * pUm) / f / Math.cos(rad(dec || 0)); }
+function trailPx(f, pUm, t, dec) { return f * OMEGA * Math.cos(rad(dec || 0)) * t / (pUm / 1000); }
+function stackInfo(n, x, gap) {
+  const total = n * x + Math.max(0, n - 1) * gap;
+  return { total, deg: total / 3600 * DEG_H, meanTrail: 1 / n, meanNoise: 1 / Math.sqrt(n) };
+}
+// piksel S23+ wg obiektywu (ekw. ogniskowa): szeroki 12 Mpx 1,4 µm, główny 50 Mpx łączony do 12 Mpx ≈ 2,0 µm, tele 10 Mpx 1,0 µm
+const phonePixel = (f35) => (f35 < 18 ? 1.4 : f35 < 40 ? 2.0 : 1.0);
+const CAMS = {
+  a28:  { f: 28, crop: 1.5, p: PX6300, nMin: 2.8, nDef: 2.8, name: 'a6300 + 28 mm' },
+  a50:  { f: 50, crop: 1.5, p: PX6300, nMin: 1.4, nDef: 2, name: 'a6300 + 50 mm' },
+  a135: { f: 135, crop: 1.5, p: PX6300, nMin: 2.8, nDef: 2.8, name: 'a6300 + 135 mm' },
+  s13:  { f: 2.2, crop: 13 / 2.2, p: 1.4, nFix: 2.2, phone: true, name: 'S23+ szeroki' },
+  s23:  { f: 5.4, crop: 23 / 5.4, p: 2.0, nFix: 1.8, phone: true, name: 'S23+ główny' },
+  ff28: { f: 28, crop: 1, p: 6.0, nMin: 1.4, nDef: 2.8, name: 'pełna klatka + 28 mm' },
+  ff50: { f: 50, crop: 1, p: 6.0, nMin: 1.4, nDef: 2, name: 'pełna klatka + 50 mm' },
+};
+/* PHYS-END */
+
+const APS = [1.4, 1.7, 2, 2.5, 2.8, 3.5, 4, 5.6, 8, 11];
+const tOf = (v) => 0.5 * Math.pow(2, v / 20);                 // suwak 0..160 → 0,5..128 s
+const vOf = (t) => Math.round(N.clamp(20 * Math.log2(t / 0.5), 0, 160));
+const fmtS = (t) => (t >= 100 ? Math.round(t) : t >= 10 ? N.fmt(t, 0) : N.fmt(t, 1)) + ' s';
+const nearestIdx = (arr, x) => arr.reduce((b, v, i) => (Math.abs(Math.log(x / v)) < Math.abs(Math.log(x / arr[b])) ? i : b), 0);
+
+const camEl = N.$('#cam'), apEl = N.$('#ap'), decEl = N.$('#dec'), ttEl = N.$('#tt');
+let T = 12, tShow = null;                                      // tShow: czas w trakcie animacji „naświetlaj”
+const cam = () => CAMS[camEl.value];
+const curN = () => { const c = cam(); return c.nFix || Math.max(c.nMin, APS[+apEl.value]); };
+
+function sizeChart(cv, aspect, maxVH, minW = 260) {
+  const pw = (cv.parentElement && cv.parentElement.clientWidth) || 600;
+  const w = Math.round(Math.max(Math.min(minW, pw), Math.min(pw, (window.innerHeight || 800) * maxVH / aspect)));
+  cv.style.width = w + 'px'; cv.style.marginInline = 'auto';
+  return { w, h: Math.round(w * aspect) };
+}
+// stały „szum” tła na pikselach (powtarzalny)
+const hash = (i) => { let x = (i * 2654435761) >>> 0; x ^= x >>> 15; x = (x * 2246822519) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296; };
+
+/* ---------- część 1: gwiazda na siatce pikseli ---------- */
+function drawStar() {
+  const cv = N.$('#cvStar'), { w, h } = sizeChart(cv, 0.48, 0.5);
+  const ctx = N.chart(cv, w, h);
+  const c = cam(), Nf = curN(), dec = +decEl.value, t = tShow === null ? T : tShow;
+  const t500 = rule500(c.f, c.crop, dec), L = trailPx(c.f, c.p, t, dec);
+  const Lref = trailPx(c.f, c.p, Math.max(T, t500 * 1.1), dec);           // stała skala w czasie animacji
+  const cols = Math.round(N.clamp(Math.ceil(Lref * 1.12) + 14, 26, 160)), cell = w / cols, rows = Math.ceil(h / cell);
+  const sig = Math.sqrt(Math.pow(0.44 * LAM_UM * Nf / c.p, 2) + 0.36);   // [px]: dyfrakcja + obiektyw, filtr AA, powietrze
+  const E = new Float32Array(cols * rows);
+  const ang = -0.38, ux = Math.cos(ang), uy = Math.sin(ang);
+  const x0 = cols / 2 - ux * Math.min(Lref, cols - 8) / 2, y0 = rows / 2 - uy * Math.min(Lref, cols - 8) / 2;
+  const K = Math.max(1, Math.ceil(L * 4)), R = Math.ceil(3 * sig), g0 = 1 / (2 * Math.PI * sig * sig);
+  for (let k = 0; k < K; k++) {
+    const s = L * (k + 0.5) / K, sx = x0 + ux * s, sy = y0 + uy * s;
+    const ix = Math.floor(sx), iy = Math.floor(sy);
+    for (let yy = iy - R; yy <= iy + R; yy++) {
+      if (yy < 0 || yy >= rows) continue;
+      for (let xx = ix - R; xx <= ix + R; xx++) {
+        if (xx < 0 || xx >= cols) continue;
+        const dx = xx + 0.5 - sx, dy = yy + 0.5 - sy;
+        E[yy * cols + xx] += g0 * Math.exp(-(dx * dx + dy * dy) / (2 * sig * sig)) / K;
+      }
+    }
+  }
+  const sky = 0.045, A = 2.4;
+  for (let yy = 0; yy < rows; yy++) for (let xx = 0; xx < cols; xx++) {
+    const i = yy * cols + xx, v = N.clamp(sky * (0.75 + 0.5 * hash(i + 17)) + A * E[i]);
+    const b = Math.pow(v, 1 / 2.2);
+    ctx.fillStyle = `rgb(${Math.round(232 * b)},${Math.round(240 * b)},${Math.round(255 * b)})`;
+    ctx.fillRect(xx * cell, yy * cell, cell + 0.6, cell + 0.6);
+  }
+  if (cell >= 5) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let xx = 1; xx < cols; xx++) { ctx.moveTo(xx * cell, 0); ctx.lineTo(xx * cell, h); }
+    for (let yy = 1; yy < rows; yy++) { ctx.moveTo(0, yy * cell); ctx.lineTo(w, yy * cell); }
+    ctx.stroke();
+  }
+  ctx.font = '600 14px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText(`1 kratka = 1 piksel (${N.fmt(c.p, 1)} µm) · ${c.name}`, 10, 8);
+  ctx.textAlign = 'right';
+  ctx.fillText(`czas ${fmtS(t)} → ślad ${N.fmt(L, 1)} px`, w - 10, 8);
+}
+
+function drawAxis() {
+  const cv = N.$('#cvAxis'), pw = (cv.parentElement && cv.parentElement.clientWidth) || 600;
+  const w = parseFloat(N.$('#cvStar').style.width) || pw, h = 84;
+  cv.style.width = w + 'px'; cv.style.marginInline = 'auto';
+  const ctx = N.chart(cv, w, h);
+  const c = cam(), Nf = curN(), dec = +decEl.value;
+  const t5 = rule500(c.f, c.crop, dec), tn = npf(Nf, c.p, c.f, dec);
+  const steps = [5, 10, 15, 20, 30, 40, 60, 90, 120, 180, 240, 400, 600];
+  const tMax = steps.find((s) => s >= Math.max(T, t5, tn, c.phone ? 30 : 0) * 1.15) || 600;
+  const X0 = 14, X1 = w - 14, Y = 34, X = (t) => X0 + (X1 - X0) * N.clamp(t / tMax);
+  const ok = N.css('--ok'), warn = N.css('--warn'), bad = N.css('--bad'), ink = N.css('--ink'), muted = N.css('--muted'), acc = N.css('--accent');
+  const band = (a, b, col) => { ctx.fillStyle = col; ctx.globalAlpha = 0.28; ctx.fillRect(X(a), Y - 9, X(b) - X(a), 18); ctx.globalAlpha = 1; };
+  band(0, Math.min(tn, t5), ok);
+  if (t5 > tn) band(tn, t5, warn);
+  band(Math.max(tn, t5), tMax, bad);
+  ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = muted;
+  const tick = tMax <= 20 ? 5 : tMax <= 60 ? 10 : tMax <= 180 ? 30 : 60;
+  ctx.strokeStyle = muted; ctx.lineWidth = 1;
+  for (let s = 0; s <= tMax; s += tick) { ctx.beginPath(); ctx.moveTo(X(s), Y + 9); ctx.lineTo(X(s), Y + 13); ctx.stroke(); ctx.fillText(s + ' s', X(s), Y + 26); }
+  const mark = (t, col, lab, up) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(t), Y - 12); ctx.lineTo(X(t), Y + 10); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = '600 12px system-ui, sans-serif';
+    const tw = ctx.measureText(lab).width; ctx.textAlign = 'left';
+    ctx.fillText(lab, N.clamp(X(t) - tw / 2, 2, w - tw - 2), up ? Y - 16 : Y - 16);
+  };
+  if (c.phone) { ctx.setLineDash([3, 3]); ctx.strokeStyle = muted; ctx.beginPath(); ctx.moveTo(X(30), Y - 10); ctx.lineTo(X(30), Y + 10); ctx.stroke(); ctx.setLineDash([]); }
+  const close = Math.abs(X(tn) - X(t5)) < 70;
+  mark(tn, ok, 'NPF ' + fmtS(tn), true);
+  if (close) { ctx.fillStyle = warn; ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('500: ' + fmtS(t5), N.clamp(X(t5) + 4, 2, w - 70), h - 2); ctx.strokeStyle = warn; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(t5), Y - 12); ctx.lineTo(X(t5), Y + 10); ctx.stroke(); }
+  else mark(t5, warn, '500: ' + fmtS(t5), true);
+  // Twój czas
+  const tx = X(tShow === null ? T : tShow);
+  ctx.fillStyle = acc; ctx.beginPath(); ctx.moveTo(tx, Y + 2); ctx.lineTo(tx - 7, Y + 14); ctx.lineTo(tx + 7, Y + 14); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = ink;
+}
+
+function readouts() {
+  const c = cam(), Nf = curN(), dec = +decEl.value;
+  const t5 = rule500(c.f, c.crop, dec), tn = npf(Nf, c.p, c.f, dec), L = trailPx(c.f, c.p, T, dec);
+  N.$('#r500').textContent = fmtS(t5);
+  N.$('#rNpf').textContent = fmtS(tn);
+  N.$('#rTrail').textContent = N.fmt(L, 1) + ' px';
+  N.$('#rSpeed').textContent = N.fmt(trailPx(c.f, c.p, 1, dec), 2) + ' px/s';
+  const v = N.$('#verdict');
+  if (T <= tn * 1.02) { v.className = 'verdict ok'; v.textContent = 'Punkty: przy 100% gwiazdy są okrągłe.'; }
+  else if (T <= t5 * 1.02) { v.className = 'verdict warn'; v.textContent = 'Lekko wydłużone: na ekranie w całości wyglądają dobrze, przy 100% widać fasolki.'; }
+  else { v.className = 'verdict bad'; v.textContent = 'Kreski: ruch widać już na całym zdjęciu.'; }
+  let note = '';
+  if (c.phone) note = `Telefon: prawdziwa ogniskowa ${N.fmt(c.f, 1)} mm, przysłona stała f/${c.nFix}, piksel ok. ${N.fmt(c.p, 1)} µm (wartości przybliżone). Tryb Pro pozwala najwyżej na 30 s.`;
+  else if (c.crop === 1) note = 'Pełna klatka do porównania: większe piksele (6 µm przy 24 Mpx) i brak cropu, więc oba czasy są dłuższe niż na a6300.';
+  else note = `a6300: piksel ${N.fmt(PX6300, 2)} µm, crop 1,5×. ${APS[+apEl.value] < c.nMin ? `Ta Minolta zaczyna się od f/${c.nMin}, więc liczę dla f/${c.nMin}.` : ''}`;
+  if (dec >= 45) note += ` Przy deklinacji ${dec}° gwiazdy suną ${N.fmt(1 / Math.cos(rad(dec)), 1)} razy wolniej niż przy równiku.`;
+  N.$('#camNote').textContent = note;
+}
+
+let raf1 = 0;
+function render1() { cancelAnimationFrame(raf1); raf1 = requestAnimationFrame(() => { readouts(); drawStar(); drawAxis(); }); }
+
+function syncAp() {
+  const c = cam(); apEl.disabled = !!c.nFix;
+  const out = apEl.closest('.ctrl').querySelector('output');
+  out.textContent = 'f/' + N.fmt(curN(), 1);
+}
+camEl.addEventListener('change', () => {
+  const c = cam(); if (!c.nFix) apEl.value = nearestIdx(APS, c.nDef);
+  syncAp(); render1();
+});
+N.bind(apEl, null, () => { syncAp(); render1(); });
+N.bind(decEl, (v) => v + '°', render1);
+N.bind(ttEl, (v) => fmtS(tOf(v)), (v) => { T = tOf(v); render1(); });
+const setT = (t) => { ttEl.value = vOf(t); ttEl.dispatchEvent(new Event('input')); };
+N.$('#setNpf').onclick = () => { const c = cam(); setT(npf(curN(), c.p, c.f, +decEl.value)); };
+N.$('#set500').onclick = () => { const c = cam(); setT(rule500(c.f, c.crop, +decEl.value)); };
+N.$('#play').onclick = () => {
+  const t0 = performance.now(), dur = 1800;
+  const step = (now) => {
+    const k = N.clamp((now - t0) / dur); tShow = T * k;
+    drawStar(); drawAxis();
+    if (k < 1) requestAnimationFrame(step); else { tShow = null; render1(); }
+  };
+  requestAnimationFrame(step);
+};
+apEl.value = nearestIdx(APS, 2.8); ttEl.value = vOf(12); T = tOf(+ttEl.value);
+N.$('#tt').closest('.ctrl').querySelector('output').textContent = fmtS(T);
+syncAp(); render1();
+
+/* ---------- część 2: ślady gwiazd, średnia vs maksimum ---------- */
+const TW = 480, TH = 320, PX_ = TW * 0.5, PY_ = TH * 0.3;
+const NZ = new Float32Array(TW * TH + 70000);
+for (let i = 0; i < NZ.length; i++) NZ[i] = N.gauss();
+const ST = { stars: [], sum: new Float32Array(TW * TH), max: new Float32Array(TW * TH), star: new Float32Array(TW * TH), touched: [], k: 0, n: 120, x: 25, gap: 1, f: 28, run: false, gen: 0 };
+function rng(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
+function buildStars() {
+  const f = ST.f, fov = 2 * Math.atan(23.5 / (2 * f)) * 180 / Math.PI, s = TW / fov;   // px na stopień
+  const rMax = Math.hypot(Math.max(PX_, TW - PX_), Math.max(PY_, TH - PY_)) + 6, R = rng(11);
+  const gain = 0.012 * Math.pow(f / 28, 2);         // ta sama f/2.8: dłuższa ogniskowa = większy otwór = więcej światła gwiazdy
+  ST.stars = [{ r: 0.65 * s, phi: 2.2, F: 1.6 * gain }];   // Gwiazda Polarna ok. 0,65° od bieguna
+  for (let i = 0; i < 900; i++) {
+    const u = R();
+    ST.stars.push({ r: Math.sqrt(R()) * rMax, phi: R() * 2 * Math.PI, F: (0.06 + 1.3 * Math.pow(u, 7)) * gain });
+  }
+  ST.pxPerDeg = s;
+}
+function resetStack() {
+  ST.sum.fill(0); ST.max.fill(0); ST.k = 0; ST.run = false; ST.gen++;
+  ST.n = +N.$('#tN').value; ST.x = +N.$('#tX').value; ST.gap = N.$('#tNR').checked ? ST.x + 1 : 1;
+  const f = +N.$('#tLens').value; if (f !== ST.f || !ST.stars.length) { ST.f = f; buildStars(); }
+  N.$('#tPlay').textContent = '▶ Składaj klatki';
+  trailReadouts(); paintStack();
+}
+function addFrame() {
+  const k = ST.k, t0 = k * (ST.x + ST.gap), sky = 0.00048 * ST.x, sn = 0.0012 + 0.0035 * Math.sqrt(ST.x / 25);
+  const st = ST.star, tch = ST.touched; tch.length = 0;
+  for (const s of ST.stars) {
+    // energia gwiazdy w klatce = F·X, rozłożona równo po łuku, więc na piksel łuku przypada F/(r·ω), niezależnie od X
+    const a0 = s.phi + OMEGA * t0, da = OMEGA * ST.x, len = s.r * da;
+    const cnt = Math.max(1, Math.ceil(len / 0.5)), e = 1.9 * s.F * ST.x / cnt;   // 1,9: wyrównanie rozlania na 2 piksele
+    for (let j = 0; j < cnt; j++) {
+      const a = a0 + da * (j + 0.5) / cnt, x = PX_ + s.r * Math.cos(a) - 0.5, y = PY_ - s.r * Math.sin(a) - 0.5;
+      const ix = Math.floor(x), iy = Math.floor(y);
+      if (ix < 0 || iy < 0 || ix >= TW - 1 || iy >= TH - 1) continue;
+      const fx = x - ix, fy = y - iy, p = iy * TW + ix;
+      st[p] += e * (1 - fx) * (1 - fy); st[p + 1] += e * fx * (1 - fy); st[p + TW] += e * (1 - fx) * fy; st[p + TW + 1] += e * fx * fy;
+      tch.push(p);
+    }
+  }
+  const off = (Math.random() * 65000) | 0, sum = ST.sum, mx = ST.max;
+  for (let i = 0, n = TW * TH; i < n; i++) {
+    let v = sky + NZ[i + off] * sn + st[i];
+    if (v > 1) v = 1; else if (v < 0) v = 0;
+    sum[i] += v; if (v > mx[i]) mx[i] = v;
+  }
+  for (const p of tch) { st[p] = 0; st[p + 1] = 0; st[p + TW] = 0; st[p + TW + 1] = 0; }
+  ST.k++;
+}
+const imgMean = new ImageData(TW, TH), imgMax = new ImageData(TW, TH);
+function paintBuf(cv, img, buf, div) {
+  if (cv.width !== TW) { cv.width = TW; cv.height = TH; }
+  const d = img.data, g = 2.6 / div;
+  for (let i = 0, j = 0, n = TW * TH; i < n; i++, j += 4) {
+    const v = buf[i] * g;
+    d[j] = N.lin8(v * 0.9); d[j + 1] = N.lin8(v * 0.95); d[j + 2] = N.lin8(v * 1.08); d[j + 3] = 255;
+  }
+  const ctx = cv.getContext('2d'); ctx.putImageData(img, 0, 0);
+  return ctx;
+}
+function paintStack() {
+  const cm = N.$('#cvMean'), cx = N.$('#cvMax');
+  const ctxM = paintBuf(cm, imgMean, ST.sum, Math.max(1, ST.k));
+  const ctxX = paintBuf(cx, imgMax, ST.max, 1);
+  for (const ctx of [ctxM, ctxX]) {
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(ST.k ? `${ST.k} z ${ST.n} klatek` : 'naciśnij ▶', 8, 6);
+  }
+  if (N.$('#tArc').checked && ST.k > 0) {
+    const info = stackInfo(ST.k, ST.x, ST.gap), a = rad(info.deg);
+    ctxX.strokeStyle = 'rgba(255,200,90,0.95)'; ctxX.lineWidth = 2;
+    const r = 46;
+    ctxX.beginPath(); ctxX.moveTo(PX_ + r * 1.25 * Math.cos(2.2), PY_ - r * 1.25 * Math.sin(2.2)); ctxX.lineTo(PX_, PY_);
+    ctxX.lineTo(PX_ + r * 1.25 * Math.cos(2.2 + a), PY_ - r * 1.25 * Math.sin(2.2 + a)); ctxX.stroke();
+    ctxX.beginPath(); ctxX.arc(PX_, PY_, r, -2.2, -2.2 - a, true); ctxX.stroke();
+    ctxX.fillStyle = 'rgba(255,200,90,1)'; ctxX.font = '700 14px system-ui, sans-serif'; ctxX.textAlign = 'left';
+    ctxX.fillText(N.fmt(info.deg, 1) + '°', PX_ + 8, PY_ + 6);
+    ctxX.beginPath(); ctxX.arc(PX_, PY_, 2.5, 0, 2 * Math.PI); ctxX.fill();
+  }
+  N.fit(cm, 0.6); N.fit(cx, 0.6);
+}
+function fmtDur(s) { const h = Math.floor(s / 3600), m = Math.round((s - h * 3600) / 60); return h ? `${h} h ${m} min` : m ? `${m} min` : Math.round(s) + ' s'; }
+function trailReadouts() {
+  const all = stackInfo(ST.n, ST.x, ST.gap);
+  N.$('#tK').textContent = `${ST.k} / ${ST.n}`;
+  N.$('#tTot').textContent = fmtDur(all.total);
+  N.$('#tDeg').textContent = N.fmt(all.deg, 1) + '°';
+  N.$('#tMeanTr').textContent = N.fmt(100 * all.meanTrail, all.meanTrail < 0.1 ? 1 : 0) + '%';
+  const perFrame = trailPx(ST.f, PX6300, ST.x, 0), tn = npf(2.8, PX6300, ST.f, 0);
+  let note = `Przy ${ST.f} mm jedna klatka ${ST.x} s to ślad do ${N.fmt(perFrame, 1)} px przy równiku nieba (NPF dla f/2.8: ${fmtS(tn)}). W śladach to nie przeszkadza: i tak łączysz je w łuk. Szum w średniej spada do ${N.fmt(100 * all.meanNoise, 0)}%.`;
+  if (N.$('#tNR').checked) note = `Long Exposure NR: po każdej klatce ${ST.x} s ciemnej klatki, więc łuki są przerywane, a seria trwa ${fmtDur(all.total)} zamiast ${fmtDur(stackInfo(ST.n, ST.x, 1).total)}. ` + note;
+  N.$('#tNote').textContent = note;
+}
+// gen: numer przebiegu; zmiana ustawień przerywa stary przebieg animacji
+function startStack(fast) {
+  const gen = ++ST.gen; ST.run = true; N.$('#tPlay').textContent = '⏸ Pauza';
+  const step = () => {
+    if (!ST.run || gen !== ST.gen) return;
+    const per = fast ? 1e9 : Math.max(1, Math.ceil(ST.n / 150)), t0 = performance.now();
+    for (let i = 0; i < per && ST.k < ST.n; i++) { addFrame(); if (performance.now() - t0 > (fast ? 40 : 30)) break; }
+    N.$('#tK').textContent = `${ST.k} / ${ST.n}`;
+    paintStack();
+    if (ST.k < ST.n) requestAnimationFrame(step); else { ST.run = false; N.$('#tPlay').textContent = '▶ Składaj od nowa'; }
+  };
+  requestAnimationFrame(step);
+}
+N.$('#tPlay').onclick = () => {
+  if (ST.run) { ST.run = false; ST.gen++; N.$('#tPlay').textContent = '▶ Składaj dalej'; return; }
+  if (ST.k >= ST.n) resetStack();
+  startStack(false);
+};
+N.$('#tAll').onclick = () => { resetStack(); startStack(true); };
+N.bind('#tN', (v) => v + (v === 1 ? ' klatka' : v % 10 >= 2 && v % 10 <= 4 && (v % 100 < 10 || v % 100 >= 20) ? ' klatki' : ' klatek'), () => resetStack());
+N.bind('#tX', (v) => v + ' s', () => resetStack());
+N.$('#tLens').addEventListener('change', resetStack);
+N.$('#tNR').addEventListener('change', resetStack);
+N.$('#tArc').addEventListener('change', paintStack);
+resetStack();
+startStack(false);
+
+const mq = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+if (mq && mq.addEventListener) mq.addEventListener('change', render1);
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render1(); paintStack(); }, 140); });
+
+/* ===== Twoje zdjęcie: EXIF → zdania i ustawienia widgetu (szkielet jak w lekcjach 4, 7, 35, 36) ===== */
+const YS = { list: [], FST: [1.4, 1.7, 1.8, 2, 2.8, 3.5, 4, 5.6, 8, 11, 16, 22], withDist: false, target: '' };
+YS.DEMO = { make: 'Sony', model: 'ILCE-6300', t: 20, iso: 3200 };
+YS.eff = function (im) {
+  const m = im.meta || YS.DEMO, u = im._u || (im._u = im.meta ? {} : { f: 2.8, focal: 28 });
+  const crop = m.focal && m.focal35 ? m.focal35 / m.focal : 1.5, phone = crop > 3;
+  const focal = m.focal || u.focal || null;
+  return {
+    m, u, demo: !im.meta, phone, crop, focal,
+    f: m.f || u.f || null, f35: m.focal35 || (focal ? focal * crop : null),
+    t: m.t || null, iso: m.iso || null, bias: m.bias || 0, dist: u.dist || null,
+    a6300: /6300/.test(m.model || ''),
+    needF: !m.f && !phone && !!m.t, needFocal: !m.focal && !phone && !!m.t,
+  };
+};
+YS.fTxt = (x) => 'f/' + Math.round(x * 10) / 10;
+YS.lines = function (im, st) {
+  const e = YS.eff(im);
+  if (!e.t) return ['W pliku nie ma EXIF z czasem naświetlania (eksport bez metadanych albo zrzut ekranu). Wczytaj oryginał: JPG z aparatu lub telefonu, ARW albo DNG.'];
+  return YS.explain(e, st);
+};
+YS.explainAll = () => N.yourPhoto(N.$('#ysBox'), YS.list, YS.lines);
+YS.cards = function () {
+  const box = N.$('#ysCards'); box.innerHTML = '';
+  box.classList.add('cmp'); box.style.setProperty('--cols', YS.list.length);
+  YS.list.forEach((im, i) => {
+    const e = YS.eff(im), u = e.u;
+    const fig = document.createElement('figure'); fig.style.setProperty('--c', N.cmpColor(i));
+    const cv = document.createElement('canvas'); cv.setAttribute('aria-label', 'Miniatura zdjęcia'); N.show(cv, im);
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span>${im.isScene ? 'Przykładowa scena' : N.shortName(im.name || 'zdjęcie', 30)}</span>`;
+    const form = document.createElement('div'); form.className = 'ysIn';
+    let h = '';
+    if (e.needF || e.needFocal) h += `<p class="note">${im.meta ? 'EXIF nie zna przysłony ani ogniskowej (obiektyw bez styków). Wpisz, czym fotografowałeś:' : 'Ustawienia przykładu:'}</p>`;
+    if (e.needF) h += `<label>Przysłona<select data-k="f"><option value="">wpisz przysłonę</option>${YS.FST.map((f) => `<option value="${f}"${u.f === f ? ' selected' : ''}>f/${f}</option>`).join('')}</select></label>`;
+    if (e.needFocal) h += `<label>Ogniskowa (mm)<input type="number" data-k="focal" min="8" max="800" step="1" inputmode="numeric" placeholder="np. 28" value="${u.focal || ''}"></label>` +
+      `<span class="pre">${[28, 50, 135].map((v) => `<button type="button" class="btn" data-focal="${v}">${v} mm</button>`).join('')}</span>`;
+    if (e.t) h += '<button type="button" class="btn" data-k="apply">Ustaw kalkulator jak w tym zdjęciu</button>';
+    form.innerHTML = h;
+    form.addEventListener('input', (ev) => {
+      const k = ev.target.dataset.k; if (!k || k === 'apply') return;
+      const v = parseFloat(String(ev.target.value).replace(',', '.'));
+      u[k] = v > 0 ? v : null; YS.explainAll();
+    });
+    form.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.focal) { u.focal = +b.dataset.focal; form.querySelector('[data-k="focal"]').value = b.dataset.focal; YS.explainAll(); }
+      if (b.dataset.k === 'apply') { YS.apply(YS.eff(im)); const t = N.$(YS.target); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    fig.append(cv, cap, form); box.appendChild(fig);
+    cv.dataset.fitvh = YS.list.length > 1 ? '0.4' : '0.55'; N.fit(cv, +cv.dataset.fitvh);
+  });
+  YS.explainAll();
+};
+YS.start = () => N.multiPicker(N.$('#ysPick'), (l) => { YS.list = l; YS.cards(); }, { max: 3 });
+
+/* --- lekcja 40: czy gwiazdy będą punktami --- */
+YS.target = '#w1';
+YS.pixel = function (e) {
+  if (e.phone) return { p: phonePixel(e.f35 || 23), how: 'piksel telefonu przyjęty jak w S23+ (przybliżenie)' };
+  if (e.a6300 || e.demo) return { p: PX6300, how: 'piksel a6300' };
+  if (Math.abs(e.crop - 1) < 0.15) return { p: 6.0, how: 'pełna klatka, piksel przyjęty 6 µm (24 Mpx)' };
+  return { p: 4.0, how: 'nieznany aparat, piksel przyjęty 4 µm' };
+};
+YS.explain = function (e) {
+  const L = [];
+  if (e.demo) L.push('Przykładowa scena nie ma EXIF, więc liczę dla typowego nocnego ujęcia: a6300, Minolta 28 mm, f/2.8, 20 s, ISO 3200. Zmień ogniskową i przysłonę obok miniatury albo wczytaj swoje zdjęcie nieba.');
+  if (!e.focal) { L.push('Wpisz ogniskową obok miniatury, a policzę ślad gwiazdy.'); return L; }
+  const px = YS.pixel(e), Nf = e.f || (e.phone ? 1.8 : 2.8), crop = e.phone ? e.crop : e.crop || 1.5;
+  const t5 = rule500(e.focal, crop, 0), tn = npf(Nf, px.p, e.focal, 0), Lp = trailPx(e.focal, px.p, e.t, 0);
+  L.push(`${N.fmtTime(e.t)} przy ${N.fmt(e.focal, 1)} mm${e.phone ? ` (ekw. ${Math.round(e.f35)} mm)` : ''} i ${YS.fTxt(Nf)}${e.f ? '' : ' (przysłona przyjęta)'}: reguła 500 pozwala na <b>${fmtS(t5)}</b>, NPF na <b>${fmtS(tn)}</b> (${px.how}, ${N.fmt(px.p, 1)} µm).`);
+  if (e.t < 1) L.push(`Przy tak krótkim czasie gwiazdy byłyby punktami (ślad ${N.fmt(Lp, 2)} px), ale nocą prawie ich nie zobaczysz. Niebo nocą potrzebuje ok. 10–25 s przy f/2.8 i ISO 1600–3200.`);
+  else {
+    const verdict = e.t <= tn * 1.02 ? '<b>punkty</b>, także przy 100%' : e.t <= t5 * 1.02 ? '<b>lekko wydłużone</b>: w całym kadrze OK, przy 100% fasolki' : '<b>kreski</b>, widoczne na całym zdjęciu';
+    L.push(`Gwiazda przy równiku nieba przesunęła się o ok. <b>${N.fmt(Lp, 1)} px</b>, więc gwiazdy wyszły jako ${verdict}. Przy Gwieździe Polarnej ruch jest dużo mniejszy, a przy deklinacji 60° o połowę.`);
+    if (e.t > tn * 1.02) {
+      const ISOS = [100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 16000, 20000, 25600];
+      const want = e.iso ? ISOS[nearestIdx(ISOS, Math.min(25600, e.iso * e.t / tn))] : null;
+      L.push(`Dla ostrych punktów skróć czas do ok. ${fmtS(tn)} i oddaj światło przez ISO (${N.fmt(Math.log2(e.t / tn), 1)} stopnia)${want ? `, czyli ok. ISO ${want}` : ''}. Szum wzrośnie, ale gwiazdy będą okrągłe.`);
+    }
+  }
+  if (e.phone && e.t > 30) L.push('Czas ponad 30 s w telefonie oznacza zwykle tryb astro albo nocny: telefon składa wiele krótszych klatek i sam je wyrównuje, więc ten rachunek dotyczy pojedynczych klatek, nie całości.');
+  if (e.iso && e.t >= 1) L.push(`ISO ${e.iso}: ${e.phone ? 'telefon i tak odszumia i składa klatki.' : e.iso <= 1600 ? 'niebo będzie czyste, ale ciemne; w Camera Raw spokojnie podniesiesz ekspozycję o 1 EV.' : e.iso <= 6400 ? 'typowe ISO do gwiazd na a6300. Szum zmniejszysz, łącząc kilka klatek średnią (op 9), tak jak w widgecie wyżej.' : 'bardzo wysokie, w cieniach będzie dużo szumu.'}`);
+  return L;
+};
+YS.apply = function (e) {
+  if (!e.focal) return;
+  let key;
+  if (e.phone) key = (e.f35 || 23) < 18 ? 's13' : 's23';
+  else if (Math.abs(e.crop - 1) < 0.15) key = e.focal < 38 ? 'ff28' : 'ff50';
+  else key = e.focal < 38 ? 'a28' : e.focal < 90 ? 'a50' : 'a135';
+  camEl.value = key; camEl.dispatchEvent(new Event('change'));
+  if (e.f && !CAMS[key].nFix) { apEl.value = nearestIdx(APS, e.f); syncAp(); }
+  decEl.value = 0; decEl.dispatchEvent(new Event('input'));
+  setT(N.clamp(e.t, 0.5, 128));
+};
+YS.start();
+</script>
+</body>
+</html>

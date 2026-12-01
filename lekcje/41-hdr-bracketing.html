@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDR i bracketing</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ol,.how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+  .strip{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px}
+  .strip figure{margin:0;display:grid;gap:3px;min-width:0;cursor:pointer;border-radius:8px;padding:3px;border:2px solid transparent}
+  .strip figure.sel{border-color:var(--accent)}
+  .strip figcaption{font-size:.76rem;color:var(--muted);line-height:1.3}
+  .strip figcaption b{color:var(--ink)}
+  .strip canvas.h{background:transparent;border-radius:4px}
+  @media (max-width:560px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .seg{gap:6px}
+  .seg .btn{padding:4px 10px;font-size:.86rem}
+  #viewLbl{font-size:.85rem;margin:0}
+  #ownNote{margin:0;color:var(--warn)}
+</style>
+</head>
+<body>
+<main>
+  <h1>HDR i bracketing</h1>
+  <p class="lead">Kiedy scena ma większy zakres jasności, niż zmieści jedna klatka, robisz kilka zdjęć o różnej ekspozycji i składasz z nich jedno. Z ciemnej klatki bierzesz niebo, z jasnej cienie.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby niebo i cienie przeżyły na jednym zdjęciu</h2>
+    <p>Pod słońce, we wnętrzu z oknem, o zachodzie: naświetlisz na niebo, to cienie toną w czerni i szumie, naświetlisz na cienie, to niebo jest białe. a6300 ma bracketing (BRK C) i Auto HDR, telefon składa klatki sam, a Camera Raw potrafi złożyć serię RAW-ów w jeden plik. Wiedząc, co dzieje się w środku, rozpoznasz, kiedy HDR jest potrzebny, ile klatek zrobić i skąd się biorą „plastikowe” zdjęcia z aureolami.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Nagrywanie z trzema poziomami wzmocnienia</h2>
+    <p>Nagrywasz koncert, na którym są szept i perkusja. Przy niskim wzmocnieniu perkusja jest czysta, ale szept tonie w szumie. Przy wysokim szept jest czysty, ale perkusja przesterowana. Nagrywasz więc trzy razy i z każdego fragmentu bierzesz to nagranie, w którym brzmi najczyściej.</p>
+    <p>Bracketing robi to samo ze światłem. <b>Ciemna klatka</b> (−2 EV) ma niebo bez przepaleń, <b>jasna</b> (+2 EV) czyste cienie. Fuzja w każdym pikselu bierze głównie tę klatkę, w której piksel jest „dobrze naświetlony”, czyli ani przy czerni, ani przy bieli.</p>
+    <p>Potem trzeba ten szeroki zakres pokazać na ekranie, który ma go dużo mniej. To <b>mapowanie tonów</b>: jak kompresor w masteringu, który ścisza głośne i podgłaśnia ciche. Za mocny kompresor „pompuje”. Za mocne mapowanie daje aureole wokół krawędzi.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: bracketing, fuzja, mapowanie tonów</h2>
+    <div id="pick"></div>
+    <div class="split" style="margin-top:10px">
+      <div class="view">
+        <p class="note" id="viewLbl"></p>
+        <canvas id="cv" class="fit" data-fitvh="0.5" width="480" height="300" aria-label="Wynik HDR"></canvas>
+        <p class="note" id="ownNote" hidden>Twoje zdjęcie ma jasności tylko do bieli (0–1). Co w nim przepalone, zostanie przepalone także w klatce −2 EV (zrobi się szarą plamą). Prawdziwy bracketing ma w ciemnej klatce prawdziwe dane nieba. Przykładowa scena ma słońce ok. 14 razy jaśniejsze od bieli, więc pokazuje to uczciwie.</p>
+        <div class="strip" id="strip"></div>
+      </div>
+      <div class="panel">
+        <h3>Bracketing</h3>
+        <div class="row seg" id="cnt">
+          <span class="note">Klatek:</span>
+          <button class="btn on" data-n="3">3</button>
+          <button class="btn" data-n="5">5</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Rozstaw</span><input type="range" id="sp" min="1" max="3" step="0.5" value="2"><output></output></label>
+        </div>
+        <h3>Mapowanie tonów</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Siła</span><input type="range" id="st" min="0" max="100" step="1" value="60"><output></output></label>
+        </div>
+        <div class="row"><button class="btn" id="crazy">Przesadny HDR</button><button class="btn" id="showRes">Pokaż wynik</button></div>
+        <div class="readout" id="ro"></div>
+        <p class="note" style="margin:0">Kliknij klatkę pod obrazem, żeby zobaczyć ją w dużym oknie. Szum jest symulowany: w ciemnej klatce cienie szumią najbardziej.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box">
+    <h2>Skąd się biorą aureole</h2>
+    <p>Mapowanie tonów ma dwie części. <b>Globalna krzywa</b> działa na każdy piksel tak samo: przyciemnia jasne, rozjaśnia ciemne. To bezpieczne, ale spłaszcza obraz. <b>Lokalny kontrast</b> dzieli obraz na „podkład” (mocno rozmytą jasność) i „detal” (to, co zostaje po odjęciu podkładu). Podkład ściska, detal zostawia albo wzmacnia. Dzięki temu chmury i faktury zostają wyraźne, choć cały zakres zmieścił się na ekranie.</p>
+    <p>Kłopot jest na krawędziach. Rozmyty podkład przy linii wzgórz to średnia nieba i ciemnej ziemi. Program myśli, że niebo tuż nad wzgórzem jest ciemniejsze, niż jest naprawdę, i rozjaśnia je. Powstaje jasna poświata wzdłuż krawędzi. Im mniejszy promień rozmycia i im mocniejszy detal, tym ostrzej to widać. Kliknij „Przesadny HDR” i spójrz na linię wzgórz i na postać.</p>
+  </section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Twoje trzy aparaty</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300 + Minolta</h3>
+        <ol>
+          <li>Tryb A (przysłonę ustawiasz pierścieniem Minolty, aparat zmienia tylko czas). Zapis RAW, ISO 100, najlepiej statyw.</li>
+          <li>Przycisk Drive (lewa strona pokrętła) → <b>BRK C</b> (bracketing ciągły): 3 albo 5 klatek, krok 1 lub 2 EV. Dostępne kombinacje kroku i liczby klatek sprawdź w instrukcji.</li>
+          <li>Przytrzymaj spust: aparat zrobi całą serię. Z ręki ustaw czas najjaśniejszej klatki nie dłuższy niż ok. 1/80 s (z Minoltą 50 mm).</li>
+          <li>Składanie w Camera Raw: zaznacz klatki na pasku miniatur, prawy klik → <b>Merge to HDR</b> (Alt+M). Włącz Align i Deghost, jeśli coś się ruszało. Wynik to DNG, który dalej edytujesz suwakami. Jeśli w Twojej wersji Camera Raw tego polecenia nie ma, użyj w Photoshopie File → Automate → <b>Merge to HDR Pro</b>.</li>
+          <li><b>Auto HDR</b> (Menu → DRO/Auto HDR) składa 3 klatki w aparacie, ale tylko do JPEG. Przy zapisie RAW jest niedostępny.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ol>
+          <li>Zwykły tryb Foto robi wieloklatkowy HDR sam, bez pytania. Dlatego zdjęcia pod słońce z telefonu często wyglądają lepiej niż jedna klatka z aparatu.</li>
+          <li>Expert RAW też składa kilka klatek do jednego DNG z szerszym zakresem. Światła ratujesz potem w Lightroom mobile albo Camera Raw.</li>
+          <li>Ręczny bracketing: statyw, tryb Pro, trzy zdjęcia z kompensacją −2, 0, +2 EV i złożenie w Camera Raw jak wyżej.</li>
+          <li>Telefon też potrafi przesadzić: szare niebo i jasne cienie to znak zbyt mocnego mapowania. W edycji dodaj trochę kontrastu z powrotem.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Analog</h3>
+        <ol>
+          <li><b>Negatyw kolorowy</b> ma dużą tolerancję na prześwietlenie (często 3 EV i więcej), a mało na niedoświetlenie. W kontrastowej scenie naświetlaj na cienie, a światła się zmieszczą.</li>
+          <li><b>Slajd</b> wybacza ok. ±0,5–1 EV. Tu bracketing (−1, 0, +1 EV) to zwykła praktyka i wybierasz najlepszą klatkę.</li>
+          <li>Czarno-biały: krótsze wywołanie obniża kontrast negatywu (podstawa systemu strefowego).</li>
+          <li>Przy skanowaniu ustaw ekspozycję tak, żeby histogram skanu nie dotykał krawędzi; zakres negatywu zwykle przekracza zakres jednego skanu JPEG.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Wagi, logarytm, krzywa i podział na pasma</h2>
+    <span class="op">op 5 · Średnia ważona</span><span class="op">op 2 · Logarytm</span><span class="op">op 4 · Krzywa</span><span class="op">op 11 · Częstotliwości</span>
+    <p><b>Średnia ważona.</b> Każdą klatkę najpierw sprowadzam do tej samej skali: jasną dzielę przez 4 (bo dostała 2 EV więcej), ciemną mnożę przez 4. Wtedy wszystkie trzy mówią o tej samej scenie. Potem miksuję je z wagami: klatka, w której piksel jest blisko środka skali, dostaje dużą wagę, a przepalona zero. To miks trzech nagrań, w którym fader każdego śladu reaguje na to, czy w danym miejscu jest czysty.</p>
+    <p><b>Logarytm.</b> Zakres sceny mierzę w EV, czyli w podwojeniach, jak głośność w decybelach. Scena od czarnej karty do słońca ma ok. 10 EV, a ciemna i jasna klatka razem z rozstawem ±2 EV mieszczą o 4 EV więcej niż jedna.</p>
+    <p><b>Krzywa.</b> Globalne mapowanie to krzywa z miękkim ramieniem: środek prawie bez zmian, światła łagodnie dociśnięte pod biel. To kompresor z miękkim kolanem.</p>
+    <p><b>Częstotliwości.</b> Lokalny kontrast to EQ obrazu. Rozmyty podkład to niskie częstotliwości (wielkie plamy jasności), detal to wysokie (faktury, krawędzie). Ściszam niskie, zostawiam wysokie. Przesadny HDR to EQ podkręcony tak mocno, że zaczyna „dzwonić” na ostrych krawędziach. Tym dzwonieniem jest aureola.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">klatka k (przesunięcie e_k EV):   jasność_k = scena · 2^e_k + szum, obcięte do 1
+
+fuzja:   scena ≈ Σ w_k · (jasność_k / 2^e_k) / Σ w_k
+         w_k = exp( −(wartość_k − 0,5)² / (2 · 0,2²) ),  w_k = 0, gdy kanał ≥ 250 z 255
+
+mapowanie (w EV):   L = log₂(jasność)
+         podkład P = rozmycie(L),   detal D = L − P
+         L' = P_środkowe + (P − P_środkowe) · ściśnięcie + D · wzmocnienie_detalu
+         ściśnięcie = docelowy zakres / zakres podkładu</div>
+      <p class="note">Wartość wagi 0,5 i szerokość 0,2 pochodzą z metody fuzji ekspozycji Mertensa (2007). Program w aparacie albo w Camera Raw ma własne, nieopublikowane wagi.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Nici „Ilość światła” i „Ton”</h2>
+    <p>Moduł G, techniki artystyczne. Ta lekcja łączy:</p>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: rozstaw ±2 EV to dwa podwojenia w każdą stronę.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: dlaczego ciemna klatka ma w cieniach mało poziomów i dużo szumu.</li>
+      <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a>: histogram każdej klatki mówi, co przepalone i co zalane.</li>
+      <li><a href="26-krzywe.html">26. Krzywe</a>: globalne mapowanie tonów to krzywa z ramieniem.</li>
+      <li><a href="37-podwojna-ekspozycja.html">37. Podwójna ekspozycja</a>: tam też łączysz klatki, ale bez wag za naświetlenie.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Robisz bracketing −2, 0, +2 EV. O ile większy zakres jasności obejmuje seria niż jedna klatka?</p>
+      <div class="opts"><button>O 2 EV</button><button>O ok. 4 EV: 2 EV w światłach i 2 EV w cieniach</button><button>O 6 EV</button></div>
+      <p class="expl">Ciemna klatka przesuwa górną granicę o 2 EV wyżej, jasna dolną o 2 EV niżej. Razem 4 EV więcej niż klatka środkowa.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Z której klatki fuzja bierze głównie cienie?</p>
+      <div class="opts"><button>Z ciemnej (−2 EV), bo cienie są w niej ciemne</button><button>Ze środkowej, zawsze</button><button>Z jasnej (+2 EV), bo tam cienie leżą bliżej środka skali i mają najmniej szumu</button></div>
+      <p class="expl">Waga rośnie, gdy wartość piksela jest blisko środka skali. Cienie w jasnej klatce dostały 4 razy więcej światła, więc szum jest względnie mniejszy i jest więcej poziomów jasności.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Skąd jasna aureola wokół wzgórz w przesadnym HDR?</p>
+      <div class="opts"><button>Rozmyty podkład miesza przy krawędzi ciemną ziemię z niebem, więc korekta „przelewa się” na drugą stronę krawędzi</button><button>Z szumu w ciemnej klatce</button><button>Z błędu wyrównania klatek</button></div>
+      <p class="expl">Lokalny kontrast porównuje piksel z jego rozmytym otoczeniem. Przy krawędzi otoczenie nieba zawiera ciemną ziemię, więc niebo tam zostaje rozjaśnione. Mniejszy promień i mocniejszy detal pogarszają efekt.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(41);
+
+// ==PURE==
+/* pole szumu gaussowskiego (liczone raz; każda klatka czyta je z innym przesunięciem) */
+function noiseField(n) { const a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = N.gauss(); return a; }
+/* Jedna klatka: scena · 2^ev + szum (fotonowy i odczytu), zapis 8-bitowy po krzywej sRGB. */
+function makeFrame(src, ev, NZ, off) {
+  const d = src.d, n = d.length, out = new Uint8Array(n), k = Math.pow(2, ev), L = NZ.length;
+  for (let i = 0; i < n; i++) {
+    const v = d[i] * k, s = Math.sqrt(0.0004 * Math.min(v, 1) + 0.000004);
+    out[i] = N.lin8(v + s * NZ[(i + off) % L]);
+  }
+  return out;
+}
+/* Fuzja: radiancja sceny z klatek (bajty) i ich przesunięć ev. Wagi za dobre naświetlenie, zero dla przyciętych. */
+function fuse(frames, evs, w, h) {
+  const n = w * h, E = new Float32Array(n * 3), S2L = N.S2L, K = frames.length;
+  let lo = 0, hi = 0;
+  for (let k = 1; k < K; k++) { if (evs[k] < evs[lo]) lo = k; if (evs[k] > evs[hi]) hi = k; }
+  const gain = evs.map((e) => Math.pow(2, -e));
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    let sw = 0, r = 0, g = 0, b = 0;
+    for (let k = 0; k < K; k++) {
+      const f = frames[k], R = f[i], G = f[i + 1], B = f[i + 2];
+      if (R >= 250 || G >= 250 || B >= 250) continue;
+      const y = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255 - 0.5, wk = Math.exp(-y * y / 0.08);
+      sw += wk; r += wk * S2L[R] * gain[k]; g += wk * S2L[G] * gain[k]; b += wk * S2L[B] * gain[k];
+    }
+    if (sw < 1e-3) {   // wszędzie przycięte -> ciemna klatka (lepiej się nie da); wszędzie czarne -> jasna klatka
+      const f = frames[frames[lo][i] >= 250 || frames[lo][i + 1] >= 250 ? lo : hi], gk = gain[frames[lo][i] >= 250 || frames[lo][i + 1] >= 250 ? lo : hi];
+      E[i] = S2L[f[i]] * gk; E[i + 1] = S2L[f[i + 1]] * gk; E[i + 2] = S2L[f[i + 2]] * gk;
+    } else { E[i] = r / sw; E[i + 1] = g / sw; E[i + 2] = b / sw; }
+  }
+  return E;
+}
+/* rozmycie pudełkowe jednego kanału, 3 przejścia (prawie gaussowskie) */
+function blur1(src, w, h, r) {
+  let a = new Float32Array(src), b = new Float32Array(src.length);
+  const n = 2 * r + 1;
+  for (let it = 0; it < 3; it++) {
+    for (let y = 0; y < h; y++) {   // poziomo
+      let s = 0; const o = y * w;
+      for (let k = -r; k <= r; k++) s += a[o + Math.min(w - 1, Math.max(0, k))];
+      for (let x = 0; x < w; x++) { b[o + x] = s / n; s += a[o + Math.min(w - 1, x + r + 1)] - a[o + Math.max(0, x - r)]; }
+    }
+    for (let x = 0; x < w; x++) {   // pionowo
+      let s = 0;
+      for (let k = -r; k <= r; k++) s += b[Math.min(h - 1, Math.max(0, k)) * w + x];
+      for (let y = 0; y < h; y++) { a[y * w + x] = s / n; s += b[Math.min(h - 1, y + r + 1) * w + x] - b[Math.max(0, y - r) * w + x]; }
+    }
+  }
+  return a;
+}
+/* Przygotowanie mapowania: log-jasność, podkład (rozmyty), statystyki. crazy = mały promień (aureole). */
+function prepTone(E, w, h, crazy) {
+  const n = w * h, l = new Float32Array(n);
+  for (let p = 0; p < n; p++) l[p] = Math.log2(Math.max(1e-5, 0.2126 * E[p * 3] + 0.7152 * E[p * 3 + 1] + 0.0722 * E[p * 3 + 2]));
+  const r = Math.max(2, Math.round(w * (crazy ? 0.008 : 0.05))), base = blur1(l, w, h, r);
+  const smp = [], raw = []; for (let p = 0; p < n; p += 7) { smp.push(base[p]); raw.push(l[p]); }
+  smp.sort((a, b) => a - b); raw.sort((a, b) => a - b);
+  const q = (a, x) => a[Math.min(a.length - 1, Math.floor(x * a.length))];
+  return { l, base, lo: q(smp, 0.01), mid: q(smp, 0.5), hi: q(smp, 0.995), rlo: q(raw, 0.001), rhi: q(raw, 0.999), crazy };
+}
+/* Mapowanie tonów: s = siła 0…1. Zwraca bajty RGBA w px.
+   1) lokalnie: podkład ściśnięty wokół środka, detal zostaje (lub rośnie); 2) globalnie: miękkie ramię w EV od 0,5 bieli w górę. */
+const KNEE = -1, TOP = Math.log2(0.97);
+function shoulder(L) { if (L <= KNEE) return L; const U = TOP - KNEE; return KNEE + U * (1 - Math.exp(-(L - KNEE) / U)); }
+function toneMap(E, T, s, px) {
+  const n = T.l.length, range = Math.max(0.1, T.hi - T.lo), target = T.crazy ? 1.8 : 3.5;
+  const comp = 1 - s * (1 - Math.min(1, target / range)), dg = 1 + s * (T.crazy ? 2.2 : 0.25), sat = 1 + s * (T.crazy ? 0.45 : 0.08);
+  for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
+    const L = T.l[p], B = T.base[p];
+    let Ln = T.mid + (B - T.mid) * comp + (L - B) * dg;
+    Ln += (shoulder(Ln) - Ln) * s;
+    const k = Math.pow(2, Ln - L), Y = Math.pow(2, Ln);
+    let r = Y + (E[i] * k - Y) * sat, g = Y + (E[i + 1] * k - Y) * sat, b = Y + (E[i + 2] * k - Y) * sat;
+    const mx = Math.max(r, g, b);
+    if (s > 0 && mx > 0.98 && Y < 0.98) { const t = (mx - 0.98) / (mx - Y); r += (Y - r) * t; g += (Y - g) * t; b += (Y - b) * t; }   // nasycony kolor ponad biel: zbliż do szarości zamiast przycinać kanał
+    px[j] = N.lin8(r); px[j + 1] = N.lin8(g); px[j + 2] = N.lin8(b); px[j + 3] = 255;
+  }
+}
+/* udział przepalonych (choć jeden kanał ≥ 250) i zalanych (luma ≤ 3) w klatce */
+function clipStats(f) {
+  let hi = 0, lo = 0; const n = f.length / 3;
+  for (let i = 0; i < f.length; i += 3) {
+    if (f[i] >= 250 || f[i + 1] >= 250 || f[i + 2] >= 250) hi++;
+    if (0.2126 * f[i] + 0.7152 * f[i + 1] + 0.0722 * f[i + 2] <= 3) lo++;
+  }
+  return { hi: hi / n, lo: lo / n };
+}
+// ==/PURE==
+
+const cv = N.$('#cv'), spI = N.$('#sp'), stI = N.$('#st'), strip = N.$('#strip');
+let src = null, count = 3, crazy = false, view = -1, raf = 0, NZ = null;
+let F = null;   // {key, evs, frames, E, T: {false: prep, true: prep}}
+const evList = () => { const s = +spI.value; return count === 3 ? [-s, 0, s] : [-2 * s, -s, 0, s, 2 * s]; };
+const evTxt = (e) => (e > 0 ? '+' : e < 0 ? '−' : '±') + N.fmt(Math.abs(e), 1) + ' EV';
+
+function build() {
+  const evs = evList(), key = evs.join(',') + '|' + src.w;
+  if (F && F.key === key && F.src === src) return;
+  const n = src.w * src.h * 3;
+  if (!NZ || NZ.length < n + 101) NZ = noiseField(n + 101);
+  const frames = evs.map((e, k) => makeFrame(src, e, NZ, k * 7919 + 13));
+  F = { key, src, evs, frames, E: fuse(frames, evs, src.w, src.h), T: {}, cs: frames.map(clipStats) };
+  drawStrip();
+}
+function drawStrip() {
+  const n = F.frames.length, w = src.w, h = src.h, sc = Math.max(1, Math.round(w / 260)), tw = Math.floor(w / sc), th = Math.floor(h / sc);
+  strip.style.setProperty('--n', n);
+  strip.innerHTML = '';
+  F.frames.forEach((f, k) => {
+    const fig = document.createElement('figure'); fig.dataset.k = k; if (k === view) fig.classList.add('sel');
+    const c = document.createElement('canvas'); c.width = tw; c.height = th; c.setAttribute('aria-label', 'Klatka ' + evTxt(F.evs[k]));
+    const ctx = c.getContext('2d'), id = ctx.createImageData(tw, th);
+    for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { const i = ((y * sc) * w + x * sc) * 3, j = (y * tw + x) * 4; id.data[j] = f[i]; id.data[j + 1] = f[i + 1]; id.data[j + 2] = f[i + 2]; id.data[j + 3] = 255; }
+    ctx.putImageData(id, 0, 0);
+    const hc = document.createElement('canvas'); hc.className = 'h plain'; hc.setAttribute('aria-label', 'Histogram klatki');
+    drawHist(hc, f);
+    const cap = document.createElement('figcaption'), cs = F.cs[k];
+    cap.innerHTML = `<b>${evTxt(F.evs[k])}</b> · przepalone ${N.fmt(cs.hi * 100, cs.hi < 0.1 ? 1 : 0)}% · czerń ${N.fmt(cs.lo * 100, cs.lo < 0.1 ? 1 : 0)}%`;
+    fig.append(c, hc, cap); strip.appendChild(fig);
+    fig.addEventListener('click', () => { view = view === k ? -1 : k; N.$$('#strip figure').forEach((x) => x.classList.toggle('sel', +x.dataset.k === view)); render(); });
+  });
+}
+function drawHist(c, f) {
+  const W = 200, H = 44, ctx = N.chart(c, W, H), bins = new Float32Array(64);
+  for (let i = 0; i < f.length; i += 3) bins[Math.min(63, Math.round(0.2126 * f[i] + 0.7152 * f[i + 1] + 0.0722 * f[i + 2]) >> 2)]++;
+  let mx = 1; for (let b = 1; b < 63; b++) mx = Math.max(mx, bins[b]);
+  ctx.fillStyle = N.css('--soft'); ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = N.css('--muted');
+  for (let b = 0; b < 64; b++) { const v = Math.min(1, bins[b] / mx) * (H - 4); ctx.fillRect(b * W / 64, H - v, W / 64 - 0.5, v); }
+  ctx.fillStyle = N.css('--bad');   // słupki przy krawędziach = przycięte
+  if (bins[63] / (f.length / 3) > 0.002) ctx.fillRect(W - 3, 0, 3, H);
+  if (bins[0] / (f.length / 3) > 0.002) ctx.fillRect(0, 0, 3, H);
+}
+
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+function draw() {
+  if (!src) return;
+  build();
+  const w = src.w, h = src.h;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), s = +stI.value / 100;
+  if (view >= 0 && view < F.frames.length) {
+    const f = F.frames[view];
+    for (let p = 0, i = 0, j = 0; p < w * h; p++, i += 3, j += 4) { out.data[j] = f[i]; out.data[j + 1] = f[i + 1]; out.data[j + 2] = f[i + 2]; out.data[j + 3] = 255; }
+    N.$('#viewLbl').textContent = `Klatka ${evTxt(F.evs[view])} (kliknij ją jeszcze raz albo „Pokaż wynik”)`;
+  } else {
+    const T = F.T[crazy] || (F.T[crazy] = prepTone(F.E, w, h, crazy));
+    toneMap(F.E, T, s, out.data);
+    N.$('#viewLbl').textContent = `Wynik: fuzja ${F.frames.length} klatek + mapowanie tonów ${Math.round(s * 100)}%${crazy ? ', przesadny HDR' : ''}`;
+  }
+  ctx.putImageData(out, 0, 0);
+  N.fit(cv, 0.5);
+  // odczyty
+  const T = F.T[crazy] || (F.T[crazy] = prepTone(F.E, w, h, crazy));
+  let rHi = 0; const n = w * h, d = out.data;
+  if (view < 0) for (let j = 0; j < n * 4; j += 4) if (d[j] >= 254 || d[j + 1] >= 254 || d[j + 2] >= 254) rHi++;
+  const mid = F.evs.indexOf(0), span = F.evs[F.evs.length - 1] - F.evs[0];
+  N.$('#ro').innerHTML = `<span>Zakres po fuzji (bez skrajnych 0,1%): <b>${N.fmt(T.rhi - T.rlo, 1)} EV</b></span>` +
+    `<span>Seria dokłada: <b>${N.fmt(span, 1)} EV</b></span>` +
+    `<span>Przepalone w klatce ±0: <b>${N.fmt(F.cs[mid].hi * 100, 1)}%</b></span>` +
+    (view < 0 ? `<span>Przepalone w wyniku: <b>${N.fmt(rHi / n * 100, 1)}%</b></span>` : '');
+}
+
+N.$$('#cnt .btn').forEach((b) => b.addEventListener('click', () => {
+  count = +b.dataset.n; view = -1; N.$$('#cnt .btn').forEach((x) => x.classList.toggle('on', x === b)); render();
+}));
+N.bind(spI, (v) => '±' + N.fmt(v, 1) + ' EV', () => { view = -1; render(); });
+N.bind(stI, (v) => v + '%', render);
+N.$('#crazy').onclick = (e) => { crazy = !crazy; e.currentTarget.classList.toggle('on', crazy); if (crazy && +stI.value < 80) { stI.value = 100; stI.dispatchEvent(new Event('input')); } view = -1; render(); };
+N.$('#showRes').onclick = () => { view = -1; N.$$('#strip figure').forEach((x) => x.classList.remove('sel')); render(); };
+
+/* ---------- Na Twoim zdjęciu ---------- */
+function yourLines(im, st, meta) {
+  const L = [], pc = (x) => N.fmt(x * 100, x < 0.1 ? 1 : 0) + '%';
+  if (im.isScene) {
+    L.push('Scena ma jasności od czarnej karty (0,01) do słońca (14), czyli ok. 10 EV. Słońce jest przepalone nawet w klatce −2 EV, bo do jego tarczy trzeba by zejść o ok. 4 EV.');
+    L.push('Bez HDR musisz wybrać: niebo wokół słońca albo trawa i ciemna karta. Bracketing ±2 EV mieści oba.');
+    return L;
+  }
+  L.push(`Przepalone (choć jeden kanał na bieli): <b>${pc(st.clipHi)}</b>. Zalane cienie (poziom ≤ 3 z 255): <b>${pc(st.clipLo)}</b>. Między 2. a 98. percentylem jasności mieści się ${N.fmt(st.rangeStops, 1)} EV.`);
+  const H = st.clipHi > 0.01, D = st.clipLo > 0.02;
+  if (H && D) L.push('Stracone są oba końce: i światła, i cienie. Tu HDR naprawdę by pomógł: seria −2, 0, +2 EV ze statywu. Z jednego pliku już tego nie odzyskasz.');
+  else if (H) L.push('Przepalone są tylko światła. Wystarczyłaby jedna klatka o 1–2 EV ciemniejsza, a cienie podniósłbyś w Camera Raw (Shadows). Bracketing ma sens, gdy cienie po podniesieniu zaczynają szumieć.');
+  else if (D) L.push('Światła są całe, cienie zalane. Jaśniejsza klatka (+1 do +2 EV) albo naświetlanie „w prawo” (ETTR) dałoby czystsze cienie bez HDR.');
+  else if (st.rangeStops > 7) L.push(`Zakres jest duży (${N.fmt(st.rangeStops, 1)} EV), ale zmieścił się bez przycięcia. Wystarczą suwaki Highlights i Shadows; HDR nie jest potrzebny.`);
+  else L.push('Zakres zmieścił się w jednej klatce z zapasem. HDR nic tu nie doda, najwyżej spłaszczy obraz.');
+  if (meta && (meta.kind === 'ARW' || meta.kind === 'DNG')) L.push('To podgląd JPEG z pliku RAW. Surowe dane mają zwykle trochę więcej zapasu w światłach, niż widać tutaj. Sprawdź to suwakiem Highlights w Camera Raw, zanim uznasz, że niebo jest stracone.');
+  if (meta && /samsung/i.test(meta.make || '')) L.push('Zdjęcie z telefonu jest już złożone z kilku klatek (HDR robi się sam). Jeśli mimo to coś jest przepalone, było naprawdę bardzo jasne, np. słońce albo lampa.');
+  if (meta && meta.bias < -0.2) L.push(`Kompensacja −${N.fmt(-meta.bias, 1)} EV: chroniłeś światła. To dobra pierwsza połowa bracketingu.`);
+  return L;
+}
+
+N.photoPicker(N.$('#pick'), (im, isScene) => {
+  im.isScene = !!isScene; if (isScene) im.name = 'Przykładowa scena';
+  src = im; F = null; view = -1;
+  N.$('#ownNote').hidden = !!isScene;
+  N.yourPhoto(N.$('#yours'), [im], yourLines);
+  render();
+});
+</script>
+</body>
+</html>

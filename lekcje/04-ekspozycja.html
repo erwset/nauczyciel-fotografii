@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ekspozycja w EV</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  /* Twoje zdjęcie */
+  #ysBox.box{margin:0}
+  @media (min-width:1200px), (min-width:900px) and (orientation:landscape){
+    #ys .split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  }
+  .ysIn{display:grid;gap:6px;font-size:.85rem;margin-top:4px}
+  .ysIn label{display:grid;gap:2px;color:var(--muted)}
+  .ysIn select,.ysIn input{width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px}
+  .ysIn .pre{display:flex;gap:4px;flex-wrap:wrap}
+  .ysIn .pre .btn{padding:1px 8px;font-size:.8rem}
+  .ysIn .btn[data-k="apply"]{font-size:.82rem;text-align:left}
+  .ysIn .note{margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ekspozycja w stopniach EV</h1>
+  <p class="lead">Trzy pokrętła (przysłona, czas i ISO) mówią tym samym językiem: każdy krok to dwa razy więcej albo dwa razy mniej światła.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby przestać zgadywać w trybie A</h2>
+    <p>Na a6300 kręcisz kompensacją ±EV, a w Camera Raw suwakiem Exposure. Oba działają w <b>stopniach</b>. Kiedy wiesz, co znaczy „+1”, potrafisz przewidzieć, co się stanie, kiedy domkniesz przysłonę z f/2.8 do f/8 albo kiedy Auto ISO podbije czułość z 400 do 3200.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Oktawy światła</h2>
+    <p>W muzyce oktawa wyżej oznacza dwa razy większą częstotliwość: A 220 Hz → 440 Hz → 880 Hz. Ucho słyszy każdy taki skok jako „tyle samo wyżej”, choć w hercach to coraz większe liczby.</p>
+    <p>Ze światłem jest tak samo. <b>Jeden stopień (1 EV) = dwa razy więcej światła.</b> Od 1/250 s do 1/125 s jest jeden stopień i od 1/2 s do 1 s też jeden stopień. Oko odbiera oba skoki jako tak samo duże.</p>
+    <p>W Snapseedzie i VSCO suwak jasności też działa w ten sposób. Tylko nie pokazuje Ci stopni.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: symulator a6300 + Minolta 50 mm</h2>
+    <div class="split">
+    <div class="view">
+      <canvas id="cv" class="fit" data-fitvh="0.7" width="480" height="300" aria-label="Podgląd zdjęcia"></canvas>
+      <div class="meter" id="meter" aria-hidden="true"></div>
+    </div>
+    <div class="panel">
+    <div class="ctrls">
+      <label class="ctrl"><span>Scena</span>
+        <select id="sceneSel" style="grid-column:span 2">
+          <option value="15">Pełne słońce (EV 15)</option>
+          <option value="12">Pochmurno (EV 12)</option>
+          <option value="9">Złota godzina w cieniu (EV 9)</option>
+          <option value="7">Jasne wnętrze (EV 7)</option>
+          <option value="5">Ulica nocą (EV 5)</option>
+        </select>
+      </label>
+      <label class="ctrl"><span>Przysłona</span><input type="range" id="ap" min="0" max="21" step="1"><output></output></label>
+      <label class="ctrl"><span>Czas</span><input type="range" id="ss" min="0" max="36" step="1"><output></output></label>
+      <label class="ctrl"><span>ISO</span><input type="range" id="iso" min="0" max="24" step="1"><output></output></label>
+    </div>
+    <div class="readout">
+      <span>Ekspozycja: <b id="offTxt">0</b></span>
+      <span>Przepalone: <b id="clipTxt">0%</b></span>
+      <span id="warn"></span>
+    </div>
+    <div class="row">
+      <button class="btn" id="eq">Ekwiwalent: przysłona +1 stopień, czas −1 stopień</button>
+      <button class="btn" id="auto">Ustaw jak światłomierz</button>
+    </div>
+    <p class="note" style="margin:0">Rozmycie tła rośnie przy otwartej przysłonie. Przy czasie dłuższym niż ok. 1/80 s cały kadr się rusza (a6300 nie ma stabilizacji matrycy, a 50 mm na APS-C działa jak 75 mm). Szum rośnie z ISO.</p>
+    </div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>Drabinka stopni</h2>
+    <p>Każda kolumna w prawo to <b>+1 stopień światła</b>, czyli dwa razy więcej. Krok w prawo w jednym wierszu i krok w lewo w innym daje tę samą jasność zdjęcia.</p>
+    <div class="scroll">
+      <table class="ladder">
+        <tr><th>Czas</th><td>1/1000</td><td>1/500</td><td>1/250</td><td>1/125</td><td>1/60</td><td>1/30</td><td>1/15</td></tr>
+        <tr><th>Przysłona</th><td>f/16</td><td>f/11</td><td>f/8</td><td>f/5.6</td><td>f/4</td><td>f/2.8</td><td>f/2</td></tr>
+        <tr><th>ISO</th><td>100</td><td>200</td><td>400</td><td>800</td><td>1600</td><td>3200</td><td>6400</td></tr>
+      </table>
+    </div>
+    <p class="note" style="margin-top:8px">Na aparacie widzisz jeszcze wartości pośrednie (1/320, f/7.1, ISO 500). To trzecie części stopnia.</p>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Twoje zdjęcie: co ta lekcja mówi o Twoich ustawieniach</h2>
+    <p class="note">Wczytaj 1–3 zdjęcia (JPG, ARW, DNG, PNG). Z EXIF odczytam czas, ISO, przysłonę i kompensację, policzę EV ustawień i oszacuję, jak jasna była scena. Pliki nie opuszczają Twojego urządzenia.</p>
+    <div id="ysPick"></div>
+    <div class="split" style="margin-top:12px">
+      <div class="view"><div id="ysCards"></div></div>
+      <div class="panel"><div id="ysBox"></div></div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Podwajanie, i dlaczego przysłona ma dziwne liczby</h2>
+    <span class="op">op 1 · Podwajanie</span><span class="op">op 3 · Mnożenie</span>
+    <p><b>Czas</b> jest prosty: dwa razy dłużej to dwa razy więcej światła.</p>
+    <p><b>ISO</b> to mnożenie sygnału, czyli podgłośnienie wzmacniacza. ISO 200 to dwa razy mocniej niż ISO 100, ale tylko wzmacnia to, co już wpadło. Razem z sygnałem rośnie szum, tak jak szum taśmy przy podkręconej gałce.</p>
+    <p><b>Przysłona</b> ma „dziwne” liczby 1.4, 2, 2.8, 4, 5.6, bo światło wpada przez <i>powierzchnię</i> otworu, a powierzchnia rośnie z kwadratem średnicy. Żeby pole otworu wzrosło dwa razy, średnica musi urosnąć tylko ~1,41 raza (pierwiastek z 2). Dlatego kolejne liczby f to poprzednia razy 1,41. Co drugi krok (f/2 → f/4 → f/8) liczba się podwaja, a światła jest wtedy 4 razy mniej.</p>
+    <p>Wszystko sprowadza się do liczenia oktaw. Aparat dodaje i odejmuje stopnie, a pod spodem mnoży i dzieli przez 2.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">EV = log₂( N² / t )        N = liczba f, t = czas w sekundach
+EV przy ISO = log₂( N² / t ) − log₂( ISO / 100 )
+
+przykład: f/8, 1/250 s, ISO 100 → log₂(64 · 250) = log₂(16000) ≈ 14</div>
+      <p class="note">log₂ odpowiada na pytanie „ile razy trzeba podwoić 1, żeby dostać tę liczbę”. To liczenie oktaw.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Nić „Ilość światła”</h2>
+    <p>Ogniwa: <b>Scena → Obiektyw → Migawka → Zapis światła</b>. Ta lekcja zasila:</p>
+    <ul>
+      <li><a href="07-glebia-ostrosci.html">7. Głębia ostrości</a>: przysłona nie tylko wpuszcza światło, ale też ustala, co jest ostre.</li>
+      <li><a href="13-gamma.html">13. Gamma</a>: dlaczego „stopnie” wyglądają na równe kroki, choć w liczbach to podwojenia.</li>
+      <li><a href="36-duchy-dlugi-czas.html">36. Duchy w tłumie</a>: ile stopni trzeba zabrać, żeby dostać czas 1/5 s w dzień.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Domykasz przysłonę z f/4 do f/5.6, a czas i ISO zostają bez zmian. Co się dzieje ze światłem?</p>
+      <div class="opts"><button>Dwa razy więcej</button><button>Dwa razy mniej</button><button>Cztery razy mniej</button></div>
+      <p class="expl">f/4 → f/5.6 to jeden pełny stopień w stronę mniejszego otworu, czyli o połowę mniej światła. Cztery razy mniej byłoby przy f/4 → f/8.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Masz poprawnie naświetlone 1/250 s, f/8, ISO 100. Które ustawienie da <b>tę samą</b> jasność?</p>
+      <div class="opts"><button>1/125 s, f/11, ISO 100</button><button>1/500 s, f/11, ISO 100</button><button>1/125 s, f/5.6, ISO 100</button></div>
+      <p class="expl">f/8 → f/11 zabiera stopień, a 1/250 → 1/125 oddaje stopień, więc bilans wynosi zero. W drugiej odpowiedzi oba ruchy zabierają światło (−2 EV), w trzeciej oba dodają (+2 EV).</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Dlaczego kolejne liczby przysłony rosną razy ~1,41, a nie razy 2?</p>
+      <div class="opts"><button>Bo tak ustalili producenci obiektywów</button><button>Bo oko widzi logarytmicznie</button><button>Bo liczy się pole otworu, które rośnie z kwadratem średnicy</button></div>
+      <p class="expl">Dwa razy większe pole otworu wymaga średnicy większej o pierwiastek z 2, czyli ok. 1,41. Liczba f opisuje średnicę, a nie pole.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(4);
+
+const AP = [1.4,1.6,1.8,2,2.2,2.5,2.8,3.2,3.5,4,4.5,5,5.6,6.3,7.1,8,9,10,11,13,14,16];
+const SS = ['1/4000','1/3200','1/2500','1/2000','1/1600','1/1250','1/1000','1/800','1/640','1/500','1/400','1/320','1/250','1/200','1/160','1/125','1/100','1/80','1/60','1/50','1/40','1/30','1/25','1/20','1/15','1/13','1/10','1/8','1/6','1/5','1/4','1/3','0.4"','0.5"','0.6"','0.8"','1"'];
+const ISO = [100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000,10000,12800,16000,20000,25600];
+// dokładne wartości z indeksu (trzecie części stopnia), nazwy tylko do wyświetlania
+const apN = i => Math.pow(2, (i + 3) / 6);          // f/1.41 .. f/16
+const ssT = i => Math.pow(2, (i - 36) / 3);         // 1/4096 .. 1 s
+const isoV = i => 100 * Math.pow(2, i / 3);
+
+const cv = N.$('#cv');
+const W0 = N.defaultW(), KS = W0 / 480;            // rozdzielczość pod ekran (PC ok. 900 px); KS skaluje promienie rozmycia
+const base = N.scene(W0, Math.round(W0 * 0.625));
+// gotowe pole szumu (losujemy tylko przesunięcie przy każdym odświeżeniu, żeby nie liczyć gaussa dla każdego piksela)
+const NZ = new Float32Array(base.w * base.h * 4);
+for (let i = 0; i < NZ.length; i++) NZ[i] = N.gauss();
+// tło rozmyte raz na kilka poziomów (dla szybkości)
+// szybkie rozmycie pudełkowe (separowalne, bezpośrednie indeksy) – przy 900 px N.blur byłby za wolny do suwaka
+function boxBlur(im, rx, ry) {
+  const w = im.w, h = im.h, src = im.d, tmp = new Float32Array(src.length), out = new Float32Array(src.length);
+  const pass = (a, b, r, len, lines, step, lineStep) => {
+    if (r < 1) { b.set(a); return; }
+    const n = 2 * r + 1;
+    for (let L = 0; L < lines; L++) for (let c = 0; c < 3; c++) {
+      const o = L * lineStep + c; let s = 0;
+      for (let k = -r; k <= r; k++) s += a[o + Math.min(len - 1, Math.max(0, k)) * step];
+      for (let k = 0; k < len; k++) {
+        b[o + k * step] = s / n;
+        s += a[o + Math.min(len - 1, k + r + 1) * step] - a[o + Math.max(0, k - r) * step];
+      }
+    }
+  };
+  pass(src, tmp, Math.round(rx), w, h, 3, w * 3);
+  pass(tmp, out, Math.round(ry), h, w, w * 3, 3);
+  return { w, h, d: out, m: im.m };
+}
+const blurCache = {};
+const blurred = r => blurCache[r] || (blurCache[r] = boxBlur(base, r, r));
+
+const ap = N.$('#ap'), ss = N.$('#ss'), iso = N.$('#iso'), sceneSel = N.$('#sceneSel');
+ap.value = 15; ss.value = 9; iso.value = 0;   // f/8, 1/500, ISO 100 = EV 15 (pełne słońce)
+
+// skala światłomierza
+const meter = N.$('#meter');
+for (let e = -3; e <= 3; e++) {
+  const t = document.createElement('div'); t.className = 'tick'; t.style.left = ((e + 3) / 6 * 100) + '%';
+  t.innerHTML = `<span>${e > 0 ? '+' : ''}${e}</span>`; meter.appendChild(t);
+}
+meter.insertAdjacentHTML('afterbegin', '<div class="scale"></div>');
+const needle = document.createElement('div'); needle.className = 'needle'; meter.appendChild(needle);
+
+function settingsEV() {
+  const Nn = apN(+ap.value), t = ssT(+ss.value), I = isoV(+iso.value);
+  return Math.log2(Nn * Nn / t) - Math.log2(I / 100);
+}
+
+let raf = 0;
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const Nn = apN(+ap.value), t = ssT(+ss.value), I = isoV(+iso.value);
+    const off = +sceneSel.value - settingsEV();          // >0 = prześwietlone
+    const mult = Math.pow(2, off);
+
+    // głębia ostrości: tło rozmyte tym mocniej, im bardziej otwarta przysłona
+    const rb = Math.round(N.clamp(8 * 1.4 / Nn, 0, 9) * KS);
+    const bg = rb >= 1 ? blurred(rb) : base;
+    let im = { w: base.w, h: base.h, d: new Float32Array(base.d.length), m: base.m };
+    for (let p = 0, i = 0; p < base.w * base.h; p++, i += 3) {
+      const k = base.m[p];
+      im.d[i] = k * base.d[i] + (1 - k) * bg.d[i];
+      im.d[i + 1] = k * base.d[i + 1] + (1 - k) * bg.d[i + 1];
+      im.d[i + 2] = k * base.d[i + 2] + (1 - k) * bg.d[i + 2];
+    }
+    // poruszenie: bezpieczny czas ~1/75 s (50 mm × 1,5)
+    const shake = t > 1 / 80 ? N.clamp(t * 75 * 1.6, 0, 28) * KS : 0;
+    if (shake >= 1) im = boxBlur(im, shake, shake * 0.25);
+
+    // ekspozycja + szum (szum dodawany w sRGB, rośnie z pierwiastkiem ISO)
+    const s = 1.1 * Math.sqrt(I / 100), W = base.w, H = base.h, n4 = NZ.length;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const ctx = cv.getContext("2d"), out = ctx.createImageData(W, H), px = out.data, d = im.d;
+    const k0 = ((Math.random() * W * H) | 0) * 4;
+    let clipped = 0;
+    for (let p = 0, i = 0, j = 0; p < W * H; p++, i += 3, j += 4) {
+      const r = d[i] * mult, g = d[i + 1] * mult, b = d[i + 2] * mult;
+      if (r >= 1 && g >= 1 && b >= 1) clipped++;
+      const k = (k0 + j) % n4, n = NZ[k] * s, c = 0.35 * s;   // wspólny szum jasności + mały szum koloru
+      px[j] = N.lin8(r) + n + NZ[k + 1] * c; px[j + 1] = N.lin8(g) + n + NZ[k + 2] * c; px[j + 2] = N.lin8(b) + n + NZ[k + 3] * c; px[j + 3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+    N.fit(cv, 0.7);
+
+    const o = Math.round(off * 3) / 3;
+    N.$('#offTxt').textContent = (o > 0 ? '+' : '') + N.fmt(o, 1) + ' EV' + (Math.abs(o) < 0.17 ? ' (poprawnie)' : o > 0 ? ' (za jasno)' : ' (za ciemno)');
+    N.$('#clipTxt').textContent = N.fmt(clipped / (base.w * base.h) * 100, 1) + '%';
+    needle.style.left = (N.clamp((off + 3) / 6) * 100) + '%';
+    N.$('#warn').textContent = shake >= 1 ? '⚠ poruszenie: czas za długi z ręki' : '';
+  });
+}
+
+N.bind(ap, i => 'f/' + AP[i], render);
+N.bind(ss, i => SS[i], render);
+N.bind(iso, i => ISO[i], render);
+sceneSel.addEventListener('change', render);
+
+N.$('#eq').onclick = () => {   // +1 stopień przysłony (domknięcie) i −1 stopień czasu (dłużej) = ta sama jasność
+  if (+ap.value + 3 > 21 || +ss.value + 3 > 36) return;
+  ap.value = +ap.value + 3; ss.value = +ss.value + 3;
+  ap.dispatchEvent(new Event('input')); ss.dispatchEvent(new Event('input'));
+};
+N.$('#auto').onclick = () => {   // tryb A: dobiera czas, a jak brakuje, to ISO (jak Auto ISO z Min SS 1/80)
+  const want = +sceneSel.value, Nn = apN(+ap.value);
+  let isoI = 0, ssI;
+  for (;;) {
+    ssI = Math.round(36 - 3 * (want + Math.log2(isoV(isoI) / 100) - Math.log2(Nn * Nn)));
+    if (ssI <= 17 || isoI >= 24) break;     // 17 = 1/80 s
+    isoI++;
+  }
+  ss.value = N.clamp(ssI, 0, 36); iso.value = isoI;
+  ss.dispatchEvent(new Event('input')); iso.dispatchEvent(new Event('input'));
+};
+render();
+
+/* ===== Twoje zdjęcie: EXIF → zdania i ustawienia widgetu =====
+   Wspólny szkielet (ten sam w lekcjach 4, 7, 35, 36); różnią się YS.explain, YS.apply i YS.withDist. */
+const YS = { list: [], FST: [1.4, 1.7, 1.8, 2, 2.8, 3.5, 4, 5.6, 8, 11, 16, 22], withDist: false, target: '' };
+YS.DEMO = { make: 'Sony', model: 'ILCE-6300', t: 1 / 250, iso: 400 };
+YS.eff = function (im) {
+  const m = im.meta || YS.DEMO, u = im._u || (im._u = im.meta ? {} : { f: 8, focal: 28 });
+  const crop = m.focal && m.focal35 ? m.focal35 / m.focal : 1.5, phone = crop > 3;
+  const focal = m.focal || u.focal || null;
+  return {
+    m, u, demo: !im.meta, phone, crop, focal,
+    f: m.f || u.f || null, f35: m.focal35 || (focal ? focal * crop : null),
+    t: m.t || null, iso: m.iso || null, bias: m.bias || 0, dist: u.dist || null,
+    a6300: /6300/.test(m.model || ''),
+    needF: !m.f && !phone && !!m.t, needFocal: !m.focal && !phone && !!m.t,
+  };
+};
+YS.fTxt = (x) => 'f/' + Math.round(x * 10) / 10;
+YS.sTxt = (x) => {                        // „2 stopnie”, „0,7 stopnia”, „5 stopni”
+  const r = Math.round(Math.abs(x) * 10) / 10;
+  if (r % 1) return N.fmt(r, 1) + ' stopnia';
+  return r + (r === 1 ? ' stopień' : r >= 2 && r <= 4 ? ' stopnie' : ' stopni');
+};
+YS.off = (st) => N.clamp(Math.log2(Math.max(st.medianLin, 1e-4) / 0.18), -3, 3);   // jasność zdjęcia względem szarości 18%
+YS.sceneEV = (e, st) => e.f && e.t && e.iso ? Math.log2(e.f * e.f / e.t) - Math.log2(e.iso / 100) + YS.off(st) : null;
+YS.demoLine = (e) => `Scena nie ma EXIF, więc to przykład: a6300 z Minoltą${e.focal ? ' ' + Math.round(e.focal) + ' mm' : ''}${e.f ? ', ' + YS.fTxt(e.f) : ''}, 1/250 s, ISO 400. Zmień przysłonę i ogniskową obok miniatury albo wczytaj swoje zdjęcie.`;
+YS.lines = function (im, st) {
+  const e = YS.eff(im);
+  if (!e.t || !e.iso) return ['W pliku nie ma EXIF z czasem i ISO (eksport bez metadanych albo zrzut ekranu). Wczytaj oryginał: JPG z aparatu lub telefonu, ARW albo DNG.'];
+  return YS.explain(e, st);
+};
+YS.explainAll = () => N.yourPhoto(N.$('#ysBox'), YS.list, YS.lines);
+YS.cards = function () {
+  const box = N.$('#ysCards'); box.innerHTML = '';
+  box.classList.add('cmp'); box.style.setProperty('--cols', YS.list.length);
+  YS.list.forEach((im, i) => {
+    const e = YS.eff(im), u = e.u;
+    const fig = document.createElement('figure'); fig.style.setProperty('--c', N.cmpColor(i));
+    const cv = document.createElement('canvas'); cv.setAttribute('aria-label', 'Miniatura zdjęcia'); N.show(cv, im);
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span>${im.isScene ? 'Przykładowa scena' : N.shortName(im.name || 'zdjęcie', 30)}</span>`;
+    const form = document.createElement('div'); form.className = 'ysIn';
+    let h = '';
+    if (e.needF || e.needFocal) h += `<p class="note">${im.meta ? 'EXIF nie zna przysłony ani ogniskowej (obiektyw bez styków). Wpisz, czym fotografowałeś:' : 'Ustawienia przykładu:'}</p>`;
+    if (e.needF) h += `<label>Przysłona<select data-k="f"><option value="">wpisz przysłonę</option>${YS.FST.map((f) => `<option value="${f}"${u.f === f ? ' selected' : ''}>f/${f}</option>`).join('')}</select></label>`;
+    if (e.needFocal) h += `<label>Ogniskowa (mm)<input type="number" data-k="focal" min="8" max="800" step="1" inputmode="numeric" placeholder="np. 28" value="${u.focal || ''}"></label>` +
+      `<span class="pre">${[28, 50, 135].map((v) => `<button type="button" class="btn" data-focal="${v}">${v} mm</button>`).join('')}</span>`;
+    if (YS.withDist && e.t) h += `<label>Odległość ostrzenia (m)<input type="number" data-k="dist" min="0.2" max="1000" step="0.1" inputmode="decimal" placeholder="EXIF jej nie zna, np. 2,5" value="${u.dist || ''}"></label>`;
+    if (e.t) h += '<button type="button" class="btn" data-k="apply">Ustaw widget jak w tym zdjęciu</button>';
+    form.innerHTML = h;
+    form.addEventListener('input', (ev) => {
+      const k = ev.target.dataset.k; if (!k || k === 'apply') return;
+      const v = parseFloat(String(ev.target.value).replace(',', '.'));
+      u[k] = v > 0 ? v : null; YS.explainAll();
+    });
+    form.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.focal) { u.focal = +b.dataset.focal; form.querySelector('[data-k="focal"]').value = b.dataset.focal; YS.explainAll(); }
+      if (b.dataset.k === 'apply') { YS.apply(YS.eff(im), im._stats || (im._stats = N.photoStats(im))); const t = N.$(YS.target); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    fig.append(cv, cap, form); box.appendChild(fig);
+    cv.dataset.fitvh = YS.list.length > 1 ? '0.4' : '0.55'; N.fit(cv, +cv.dataset.fitvh);   // pionowe zdjęcia nie wystają poza ekran
+  });
+  YS.explainAll();
+};
+YS.start = () => N.multiPicker(N.$('#ysPick'), (l) => { YS.list = l; YS.cards(); }, { max: 3 });
+
+/* --- lekcja 4: co EXIF mówi o ekspozycji --- */
+const nearest = (arr, x) => arr.reduce((b, v) => (Math.abs(Math.log(x / v)) < Math.abs(Math.log(x / b)) ? v : b), arr[0]);
+// czas po podwojeniu: jeśli wypada blisko wartości z aparatu (1/60, 1/125…), pokaż ją, inaczej zaokrąglij
+const DEN = [8000,6400,5000,4000,3200,2500,2000,1600,1250,1000,800,640,500,400,320,250,200,160,125,100,80,60,50,40,30,25,20,15,13,10,8,6,5,4,3];
+const niceT = (t) => { if (t >= 0.3) return N.fmtTime(t); const d = 1 / t, s = nearest(DEN, d); return '1/' + (Math.abs(Math.log(d / s)) < 0.05 ? s : Math.round(d)) + ' s'; };
+const fNom = (x) => 'f/' + nearest(AP.map(Number).concat([18, 20, 22]), x);
+const sceneDesc = (ev) => ev >= 14.5 ? 'pełne słońce' : ev >= 12.5 ? 'jasny dzień, słońce za chmurami' : ev >= 10.5 ? 'pochmurno albo cień' :
+  ev >= 8.5 ? 'złota godzina w cieniu, zmierzch' : ev >= 6 ? 'jasne wnętrze' : ev >= 3.5 ? 'ulica nocą' : 'bardzo ciemno';
+
+YS.target = '#cv';
+YS.explain = function (e, st) {
+  const L = [], f = e.f, t = e.t, iso = e.iso, S = YS.sTxt;
+  if (e.demo) L.push(YS.demoLine(e));
+  if (f) {
+    const ev = Math.log2(f * f / t) - Math.log2(iso / 100), off = YS.off(st), sc = ev + off;
+    L.push(`${YS.fTxt(f)}, ${N.fmtTime(t)}, ISO ${iso} to <b>EV ${N.fmt(ev, 1)}</b> w przeliczeniu na ISO 100. Im wyższa liczba, tym mniej światła wpuściły ustawienia, czyli tym jaśniejsza musiała być scena.`);
+    L.push(`Mediana jasności zdjęcia leży ${Math.abs(off) < 0.25 ? 'blisko szarości 18%' : S(off) + (off > 0 ? ' nad' : ' pod') + ' szarością 18%'}, więc scena miała mniej więcej <b>EV ${Math.round(sc)}</b> (${sceneDesc(sc)}). To przybliżenie: JPEG i podgląd z RAW mają już krzywą tonalną, a ciemna scena naświetlona dobrze też ma ciemną medianę.`);
+  } else {
+    const a = Math.log2(4 / t) - Math.log2(iso / 100), b = Math.log2(64 / t) - Math.log2(iso / 100);
+    L.push(`Znam czas ${N.fmtTime(t)} i ISO ${iso}, ale nie przysłonę. Przy f/2 byłoby to EV ${N.fmt(a, 1)}, przy f/8 EV ${N.fmt(b, 1)}: każdy pełny stopień przysłony to jeden EV. Wpisz przysłonę obok miniatury, a policzę dokładnie.`);
+  }
+  // czas a poruszenie
+  if (e.phone) {
+    L.push(t <= 1 / 15 ? `Telefon ma stabilizację i składa kilka klatek, więc ${N.fmtTime(t)} z ręki jest bezpieczne.`
+      : `${N.fmtTime(t)} to długo nawet ze stabilizacją. Telefon ratuje ostrość, składając kilka krótszych klatek, ale ruchome obiekty mogą się rozmazać.`);
+  } else if (e.focal) {
+    const safeN = Math.round(e.focal * e.crop), d = Math.log2(t * safeN);
+    L.push(`Bezpieczny czas z ręki dla ${Math.round(e.focal)} mm ${e.a6300 ? 'na a6300 (bez stabilizacji, crop 1,5×)' : 'przy tym kadrze'} to ok. 1/${safeN} s. ` +
+      (d <= -0.5 ? `Twój ${N.fmtTime(t)} jest krótszy o ${S(d)}: poruszenia z ręki nie będzie.`
+        : d <= 0.5 ? `Twój ${N.fmtTime(t)} jest na granicy: trzymaj aparat stabilnie.`
+          : `Twój ${N.fmtTime(t)} jest dłuższy o ${S(d)}: z ręki ryzykujesz poruszenie. W trybie A ustaw Auto ISO z minimalnym czasem 1/${safeN} s.`));
+  } else L.push('Wpisz ogniskowę, a porównam czas z bezpiecznym: 1/(ogniskowa × 1,5) dla a6300 bez stabilizacji.');
+  // ISO
+  const is = Math.log2(iso / 100);
+  const isoTxt = e.phone
+    ? (iso <= 100 ? 'najniższy zakres telefonu, szumu najmniej' : iso <= 800 ? 'mała matryca szumi już wyraźnie, a telefon to odszumia i składa klatki; przy powiększeniu detal robi się „akwarelowy”' : 'dużo jak na telefon: detal to w dużej części praca odszumiania')
+    : (iso <= 400 ? 'czysto, szumu praktycznie nie widać' : iso <= 1600 ? 'szum widać w cieniach przy 100%; w Camera Raw wystarczy Noise Reduction ok. 10–25' : iso <= 6400 ? 'wyraźny szum, zwłaszcza w cieniach; Color Noise Reduction usuwa kolorowe plamki' : 'bardzo duży szum i wyraźny spadek detalu');
+  L.push(`ISO ${iso} to ${Math.abs(is) < 0.15 ? 'poziom bazowy' : S(is) + (is > 0 ? ' wzmocnienia ponad ISO 100' : ' poniżej ISO 100')}: ${isoTxt}.`);
+  // kompensacja i przepalenia
+  if (Math.abs(e.bias) >= 0.1) {
+    L.push(`Kompensacja ${e.bias > 0 ? '+' : '−'}${N.fmt(Math.abs(e.bias), 1)} EV: zdjęcie jest celowo ${S(e.bias)} ${e.bias < 0 ? 'ciemniejsze' : 'jaśniejsze'}, niż chciał światłomierz. ` +
+      (e.bias < 0 ? (e.phone ? 'Telefon chronił światła (niebo, lampy) przed przepaleniem, a cienie podniósł potem krzywą.' : 'Tak chroni się jasne partie: cienie podniesiesz w Camera Raw, przepalonego nieba już nie.')
+        : 'Tak fotografuje się jasne sceny (śnieg, plaża, białe ściany), które światłomierz chciałby zrobić szare.'));
+  }
+  if (st.clipHi > 0.005) L.push(`Czystą bielą (przepalone) jest ok. ${N.fmt(st.clipHi * 100, 1)}% kadru${e.m.kind === 'ARW' || e.m.kind === 'DNG' ? ' w podglądzie; surowe dane RAW mogą mieć jeszcze trochę zapasu' : ''}.`);
+  // ekwiwalentne trójki
+  if (f && e.phone) {
+    L.push(`Przysłona telefonu jest stała (${YS.fTxt(f)}), więc ekspozycję reguluje tylko czasem i ISO (a nocą jeszcze łączeniem klatek). Tę samą jasność dałoby ` +
+      (iso / 2 >= 50 ? `${niceT(t * 2)} przy ISO ${Math.round(iso / 2)} albo ` : '') + `${niceT(t / 2)} przy ISO ${iso * 2}.`);
+  } else if (f) {
+    const alt = [[f * Math.SQRT2, t * 2, iso], [f / Math.SQRT2, t / 2, iso], iso >= 200 ? [f, t * 2, iso / 2] : [f, t / 2, iso * 2]]
+      .filter(([F]) => F >= 1.35 && F <= 23);
+    L.push('Tę samą jasność dadzą też: ' + alt.map(([F, T, I]) => `${F === f ? YS.fTxt(f) : fNom(F)}, ${niceT(T)}, ISO ${Math.round(I)}`).join(' · ') + '.');
+  }
+  return L;
+};
+YS.apply = function (e, st) {
+  const ix = (v, a, b) => String(Math.round(N.clamp(v, a, b)));
+  if (e.f) ap.value = ix(6 * Math.log2(e.f) - 3, 0, 21);
+  ss.value = ix(3 * Math.log2(e.t) + 36, 0, 36);
+  iso.value = ix(3 * Math.log2(e.iso / 100), 0, 24);
+  const sc = YS.sceneEV(e, st);
+  if (sc !== null) sceneSel.value = String(nearestNum([15, 12, 9, 7, 5], sc));
+  [ap, ss, iso].forEach((el) => el.dispatchEvent(new Event('input')));
+  render();
+};
+const nearestNum = (arr, x) => arr.reduce((b, v) => (Math.abs(v - x) < Math.abs(b - x) ? v : b), arr[0]);
+YS.start();
+</script>
+</body>
+</html>

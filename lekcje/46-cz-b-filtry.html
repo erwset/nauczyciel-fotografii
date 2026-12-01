@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Czarno-białe z filtrem</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ol,.how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+  .chans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .chans figure{margin:0;display:grid;gap:2px;min-width:0}
+  .chans figcaption{font-size:.76rem;color:var(--muted);text-align:center}
+  .filters{gap:5px}
+  .filters .btn{padding:3px 9px;font-size:.84rem;display:inline-flex;align-items:center;gap:5px}
+  .filters .sw{width:11px;height:11px;border-radius:50%;border:1px solid var(--line);flex:none}
+  #desc{margin:0;font-size:.88rem}
+  #sum.bad{color:var(--warn)}
+  .panel select{min-width:0;width:100%;font:inherit;font-size:.88rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:3px 6px}
+  table.ladder td,table.ladder th{white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+  <h1>Czarno-białe z filtrem kolorowym</h1>
+  <p class="lead">Zdjęcie czarno-białe nie pamięta kolorów, ale to, jak jasna wyjdzie każda barwa, wybierasz ty. Na filmie robi to kolorowy filtr na obiektywie, w cyfrze mikser kanałów po fakcie.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby niebo było ciemne, a skóra gładka, kiedy tego chcesz</h2>
+    <p>Czerwona kurtka i zielona trawa mogą mieć w czerni i bieli dokładnie tę samą szarość i zlać się w jedną plamę. Niebieskie niebo wychodzi często blade i nudne. Klasyczni fotografowie czarno-biali mieli na to komplet filtrów: żółty, pomarańczowy, czerwony, zielony. W Camera Raw masz ich cyfrowy odpowiednik, panel B&W Mix, w Photoshopie warstwę Black &amp; White albo Channel Mixer. Ta lekcja pokazuje, co one robią naprawdę.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Trzy ślady zmiksowane do mono</h2>
+    <p>Kolorowe zdjęcie to trzy ślady: czerwony, zielony i niebieski. Czerń i biel to zgranie ich do jednego śladu mono. Pytanie brzmi: z jaką głośnością wchodzi każdy ślad?</p>
+    <ul>
+      <li><b>Filtr czerwony</b> przepuszcza prawie tylko czerwony ślad. Niebo jest niebieskie, w czerwonym śladzie prawie go nie ma, więc wychodzi ciemne. Skóra ma dużo czerwieni, więc wychodzi jasna i gładka.</li>
+      <li><b>Filtr zielony</b> stawia na zielony ślad: roślinność jaśnieje, czerwone usta i rumieńce ciemnieją.</li>
+      <li><b>Filtr niebieski</b> robi odwrotnie niż czerwony: jasne niebo, ciemna skóra, mocniej widoczne piegi.</li>
+    </ul>
+    <p>Prosta zasada: <b>filtr rozjaśnia swój kolor, a przyciemnia kolor przeciwny</b> (dopełniający). W Snapseedzie narzędzie Czarno-białe ma właśnie takie filtry: czerwony, pomarańczowy, żółty, zielony, niebieski.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: filtry i mikser kanałów</h2>
+    <div id="pick"></div>
+    <div class="split" style="margin-top:10px">
+      <div class="view">
+        <div id="grid"></div>
+      </div>
+      <div class="panel">
+        <label class="ctrl" id="chRow"><span>Kanały dla</span><select id="chSel" style="grid-column:span 2"></select></label>
+        <div class="chans">
+          <figure><canvas id="cR" aria-label="Kanał czerwony"></canvas><figcaption>R (czerwony)</figcaption></figure>
+          <figure><canvas id="cG" aria-label="Kanał zielony"></canvas><figcaption>G (zielony)</figcaption></figure>
+          <figure><canvas id="cB" aria-label="Kanał niebieski"></canvas><figcaption>B (niebieski)</figcaption></figure>
+        </div>
+        <h3>Filtr</h3>
+        <div class="row filters" id="filters"></div>
+        <p class="note" id="desc"></p>
+        <h3>Mikser kanałów</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Czerwony</span><input type="range" id="wR" min="-50" max="150" step="1" value="21"><output></output></label>
+          <label class="ctrl"><span>Zielony</span><input type="range" id="wG" min="-50" max="150" step="1" value="72"><output></output></label>
+          <label class="ctrl"><span>Niebieski</span><input type="range" id="wB" min="-50" max="150" step="1" value="7"><output></output></label>
+        </div>
+        <p class="note" style="margin:0">Suma wag: <b id="sum">100%</b> <span id="sumWarn"></span></p>
+        <div class="row"><button class="btn" id="color">Pokaż kolor</button><button class="btn" id="norm">Wyrównaj do 100%</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box">
+    <h2>Filtr na obiektywie kosztuje światło</h2>
+    <p>Szkło filtra przepuszcza tylko swoją część widma, a resztę pochłania. Do filmu dociera mniej światła, więc trzeba je oddać dłuższym czasem albo szerszą przysłoną. Ile, mówi <b>faktor filtra</b>: liczba, przez którą mnożysz czas. Faktor 2 to +1 EV, 4 to +2 EV, 8 to +3 EV.</p>
+    <div class="scroll">
+      <table class="ladder">
+        <tr><th>Filtr</th><th>Faktor</th><th>Korekta</th><th>Co robi</th></tr>
+        <tr><td style="text-align:left">żółty (np. nr 8)</td><td>ok. 2×</td><td>+1 EV</td><td style="text-align:left">lekko ciemniejsze niebo, chmury wyraźniejsze</td></tr>
+        <tr><td style="text-align:left">pomarańczowy (np. nr 21)</td><td>ok. 4×</td><td>+2 EV</td><td style="text-align:left">wyraźnie ciemne niebo, gładsza skóra</td></tr>
+        <tr><td style="text-align:left">czerwony (np. nr 25)</td><td>ok. 8×</td><td>+3 EV</td><td style="text-align:left">dramatycznie ciemne niebo, jasna skóra, ciemna zieleń</td></tr>
+        <tr><td style="text-align:left">zielony (np. nr 11)</td><td>ok. 4×</td><td>+2 EV</td><td style="text-align:left">jasne liście i trawa, ciemniejsze usta i rumieńce</td></tr>
+        <tr><td style="text-align:left">niebieski (np. nr 47)</td><td>ok. 6×</td><td>ok. +2,5 EV</td><td style="text-align:left">jasne niebo i mgła, ciemna skóra</td></tr>
+      </table>
+    </div>
+    <p class="note" style="margin-top:8px">Faktor jest wygrawerowany na oprawce filtra i różni się między producentami. Światłomierz w aparacie mierzy przez filtr, więc sam wydłuży czas; ręczny światłomierz trzeba skorygować. W cyfrze filtra na obiektyw nie potrzebujesz: mikser kanałów robi to samo po fakcie, bez straty światła, i możesz zmienić zdanie w każdej chwili.</p>
+  </section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Twoje trzy aparaty</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300 + Minolta</h3>
+        <ol>
+          <li>Fotografuj w RAW w kolorze. Creative Style → <b>B/W</b> zmienia podgląd w wizjerze i plik JPEG na czarno-biały, ale <b>RAW zostaje kolorowy</b>. To wygodne: kadrujesz, widząc czerń i biel, a kolor masz do miksowania później.</li>
+          <li>Camera Raw: panel <b>B&amp;W</b> (albo Treatment: Black &amp; White w Basic), potem suwaki Mix dla ośmiu barw: Reds, Oranges, Yellows, Greens, Aquas, Blues, Purples, Magentas. „Ciemne niebo” to Blues i Aquas w lewo, „gładka skóra” to Reds i Oranges w prawo.</li>
+          <li>Photoshop: warstwa dopasowania Black &amp; White ma gotowe presety: Red Filter, Yellow Filter, Green Filter, Blue Filter. Channel Mixer z zaznaczonym Monochrome to dokładnie mikser z tego widgetu.</li>
+          <li>Filtr na Minoltę też zadziała, ale w cyfrze traci tylko światło: kolor i tak zapisuje się w RAW.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ol>
+          <li>Aparat ma filtry czarno-białe w trybie Foto (ikona filtrów). Zapisują od razu czarno-biały JPEG, więc nie zmienisz potem miksu.</li>
+          <li>Lepiej: zwykłe zdjęcie albo Expert RAW w kolorze, a czerń i biel w edycji. Lightroom mobile: w panelu Kolor przycisk czarno-białe (B&amp;W), potem Mikser z tymi samymi ośmioma barwami co w Camera Raw.</li>
+          <li>Snapseed: Czarno-białe ma przyciski filtrów kolorowych (neutralny, czerwony, pomarańczowy, żółty, zielony, niebieski) z suwakiem jasności i kontrastu.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Analog</h3>
+        <ol>
+          <li>Film czarno-biały pankromatyczny (np. Ilford HP5, FP4, Kodak Tri-X) i filtr nakręcany na obiektyw. Na start żółty albo pomarańczowy, czerwony do dramatycznego nieba.</li>
+          <li>Wydłuż ekspozycję o faktor filtra: czerwony ok. 8×, czyli +3 EV (np. 1/250 s → 1/30 s). Lustrzanka z pomiarem TTL zrobi to sama.</li>
+          <li>Filtr działa tylko na kolor: na zachmurzonym, szarym niebie czerwony prawie nic nie zmieni, bo szare niebo ma wszystkie barwy po równo.</li>
+          <li>Na film kolorowy takie filtry się nie nadają: zabarwią całe zdjęcie.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Mikser 3×3 sprowadzony do jednego wiersza</h2>
+    <span class="op">op 6 · Mikser 3×3</span><span class="op">op 5 · Średnia ważona</span><span class="op">op 1 · Podwajanie</span>
+    <p><b>Mikser.</b> W lekcjach o kolorze mikser 3×3 robi z trzech kanałów nowe trzy. Tu robi z trzech kanałów jeden: zostaje jeden wiersz z trzema suwakami. Każdy piksel to R razy waga czerwonego plus G razy waga zielonego plus B razy waga niebieskiego.</p>
+    <p><b>Średnia ważona i suma 100%.</b> Jeśli wagi sumują się do 100%, to jest średnia ważona: szara rzecz (R = G = B) zostaje dokładnie tak jasna jak była, zmieniają się tylko kolory. Suma 120% rozjaśnia cały obraz o ok. 0,3 EV i łatwiej przepala światła, suma 80% go przyciemnia. Jak w miksie: jeśli podgłośnisz jeden ślad, ścisz inny, żeby suma nie przesterowała. Ujemna waga odejmuje kanał, tak jak odwrócona faza: tak robi się efekt „podczerwieni” (zieleń bardzo jasna, niebo czarne).</p>
+    <p><b>Podwajanie.</b> Faktor filtra to liczba podwojeń czasu: 2 to jedno podwojenie (+1 EV), 8 to trzy (+3 EV).</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">szarość = wR·R + wG·G + wB·B          (liczone na świetle liniowym)
+bez filtra (jak widzi jasność oko): wR = 0,21  wG = 0,72  wB = 0,07
+
+suma wag = wR + wG + wB   (100% = szarości bez zmian)
+zmiana jasności szarych przez sumę: log₂(suma)   np. log₂(1,2) ≈ +0,26 EV
+
+faktor filtra F  →  korekta = log₂(F) EV   np. log₂(8) = 3</div>
+      <p class="note">Wagi 0,21 / 0,72 / 0,07 to luminancja Rec.709 (sRGB) liczona na świetle liniowym. Prawdziwy film pankromatyczny jest trochę czulszy na niebieski niż oko, dlatego żółty filtr bywa nazywany „korekcyjnym”.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Nici „Kolor” i „Ton”</h2>
+    <p>Moduł G, techniki artystyczne. Ta lekcja łączy:</p>
+    <ul>
+      <li><a href="29-separacja-gestosc.html">29. Separacja kolorów i gęstość</a>: jasność barwy to coś innego niż jej nasycenie.</li>
+      <li><a href="22-lut.html">22. LUT od środka</a>: przekształcenie koloru zapisane w tablicy; czerń i biel z filtrem to bardzo prosty LUT.</li>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: faktor filtra jako podwojenia czasu.</li>
+      <li><a href="31-emulacja-filmu.html">31. Emulacja filmu</a>: czarno-białe emulacje filmów to też mikser kanałów plus krzywa i ziarno.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="0">
+      <p>Chcesz ciemne, dramatyczne niebo z białymi chmurami. Który filtr?</p>
+      <div class="opts"><button>Czerwony (albo pomarańczowy, łagodniej)</button><button>Niebieski</button><button>Zielony</button></div>
+      <p class="expl">Niebo jest niebieskie, a czerwony filtr prawie nie przepuszcza niebieskiego, więc niebo ciemnieje. Białe chmury mają wszystkie barwy, więc zostają jasne. Niebieski filtr zrobiłby niebo jaśniejsze.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>W mikserze ustawiasz R 60%, G 60%, B 20%. Co się stanie z szarą kartą?</p>
+      <div class="opts"><button>Nic, szarość się nie zmienia</button><button>Ściemnieje</button><button>Pojaśnieje o ok. 0,5 EV, bo suma wag to 140%</button></div>
+      <p class="expl">Dla szarości R = G = B, więc wynik to szarość razy suma wag. 1,4 raza więcej światła to log₂(1,4) ≈ 0,5 EV. Dlatego Photoshop ostrzega, gdy suma odbiega od 100%.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>Na analogu zakładasz filtr czerwony o faktorze 8. Światłomierz ręczny pokazał 1/250 s. Jaki czas ustawić?</p>
+      <div class="opts"><button>1/250 s</button><button>1/30 s, bo 8 razy dłużej to +3 EV</button><button>1/125 s</button></div>
+      <p class="expl">Faktor 8 to trzy podwojenia: 1/250 → 1/125 → 1/60 → 1/30 s. Światłomierz w aparacie mierzący przez obiektyw sam by to uwzględnił.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(46);
+
+// ==PURE==
+/* filtry jako wagi kanałów (suma 100%), faktor filtra na filmie i opis */
+const FILTERS = [
+  { k: 'none', name: 'brak', sw: 'transparent', w: [21, 72, 7], ev: 0, desc: 'Bez filtra: każdy kolor waży tyle, ile oko odczuwa jego jasność. Zieleń najwięcej, niebieski najmniej. Czerwona kurtka i zielona trawa mogą mieć tę samą szarość.' },
+  { k: 'yellow', name: 'żółty', sw: '#e8c22a', w: [34, 66, 0], ev: 1, desc: 'Żółty: zabiera niebieski. Niebo lekko ciemnieje, chmury wychodzą wyraźniej. Na filmie faktor ok. 2, czyli +1 EV.' },
+  { k: 'orange', name: 'pomarańczowy', sw: '#e8862a', w: [55, 45, 0], ev: 2, desc: 'Pomarańczowy: niebo wyraźnie ciemniejsze, skóra jaśniejsza i gładsza, mgła mniej widoczna. Na filmie faktor ok. 4, czyli +2 EV.' },
+  { k: 'red', name: 'czerwony', sw: '#d23a2a', w: [100, 0, 0], ev: 3, desc: 'Czerwony: ciemne, dramatyczne niebo, bardzo jasna skóra i czerwienie, ciemna zieleń. Na filmie faktor ok. 8, czyli +3 EV.' },
+  { k: 'green', name: 'zielony', sw: '#3f9a3a', w: [10, 90, 0], ev: 2, desc: 'Zielony: jasna roślinność z rozróżnionymi odcieniami, ciemniejsze usta, rumieńce i czerwone ubrania. Na filmie faktor ok. 4, czyli +2 EV.' },
+  { k: 'blue', name: 'niebieski', sw: '#3a62d2', w: [0, 20, 80], ev: 2.5, desc: 'Niebieski: jasne niebo i mgła (więcej „powietrza”), ciemna skóra, mocniej widoczne piegi i niedoskonałości. Na filmie faktor ok. 6, czyli ok. +2,5 EV.' },
+];
+/* szarość z wag (w procentach) na świetle liniowym -> bajty RGBA */
+function monoMix(im, w, px) {
+  const a = w[0] / 100, b = w[1] / 100, c = w[2] / 100, d = im.d;
+  let clip = 0;
+  for (let p = 0, i = 0, j = 0; p < im.w * im.h; p++, i += 3, j += 4) {
+    const v = a * d[i] + b * d[i + 1] + c * d[i + 2], y = N.lin8(v);
+    px[j] = px[j + 1] = px[j + 2] = y; px[j + 3] = 255;
+    if (v >= 1) clip++;
+  }
+  return clip / (im.w * im.h);
+}
+/* jasność barwy w danym filtrze względem braku filtra, w EV (barwa: kolor liniowy) */
+function hueShift(rgb, w) { const g0 = (21 * rgb[0] + 72 * rgb[1] + 7 * rgb[2]) / 100, g = (w[0] * rgb[0] + w[1] * rgb[1] + w[2] * rgb[2]) / 100; return Math.log2(Math.max(g, 1e-4) / Math.max(g0, 1e-4)); }
+/* czysty, średnio jasny kolor o danym odcieniu (stopnie) w świetle liniowym */
+function hueRGB(deg) {
+  const h = ((deg % 360) + 360) % 360 / 60, x = 1 - Math.abs((h % 2) - 1), c = [[1, x, 0], [x, 1, 0], [0, 1, x], [0, x, 1], [x, 0, 1], [1, 0, x]][Math.floor(h) % 6];
+  return c.map((v) => N.srgbToLin(0.25 + 0.6 * v));
+}
+/* średnia zmiana szarości (w poziomach 0…255) po zmianie filtra „brak” -> w, na co 5. pikselu */
+function filterImpact(im, w) {
+  let s = 0, n = 0; const d = im.d;
+  for (let p = 0; p < im.w * im.h; p += 5) {
+    const i = p * 3, g0 = N.lin8(0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2]), g = N.lin8((w[0] * d[i] + w[1] * d[i + 1] + w[2] * d[i + 2]) / 100);
+    s += Math.abs(g - g0); n++;
+  }
+  return s / n;
+}
+function shrink(im, W) {
+  if (im.w <= W) return im;
+  const s = im.w / W, w = W, h = Math.max(1, Math.round(im.h / s)), out = N.makeImage(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const xa = Math.floor(x * s), xb = Math.max(xa + 1, Math.floor((x + 1) * s)), ya = Math.floor(y * im.h / h), yb = Math.max(ya + 1, Math.floor((y + 1) * im.h / h));
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let yy = ya; yy < yb && yy < im.h; yy++) for (let xx = xa; xx < xb && xx < im.w; xx++) { const i = (yy * im.w + xx) * 3; r += im.d[i]; g += im.d[i + 1]; b += im.d[i + 2]; n++; }
+    const o = (y * w + x) * 3; out.d[o] = r / n; out.d[o + 1] = g / n; out.d[o + 2] = b / n;
+  }
+  out.m.fill(1); out.name = im.name; out.isScene = im.isScene; out.meta = im.meta;
+  return out;
+}
+// ==/PURE==
+
+const grid = N.$('#grid'), wI = [N.$('#wR'), N.$('#wG'), N.$('#wB')], chSel = N.$('#chSel');
+let list = [], work = [], filt = 'none', showColor = false, raf = 0, chIdx = 0;
+const fb = N.$('#filters');
+FILTERS.forEach((f) => {
+  const b = document.createElement('button'); b.className = 'btn' + (f.k === filt ? ' on' : ''); b.type = 'button'; b.dataset.f = f.k;
+  b.innerHTML = `<span class="sw" style="background:${f.sw}"></span>${f.name}`;
+  b.addEventListener('click', () => setFilter(f.k));
+  fb.appendChild(b);
+});
+const weights = () => wI.map((el) => +el.value);
+
+function setFilter(k) {
+  filt = k;
+  const f = FILTERS.find((x) => x.k === k);
+  if (f) { f.w.forEach((v, i) => { wI[i].value = v; const o = wI[i].closest('.ctrl')?.querySelector('output'); if (o) o.textContent = v + '%'; }); }
+  N.$$('#filters .btn').forEach((b) => b.classList.toggle('on', b.dataset.f === k));
+  N.$('#desc').textContent = f ? f.desc : 'Własny miks. Porównaj z presetami: który kanał ciągnie najmocniej, ten kolor jaśnieje.';
+  render();
+}
+
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+function draw() {
+  if (!work.length) return;
+  const w = weights(), sum = w[0] + w[1] + w[2];
+  const panels = N.compareGrid(grid, work.length);
+  let clipMax = 0;
+  work.forEach((im, i) => {
+    const cv = panels[i].canvas;
+    if (cv.width !== im.w || cv.height !== im.h) { cv.width = im.w; cv.height = im.h; }
+    const ctx = cv.getContext('2d'), out = ctx.createImageData(im.w, im.h);
+    if (showColor) { const d = im.d, o = out.data; for (let p = 0, q = 0, j = 0; p < im.w * im.h; p++, q += 3, j += 4) { o[j] = N.lin8(d[q]); o[j + 1] = N.lin8(d[q + 1]); o[j + 2] = N.lin8(d[q + 2]); o[j + 3] = 255; } }
+    else clipMax = Math.max(clipMax, monoMix(im, w, out.data));
+    ctx.putImageData(out, 0, 0);
+    panels[i].fig.style.setProperty('--c', N.cmpColor(i));
+    panels[i].cap.innerHTML = work.length > 1 ? `<b>${N.cmpLetter(i)}</b><span>${im.isScene ? 'Przykładowa scena' : N.shortName(im.name || '', 30)}</span>` : '';
+    N.fit(cv, work.length === 1 ? 0.7 : 0.55);
+  });
+  const se = N.$('#sum'); se.textContent = sum + '%';
+  const bad = Math.abs(sum - 100) > 2; se.classList.toggle('bad', bad);
+  N.$('#sumWarn').textContent = bad ? `⚠ ${sum > 100 ? 'jaśniej' : 'ciemniej'} o ${N.fmt(Math.abs(Math.log2(Math.max(sum, 1) / 100)), 1)} EV dla szarości${clipMax > 0.005 ? `, przepalone ${N.fmt(clipMax * 100, 1)}%` : ''}` : '';
+}
+
+function drawChannels() {
+  const im = work[chIdx] || work[0]; if (!im) return;
+  const t = shrink(im, 240);
+  ['#cR', '#cG', '#cB'].forEach((id, c) => {
+    const cv = N.$(id); cv.width = t.w; cv.height = t.h;
+    const ctx = cv.getContext('2d'), out = ctx.createImageData(t.w, t.h), o = out.data;
+    for (let p = 0, j = 0; p < t.w * t.h; p++, j += 4) { const v = N.lin8(t.d[p * 3 + c]); o[j] = o[j + 1] = o[j + 2] = v; o[j + 3] = 255; }
+    ctx.putImageData(out, 0, 0);
+  });
+}
+wI.forEach((el) => N.bind(el, (v) => v + '%', () => {
+  const w = weights(), f = FILTERS.find((x) => x.w.every((v, i) => v === w[i]));
+  const k = f ? f.k : 'custom';
+  if (k !== filt) { filt = k; N.$$('#filters .btn').forEach((b) => b.classList.toggle('on', b.dataset.f === k)); N.$('#desc').textContent = f ? f.desc : 'Własny miks. Porównaj z presetami: który kanał ciągnie najmocniej, ten kolor jaśnieje.'; }
+  render();
+}));
+N.$('#color').onclick = (e) => { showColor = !showColor; e.currentTarget.classList.toggle('on', showColor); e.currentTarget.textContent = showColor ? 'Pokaż czerń i biel' : 'Pokaż kolor'; render(); };
+N.$('#norm').onclick = () => {
+  const w = weights(), s = w[0] + w[1] + w[2]; if (!s) return;
+  const n = w.map((v) => Math.round(v * 100 / s)); n[1] += 100 - (n[0] + n[1] + n[2]);
+  n.forEach((v, i) => { wI[i].value = v; wI[i].dispatchEvent(new Event('input')); });
+};
+chSel.addEventListener('change', () => { chIdx = +chSel.value; drawChannels(); });
+
+/* ---------- Na Twoim zdjęciu ---------- */
+function yourLines(im, st, meta) {
+  const L = [], src = work[list.indexOf(im)] || im;
+  if (st.meanSat < 0.03) {
+    L.push('To zdjęcie jest już prawie czarno-białe (nasycenie bliskie zeru), więc filtry kolorowe nic tu nie zmienią: wszystkie kanały są takie same.');
+    if (meta && (meta.kind === 'ARW' || meta.kind === 'DNG')) L.push('To podgląd z pliku RAW. Jeśli zdjęcie robiłeś z Creative Style B/W, podgląd jest czarno-biały, ale surowe dane są kolorowe: otwórz plik w Camera Raw, a filtry zadziałają.');
+    return L;
+  }
+  if (st.hues.length) {
+    L.push('Dominujące barwy: ' + st.hues.map((h) => `<b>${h.name}</b> (${Math.round(h.share * 100)}% kolorowych pikseli)`).join(', ') + '.');
+    st.hues.slice(0, 2).forEach((h) => {
+      const rgb = hueRGB(h.deg), sh = FILTERS.slice(1).map((f) => ({ f, e: hueShift(rgb, f.w) })).sort((a, b) => b.e - a.e);
+      const best = sh[0], worst = sh[sh.length - 1];
+      L.push(`${h.name[0].toUpperCase() + h.name.slice(1)}: najjaśniejsze wyjdą przez filtr <b>${best.f.name}</b> (${best.e >= 0 ? '+' : '−'}${N.fmt(Math.abs(best.e), 1)} EV względem braku filtra), najciemniejsze przez <b>${worst.f.name}</b> (${worst.e >= 0 ? '+' : '−'}${N.fmt(Math.abs(worst.e), 1)} EV).`);
+    });
+  } else L.push('Kolory są stonowane, bez wyraźnie dominującej barwy. Filtry zmienią tu niewiele; więcej da krzywa kontrastu.');
+  const imp = FILTERS.slice(1).map((f) => ({ f, v: filterImpact(src, f.w) })).sort((a, b) => b.v - a.v);
+  L.push(`Najmocniej zmieni to zdjęcie filtr <b>${imp[0].f.name}</b>: średnio o ${N.fmt(imp[0].v, 1)} poziomu jasności na 255 względem braku filtra. Najmniej: ${imp[imp.length - 1].f.name} (${N.fmt(imp[imp.length - 1].v, 1)}).`);
+  if (st.skin > 0.03) L.push(`Ok. ${Math.round(st.skin * 100)}% kadru ma barwę zbliżoną do skóry. Pomarańczowy albo czerwony ją rozjaśni i wygładzi, zielony i niebieski przyciemnią i podkreślą niedoskonałości.`);
+  return L;
+}
+
+N.multiPicker(N.$('#pick'), (l) => {
+  list = l;
+  const W = l.length === 1 ? 1000 : l.length === 2 ? 640 : 460;   // przy 2–3 zdjęciach mniejsza rozdzielczość robocza
+  work = l.map((im) => shrink(im, W));
+  chSel.innerHTML = l.map((im, i) => `<option value="${i}">${N.cmpLetter(i)} · ${im.isScene ? 'Przykładowa scena' : N.shortName(im.name || 'zdjęcie', 24)}</option>`).join('');
+  N.$('#chRow').hidden = l.length < 2;
+  chIdx = 0; chSel.value = '0';
+  drawChannels(); render();
+  N.yourPhoto(N.$('#yours'), list, yourLines);
+}, { max: 3 });
+setFilter('none');
+</script>
+</body>
+</html>

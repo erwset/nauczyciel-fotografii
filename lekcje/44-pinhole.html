@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinhole</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .panel select,.panel input[type=number]{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;width:100%;min-width:0}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .big > div{background:var(--soft);border-radius:10px;padding:6px 10px;min-width:0}
+  .big small{display:block;color:var(--muted);font-size:.78rem;line-height:1.3}
+  .big b{display:block;font-size:1.35rem;line-height:1.25;font-variant-numeric:tabular-nums}
+  .big .w2{grid-column:span 2}
+  .split > .panel .row{gap:6px}
+  .split > .panel .row .btn{padding:3px 9px;font-size:.84rem}
+  .thick{display:grid;grid-template-columns:1fr 84px;gap:6px;align-items:center;font-size:.88rem;color:var(--muted)}
+  .pinGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+  .pinGrid > div{display:grid;gap:8px;min-width:0}
+  .pinGrid figure{margin:0;min-width:0;display:grid;gap:4px}
+  .pinGrid figcaption{font-size:.85rem;color:var(--muted)}
+  @media (max-width:899px),(orientation:portrait) and (max-width:1199px){.pinGrid{grid-template-columns:1fr}}
+  .how3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 14px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.98rem}
+  .how3 ul,.how3 ol{margin:0;padding-left:18px}
+  .how3 li{margin:4px 0}
+  @media (max-width:899px),(orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+</style>
+<style>
+  /* Twoje zdjęcie */
+  #ysBox.box{margin:0}
+  @media (min-width:1200px), (min-width:900px) and (orientation:landscape){
+    #ys .split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  }
+  .ysIn{display:grid;gap:6px;font-size:.85rem;margin-top:4px}
+  .ysIn label{display:grid;gap:2px;color:var(--muted)}
+  .ysIn select,.ysIn input{width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px}
+  .ysIn .btn[data-k="apply"]{font-size:.82rem;text-align:left}
+  .ysIn .note{margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pinhole: aparat bez obiektywu</h1>
+  <p class="lead">Zamiast obiektywu mała dziurka w cienkiej blaszce. Obraz jest miękki, ostry wszędzie tak samo i nie ma w nim żadnej optycznej sztuczki. Wszystko da się policzyć: przysłonę, najlepszą średnicę, kąt widzenia i czas.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby zrobić pinhole świadomie, a nie z przypadkowej dziurki</h2>
+    <p>Do a6300 wystarczy zaślepka korpusu z otworem, do analogu pudełko i papier fotograficzny. Za mała dziurka daje obraz miękki od dyfrakcji, za duża rozmyty jak bez ostrości. Jest jedna średnica, przy której jest najlepiej, i zależy tylko od odległości otworu od matrycy. Do tego czas: f/100–f/200 to 7 stopni ciemniej niż f/16, więc trzeba umieć go przeliczyć.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Dwa rodzaje rozmycia, które idą w przeciwne strony</h2>
+    <p>Z punktu sceny przez dziurkę przechodzi wąska wiązka. Na matrycy robi plamkę wielkości mniej więcej samej dziurki. To <b>rozmycie geometryczne</b>: większa dziurka, większa plamka.</p>
+    <p>Ale światło przeciśnięte przez bardzo mały otwór zaczyna się rozlewać na boki. To <b>dyfrakcja</b>: im mniejsza dziurka, tym szerzej się rozlewa. Najlepszy obraz jest tam, gdzie oba rozmycia są mniej więcej równe.</p>
+    <p>Muzycznie: to jak strojenie pogłosu w małym pomieszczeniu. Za mało tłumienia i dźwięk się rozmazuje, za dużo i brzmi głucho. Gdzieś pomiędzy jest najczyściej, a obok tego punktu dużo się nie zmienia.</p>
+  </section>
+
+  <section class="widget" id="w1">
+    <h2>Pokręć: kalkulator otworkowy</h2>
+    <div class="split">
+      <div class="view">
+        <div class="pinGrid">
+          <figure><canvas id="cvCone" class="plain" aria-label="Otwór, stożek światła i plamka na matrycy dla trzech średnic"></canvas><figcaption>Trzy średnice przy tej samej odległości od matrycy. Pionowo powiększone, poziomo bez skali.</figcaption></figure>
+          <div>
+            <figure><canvas id="cvCurve" class="plain" aria-label="Wykres rozmycia od średnicy otworu"></canvas></figure>
+            <figure><canvas id="cvPrev" aria-label="Podgląd zdjęcia z tym otworem"></canvas><figcaption id="prevCap"></figcaption></figure>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Odległość otworu</span><input type="range" id="fl" min="0" max="100" step="1"><output></output></label>
+        </div>
+        <div class="row">
+          <button class="btn" type="button" data-pre="e">a6300 + zaślepka</button>
+          <button class="btn" type="button" data-pre="sr">Minolta SR (film)</button>
+          <button class="btn" type="button" data-pre="box">pudełko 100 mm</button>
+        </div>
+        <label class="thick"><span>Rejestr + zaślepka: E 18 mm / SR 43,5 mm, plus grubość zaślepki (mm):</span><input type="number" id="cap" min="0" max="15" step="0.5" value="1.5" inputmode="decimal"></label>
+        <div class="ctrls">
+          <label class="ctrl"><span>Średnica otworu</span><input type="range" id="dd" min="0" max="100" step="1"><output></output></label>
+          <label class="ctrl"><span>Nośnik</span>
+            <select id="fmt" style="grid-column:span 2">
+              <option value="aps">matryca a6300 (23,5 × 15,6 mm)</option>
+              <option value="ff">film 35 mm (36 × 24 mm)</option>
+              <option value="paper">papier 9 × 12 cm w pudełku</option>
+            </select>
+          </label>
+          <label class="ctrl"><span>Pomiar przy f/16</span><input type="range" id="t16" min="0" max="51" step="1"><output></output></label>
+        </div>
+        <div class="row"><button class="btn" type="button" id="best">Ustaw średnicę optymalną</button></div>
+        <div class="big">
+          <div><small>Przysłona</small><b id="rN"></b></div>
+          <div><small>Optymalna średnica</small><b id="rOpt"></b></div>
+          <div><small>Rozmycie plamki</small><b id="rBlur"></b></div>
+          <div><small>Kąt widzenia (poziomo)</small><b id="rFov"></b></div>
+          <div><small>Czas przy tym otworze</small><b id="rT"></b></div>
+          <div><small>Winieta w rogach</small><b id="rVig"></b></div>
+        </div>
+        <p class="note" id="rNote" style="margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Twoje zdjęcie jako pomiar światła</h2>
+    <p class="note">Wczytaj zdjęcie zrobione w świetle, w którym chcesz fotografować otworkiem (JPG, ARW, DNG). Z EXIF wezmę czas, przysłonę i ISO (przysłonę Minolty wpiszesz) i przeliczę czas dla otworu z kalkulatora. Pliki nie opuszczają Twojego urządzenia.</p>
+    <div id="ysPick"></div>
+    <div class="split" style="margin-top:12px">
+      <div class="view"><div id="ysCards"></div></div>
+      <div class="panel"><div id="ysBox"></div></div>
+    </div>
+  </section>
+
+  <section class="box wide">
+    <h2>Jak to zrobić</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300</h3>
+        <ol>
+          <li><b>Otwór:</b> w plastikowej zaślepce korpusu wywierć dziurę ok. 5 mm i przyklej od środka kawałek cienkiej blaszki (np. z puszki aluminiowej, ok. 0,1 mm) z dziurką przebitą igłą. Wygodniej kupić gotową zaślepkę pinhole albo blaszkę z otworem wypalonym laserem.</li>
+          <li><b>Zmierz średnicę:</b> zrób zdjęcie blaszki z linijką w trybie makro telefonem albo zeskanuj ją w 1200 dpi i policz piksele. Wpisz wynik w kalkulatorze.</li>
+          <li>W menu włącz <b>Wyzwalanie bez obiektywu</b> (Release w/o Lens). Bez tego aparat nie zrobi zdjęcia.</li>
+          <li><b>Tryb M, statyw, ISO 100–400.</b> Czas z kalkulatora albo z podglądu w wizjerze, który przy takiej ciemności bywa zaszumiony. Sprawdź histogram po pierwszym zdjęciu.</li>
+          <li><b>Kurz na matrycy</b> przy f/100 i więcej wychodzi jako ostre, ciemne kropki. Przed sesją wyczyść matrycę gruszką.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ul>
+          <li>Telefonu nie przerobisz na pinhole, ale świetnie służy jako <b>światłomierz</b>. W trybie Pro ustaw ISO takie jak w aparacie lub na filmie i odczytaj czas.</li>
+          <li>Telefon mierzy przy swojej stałej przysłonie f/1.8 (obiektyw główny). Przeliczenie: czas × (N / 1,8)². Dla f/150 to ok. 6900 razy dłużej, czyli ok. 12,8 stopnia.</li>
+          <li>Prościej: przelicz pomiar na f/16 (czas × 79, ok. 6,3 stopnia) i wpisz go w kalkulator jako „pomiar przy f/16”.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Analog</h3>
+        <ul>
+          <li><b>Zaślepka do Minolty SR</b> z otworem 0,3 mm daje ok. f/150 na pełnej klatce 35 mm, kąt jak z obiektywu 45 mm.</li>
+          <li><b>Pudełko albo puszka</b> z papierem fotograficznym (czułość ok. ISO 3–25, papier daje negatyw, który potem skanujesz i odwracasz) albo z arkuszem filmu. Wnętrze pomaluj na matową czerń.</li>
+          <li>Przy czasach ponad 1 s film traci czułość. Do czasu z kalkulatora dolicz <b>efekt Schwarzschilda</b>: <a href="45-schwarzschild.html">lekcja 45</a> poda poprawkę dla konkretnego filmu.</li>
+          <li>Migawką jest kawałek czarnej taśmy na otworze. Przy kilku sekundach i więcej spokojnie zdążysz odkleić i zakleić.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Dwie linie, które się krzyżują</h2>
+    <span class="op">op 2 · Logarytm</span><span class="op">op 3 · Mnożenie</span><span class="op">op 1 · Podwajanie</span>
+    <p><b>Mnożenie.</b> Rozmycie geometryczne rośnie razem ze średnicą: dwa razy większa dziurka, dwa razy większa plamka. Rozmycie od dyfrakcji robi odwrotnie: dwa razy większa dziurka, dwa razy mniejsza plamka. Ich iloczyn jest stały i zależy tylko od odległości otworu od matrycy. Kiedy iloczyn dwóch rzeczy jest stały, ich suma jest najmniejsza wtedy, gdy są równe. Stąd optimum.</p>
+    <p><b>Logarytm.</b> Na wykresie obie osie są logarytmiczne, jak skala w decybelach. W takiej skali „dwa razy więcej” to zawsze ten sam krok, więc obie zależności stają się prostymi: jedna wznosi się, druga opada pod tym samym kątem. Minimum leży przy ich skrzyżowaniu, a dno doliny jest płaskie: 20% obok optimum obraz jest prawie tak samo ostry.</p>
+    <p><b>Podwajanie.</b> Przysłona to odległość podzielona przez średnicę. Każde pomnożenie liczby f przez 1,41 to jeden stopień światła mniej. Od f/16 do f/200 jest ok. 7,3 stopnia, czyli czas trzeba wydłużyć ok. 156 razy: z 1/125 s robi się ok. 1,25 s.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">f = odległość otworu od matrycy [mm], d = średnica [mm], λ ≈ 0,00055 mm
+liczba f               N = f / d
+rozmycie geometryczne  ≈ d                (scena daleko)
+rozmycie dyfrakcji     ≈ 2,44 · λ · f / d  (średnica krążka Airy'ego)
+łącznie (w przybliżeniu)  √(geom² + dyfr²)
+
+minimum tego modelu     d ≈ 1,56 · √(f · λ)   (Petzval)
+zalecenie Rayleigha     d ≈ 1,9 · √(f · λ)    (trochę większa dziurka, jaśniej, ostrość prawie ta sama)
+
+czas:  t(N) = t(f/16) · (N / 16)²      stopnie = 2 · log₂(N / 16)
+kąt widzenia (poziomo) = 2 · atan( szerokość nośnika / (2 · f) )
+winieta w rogu ≈ cos⁴(kąt do rogu)
+
+przykład: zaślepka a6300, f = 19,5 mm
+  Rayleigh: 1,9 · √(19,5 · 0,00055) ≈ 0,20 mm → f/98
+  pomiar 1/125 s przy f/16 → 1/125 · (98/16)² ≈ 0,3 s</div>
+      <p class="note">Różne źródła podają współczynnik od ok. 1,5 do 1,9. Różnice w ostrości są małe, bo minimum jest płaskie, a w praktyce i tak decyduje to, jak równo i cienko wykonasz otwór.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Ogniwa „Obiektyw” i „Migawka”, nici „Detal” i „Ilość światła”</h2>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: liczenie stopni od f/16 do f/200.</li>
+      <li><a href="07-glebia-ostrosci.html">7. Głębia ostrości</a>: dyfrakcja od f/11 w zwykłym obiektywie, tu w skrajnej postaci. Pinhole nie ma głębi ostrości: wszystko jest tak samo (mało) ostre.</li>
+      <li><a href="43-gwiazdki-slonca.html">43. Gwiazdki od słońca</a>: druga twarz dyfrakcji.</li>
+      <li><a href="45-schwarzschild.html">45. Długie czasy na filmie</a>: poprawka czasu dla analogu.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Światłomierz pokazuje 1/125 s przy f/16. Ile trzeba naświetlać przy f/200 (ten sam ISO)?</p>
+      <div class="opts"><button>Ok. 1/10 s</button><button>Ok. 1,25 s</button><button>Ok. 12 s</button></div>
+      <p class="expl">(200/16)² ≈ 156, czyli ok. 7,3 stopnia. 1/125 × 156 ≈ 1,25 s. Na filmie dojdzie jeszcze efekt Schwarzschilda.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Wymieniasz otwór 0,2 mm na dużo mniejszy, 0,05 mm, przy tej samej zaślepce. Co się stanie z ostrością?</p>
+      <div class="opts"><button>Spadnie, bo dyfrakcja rozleje światło w dużą plamkę</button><button>Wzrośnie, bo mniejsza dziurka zawsze daje ostrzej</button><button>Nie zmieni się, zmieni się tylko czas</button></div>
+      <p class="expl">Przy f ≈ 20 mm dyfrakcja z otworu 0,05 mm daje plamkę ok. 0,54 mm, ponad dwa razy większą niż przy otworze 0,2 mm (ok. 0,24 mm). Za mała dziurka jest tak samo zła jak za duża.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Dlaczego zdjęcie z pudełka 100 mm na papierze ma ciemniejsze rogi?</p>
+      <div class="opts"><button>Bo dziurka jest za mała</button><button>Bo papier jest mniej czuły na brzegach</button><button>Bo światło pada do rogów pod dużym kątem i rozkłada się na większą powierzchnię</button></div>
+      <p class="expl">Do rogu światło ma dalej i pada ukośnie. Razem daje to spadek mniej więcej jak cos⁴ kąta. Przy 9 × 12 cm i 100 mm to ponad stopień w rogach.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(44);
+
+/* PHYS-START: fizyka bez DOM (testowana w node) */
+const LAM = 0.00055;                                   // długość fali [mm]
+const dRayleigh = (f) => 1.9 * Math.sqrt(f * LAM);
+const dPetzval = (f) => Math.sqrt(2.44 * LAM * f);     // ≈ 1,56·√(fλ): minimum modelu poniżej
+function blurOf(f, d) { const geo = d, dif = 2.44 * LAM * f / d; return { geo, dif, tot: Math.hypot(geo, dif) }; }
+const fovDeg = (f, w) => 2 * Math.atan(w / (2 * f)) * 180 / Math.PI;
+const stopsFrom16 = (Nf) => 2 * Math.log2(Nf / 16);
+const timeAt = (t16, Nf) => t16 * Math.pow(Nf / 16, 2);
+const vignEV = (f, halfDiag) => 4 * Math.log2(Math.cos(Math.atan(halfDiag / f)));
+const FORMATS = { aps: { w: 23.5, h: 15.6, name: 'APS-C a6300', px: 23.5 / 6000 }, ff: { w: 36, h: 24, name: 'film 35 mm' }, paper: { w: 120, h: 90, name: 'papier 9 × 12 cm' } };
+/* PHYS-END */
+
+const flOf = (v) => 10 * Math.pow(30, v / 100);                   // 10 … 300 mm (log)
+const vOfFl = (f) => Math.round(N.clamp(100 * Math.log(f / 10) / Math.log(30), 0, 100));
+const ddOf = (v) => 0.03 * Math.pow(100, v / 100);                // 0,03 … 3 mm (log)
+const vOfDd = (d) => Math.round(N.clamp(100 * Math.log(d / 0.03) / Math.log(100), 0, 100));
+const tOf = (i) => Math.pow(2, (i - 36) / 3);                     // 1/4096 … 32 s
+const DEN = [4000, 3200, 2500, 2000, 1600, 1250, 1000, 800, 640, 500, 400, 320, 250, 200, 160, 125, 100, 80, 60, 50, 40, 30, 25, 20, 15, 13, 10, 8, 6, 5, 4, 3];
+const niceT = (t) => {
+  if (t >= 60) { const m = Math.floor(t / 60), s = Math.round(t - m * 60); return s ? `${m} min ${s} s` : `${m} min`; }
+  if (t >= 0.3) return N.fmt(t, t < 10 ? 1 : 0) + ' s';
+  const d = 1 / t, s = DEN.reduce((b, v) => (Math.abs(Math.log(d / v)) < Math.abs(Math.log(d / b)) ? v : b), DEN[0]);
+  return '1/' + (Math.abs(Math.log(d / s)) < 0.06 ? s : Math.round(d)) + ' s';
+};
+const fmtD = (d) => (d < 1 ? N.fmt(d, 2) : N.fmt(d, 1)) + ' mm';
+const flEl = N.$('#fl'), ddEl = N.$('#dd'), fmtEl = N.$('#fmt'), t16El = N.$('#t16'), capEl = N.$('#cap');
+let F = 19.5, D = 0.2;
+const capMm = () => { const v = parseFloat(String(capEl.value).replace(',', '.')); return v >= 0 ? v : 0; };
+function sizeChart(cv, aspect, maxVH, minW = 220) {
+  const pw = (cv.parentElement && cv.parentElement.clientWidth) || 600;
+  const w = Math.round(Math.max(Math.min(minW, pw), Math.min(pw, (window.innerHeight || 800) * maxVH / aspect)));
+  cv.style.width = w + 'px'; cv.style.marginInline = 'auto';
+  return { w, h: Math.round(w * aspect) };
+}
+// erf (Abramowitz–Stegun) do profilu plamki
+const erf = (x) => { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x)); };
+// profil plamki: krążek geometryczny (szerokość d) rozmyty dyfrakcją (σ ≈ 0,17 · średnica Airy)
+const profile = (y, d, dif) => { const s = Math.max(1e-6, 0.172 * dif) * Math.SQRT2; return 0.5 * (erf((y + d / 2) / s) - erf((y - d / 2) / s)); };
+
+/* ---------- stożki dla trzech średnic ---------- */
+function drawCones() {
+  const cv = N.$('#cvCone'), { w, h } = sizeChart(cv, 1.18, 0.66, 260);
+  const ctx = N.chart(cv, w, h);
+  const ink = N.css('--ink'), muted = N.css('--muted'), line = N.css('--line'), ok = N.css('--ok'), warn = N.css('--warn'), bad = N.css('--bad'), acc = N.css('--accent');
+  const dR = dRayleigh(F), rows = [
+    { d: dR / 3.2, lab: 'za mały', col: warn },
+    { d: dR, lab: 'optymalny', col: ok },
+    { d: dR * 3.2, lab: 'za duży', col: bad },
+  ];
+  const maxTot = Math.max(...rows.map((r) => blurOf(F, r.d).tot));
+  const rowH = h / 3, K = (rowH * 0.62) / maxTot;                  // mm → px w pionie
+  const PX = w * 0.2, SX = w * 0.66, BX = w * 0.84;               // płytka, matryca, plamka 2D
+  ctx.font = '12px system-ui, sans-serif';
+  rows.forEach((r, i) => {
+    const cy = rowH * (i + 0.5) + 6, b = blurOf(F, r.d), hd = r.d * K / 2, ht = b.tot * K / 2;
+    // promienie z daleka (równoległe)
+    ctx.strokeStyle = r.col; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+    for (let k = -2; k <= 2; k++) { const y = cy + k * hd / 2.2; ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(PX, y); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    // stożek: od otworu (d) do plamki (łącznie)
+    ctx.fillStyle = r.col; ctx.globalAlpha = 0.2;
+    ctx.beginPath(); ctx.moveTo(PX, cy - hd); ctx.lineTo(SX, cy - ht); ctx.lineTo(SX, cy + ht); ctx.lineTo(PX, cy + hd); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = r.col; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(PX, cy - hd); ctx.lineTo(SX, cy - hd); ctx.moveTo(PX, cy + hd); ctx.lineTo(SX, cy + hd); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
+    // płytka z otworem
+    ctx.fillStyle = ink; ctx.fillRect(PX - 2, cy - rowH * 0.42, 4, rowH * 0.42 - Math.max(0.8, hd)); ctx.fillRect(PX - 2, cy + Math.max(0.8, hd), 4, rowH * 0.42 - Math.max(0.8, hd));
+    // matryca
+    ctx.fillStyle = muted; ctx.fillRect(SX - 1.5, cy - rowH * 0.42, 3, rowH * 0.84);
+    // profil jasności na matrycy
+    ctx.strokeStyle = r.col; ctx.lineWidth = 2; ctx.beginPath();
+    const pmax = profile(0, r.d, b.dif), PW = (BX - SX) * 0.55;
+    for (let y = -rowH * 0.42; y <= rowH * 0.42; y += 1) { const v = profile(y / K, r.d, b.dif) / pmax; const x = SX + 4 + v * PW; if (y === -rowH * 0.42) ctx.moveTo(x, cy + y); else ctx.lineTo(x, cy + y); }
+    ctx.stroke();
+    // plamka widziana z przodu (z ograniczonym zakresem jasności, jak na zdjęciu)
+    const rr = Math.max(1.5, ht), g = ctx.createRadialGradient(BX + rowH * 0.3, cy, 0, BX + rowH * 0.3, cy, rr * 1.1);
+    g.addColorStop(0, r.col); g.addColorStop(Math.min(0.95, Math.max(0.05, (r.d / b.tot) * 0.85)), r.col); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(BX + rowH * 0.3, cy, rr * 1.1, 0, 2 * Math.PI); ctx.fill();
+    // podpisy
+    ctx.fillStyle = r.col; ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(`${r.lab}: ${fmtD(r.d)} (f/${Math.round(F / r.d)})`, 8, cy - rowH * 0.36);
+    ctx.fillStyle = muted; ctx.font = '12px system-ui, sans-serif';
+    ctx.fillText(`plamka ${N.fmt(b.tot * 1000, 0)} µm: ${b.dif > b.geo * 1.25 ? 'rządzi dyfrakcja' : b.geo > b.dif * 1.25 ? 'rządzi geometria' : 'oba po równo'}`, 8, cy + rowH * 0.44);
+    if (i < 2) { ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, rowH * (i + 1) + 6); ctx.lineTo(w, rowH * (i + 1) + 6); ctx.stroke(); }
+  });
+  ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.font = '11px system-ui, sans-serif';
+  ctx.fillText('otwór', PX, 12); ctx.fillText(`matryca (${N.fmt(F, 1)} mm dalej)`, SX, 12); ctx.fillText('plamka', BX + rowH * 0.3, 12);
+}
+
+/* ---------- krzywa: rozmycie od średnicy (oś log-log) ---------- */
+function drawCurve() {
+  const cv = N.$('#cvCurve'), { w, h } = sizeChart(cv, 0.56, 0.32, 240);
+  const ctx = N.chart(cv, w, h);
+  const ink = N.css('--ink'), muted = N.css('--muted'), line = N.css('--line'), ok = N.css('--ok'), acc = N.css('--accent'), c1 = N.css('--t1'), c3 = N.css('--t2');
+  const L = 44, R = w - 10, T = 12, B = h - 30;
+  const dA = 0.02, dB = 4, yA = 0.01, yB = 5;
+  const X = (d) => L + (Math.log(d / dA) / Math.log(dB / dA)) * (R - L), Y = (v) => B - (Math.log(N.clamp(v, yA, yB) / yA) / Math.log(yB / yA)) * (B - T);
+  ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = muted;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (const d of [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 4]) { ctx.beginPath(); ctx.moveTo(X(d), T); ctx.lineTo(X(d), B); ctx.stroke(); ctx.fillText(String(d).replace('.', ','), X(d), B + 4); }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (const v of [0.01, 0.03, 0.1, 0.3, 1, 3]) { ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(R, Y(v)); ctx.stroke(); ctx.fillText(v >= 1 ? v + ' mm' : Math.round(v * 1000) + ' µm', L - 4, Y(v)); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText('średnica otworu [mm], skala logarytmiczna', (L + R) / 2, h - 2);
+  const plot = (fn, col, wd, dash) => {
+    ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.setLineDash(dash || []); ctx.beginPath();
+    for (let i = 0; i <= 120; i++) { const d = dA * Math.pow(dB / dA, i / 120), x = X(d), y = Y(fn(d)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  plot((d) => blurOf(F, d).geo, c1, 1.5, [5, 4]);
+  plot((d) => blurOf(F, d).dif, c3, 1.5, [5, 4]);
+  plot((d) => blurOf(F, d).tot, ink, 2.5);
+  const dR = dRayleigh(F), dP = dPetzval(F);
+  ctx.fillStyle = ok; ctx.beginPath(); ctx.arc(X(dR), Y(blurOf(F, dR).tot), 4.5, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = ok; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(dP), Y(blurOf(F, dP).tot), 4.5, 0, 2 * Math.PI); ctx.stroke();
+  const b = blurOf(F, D);
+  ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(D), T); ctx.lineTo(X(D), B); ctx.stroke();
+  ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(X(D), Y(b.tot), 6, 0, 2 * Math.PI); ctx.fill();
+  ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  const lg = [[c1, 'geometria'], [c3, 'dyfrakcja'], [ink, 'razem'], [ok, '● Rayleigh  ○ minimum'], [acc, 'Twój otwór']];
+  let lx = L + 6;
+  for (const [c, t] of lg) { ctx.fillStyle = c; ctx.fillText(t, lx, T + 2); lx += ctx.measureText(t).width + 12; if (lx > R - 60) break; }
+}
+
+/* ---------- podgląd zdjęcia ---------- */
+const BASE = N.scene(480, 300);
+let blurCache = {};
+function drawPreview() {
+  const fmt = FORMATS[fmtEl.value], b = blurOf(F, D);
+  const R = b.tot / fmt.w * BASE.w / 2, r = Math.max(0, Math.round(R * 0.62));
+  let im = blurCache[r];
+  if (!im) { im = r >= 1 ? N.blur(N.blur(BASE, r, r), r, r) : BASE; blurCache[r] = im; }
+  const cx = BASE.w / 2, cy = BASE.h / 2, sc = fmt.w / BASE.w;
+  const cv = N.$('#cvPrev'); cv.classList.add('fit'); cv.dataset.fitvh = '0.3';
+  N.show(cv, im, { fn: (rr, gg, bb, p) => { const x = (p % BASE.w - cx) * sc, y = ((p / BASE.w | 0) - cy) * sc, c = Math.cos(Math.atan(Math.hypot(x, y) / F)), k = c * c * c * c * 0.9; return [rr * k, gg * k, bb * k]; } });
+  N.fit(cv, 0.3);
+  N.$('#prevCap').textContent = `Podgląd: ${fmt.name}, plamka ${N.fmt(b.tot * 1000, 0)} µm, ze spadkiem jasności do rogów (cos⁴).`;
+}
+
+function readouts() {
+  const fmt = FORMATS[fmtEl.value], Nf = F / D, b = blurOf(F, D), dR = dRayleigh(F);
+  N.$('#rN').textContent = 'f/' + Math.round(Nf);
+  N.$('#rOpt').textContent = `${fmtD(dR)} (f/${Math.round(F / dR)})`;
+  N.$('#rBlur').textContent = `${N.fmt(b.tot * 1000, 0)} µm` + (fmt.px ? ` ≈ ${N.fmt(b.tot / fmt.px, 0)} px` : '');
+  const fov = fovDeg(F, fmt.w), eq = F * 43.27 / Math.hypot(fmt.w, fmt.h);
+  N.$('#rFov').textContent = `${N.fmt(fov, 0)}° (jak ${Math.round(eq)} mm)`;
+  const t16 = tOf(+t16El.value), t = timeAt(t16, Nf);
+  N.$('#rT').textContent = `${niceT(t)} (+${N.fmt(stopsFrom16(Nf), 1)} EV)`;
+  N.$('#rVig').textContent = `${N.fmt(vignEV(F, Math.hypot(fmt.w, fmt.h) / 2), 1)} EV`;
+  const ratio = D / dR, notes = [];
+  notes.push(ratio < 0.75 ? `Otwór ${N.fmt(1 / ratio, 1)} raza mniejszy od optymalnego: rządzi dyfrakcja, obraz mięknie i ciemnieje bez zysku.` : ratio > 1.35 ? `Otwór ${N.fmt(ratio, 1)} raza większy od optymalnego: plamka to w zasadzie sam otwór. Jaśniej, ale bardziej miękko.` : 'Otwór blisko optimum: lepiej z tą odległością się nie da.');
+  if (fmt.px) notes.push(`Na a6300 plamka ${N.fmt(b.tot * 1000, 0)} µm to ok. ${N.fmt(b.tot / fmt.px, 0)} pikseli, więc obraz ma realnie ok. ${N.fmt(23.5 / b.tot, 0)} „ostrych punktów” na szerokość zamiast 6000.`);
+  if (t > 1 && fmtEl.value !== 'aps') notes.push(`Na filmie przy ${niceT(t)} dolicz efekt Schwarzschilda: np. Ilford HP5+ wg karty producenta → ok. ${niceT(Math.pow(t, 1.31))} (lekcja 45).`);
+  if (t > 1 / 30 && fmtEl.value === 'aps') notes.push('Czas dłuższy niż 1/30 s: statyw.');
+  N.$('#rNote').textContent = notes.join(' ');
+}
+
+let raf = 0;
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawCones(); drawCurve(); drawPreview(); }); }
+N.bind(flEl, (v) => N.fmt(flOf(v), 1) + ' mm', (v) => { F = flOf(v); render(); });
+N.bind(ddEl, (v) => fmtD(ddOf(v)), (v) => { D = ddOf(v); render(); });
+N.bind(t16El, (i) => niceT(tOf(i)), render);
+fmtEl.addEventListener('change', () => { blurCache = {}; render(); });
+const setF = (f) => { flEl.value = vOfFl(f); F = flOf(+flEl.value); flEl.dispatchEvent(new Event('input')); };
+const setD = (d) => { ddEl.value = vOfDd(d); ddEl.dispatchEvent(new Event('input')); };
+N.$$('[data-pre]').forEach((b) => b.addEventListener('click', () => {
+  const k = b.dataset.pre;
+  if (k === 'e') { fmtEl.value = 'aps'; setF(18 + capMm()); }
+  if (k === 'sr') { fmtEl.value = 'ff'; setF(43.5 + capMm()); }
+  if (k === 'box') { fmtEl.value = 'paper'; setF(100); }
+  blurCache = {}; setD(dRayleigh(F));
+}));
+capEl.addEventListener('input', () => { if (fmtEl.value === 'aps') setF(18 + capMm()); else if (fmtEl.value === 'ff') setF(43.5 + capMm()); });
+N.$('#best').onclick = () => setD(dRayleigh(F));
+t16El.value = 15;                                              // 1/125 s: „słoneczne 16” przy ISO 100
+t16El.dispatchEvent(new Event('input'));
+setF(19.5); setD(0.2);
+const mq = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+if (mq && mq.addEventListener) mq.addEventListener('change', render);
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(render, 140); });
+
+/* ===== Twoje zdjęcie: EXIF → czas dla otworu (szkielet jak w lekcjach 4, 7, 35, 36) ===== */
+const YS = { list: [], FST: [1.4, 1.7, 1.8, 2, 2.8, 3.5, 4, 5.6, 8, 11, 16, 22], withDist: false, target: '' };
+YS.DEMO = { make: 'Sony', model: 'ILCE-6300', t: 1 / 250, iso: 100 };
+YS.eff = function (im) {
+  const m = im.meta || YS.DEMO, u = im._u || (im._u = im.meta ? {} : { f: 11, focal: 28 });
+  const crop = m.focal && m.focal35 ? m.focal35 / m.focal : 1.5, phone = crop > 3;
+  const focal = m.focal || u.focal || null;
+  return {
+    m, u, demo: !im.meta, phone, crop, focal,
+    f: m.f || u.f || null, t: m.t || null, iso: m.iso || null, bias: m.bias || 0,
+    needF: !m.f && !phone && !!m.t,
+  };
+};
+YS.fTxt = (x) => 'f/' + Math.round(x * 10) / 10;
+YS.lines = function (im, st) {
+  const e = YS.eff(im);
+  if (!e.t || !e.iso) return ['W pliku nie ma EXIF z czasem i ISO (eksport bez metadanych albo zrzut ekranu). Wczytaj oryginał: JPG z aparatu lub telefonu, ARW albo DNG.'];
+  return YS.explain(e, st);
+};
+YS.explainAll = () => N.yourPhoto(N.$('#ysBox'), YS.list, YS.lines);
+YS.cards = function () {
+  const box = N.$('#ysCards'); box.innerHTML = '';
+  box.classList.add('cmp'); box.style.setProperty('--cols', YS.list.length);
+  YS.list.forEach((im, i) => {
+    const e = YS.eff(im), u = e.u;
+    const fig = document.createElement('figure'); fig.style.setProperty('--c', N.cmpColor(i));
+    const cv = document.createElement('canvas'); cv.setAttribute('aria-label', 'Miniatura zdjęcia'); N.show(cv, im);
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span>${im.isScene ? 'Przykładowa scena' : N.shortName(im.name || 'zdjęcie', 30)}</span>`;
+    const form = document.createElement('div'); form.className = 'ysIn';
+    let h = '';
+    if (e.needF) h += `<p class="note">${im.meta ? 'EXIF nie zna przysłony (obiektyw bez styków). Wpisz ją:' : 'Ustawienia przykładu:'}</p>` +
+      `<label>Przysłona<select data-k="f"><option value="">wpisz przysłonę</option>${YS.FST.map((f) => `<option value="${f}"${u.f === f ? ' selected' : ''}>f/${f}</option>`).join('')}</select></label>`;
+    if (e.t) h += '<button type="button" class="btn" data-k="apply">Użyj jako pomiaru w kalkulatorze</button>';
+    form.innerHTML = h;
+    form.addEventListener('input', (ev) => {
+      const k = ev.target.dataset.k; if (!k || k === 'apply') return;
+      const v = parseFloat(String(ev.target.value).replace(',', '.'));
+      u[k] = v > 0 ? v : null; YS.explainAll();
+    });
+    form.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.k === 'apply') { YS.apply(YS.eff(im)); const t = N.$(YS.target); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    fig.append(cv, cap, form); box.appendChild(fig);
+    cv.dataset.fitvh = YS.list.length > 1 ? '0.4' : '0.55'; N.fit(cv, +cv.dataset.fitvh);
+  });
+  YS.explainAll();
+};
+YS.start = () => N.multiPicker(N.$('#ysPick'), (l) => { YS.list = l; YS.cards(); }, { max: 3 });
+
+/* --- lekcja 44: pomiar ze zdjęcia → czas dla otworu --- */
+YS.target = '#w1';
+YS.t16 = (e) => e.t * Math.pow(16 / e.f, 2);
+YS.explain = function (e, st) {
+  const L = [];
+  if (e.demo) L.push('Przykładowa scena nie ma EXIF, więc przyjmuję pomiar z a6300: f/11, 1/250 s, ISO 100. Wczytaj zdjęcie zrobione w świetle, w którym planujesz pinhole.');
+  if (!e.f) { L.push('Wpisz przysłonę obok miniatury, a przeliczę czas.'); return L; }
+  // jasność kadru: jeśli zdjęcie wyszło ciemne lub jasne, poprawiamy pomiar
+  const off = N.clamp(Math.log2(Math.max(st.medianLin, 1e-4) / 0.18), -2, 2);
+  const t16 = YS.t16(e);
+  L.push(`${YS.fTxt(e.f)}, ${N.fmtTime(e.t)}, ISO ${e.iso} to to samo światło co <b>${niceT(t16)} przy f/16</b> (przejście z ${YS.fTxt(e.f)} na f/16 to ${N.fmt(Math.abs(2 * Math.log2(16 / e.f)), 1)} stopnia, więc czas ${e.f < 16 ? 'dłuższy' : 'krótszy'}).`);
+  if (Math.abs(off) > 0.7) L.push(`Zdjęcie jest ${off > 0 ? 'jaśniejsze' : 'ciemniejsze'} od średniej szarości o ok. ${N.fmt(Math.abs(off), 1)} stopnia. Jeśli tak miało być, zostaw. Jeśli to błąd pomiaru, ${off > 0 ? 'skróć' : 'wydłuż'} czasy poniżej o tyle samo.`);
+  const cases = [['zaślepka a6300 (f ≈ 19,5 mm, otwór 0,2 mm)', 19.5 / 0.2], ['Minolta SR (f ≈ 45 mm, otwór 0,3 mm)', 45 / 0.3], [`Twój otwór z kalkulatora (f/${Math.round(F / D)})`, F / D]];
+  for (const [lab, Nf] of cases) {
+    const t = timeAt(t16, Nf);
+    L.push(`${lab}: <b>${niceT(t)}</b> przy ISO ${e.iso}${t > 1 ? `; na filmie HP5+ ok. ${niceT(Math.pow(t, 1.31))}` : ''}.`);
+  }
+  if (e.phone) L.push(`Telefon mierzył przy stałej przysłonie ${YS.fTxt(e.f)}. To w porządku: przeliczenie przez f/16 działa tak samo.`);
+  return L;
+};
+YS.apply = function (e) {
+  if (!e.f || !e.t) return;
+  const t16 = YS.t16(e);                      // ten sam ISO co w zdjęciu
+  t16El.value = String(Math.round(N.clamp(3 * Math.log2(t16) + 36, 0, 51)));
+  t16El.dispatchEvent(new Event('input'));
+};
+YS.start();
+</script>
+</body>
+</html>

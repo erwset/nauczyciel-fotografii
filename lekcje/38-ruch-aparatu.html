@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICM, zoom burst i obrót</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ol,.how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+  #grid canvas{cursor:crosshair;touch-action:none}
+  .panel select{min-width:0;width:100%;font:inherit;font-size:.88rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:3px 6px}
+  .kinds{gap:6px}
+  .kinds .btn{padding:4px 10px;font-size:.88rem}
+  #warn{color:var(--warn);font-weight:600;margin:0;font-size:.88rem}
+  .ctrl.off{opacity:.45}
+</style>
+</head>
+<body>
+<main>
+  <h1>ICM, zoom burst i obrót</h1>
+  <p class="lead">Ruszasz aparatem w trakcie naświetlania i zamiast ostrego zdjęcia dostajesz smugi. Kierunek tych smug zależy od rodzaju ruchu: przesunięcie, zmiana ogniskowej albo obrót wokół osi obiektywu.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby „poruszone” było zamierzone</h2>
+    <p>Las z pionowym ruchem aparatu wygląda jak akwarela, nocne światła z zoomem jak wybuch, a karuzela z obrotem jak wir. To trzy techniki z tej samej rodziny. Jeśli wiesz, jak długość czasu i szybkość ruchu przekładają się na długość smug, nie musisz robić stu prób na chybił trafił. a6300 nie ma stabilizacji matrycy, więc nic nie będzie Ci tego ruchu „poprawiać”.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Długi czas to wiele zdjęć zmiksowanych w jedno</h2>
+    <p>Przez cały czas naświetlania matryca zbiera światło. Jeśli w tym czasie aparat się rusza, każdy ułamek sekundy widzi kadr trochę inaczej. Zdjęcie jest średnią wszystkich tych chwil, jak miks setek ścieżek z tym samym nagraniem, każda puszczona z innym przesunięciem. Przy przesunięciu takim pogłosem jest smuga.</p>
+    <ul>
+      <li><b>ICM</b> (intentional camera movement): wszystko przesuwa się o tyle samo w jedną stronę. Smugi są równoległe.</li>
+      <li><b>Zoom burst</b>: zmiana ogniskowej w trakcie naświetlania. Kadr „rośnie” od środka, smugi rozchodzą się promieniście i są tym dłuższe, im dalej od środka.</li>
+      <li><b>Obrót</b>: aparat obraca się wokół osi obiektywu. Smugi to łuki wokół środka, w samym środku nic się nie rusza.</li>
+    </ul>
+    <p>Błysk lampy na końcu albo na początku dokłada do tej średniej jedną ostrą klatkę. Dlatego na zdjęciach z błyskiem widać jednocześnie smugę i ostry kontur.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: ten sam ruch na 1–3 zdjęciach</h2>
+    <div id="pick"></div>
+    <div class="split" style="margin-top:10px">
+      <div class="view">
+        <div id="grid"></div>
+        <p class="note" style="margin:0">Kliknij w obraz, żeby ustawić środek zoomu i obrotu. Jasność jest wyrównana, jakby przysłona, ISO albo filtr ND zabierały nadmiar światła.</p>
+      </div>
+      <div class="panel">
+        <div class="row kinds" id="kinds">
+          <button class="btn on" data-k="icm">ICM</button>
+          <button class="btn" data-k="zoom">Zoom burst</button>
+          <button class="btn" data-k="spin">Obrót</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Czas</span><input type="range" id="t" min="0" max="18" step="1" value="12"><output></output></label>
+          <label class="ctrl"><span>Prędkość ruchu</span><input type="range" id="sp" min="0" max="100" step="1" value="68"><output></output></label>
+          <label class="ctrl" id="dirRow"><span>Kierunek</span><input type="range" id="dir" min="0" max="180" step="5" value="90"><output></output></label>
+          <label class="ctrl" id="flRow"><span>Ogniskowa</span>
+            <select id="fl" style="grid-column:span 2">
+              <option value="28">Minolta 28 mm (ekw. 42 mm)</option>
+              <option value="50" selected>Minolta 50 mm (ekw. 75 mm)</option>
+              <option value="135">Minolta 135 mm (ekw. 200 mm)</option>
+            </select>
+          </label>
+          <label class="ctrl"><span>Błysk</span>
+            <select id="flash" style="grid-column:span 2">
+              <option value="none">bez lampy</option>
+              <option value="start">na początku (1. kurtyna)</option>
+              <option value="end">na końcu (2. kurtyna, Rear Sync)</option>
+            </select>
+          </label>
+          <label class="ctrl off" id="fpRow"><span>Udział błysku</span><input type="range" id="fp" min="10" max="80" step="5" value="40"><output></output></label>
+        </div>
+        <div class="readout" id="ro"></div>
+        <p id="warn"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box">
+    <h2>Ile ruchu na ile czasu</h2>
+    <p>Przy ICM liczy się <b>kąt</b>, o jaki obrócisz aparat w trakcie naświetlania, i ogniskowa. Spokojny ruch ręki to ok. 10–30° na sekundę. Przy 1/4 s i 20°/s aparat obraca się o 5°. Z Minoltą 50 mm na a6300 kadr obejmuje w poziomie ok. 27°, więc 5° to mniej więcej jedna piąta szerokości kadru. Ta sama ręka ze 135 mm da prawie trzy razy dłuższe smugi, a z 28 mm prawie dwa razy krótsze.</p>
+    <p>Przy 1/60 s ten sam ruch przesuwa obraz tylko o ok. 1% kadru: zdjęcie wygląda na lekko poruszone, ale nie „malarskie”. Efekt zaczyna się mniej więcej od 1/15 s, a najczęściej używa się 1/8–1/2 s.</p>
+    <p class="note">Długi czas w dzień oznacza za dużo światła. a6300 ma najniższe ISO 100, przysłonę domkniesz do f/16–f/22, a resztę zabierze filtr ND. ND8 to 3 EV, czyli 8 razy dłuższy czas.</p>
+  </section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Twoje trzy aparaty</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300 + Minolta</h3>
+        <ol>
+          <li>Tryb S albo M, czas 1/8–1/2 s, ISO 100, przysłona f/11–f/16. W słońcu dołóż ND8 albo ND64. Ostrość ustaw ręcznie przed zdjęciem (MF Assist albo Peaking).</li>
+          <li><b>ICM</b>: zacznij ruch, zanim naciśniesz spust, i prowadź go płynnie do końca naświetlania. W lesie ruch pionowy wzdłuż pni, nad morzem poziomy wzdłuż horyzontu.</li>
+          <li><b>Obrót</b>: kręć aparatem wokół osi obiektywu, trzymając go za obiektyw. Ze statywem łatwiej o równy środek.</li>
+          <li><b>Zoom burst</b>: z Minoltami 28/50/135 się nie da, to stałki. Potrzebny jest zoom: kit 16–50 mm (elektryczny, więc dłuższy czas, ok. 1/2–1 s, i sprawdź, czy zdąży) albo manualny zoom na adapterze. Kręć pierścieniem jednym ruchem przez cały czas naświetlania.</li>
+          <li><b>Błysk</b>: Menu → Tryb błysku → Rear Sync (2. kurtyna) daje ostry kontur na końcu smugi. W trybie M czas ustawiasz sam, więc tło dostaje tyle światła, ile chcesz.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ol>
+          <li>Tryb Pro: czas 1/8–1/2 s, ISO 50 (najniżej), ostrość ręczna. Przysłona telefonu jest stała, więc w dzień obraz będzie za jasny. Pomoże nakładka ND na telefon albo zmierzch.</li>
+          <li>ICM i obrót działają tak samo jak w aparacie: ruch przed naciśnięciem spustu i płynnie do końca.</li>
+          <li>Zoom burst się nie uda: telefon przełącza się skokowo między obiektywami 13, 23 i 69 mm, a pośrednie ogniskowe to cyfrowe przycięcie, którego nie zmienisz w trakcie naświetlania.</li>
+          <li>Po fakcie: Photoshop, Filter → Blur Gallery → Path Blur (ICM) albo Spin Blur (obrót), a Filter → Blur → Radial Blur → Zoom (zoom burst).</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Analog</h3>
+        <ol>
+          <li>Film ISO 100 albo wolniejszy, czas 1/8–1/2 s z tarczy, przysłona f/16. W pełnym słońcu bez ND będzie za jasno: przy f/16 i ISO 100 poprawny czas to ok. 1/125 s.</li>
+          <li>Negatyw zniesie prześwietlenie o 1–2 EV, slajd nie. Przy ICM jasne smugi i tak rozmywają kontrast, więc lepiej lekko prześwietlić niż niedoświetlić.</li>
+          <li>Zoom burst tylko z manualnym zoomem. Błysk na 2. kurtynę ma niewiele analogowych aparatów; z lampą na 1. kurtynę smuga wypadnie przed ostrym konturem.</li>
+          <li>Nie widzisz wyniku od razu, więc przy każdym ujęciu zrób kilka klatek z różnym czasem: 1/8, 1/4, 1/2 s.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Średnia przesuniętych kopii i sztuczka z podwajaniem</h2>
+    <span class="op">op 5 · Średnia ważona</span><span class="op">op 8 · Kąt i odległość</span><span class="op">op 1 · Podwajanie</span>
+    <p><b>Średnia ważona.</b> Każdy piksel wyniku to średnia z wielu kopii kadru, każda przesunięta tak, jak aparat był ustawiony w danej chwili. Wszystkie chwile mają tę samą wagę, bo ruch jest równomierny. Błysk to jedna kopia z dużą wagą: tyle, ile światła dała lampa. Średnia liczona jest na świetle liniowym, tak jak sumuje je matryca, dlatego jasne światła zostawiają wyraźne smugi na ciemnym tle.</p>
+    <p><b>Kąt i odległość.</b> Przy obrocie każdy piksel przesuwa się o ten sam kąt, ale po łuku tym dłuższym, im dalej leży od środka. Jak na winylu: igła przy brzegu płyty przebiega w jednym obrocie znacznie dłuższą drogę niż przy etykiecie. Przy zoomie przesunięcie też rośnie z odległością od środka, tylko wzdłuż promienia, a nie po łuku.</p>
+    <p><b>Podwajanie.</b> Smuga na 300 pikseli potrzebuje kilkuset kopii. Zamiast je wszystkie dodawać, widget miksuje obraz z jego przesuniętą wersją, potem wynik z wersją przesuniętą dwa razy dalej, potem cztery razy dalej. Każda runda podwaja liczbę kopii, więc 9 rund daje 512 kopii. To jak delay z feedbackiem, w którym każde powtórzenie mnoży liczbę ech.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">wynik(x) = (1/K) · Σ obraz( T_j(x) ),   j = 0 … K−1
+
+ICM:   T_j(x) = x + (j/(K−1) − ½) · L · kierunek
+       L ≈ szerokość kadru · ogniskowa · tan(kąt) / 23,5 mm   (APS-C)
+zoom:  T_j(x) = środek + (x − środek) / M^( j/(K−1) )    M = ile razy rośnie ogniskowa
+obrót: T_j(x) = środek + obrót( (j/(K−1) − ½)·Φ ) · (x − środek)
+
+z błyskiem: wynik = (1 − b)·średnia + b·ostra kopia (j = 0 albo j = K−1)
+podwajanie: K = 2ⁿ kopii w n rundach</div>
+      <p class="note">Przy obrocie o kąt Φ punkt w odległości r od środka przebiega łuk o długości r·Φ (Φ w radianach). Róg kadru 900 × 560 px leży ok. 530 px od środka, więc obrót o 10° (0,17 rad) daje tam smugę ok. 92 px.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Nić „Czas”</h2>
+    <p>Moduł G, techniki artystyczne. Ta lekcja łączy:</p>
+    <ul>
+      <li><a href="35-panning.html">35. Panning</a>: ten sam ruch aparatu, tylko podążasz za obiektem, żeby on był ostry, a tło rozmyte.</li>
+      <li><a href="36-duchy-dlugi-czas.html">36. Duchy w tłumie i długi czas</a>: długi czas jako średnia chwil i kalkulator filtrów ND.</li>
+      <li><a href="39-lampa-dlugi-czas.html">39. Lampa + długi czas</a>: dlaczego błysk daje ostry kontur, a czas tylko smugę.</li>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: ile stopni trzeba zabrać, żeby w dzień dojść do 1/4 s.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="2">
+      <p>Robisz obrót aparatu wokół osi obiektywu. Które miejsca kadru rozmyją się najbardziej?</p>
+      <div class="opts"><button>Wszystkie tak samo</button><button>Środek kadru</button><button>Rogi, bo leżą najdalej od środka obrotu</button></div>
+      <p class="expl">Wszystkie punkty obracają się o ten sam kąt, ale droga po łuku rośnie z odległością od środka. W samym środku obrotu nic się nie przesuwa.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Chcesz zrobić zoom burst na a6300 z Minoltą 50 mm. Co się stanie?</p>
+      <div class="opts"><button>Nie zrobisz go: stałka nie zmienia ogniskowej, potrzebny jest zoom</button><button>Wyjdzie tak samo jak z zoomem, wystarczy dłuższy czas</button><button>Wystarczy kręcić pierścieniem ostrości</button></div>
+      <p class="expl">Zoom burst to zmiana ogniskowej w trakcie naświetlania. Pierścień ostrości zmienia nieco skalę obrazu (tzw. focus breathing), ale za mało i z rozmyciem ostrości. Potrzebny jest obiektyw zmiennoogniskowy.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>W słońcu ustawiasz 1/250 s i ruszasz aparatem. Dlaczego nie wychodzą malarskie smugi?</p>
+      <div class="opts"><button>Bo a6300 ma stabilizację</button><button>Bo w 1/250 s aparat obraca się o ułamek stopnia, a obraz przesuwa się o kilka pikseli</button><button>Bo smugi powstają tylko nocą</button></div>
+      <p class="expl">Długość smugi to prędkość ruchu razy czas. Przy 20°/s i 1/250 s aparat obraca się o 0,08°, czyli o kilka pikseli. Potrzebujesz ok. 1/15–1/2 s, a w dzień filtra ND, domkniętej przysłony i ISO 100.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(38);
+
+// ==PURE==
+/* przekształcenie afiniczne [a, b, c, d, e, f]: punkt (x, y) -> (a·x + b·y + e, c·x + d·y + f) */
+function affine(kind, amt, cx, cy, ang) {
+  if (kind === 'icm') return [1, 0, 0, 1, amt * Math.cos(ang), amt * Math.sin(ang)];
+  if (kind === 'zoom') return [amt, 0, 0, amt, cx - amt * cx, cy - amt * cy];
+  const c = Math.cos(amt), s = Math.sin(amt);
+  return [c, -s, s, c, cx - (c * cx - s * cy), cy - (s * cx + c * cy)];
+}
+/* dst(x) = mix·src(x) + (1 − mix)·src(T(x)); próbkowanie dwuliniowe, brzegi powielone */
+function warpMix(src, w, h, T, dst, mix) {
+  const [a, b, c, d, e, f] = T, k = 1 - mix;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let sx = a * x + b * y + e, sy = c * x + d * y + f;
+    sx = sx < 0 ? 0 : sx > w - 1 ? w - 1 : sx; sy = sy < 0 ? 0 : sy > h - 1 ? h - 1 : sy;
+    const x0 = sx | 0, y0 = sy | 0, x1 = x0 + 1 < w ? x0 + 1 : x0, y1 = y0 + 1 < h ? y0 + 1 : y0, fx = sx - x0, fy = sy - y0;
+    const q00 = (y0 * w + x0) * 3, q01 = (y0 * w + x1) * 3, q10 = (y1 * w + x0) * 3, q11 = (y1 * w + x1) * 3, o = (y * w + x) * 3;
+    const w00 = (1 - fx) * (1 - fy), w01 = fx * (1 - fy), w10 = (1 - fx) * fy, w11 = fx * fy;
+    for (let ch = 0; ch < 3; ch++) {
+      const v = src[q00 + ch] * w00 + src[q01 + ch] * w01 + src[q10 + ch] * w10 + src[q11 + ch] * w11;
+      dst[o + ch] = mix ? mix * src[o + ch] + k * v : v;
+    }
+  }
+}
+/* ile pikseli przesuwa się najdalszy punkt kadru */
+function maxDisp(kind, P, w, h) {
+  const rmax = Math.max(Math.hypot(P.cx, P.cy), Math.hypot(w - P.cx, P.cy), Math.hypot(P.cx, h - P.cy), Math.hypot(w - P.cx, h - P.cy));
+  return kind === 'icm' ? P.L : kind === 'zoom' ? rmax * (1 - 1 / P.M) : rmax * P.phi;
+}
+/* Rozmycie ruchem: średnia K = 2^n kopii, liczona w n rundach podwajania (op 1 + op 5).
+   P = {L (px), ang (rad), M (powiększenie), phi (rad), cx, cy}. Zwraca {blur, start, end, K, disp}. */
+function motionBlur(im, kind, P) {
+  const { w, h } = im, disp = maxDisp(kind, P, w, h);
+  const n = Math.max(0, Math.min(9, Math.ceil(Math.log2(disp + 1)))), K = 1 << n;
+  let A0, step;
+  if (kind === 'icm') { A0 = affine('icm', -P.L / 2, 0, 0, P.ang); step = (j) => affine('icm', P.L * j / (K - 1), 0, 0, P.ang); }
+  else if (kind === 'zoom') { A0 = affine('zoom', 1, P.cx, P.cy); step = (j) => affine('zoom', Math.pow(P.M, -j / (K - 1)), P.cx, P.cy); }
+  else { A0 = affine('spin', -P.phi / 2, P.cx, P.cy); step = (j) => affine('spin', P.phi * j / (K - 1), P.cx, P.cy); }
+  const start = new Float32Array(w * h * 3);
+  warpMix(im.d, w, h, A0, start, 0);
+  if (n === 0) return { blur: start, start, end: start, K: 1, disp };
+  let a = new Float32Array(start), b = new Float32Array(a.length);
+  for (let k = 0; k < n; k++) {   // runda k: kopia przesunięta o 2^k kroków
+    warpMix(a, w, h, step(1 << k), b, 0.5);
+    const t = a; a = b; b = t;
+  }
+  const end = new Float32Array(w * h * 3);
+  warpMix(start, w, h, step(K - 1), end, 0);
+  return { blur: a, start, end, K, disp };
+}
+/* zmniejszenie obrazu (średnia z pikseli pod każdym nowym pikselem) */
+function shrink(im, W) {
+  if (im.w <= W) return im;
+  const s = im.w / W, w = W, h = Math.max(1, Math.round(im.h / s)), out = N.makeImage(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const xa = Math.floor(x * s), xb = Math.max(xa + 1, Math.floor((x + 1) * s)), ya = Math.floor(y * im.h / h), yb = Math.max(ya + 1, Math.floor((y + 1) * im.h / h));
+    let r = 0, g = 0, bl = 0, n = 0;
+    for (let yy = ya; yy < yb && yy < im.h; yy++) for (let xx = xa; xx < xb && xx < im.w; xx++) { const i = (yy * im.w + xx) * 3; r += im.d[i]; g += im.d[i + 1]; bl += im.d[i + 2]; n++; }
+    const o = (y * w + x) * 3; out.d[o] = r / n; out.d[o + 1] = g / n; out.d[o + 2] = bl / n;
+  }
+  out.m.fill(1); out.name = im.name; out.isScene = im.isScene; out.meta = im.meta;
+  return out;
+}
+/* przesunięcie obrazu przy ICM w pikselach: kąt obrotu aparatu, ogniskowa, matryca APS-C 23,5 mm */
+function icmPx(W, focal, degPerS, t) {
+  const th = Math.min(60, degPerS * t) * Math.PI / 180;
+  return Math.min(1.5 * W, W * focal * Math.tan(th) / 23.5);
+}
+// ==/PURE==
+
+const TS = [1 / 60, 1 / 50, 1 / 40, 1 / 30, 1 / 25, 1 / 20, 1 / 15, 1 / 13, 1 / 10, 1 / 8, 1 / 6, 1 / 5, 1 / 4, 0.3, 0.4, 0.5, 0.6, 0.8, 1];
+const TT = ['1/60', '1/50', '1/40', '1/30', '1/25', '1/20', '1/15', '1/13', '1/10', '1/8', '1/6', '1/5', '1/4', '0,3', '0,4', '0,5', '0,6', '0,8', '1'];
+const speedOf = (kind, u) => (kind === 'icm' ? 2 * Math.pow(30, u) : kind === 'zoom' ? 10 * Math.pow(40, u) : 10 * Math.pow(36, u));
+const unitOf = (kind) => (kind === 'zoom' ? ' %/s' : '°/s');
+const ZMAX = 50 / 16;   // kit 16–50 mm: najwyżej ok. 3,1 raza
+const grid = N.$('#grid'), tI = N.$('#t'), spI = N.$('#sp'), dirI = N.$('#dir'), flSel = N.$('#fl'), flashSel = N.$('#flash'), fpI = N.$('#fp');
+let list = [], work = [], kind = 'icm', center = [0.5, 0.5], raf = 0;
+
+function params(im) {
+  const t = TS[+tI.value], v = speedOf(kind, +spI.value / 100), w = im.w, h = im.h;
+  const P = { cx: center[0] * w, cy: center[1] * h, ang: +dirI.value * Math.PI / 180, L: 0, M: 1, phi: 0 };
+  if (kind === 'icm') P.L = icmPx(w, +flSel.value, v, t);
+  else if (kind === 'zoom') P.M = Math.min(ZMAX, 1 + v / 100 * t);
+  else P.phi = Math.min(360, v * t) * Math.PI / 180;
+  return P;
+}
+function setWork() {
+  const W = list.length === 1 ? 1000 : list.length === 2 ? 640 : 460;   // przy 2–3 zdjęciach mniejsza rozdzielczość robocza
+  work = list.map((im) => ({ im: shrink(im, W), key: '', res: null }));
+}
+
+/* Podczas przesuwania suwaka liczę na połowie rozdzielczości (szybki podgląd), a po chwili bezruchu na pełnej. */
+let fast = false, fullT = 0;
+function render(live) {
+  fast = live === true; cancelAnimationFrame(raf); raf = requestAnimationFrame(draw);
+  clearTimeout(fullT); if (fast) fullT = setTimeout(() => { fast = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }, 250);
+}
+const renderLive = () => render(true);
+function draw() {
+  if (!work.length) return;
+  const panels = N.compareGrid(grid, work.length);
+  const flash = flashSel.value, f = flash === 'none' ? 0 : +fpI.value / 100;
+  work.forEach((it, i) => {
+    const lo = fast && it.im.w > 360, src = lo ? it.half || (it.half = shrink(it.im, Math.round(it.im.w / 2))) : it.im;
+    const P = params(src), key = [lo, kind, P.L.toFixed(1), P.M.toFixed(4), P.phi.toFixed(4), P.ang.toFixed(3), P.cx | 0, P.cy | 0].join('|');
+    if (key !== it.key) { it.res = motionBlur(src, kind, P); it.key = key; }   // pamięć podręczna: zmiana błysku nie liczy rozmycia od nowa
+    const R = it.res, sharp = flash === 'end' ? R.end : R.start, { w, h } = src, cv = panels[i].canvas;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data, B = R.blur;
+    for (let p = 0, q = 0, j = 0; p < w * h; p++, q += 3, j += 4) {
+      o[j] = N.lin8((1 - f) * B[q] + f * sharp[q]); o[j + 1] = N.lin8((1 - f) * B[q + 1] + f * sharp[q + 1]); o[j + 2] = N.lin8((1 - f) * B[q + 2] + f * sharp[q + 2]); o[j + 3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+    if (kind !== 'icm') {   // znacznik środka
+      const r = Math.max(5, w / 90);
+      ctx.lineWidth = Math.max(2, w / 400); ctx.strokeStyle = 'rgba(0,0,0,.7)';
+      ctx.beginPath(); ctx.arc(P.cx, P.cy, r, 0, 2 * Math.PI); ctx.stroke();
+      ctx.lineWidth = Math.max(1, w / 900); ctx.strokeStyle = N.css('--accent') || '#fff';
+      ctx.beginPath(); ctx.arc(P.cx, P.cy, r, 0, 2 * Math.PI); ctx.moveTo(P.cx - 2 * r, P.cy); ctx.lineTo(P.cx + 2 * r, P.cy); ctx.moveTo(P.cx, P.cy - 2 * r); ctx.lineTo(P.cx, P.cy + 2 * r); ctx.stroke();
+    }
+    panels[i].fig.style.setProperty('--c', N.cmpColor(i));
+    panels[i].cap.innerHTML = work.length > 1 ? `<b>${N.cmpLetter(i)}</b><span>${it.im.isScene ? 'Przykładowa scena' : N.shortName(it.im.name || '', 30)}</span>` : '';
+    N.fit(cv, work.length === 1 ? 0.7 : 0.55);
+  });
+  readout(work[0].im);
+}
+
+function readout(im) {
+  const P = params(im), w = im.w, disp = maxDisp(kind, P, im.w, im.h), R = { disp, K: 1 << Math.max(0, Math.min(9, Math.ceil(Math.log2(disp + 1)))) };
+  const t = TS[+tI.value], v = speedOf(kind, +spI.value / 100), pct = (x) => N.fmt(x / w * 100, x / w < 0.1 ? 1 : 0) + '% szerokości';
+  let s = '';
+  if (kind === 'icm') s = `<span>Obrót aparatu: <b>${N.fmt(Math.min(60, v * t), 1)}°</b></span><span>Smuga: <b>${pct(P.L)}</b> (${Math.round(P.L)} px)</span>`;
+  else if (kind === 'zoom') s = `<span>Ogniskowa rośnie <b>${N.fmt(P.M, 2)}×</b> (np. 16 → ${Math.round(16 * P.M)} mm)</span><span>Smuga w rogu: <b>${pct(R.disp)}</b></span>`;
+  else s = `<span>Obrót: <b>${Math.round(P.phi * 180 / Math.PI)}°</b></span><span>Łuk w rogu: <b>${pct(R.disp)}</b></span>`;
+  N.$('#ro').innerHTML = s + `<span>Średnia z <b>${R.K}</b> kopii</span>`;
+  let warn = '';
+  if (kind === 'zoom') warn = 'Zoom burst wymaga zooma (np. kit 16–50 mm). Minolty 28/50/135 to stałki, a telefon zmienia obiektywy skokowo.' + (1 + v / 100 * t > ZMAX ? ' Tu ruch przekracza zakres kitu, więc obcinam go do 3,1×.' : '');
+  else if (R.disp < 4) warn = 'Przy tym czasie i prędkości obraz przesuwa się o kilka pikseli: wyjdzie lekkie poruszenie, a nie smugi.';
+  N.$('#warn').textContent = warn;
+}
+
+function setKind(k) {
+  kind = k;
+  N.$$('#kinds .btn').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+  N.$('#dirRow').classList.toggle('off', k !== 'icm'); dirI.disabled = k !== 'icm';
+  N.$('#flRow').classList.toggle('off', k !== 'icm'); flSel.disabled = k !== 'icm';
+  spI.dispatchEvent(new Event('input'));
+}
+N.$$('#kinds .btn').forEach((b) => b.addEventListener('click', () => setKind(b.dataset.k)));
+N.bind(tI, (i) => TT[i] + ' s', renderLive);
+N.bind(spI, (u) => Math.round(speedOf(kind, u / 100)) + unitOf(kind), renderLive);
+N.bind(dirI, (a) => (a === 90 ? 'pion' : a === 0 || a === 180 ? 'poziom' : a + '°'), renderLive);
+N.bind(fpI, (v) => v + '%', render);
+flSel.addEventListener('change', render);
+flashSel.addEventListener('change', () => { const on = flashSel.value !== 'none'; N.$('#fpRow').classList.toggle('off', !on); fpI.disabled = !on; render(); });
+fpI.disabled = true;
+grid.addEventListener('pointerdown', (e) => {
+  if (!e.target || e.target.tagName !== 'CANVAS') return;
+  const r = e.target.getBoundingClientRect();
+  center = [N.clamp((e.clientX - r.left) / r.width), N.clamp((e.clientY - r.top) / r.height)];
+  if (kind === 'icm') setKind('zoom'); else render();
+});
+
+/* ---------- Na Twoim zdjęciu ---------- */
+function yourLines(im, st, meta) {
+  const L = [];
+  if (!meta) {
+    L.push('Scena nie ma EXIF. Przykład: zdjęcie z a6300 i Minoltą 50 mm przy 1/250 s ma przy ruchu 20°/s smugę ok. 0,3% kadru, czyli 2–3 piksele. Przy 1/4 s to już ok. 19% kadru.');
+    return L;
+  }
+  const t = meta.t;
+  if (!t) return ['W pliku nie ma czasu naświetlania w EXIF (eksport bez metadanych albo zrzut ekranu). Wczytaj oryginał z aparatu albo telefonu.'];
+  const phone = meta.focal && meta.focal35 && meta.focal35 / meta.focal > 3;
+  const f35 = meta.focal35 || (meta.focal ? meta.focal * 1.5 : 75), guess = !meta.focal35 && !meta.focal;
+  const frac = (tt) => f35 * Math.tan(Math.min(60, 20 * tt) * Math.PI / 180) / 36;
+  const fr = frac(t), pc = (x) => N.fmt(x * 100, x < 0.1 ? 1 : 0) + '%';
+  const verdict = t < 1 / 125 ? 'to czas zamrażający ruch: ICM nic tu nie da, wyjdzie najwyżej lekkie poruszenie'
+    : t < 1 / 30 ? 'przy szybkim ruchu wyjdzie lekkie smużenie, ale jeszcze nie malarskie smugi'
+      : t < 1 / 8 ? 'to dolna granica ICM: wyraźne smugi przy zdecydowanym ruchu'
+        : 'to dobry czas na ICM, smugi będą długie i miękkie';
+  L.push(`Czas w EXIF: <b>${N.fmtTime(t)}</b>, ${verdict}.`);
+  L.push(`Przy spokojnym ruchu 20°/s i ogniskowej ekw. ${Math.round(f35)} mm${guess ? ' (EXIF jej nie zna, zakładam Minoltę 50 mm na a6300)' : ''} obraz przesunąłby się o ok. <b>${pc(fr)}</b> szerokości kadru. Przy 1/4 s byłoby to ${pc(frac(0.25))}.`);
+  if (t < 0.25) {
+    const need = Math.log2(0.25 / t), iso = meta.iso || 100, isoGain = Math.max(0, Math.log2(iso / (phone ? 50 : 100)));
+    let s = `Żeby w tej samej scenie dojść do 1/4 s, trzeba zabrać ok. <b>${YSst(need)}</b> światła.`;
+    if (isoGain >= 0.3) s += ` ${N.fmt(Math.min(isoGain, need), 1)} EV odzyskasz, schodząc z ISO ${iso} do ${phone ? 50 : 100}.`;
+    if (!phone) s += meta.f ? ` Domknięcie z f/${N.fmt(meta.f, 1)} do f/16 da ${N.fmt(Math.max(0, 2 * Math.log2(16 / meta.f)), 1)} EV.` : ' Domknięcie przysłony do f/16 da kilka kolejnych stopni (EXIF nie zna przysłony Minolty).';
+    else s += ' Przysłona telefonu jest stała, więc resztę musi zabrać filtr ND.';
+    const rest = need - Math.min(isoGain, need) - (!phone && meta.f ? Math.max(0, 2 * Math.log2(16 / meta.f)) : 0);
+    if (rest > 0.5 && (phone || meta.f)) s += ` Brakuje jeszcze ok. ${N.fmt(rest, 1)} EV: filtr ND${rest <= 3.3 ? '8' : rest <= 6.3 ? '64' : '1000'}.`;
+    L.push(s);
+  }
+  if (phone) L.push('Telefon: zoom burst się nie uda, bo obiektywy przełączają się skokowo. ICM i obrót zrobisz w trybie Pro z ręcznym czasem.');
+  else if (/sony/i.test(meta.make || '') && !meta.focal) L.push('Obiektyw bez styków, czyli pewnie Minolta stałka: ICM i obrót tak, zoom burst nie.');
+  else if (meta.focal) L.push(`Ogniskowa ${Math.round(meta.focal)} mm${meta.lens ? ' (' + N.esc(meta.lens) + ')' : ''}. Jeśli to zoom, zoom burst jest możliwy: kręć pierścieniem przez cały czas naświetlania.`);
+  if (st.clipHi > 0.02) L.push(`Przepalone jest ${pc(st.clipHi)} kadru. W ICM takie białe plamy rozleją się w szerokie, płaskie smugi bez rysunku.`);
+  return L;
+}
+function YSst(x) { const r = Math.round(x * 10) / 10; return r % 1 ? N.fmt(r, 1) + ' stopnia' : r + (r === 1 ? ' stopień' : r >= 2 && r <= 4 ? ' stopnie' : ' stopni'); }
+
+N.multiPicker(N.$('#pick'), (l) => { list = l; setWork(); render(); N.yourPhoto(N.$('#yours'), list, yourLines); }, { max: 3 });
+setKind('icm');
+</script>
+</body>
+</html>

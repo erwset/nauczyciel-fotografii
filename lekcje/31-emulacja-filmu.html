@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emulacja filmu</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;cursor:pointer;user-select:none}
+  .chk input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+  figure{margin:0;min-width:0}
+  figcaption{font-size:.85rem;color:var(--muted);margin-top:4px;text-align:center}
+  .grid2 > *{min-width:0}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.82rem;color:var(--muted);margin-top:6px}
+  .legend i{display:inline-block;width:18px;height:0;border-top:3px solid var(--c);margin-right:6px;vertical-align:middle}
+  .legend i.dash{border-top-style:dashed}
+  .fxg{border-top:1px dashed var(--line);padding-top:10px}
+  .panel .fxg:first-child{border-top:0;padding-top:0}
+  .fxg .ctrls,.split > .panel .fxg .ctrls{margin-top:8px}
+  .fxg.off .ctrls{opacity:.45}
+  canvas.fxc{cursor:zoom-in;margin-inline:auto}
+  /* widżet A: wykres | zdjęcia (1 zdjęcie: film nad cyfrą); 2–3 zdjęcia: wykres | odczyty, pod spodem zdjęcia */
+  .layH{display:grid;gap:12px 18px;align-items:start}
+  .layH > .chartcol{grid-area:chart;min-width:0} .layH > #gridA{grid-area:imgs;min-width:0} .layH > .info{grid-area:info;min-width:0}
+  .layH.one{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"chart imgs" "info imgs"}
+  .layH.one > #gridA{--cols:1 !important}
+  .layH.multi{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"chart info" "imgs imgs"}
+  .box.yours.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}
+  .box.yours.cols > h2,.box.yours.cols > p{grid-column:1 / -1}
+  .box.yours.cols .yp{margin-top:4px}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+    .layH.one,.layH.multi{grid-template-columns:minmax(0,1fr);grid-template-areas:"chart" "imgs" "info"}
+    .layH.one > #gridA{--cols:2 !important}
+    .box.yours.cols{grid-template-columns:minmax(0,1fr)}
+  }
+  canvas.fxc.zoomed{cursor:grab;touch-action:none}
+  .stats{display:grid;gap:4px;margin-top:10px;font-size:.88rem;color:var(--muted)}
+  .stats div{display:flex;gap:6px;align-items:baseline;min-width:0}
+  .stats div > b:first-child{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c)}
+  .stats em{font-style:normal;color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Emulacja filmu</h1>
+  <p class="lead">Film ma własny charakter: miękko łapie światła, czerwono świeci wokół lamp i ma ziarno. Color.io i inne narzędzia odtwarzają te zjawiska cyfrowo, każde osobnym mechanizmem.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, który suwak udaje który kawałek chemii</h2>
+    <p>Presety Kodak Portra, Ektar, Gold, CineStill czy Fuji w Color.io to nie magia, tylko kilka zjawisk fizycznych opisanych liczbami. Kiedy wiesz, co robi <b>krzywa filmu</b>, a co <b>halacja, dyfuzja i ziarno</b>, możesz wziąć preset i świadomie go poprawić: złagodzić ramię, zdjąć połowę ziarna, wyłączyć halację w portrecie.</p>
+    <p>Zrozumiesz też, czemu LUT wyeksportowany z Color.io nie ma ziarna ani poświaty i co zrobić, żeby je dodać w Camera Raw albo Photoshopie.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Taśma kontra cyfrowe przesterowanie</h2>
+    <p>Matryca liczy światło do sufitu, a potem każdy piksel dostaje tę samą maksymalną wartość. To <b>twarde ucięcie</b>: słońce robi się płaską białą plamą, a na jej brzegu często wyskakuje żółty albo cyjanowy pierścień, bo jeden kanał dobił do sufitu wcześniej niż pozostałe.</p>
+    <p>Film zbliża się do maksimum coraz wolniej: każdy kolejny stopień światła daje coraz mniejszy przyrost. To <b>ramię</b> krzywej. Na dole jest podobnie: najsłabsze światło dopiero zaczyna działać na emulsję, więc cienie wchodzą łagodnie. To <b>stopa</b>. Pomiędzy leży <b>część prosta</b>, gdzie każdy stopień daje ten sam przyrost, a jej nachylenie to kontrast filmu.</p>
+    <p>W dźwięku to dokładnie różnica między taśmą a cyfrą. Przesterowana taśma magnetofonowa zaokrągla szczyty łagodnie i brzmi „ciepło”. Cyfrowe nagranie powyżej 0 dBFS ścina szczyty na płasko i słychać trzask.</p>
+    <p>Filmowe presety w VSCO czy Lightroom mobile zwykle robią dwie rzeczy: podnoszą czerń (matowy dół krzywej) i łagodzą światła. To naśladowanie stopy i ramienia.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: krzywa charakterystyczna</h2>
+    <div class="split">
+      <div class="view">
+        <div id="pickA"></div>
+        <div class="layH one" id="layH">
+          <div class="chartcol">
+            <canvas id="hd" class="plain" aria-label="Wykres krzywej charakterystycznej"></canvas>
+            <div class="legend">
+              <span><i style="--c:var(--accent)"></i>film</span>
+              <span><i class="dash" style="--c:var(--muted)"></i>cyfra: twarde ucięcie na 100%</span>
+              <span id="mkLegend">kropki: karty i słońce z przykładowej sceny</span>
+            </div>
+            <p class="note" style="margin-top:6px">Na samym negatywie oś pionowa to gęstość: im więcej światła, tym ciemniejszy negatyw. Po odbitce albo skanie obraz się odwraca, a krzywa zostaje. Tu od razu rysujemy jasność na wyjściu.</p>
+          </div>
+          <div id="gridA"></div>
+          <div class="info">
+            <div class="stats" id="statsA" aria-live="polite"></div>
+            <p class="note" style="margin-top:8px">Po co porównywać: ta sama krzywa wygląda inaczej na różnych zdjęciach. Ramię pracuje tylko tam, gdzie są bardzo jasne światła, więc na płaskim, pochmurnym kadrze różnicy prawie nie ma, a na zdjęciu pod słońce jest ogromna. Przy 2–3 zdjęciach przełącznik „Pokaż” zmienia wersję na wszystkich naraz.</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row" id="viewRowA"><span class="note">Pokaż:</span><button class="btn on" id="vFilm">film</button><button class="btn" id="vDig">cyfra (twarde ucięcie)</button></div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Ekspozycja</span><input type="range" id="expA" min="-6" max="9" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Stopa</span><input type="range" id="toe" min="0" max="100" step="1" value="40"><output></output></label>
+          <label class="ctrl"><span>Ramię</span><input type="range" id="sho" min="0" max="100" step="1" value="55"><output></output></label>
+          <label class="ctrl"><span>Nachylenie</span><input type="range" id="gam" min="60" max="140" step="1" value="90"><output></output></label>
+          <label class="ctrl"><span>Podniesienie czerni</span><input type="range" id="blk" min="0" max="12" step="0.5" value="3"><output></output></label>
+        </div>
+        <div class="row">
+          <button class="btn" data-pre="neg">Negatyw: miękko</button>
+          <button class="btn" data-pre="slide">Slajd: twardo</button>
+          <button class="btn" data-pre="matte">Matowa czerń</button>
+        </div>
+        <p class="note">Dodaj ekspozycję i patrz na słońce i białą kartę. Cyfra szybko robi z nich płaskie plamy z ostrą krawędzią, a film dalej pokazuje przejście. Potem ustaw ramię na zero: film zaczyna się zachowywać jak cyfra.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yoursA" aria-live="polite"></section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Halacja, dyfuzja, ziarno</h2>
+    <p><b>Halacja.</b> Światło przechodzi przez emulsję, dochodzi do plastikowego podłoża, odbija się od jego tylnej powierzchni i wraca do emulsji trochę obok miejsca, w które padło. Najbliżej podłoża leży warstwa czuła na czerwień, a dociera tam głównie światło czerwone, bo niebieskie i zielone zostały w większości pochłonięte wyżej. Dlatego wokół bardzo jasnych punktów powstaje czerwona albo pomarańczowa obwódka. Zwykły film ma warstwę przeciwodblaskową (anti-halation), która tłumi to zjawisko. Kinowe filmy Kodaka mają ją w postaci czarnej warstwy remjet na spodzie. CineStill to te same emulsje z usuniętym remjetem (żeby dało się je wywołać w zwykłym procesie C-41), stąd słynne czerwone poświaty wokół lamp.</p>
+    <p><b>Dyfuzja.</b> Miękka poświata wokół świateł i lekko spłaszczony kontrast, jak z filtra typu Pro-Mist. Starsze obiektywy pod światło też trochę tak robią. Część światła rozlewa się szeroko po kadrze.</p>
+    <p><b>Ziarno.</b> Obraz na filmie składa się z drobnych, losowo rozłożonych ziaren (w filmie kolorowym z chmurek barwnika). Szybsze filmy mają większe ziarno. W kolorowym filmie każda warstwa ma własne ziarno, więc może ono być lekko kolorowe.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: halacja, dyfuzja, ziarno</h2>
+    <div class="split">
+      <div class="view">
+        <div id="pickB"></div>
+        <div id="gridFx"></div>
+        <div class="row" style="margin-top:0">
+          <button class="btn" id="z100">100%</button>
+          <span class="note" id="zNote">Dotknij obrazu, żeby obejrzeć to miejsce w 100%.</span>
+        </div>
+        <p class="note">Cały kadr jest pomniejszony do szerokości kolumny (skala obok przycisku), a w trybie 100% jeden piksel obrazu roboczego to jeden piksel ekranu. Porównaj ziarno w obu widokach: w pomniejszeniu sąsiednie piksele się uśredniają i ziarno słabnie, a halacja zostaje. Dlatego w Color.io halację, dyfuzję i ziarno ocenia się w 100% powiększenia. Przykładowa scena ma tu dodatkowo trzy lampy na wzgórzu. Na własnym zdjęciu (JPEG) światła są już ucięte na 100%, więc halacja i dyfuzja mają mniej „paliwa” niż w scenie, w której słońce i lampy są wielokrotnie jaśniejsze od bieli; obniż wtedy próg.</p>
+        <p class="note">Po co porównywać: te same ustawienia halacji i ziarna dają mocny efekt na nocnym zdjęciu z lampami i prawie żaden na płaskim, dziennym kadrze. Tak samo działa preset filmowy w Color.io. Przy 2–3 zdjęciach obraz roboczy ma mniej pikseli niż przy jednym, żeby suwaki działały płynnie; widok 100% działa w jednym, wybranym panelu.</p>
+      </div>
+      <div class="panel">
+        <div class="fxg" id="gHal">
+          <label class="chk"><input type="checkbox" id="halOn" checked> <b>Halacja</b></label>
+          <div class="ctrls">
+            <label class="ctrl"><span>Ilość</span><input type="range" id="halAmt" min="0" max="100" step="1" value="50"><output></output></label>
+            <label class="ctrl"><span>Rozlanie</span><input type="range" id="halSpill" min="2" max="30" step="1" value="8"><output></output></label>
+            <label class="ctrl"><span>Odcień</span><input type="range" id="halHue" min="0" max="100" step="1" value="30"><output></output></label>
+            <label class="ctrl"><span>Próg</span><input type="range" id="halThr" min="50" max="300" step="5" value="150"><output></output></label>
+          </div>
+        </div>
+        <div class="fxg off" id="gDif">
+          <label class="chk"><input type="checkbox" id="difOn"> <b>Dyfuzja</b></label>
+          <div class="ctrls">
+            <label class="ctrl"><span>Ilość</span><input type="range" id="difAmt" min="0" max="100" step="1" value="35"><output></output></label>
+            <label class="ctrl"><span>Mgła</span><input type="range" id="difFog" min="0" max="100" step="1" value="0"><output></output></label>
+          </div>
+          <div class="row"><label class="chk"><input type="checkbox" id="difHi"> tylko światła</label></div>
+        </div>
+        <div class="fxg" id="gGr">
+          <label class="chk"><input type="checkbox" id="grOn" checked> <b>Ziarno</b></label>
+          <div class="ctrls">
+            <label class="ctrl"><span>Ilość</span><input type="range" id="grAmt" min="0" max="100" step="1" value="35"><output></output></label>
+            <label class="ctrl"><span>Rozmiar</span><input type="range" id="grSize" min="0" max="3" step="1" value="1"><output></output></label>
+            <label class="ctrl"><span>Kolor ziarna</span><input type="range" id="grChroma" min="0" max="100" step="1" value="25"><output></output></label>
+          </div>
+        </div>
+        <div class="fxg">
+          <label class="chk"><input type="checkbox" id="useCurve" checked> krzywa filmu z wykresu wyżej (wyłączone: cyfrowe ucięcie)</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yoursB" aria-live="polite"></section>
+
+  <section class="box">
+    <h2>Czego nie zapiszesz w LUT-cie</h2>
+    <p>LUT to tabela: dla każdego koloru na wejściu podaje kolor na wyjściu. Patrzy na jeden piksel naraz i nie wie, co leży obok ani gdzie ten piksel jest w kadrze. Krzywa filmu, przesunięcia kolorów i gęstość działają właśnie tak, więc mieszczą się w LUT-cie.</p>
+    <p>Halacja i dyfuzja potrzebują sąsiadów (to rozmycia), a ziarno potrzebuje losowości: ten sam kolor w dwóch miejscach dostaje inne ziarno. Żadnej z tych rzeczy nie da się zapisać w tabeli kolorów, dlatego FX z Color.io (Spotlight, Halation, Diffusion, Texture) nie trafiają do eksportowanego LUT-a. Jeśli używasz LUT-a w Photoshopie albo w Camera Raw, ziarno dodaj osobno (w Camera Raw panel Effects ma Grain z ilością, rozmiarem i chropowatością), a poświatę zrób warstwą: rozmyta kopia świateł nałożona trybem Screen.</p>
+  </section>
+
+  <section class="box">
+    <h2>Co jest „DNA” konkretnej emulsji</h2>
+    <p><b>1. Krzywa:</b> jak długie jest ramię, gdzie zaczyna się stopa i jakie jest nachylenie. Negatywy (Portra, Ektar, Gold) mają ogromny zapas w światłach i łagodny kontrast. Slajdy są kontrastowe i mają mało zapasu.</p>
+    <p><b>2. Przesunięcia kolorów w cieniach i światłach:</b> każda warstwa barwnika ma trochę inną krzywą, więc cienie i światła dostają lekko różne zabarwienia, np. chłodniejsze cienie i cieplejsze światła. Część presetów ma to wbudowane w krzywe, część w koła Scattering.</p>
+    <p><b>3. Gęstość:</b> jak nasycone kolory ciemnieją (lekcja 29). Portra jest kojarzona z łagodnym nasyceniem i ładną skórą, Ektar z mocnym nasyceniem, Gold z ciepłym, żółtawym tonem. CineStill 800T to film do światła żarowego, więc w dziennym świetle wychodzi chłodno.</p>
+    <p>Halacja, dyfuzja i ziarno dodają charakteru, ale są osobną warstwą. Preset, który „wygląda jak Portra” bez ziarna, to wciąż ta sama krzywa i te same kolory.</p>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Kompresor, EQ, rozrzut i miks</h2>
+    <span class="op">op 4 · Krzywa</span><span class="op">op 11 · Częstotliwości</span><span class="op">op 9 · Statystyka</span><span class="op">op 5 · Średnia ważona</span>
+    <p><b>Krzywa.</b> Krzywa filmu działa jak kompresor z miękkim kolanem. Część prosta przepuszcza sygnał w stałej proporcji, a nachylenie to „ratio”. Ramię to miękkie kolano limitera: zamiast ścinać szczyty, coraz mocniej je dociska. Podniesienie czerni to szum tła taśmy: najciszej, jak się da, to wciąż nie absolutna cisza. Oś pozioma jest w stopniach, czyli w skali logarytmicznej, tak jak decybele.</p>
+    <p><b>Częstotliwości.</b> Rozmycie to filtr dolnoprzepustowy: zostawia „basy”, czyli szerokie, gładkie plamy światła, a wycina „wysokie”, czyli drobne szczegóły. Halacja i dyfuzja dokładają do obrazu bas: szerokie poświaty. Ziarno dokłada syk w najwyższych częstotliwościach. Rozmiar ziarna przesuwa ten syk niżej na EQ. Pomniejszenie zdjęcia na ekranie też jest filtrem dolnoprzepustowym, dlatego zjada ziarno, a halację zostawia.</p>
+    <p><b>Statystyka.</b> Ziarno to losowe liczby o średniej zero i ustalonym rozrzucie (odchyleniu standardowym). Suwak „ilość” ustawia rozrzut, tak jak poziom szumu na analizatorze widma. Tu rozrzut zależy jeszcze od jasności: jest największy w średnich tonach, a w głębokiej czerni i w bieli spada do zera.</p>
+    <p><b>Średnia ważona.</b> Dyfuzja to miks ostrej i rozmytej kopii, jak suwak dry/wet w pogłosie. Halacja to wysyłka na efekt: jasne partie idą na osobną szynę, są rozmywane, barwione na czerwono i dodawane z powrotem. Kolor ziarna to miks szumu jednakowego dla trzech kanałów i szumu osobnego dla każdego kanału.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">x = log₂(E / 0,18)                      E = światło (liniowo), x w stopniach
+prosta: y₀ = 0,46 + n · 0,133 · x          n = nachylenie, 0,46 = szarość 18% na wyjściu
+stopa:  y₁ = c + t · ln(1 + e^((y₀ − c) / t))   c = podniesienie czerni, t = miękkość stopy
+ramię:  y  = 1 − r · ln(1 + e^((1 − y₁) / r))   r = miękkość ramienia
+(całość przesunięta w poziomie tak, żeby szarość 18% dawała 0,46)
+cyfra:  y = sRGB(min(1, E))
+
+halacja: E′ = E + a · rozmycie(h) · kolor,   h = min(1, max(0, R − p) / (0,25·p)),  p = próg
+dyfuzja: E′ = (1 − a)·E + a·rozmycie(E)      tylko światła: E′ = E + a·rozmycie(max(0, E − 0,8))
+mgła:    E′ = (1 − f)·E′ + f·średnia(E)
+ziarno:  y′ = y + A · 4·L·(1 − L) · s,      s = szum o średniej 0 i odchyleniu 1, L = luma</div>
+      <p class="note">ln(1 + eᵘ) to „miękkie maksimum”: daleko od progu działa jak zwykła prosta albo stała, a blisko progu zaokrągla kant. Im większe t albo r, tym szersze zaokrąglenie. Wyraz 4·L·(1 − L) jest równy 1 dla L = 0,5 i 0 dla czerni i bieli.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Łuk „Emulacja filmu”: Zapis światła → Grading</h2>
+    <p>Moduł E, nici <b>Ton</b> (krzywa) i <b>Detal</b> (halacja, dyfuzja, ziarno). Łuk łączy ogniwo <b>Zapis światła</b>, gdzie film i matryca naprawdę się różnią (lekcja 1 o czterech aparatach, lekcja 5 o ISO i szumie), z ogniwem <b>Grading</b>, gdzie te różnice odtwarzasz. Dalej prowadzi do lekcji 32 o anatomii presetu.</p>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: oś pozioma wykresu to te same stopnie.</li>
+      <li><a href="26-krzywe.html">26. Krzywe</a>: krzywa filmu to szczególna krzywa tonalna, z rysowaną osią w stopniach.</li>
+      <li><a href="22-lut.html">22. LUT od środka</a>: dlaczego tabela kolorów nie pomieści ziarna ani poświaty.</li>
+      <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a>: ramię widać na waveformie jako łagodne dojście do sufitu zamiast płaskiej linii.</li>
+      <li><a href="29-separacja-gestosc.html">29. Separacja kolorów i gęstość</a>: gęstość to trzeci składnik „DNA” emulsji.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Na zdjęciu z aparatu słońce to płaska biała plama z żółtym pierścieniem. Co robi w tym miejscu ramię krzywej filmu?</p>
+      <div class="opts"><button>Ucina światła wcześniej, żeby plama była mniejsza</button><button>Coraz łagodniej dociska jasność do bieli, więc przejście jest płynne</button><button>Przyciemnia całe niebo o stopień</button></div>
+      <p class="expl">Ramię działa jak nasycenie taśmy: każdy kolejny stopień światła daje coraz mniejszy przyrost, ale nie zero. Kanały nie uderzają w sufit naraz, więc nie powstaje ostra krawędź ani kolorowy pierścień.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Eksportujesz z Color.io LUT z lookiem, w którym ustawiłeś krzywą Portry, halację i ziarno. Co znajdzie się w LUT-cie?</p>
+      <div class="opts"><button>Wszystko, LUT zapisuje cały look</button><button>Tylko ziarno i halacja</button><button>Krzywa i kolory, bez halacji i ziarna</button></div>
+      <p class="expl">LUT zamienia kolor na kolor, piksel po pikselu. Halacja potrzebuje sąsiednich pikseli, a ziarno losowości zależnej od miejsca, więc FX z Color.io nie trafiają do LUT-a.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Dlaczego CineStill 800T daje czerwone obwódki wokół lamp, a zwykły negatyw prawie nie?</p>
+      <div class="opts"><button>Bo nie ma warstwy przeciwodblaskowej (usunięty remjet), więc światło odbite od podłoża wraca do warstwy czułej na czerwień</button><button>Bo jest filmem do światła żarowego</button><button>Bo ma grubsze ziarno</button></div>
+      <p class="expl">Halacja to światło odbite od tylnej strony podłoża. Najbliżej podłoża leży warstwa czuła na czerwień, stąd kolor poświaty. Zwykły film ma warstwę, która to światło pochłania; CineStill jej nie ma.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(31);
+
+/* ================= logika (bez DOM) ================= */
+const M0 = N.linToSrgb(0.18);   // szarość 18% na wyjściu (~0,46)
+const S0 = 0.133;               // nachylenie krzywej sRGB w okolicy szarości, w jednostkach na stopień
+const softplus = (u) => (u > 30 ? u : Math.log1p(Math.exp(u)));
+// p = {t: miękkość stopy, s: miękkość ramienia, g: nachylenie, b: podniesienie czerni}
+function rawCurve(x, p) {
+  const y0 = M0 + p.g * S0 * x;
+  const y1 = p.b + p.t * softplus((y0 - p.b) / p.t);
+  return 1 - p.s * softplus((1 - y1) / p.s);
+}
+// krzywa przesunięta tak, żeby x = 0 (szarość 18%) dawało M0
+function makeCurve(p) {
+  let lo = -12, hi = 12;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (rawCurve(m, p) < M0) lo = m; else hi = m; }
+  const x0 = (lo + hi) / 2;
+  return (x) => N.clamp(rawCurve(x + x0, p));
+}
+const digital = (x) => N.linToSrgb(Math.min(1, 0.18 * Math.pow(2, x)));
+// tablica: światło liniowe -> wyjście; indeks po pierwiastku (gęściej w cieniach)
+const LUT_N = 8192, VMAX = 256, LK = (LUT_N - 1) / Math.sqrt(VMAX);
+function makeLUT(fx) {
+  const t = new Float32Array(LUT_N);
+  for (let i = 0; i < LUT_N; i++) { const v = (i / LK) * (i / LK); t[i] = fx(v > 0 ? Math.log2(v / 0.18) : -40); }
+  return t;
+}
+function lut(t, v) {
+  if (!(v > 0)) return t[0];
+  let f = Math.sqrt(v) * LK; if (f >= LUT_N - 1) return t[LUT_N - 1];
+  const i = f | 0; f -= i; return t[i] + (t[i + 1] - t[i]) * f;
+}
+// rozmycie pudełkowe jednego kanału (suma bieżąca, brzegi powielone)
+function box1(src, w, h, r) {
+  const tmp = new Float32Array(w * h), out = new Float32Array(w * h), n = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    const o = y * w; let s = 0;
+    for (let k = -r; k <= r; k++) s += src[o + Math.min(w - 1, Math.max(0, k))];
+    for (let x = 0; x < w; x++) { tmp[o + x] = s / n; s += src[o + Math.min(w - 1, x + r + 1)] - src[o + Math.max(0, x - r)]; }
+  }
+  for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let k = -r; k <= r; k++) s += tmp[Math.min(h - 1, Math.max(0, k)) * w + x];
+    for (let y = 0; y < h; y++) { out[y * w + x] = s / n; s += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x]; }
+  }
+  return out;
+}
+// trzy przejścia pudełka ≈ rozmycie Gaussa o odchyleniu sigma
+function gauss1(src, w, h, sigma) {
+  const r = Math.max(1, Math.round(sigma - 0.5));
+  return box1(box1(box1(src, w, h, r), w, h, r), w, h, r);
+}
+// powtarzalny generator losowy + szum Gaussa
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function noiseField(n, rand) {
+  const a = new Float32Array(n);
+  for (let i = 0; i < n; i += 2) {
+    const u = 1 - rand(), v = rand(), m = Math.sqrt(-2 * Math.log(u));
+    a[i] = m * Math.cos(2 * Math.PI * v); if (i + 1 < n) a[i + 1] = m * Math.sin(2 * Math.PI * v);
+  }
+  return a;
+}
+function normalize(a) {   // średnia 0, odchylenie 1
+  let s = 0, q = 0; for (let i = 0; i < a.length; i++) s += a[i];
+  const m = s / a.length; for (let i = 0; i < a.length; i++) { a[i] -= m; q += a[i] * a[i]; }
+  const k = 1 / Math.sqrt(q / a.length || 1); for (let i = 0; i < a.length; i++) a[i] *= k;
+  return a;
+}
+const halSrc = (R, thr) => Math.min(1, Math.max(0, R - thr) / (0.25 * thr));   // próg z miękkim kolanem
+const grainAmp = (L) => 4 * L * (1 - L);                                       // najmocniej w średnich tonach
+/* ================= koniec logiki ================= */
+
+const rafs = {};
+const schedule = (key, fn) => { cancelAnimationFrame(rafs[key]); rafs[key] = requestAnimationFrame(fn); };
+const $ = N.$;
+// podpisy paneli i linijki odczytu (nazwy plików zawsze przez textContent)
+function caption(pn, i, name) {
+  pn.cap.style.display = '';
+  pn.fig.style.setProperty('--c', N.cmpColor(i));
+  pn.cap.innerHTML = '<b></b><span></span>';
+  pn.cap.querySelector('b').textContent = N.cmpLetter(i);
+  pn.cap.querySelector('span').textContent = N.shortName(name || '');
+}
+function plainCaption(pn, text) {
+  pn.fig.style.removeProperty('--c'); pn.cap.style.display = text ? '' : 'none';
+  pn.cap.innerHTML = '<span></span>'; pn.cap.querySelector('span').textContent = text;
+}
+function statLine(box, i, n, html) {
+  const d = document.createElement('div');
+  if (n > 1) { const b = document.createElement('b'); b.textContent = N.cmpLetter(i); b.style.setProperty('--c', N.cmpColor(i)); d.appendChild(b); }
+  const s = document.createElement('span'); s.innerHTML = html; d.appendChild(s); box.appendChild(d);
+}
+const pc = (v) => N.fmt(v * 100, 0) + '%', pc1 = (v) => N.fmt(v * 100, 1) + '%';
+// ramka „Na Twoim zdjęciu”: przy 2–3 własnych zdjęciach na szerokim ekranie opisy stoją w kolumnach
+function showYours(el, list, fn) {
+  N.yourPhoto(el, list, fn);
+  const own = list.filter((im) => !im.isScene).length;
+  el.classList.toggle('wide', own > 1); el.classList.toggle('cols', own > 1); el.style.setProperty('--n', Math.max(1, own));
+}
+const isRaw = (m) => !!m && (m.kind === 'ARW' || m.kind === 'DNG');
+// stan widżetu B deklarowany wcześnie, bo zmiana krzywej w widżecie A odświeża też B
+const gridFx = $('#gridFx');
+let Bims = [], zoomIdx = -1, cx = 0.56, cy = 0.45;
+const useCurve = $('#useCurve');
+
+/* ---------- Widget A: krzywa (1–3 zdjęcia) ---------- */
+const P = { t: 0.1, s: 0.2, g: 0.9, b: 0.03 };
+let curveF = makeCurve(P), lutFilm = makeLUT(curveF);
+const lutDig = makeLUT(digital);
+const hdCv = $('#hd'), expA = $('#expA'), gridA = $('#gridA'), statsA = $('#statsA');
+let As = [], sceneA = true, viewFilm = true;
+const X0 = -8, X1 = 9;
+const MARKS = [['czerń', 0.01], ['18%', 0.18], ['biel', 0.9], ['słońce', 14]];
+
+function slopeZones() {   // gdzie kończy się stopa i zaczyna ramię (nachylenie < 55% maksimum)
+  let mx = 0; const sl = [];
+  for (let x = X0; x <= X1; x += 0.05) { const v = curveF(x + 0.05) - curveF(x - 0.05); sl.push([x, v]); if (v > mx) mx = v; }
+  const ok = sl.filter(([, v]) => v >= 0.55 * mx);
+  return [ok[0][0], ok[ok.length - 1][0]];
+}
+
+function drawChart() {
+  const W = Math.max(280, Math.round(hdCv.clientWidth || 480)), H = Math.round(Math.max(210, W * 0.5));
+  const ctx = N.chart(hdCv, W, H);
+  const ink = N.css('--ink'), muted = N.css('--muted'), line = N.css('--line'), soft = N.css('--soft'), acc = N.css('--accent');
+  const L = 34, R = 10, T = 22, B = 34, pw = W - L - R, ph = H - T - B;
+  const sx = (x) => L + (x - X0) / (X1 - X0) * pw, sy = (y) => T + (1 - y) * ph;
+  const [xa, xb] = slopeZones();
+  // strefy
+  ctx.fillStyle = soft;
+  ctx.fillRect(L, T, Math.max(0, sx(xa) - L), ph);
+  ctx.fillRect(sx(xb), T, Math.max(0, L + pw - sx(xb)), ph);
+  ctx.font = '600 12px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillStyle = muted;
+  const lab = (t, a, b) => { const c = (Math.max(sx(a), L) + Math.min(sx(b), L + pw)) / 2; if (Math.min(sx(b), L + pw) - Math.max(sx(a), L) > 30) ctx.fillText(t, c, T - 10); };
+  lab('stopa', X0, xa); lab('część prosta', xa, xb); lab('ramię', xb, X1);
+  // siatka
+  ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.font = '11px system-ui, sans-serif';
+  for (let x = -8; x <= 8; x += 2) {
+    ctx.beginPath(); ctx.moveTo(sx(x), T); ctx.lineTo(sx(x), T + ph); ctx.stroke();
+    ctx.fillText((x > 0 ? '+' : '') + x, sx(x), T + ph + 11);
+  }
+  ctx.textAlign = 'right';
+  [0, 0.5, 1].forEach((y) => { ctx.beginPath(); ctx.moveTo(L, sy(y)); ctx.lineTo(L + pw, sy(y)); ctx.stroke(); ctx.fillText(Math.round(y * 100) + '%', L - 4, sy(y)); });
+  ctx.textAlign = 'center';
+  ctx.fillText('ekspozycja w stopniach od szarości 18%', L + pw / 2, H - 7);
+  // krzywe
+  const plot = (f, col, dash, lw) => {
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath();
+    for (let i = 0; i <= pw; i++) { const x = X0 + i / pw * (X1 - X0), y = f(x); i ? ctx.lineTo(L + i, sy(y)) : ctx.moveTo(L + i, sy(y)); }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  plot(digital, muted, [6, 4], 2);
+  plot(curveF, acc, [], 3);
+  // znaczniki sceny
+  if (sceneA) {
+    const e = Math.pow(2, +expA.value / 3);
+    ctx.font = '600 11px system-ui, sans-serif';
+    MARKS.forEach(([t, v], k) => {
+      const x = Math.log2(v * e / 0.18);
+      if (x < X0 || x > X1) { ctx.fillStyle = muted; ctx.textAlign = x > X1 ? 'right' : 'left'; ctx.fillText(t + (x > X1 ? ' →' : ''), x > X1 ? L + pw - 2 : L + 2, T + ph - 10 - 13 * (k % 2)); ctx.textAlign = 'center'; return; }
+      ctx.fillStyle = muted; ctx.beginPath(); ctx.arc(sx(x), sy(digital(x)), 3.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(sx(x), sy(curveF(x)), 4.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = ink; ctx.fillText(t, sx(x), T + ph - 10 - 13 * (k % 2));
+    });
+  }
+}
+
+// przygotuj canvas i bufor; null, gdy tej wersji nie pokazujemy
+function target(cv, w, h) {
+  if (!cv) return null;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'); return { cv, ctx, img: ctx.createImageData(w, h) };
+}
+function renderA() {
+  if (!As.length) return;
+  schedule('A', () => {
+    const n = As.length, single = n === 1, e = Math.pow(2, +expA.value / 3);
+    $('#viewRowA').style.display = single ? 'none' : '';
+    $('#layH').classList.toggle('one', single); $('#layH').classList.toggle('multi', !single);
+    const panels = N.compareGrid(gridA, single ? 2 : n);
+    statsA.innerHTML = '';
+    As.forEach((im, i) => {
+      const { w, h, d } = im, np = w * h;
+      // jedno zdjęcie: film | cyfra obok siebie; 2–3 zdjęcia: jedna wersja na panel (przełącznik)
+      const F = target(single ? panels[0].canvas : viewFilm ? panels[i].canvas : null, w, h);
+      const D = target(single ? panels[1].canvas : viewFilm ? null : panels[i].canvas, w, h);
+      const a = F && F.img.data, b = D && D.img.data;
+      let clipF = 0, clipD = 0;
+      for (let p = 0, k = 0, j = 0; p < np; p++, k += 3, j += 4) {
+        const r = d[k] * e, g = d[k + 1] * e, bl = d[k + 2] * e;
+        const fr = lut(lutFilm, r) * 255, fg = lut(lutFilm, g) * 255, fb = lut(lutFilm, bl) * 255;
+        const dr = N.lin8(r), dg = N.lin8(g), db = N.lin8(bl);
+        if (fr >= 254.5 || fg >= 254.5 || fb >= 254.5) clipF++;
+        if (dr === 255 || dg === 255 || db === 255) clipD++;
+        if (a) { a[j] = fr; a[j + 1] = fg; a[j + 2] = fb; a[j + 3] = 255; }
+        if (b) { b[j] = dr; b[j + 1] = dg; b[j + 2] = db; b[j + 3] = 255; }
+      }
+      const fv = single ? 0.4 : 0.5;   // jedno zdjęcie: film nad cyfrą, oba muszą się zmieścić w wysokości ekranu
+      if (F) { F.ctx.putImageData(F.img, 0, 0); N.fit(F.cv, fv); }
+      if (D) { D.ctx.putImageData(D.img, 0, 0); N.fit(D.cv, fv); }
+      im._clip = { f: clipF / np, d: clipD / np };
+      const cf = N.fmt(clipF / np * 100, 1) + '%', cd = N.fmt(clipD / np * 100, 1) + '%';
+      if (single) {
+        plainCaption(panels[0], 'film: miękkie ramię'); plainCaption(panels[1], 'cyfra: twarde ucięcie');
+        statLine(statsA, 0, 1, `Piksele z kanałem na 100%: film <em>${cf}</em>, cyfra <em>${cd}</em>`);
+      } else {
+        caption(panels[i], i, im.name);
+        statLine(statsA, i, n, `kanał na 100%: film <em>${cf}</em>, cyfra <em>${cd}</em>`);
+      }
+    });
+    drawChart();
+    showYours($('#yoursA'), As, linesA);
+  });
+}
+
+// ramka „Na Twoim zdjęciu” dla krzywej (liczby z tego zdjęcia i z obecnej krzywej)
+function linesA(im, st, meta) {
+  const e = Math.pow(2, +expA.value / 3), clip = im._clip || { f: 0, d: 0 }, L = [];
+  if (im.isScene) {
+    L.push(`Cyfra ucina na 100% ${pc1(clip.d)} pikseli. Film zachowuje między nimi różnice: biała kartka ma ${pc(lut(lutFilm, 0.9 * e))}, a słońce (ok. 14 razy jaśniejsze od bieli) ${pc(lut(lutFilm, 14 * e))}.`);
+  } else if (st.clipHi > 0.001) {
+    L.push(`W podglądzie ${pc1(st.clipHi)} pikseli ma przynajmniej jeden kanał na 100%. Po krzywej filmu (ekspozycja ${expTxt(+expA.value)}) taki piksel ma ${pc(lut(lutFilm, e))} jasności zamiast 100%. Ramię nie odtworzy szczegółu, którego w pliku już nie ma: plama zostanie płaska, ale nie wpadnie w czystą biel, a przejście do niej będzie łagodniejsze.`);
+    L.push(`Przy obecnych ustawieniach kanał na 100%: film ${pc1(clip.f)}, cyfra ${pc1(clip.d)}.`);
+  } else {
+    L.push(`Nic nie jest ucięte (${pc1(st.clipHi)} pikseli z kanałem na 100%), więc ramię tylko łagodnie dociśnie najjaśniejsze partie. Przy obecnych ustawieniach kanał na 100%: film ${pc1(clip.f)}, cyfra ${pc1(clip.d)}.`);
+  }
+  const m = st.medianLin * e, x = Math.log2(Math.max(m, 1e-5) / 0.18), [xa, xb] = slopeZones();
+  const zone = x < xa ? 'w stopie krzywej: tu najwięcej zmienią suwaki „Stopa” i „Podniesienie czerni”'
+    : x > xb ? 'w ramieniu: zdjęcie jest bardzo jasne, więc ramię spłaszczy dużą część kadru'
+    : 'w części prostej: o kontraście średnich tonów decyduje „Nachylenie”';
+  L.push(`Mediana jasności to ${pc(N.linToSrgb(Math.min(1, m)))} (${x >= 0 ? '+' : '−'}${N.fmt(Math.abs(x), 1)} EV od szarości 18%), czyli typowy piksel tego zdjęcia leży ${zone}.`);
+  if (isRaw(meta)) L.push('To wbudowany podgląd JPEG z krzywą aparatu, a nie surowe dane. W samym RAW światła mają zwykle więcej zapasu, więc część przepaleń z podglądu da się odzyskać w Camera Raw (suwaki Highlights i Whites).');
+  else if (!im.isScene) L.push('To już wywołany plik: co jest ucięte na 100%, jest utracone, a krzywa filmu może tylko złagodzić przejście.');
+  return L;
+}
+
+function curveChanged() {
+  P.t = 0.01 + 0.19 * (+$('#toe').value / 100);
+  P.s = 0.01 + 0.34 * (+$('#sho').value / 100);
+  P.g = +$('#gam').value / 100;
+  P.b = +$('#blk').value / 100;
+  curveF = makeCurve(P); lutFilm = makeLUT(curveF);
+  renderA(); if (useCurve.checked) renderB();
+}
+const expTxt = (v) => { const s = v / 3, w = Math.round(s * 3); return (w > 0 ? '+' : w < 0 ? '−' : '') + (Math.abs(w) % 3 === 0 ? Math.abs(w / 3) : N.fmt(Math.abs(s), 1)) + ' EV'; };
+N.bind(expA, expTxt, renderA);
+N.bind('#toe', (v) => v + '%', curveChanged);
+N.bind('#sho', (v) => v + '%', curveChanged);
+N.bind('#gam', (v) => N.fmt(v / 100, 2), curveChanged);
+N.bind('#blk', (v) => N.fmt(v, 1) + '%', curveChanged);
+const PRESETS = { neg: { toe: 45, sho: 75, gam: 80, blk: 2 }, slide: { toe: 20, sho: 18, gam: 125, blk: 0 }, matte: { toe: 60, sho: 55, gam: 90, blk: 10 } };
+N.$$('[data-pre]').forEach((btn) => btn.addEventListener('click', () => {
+  const pr = PRESETS[btn.dataset.pre];
+  for (const k in pr) { const el = $('#' + k); el.value = pr[k]; el.dispatchEvent(new Event('input')); }
+}));
+const setView = (f) => { viewFilm = f; $('#vFilm').classList.toggle('on', f); $('#vDig').classList.toggle('on', !f); renderA(); };
+$('#vFilm').onclick = () => setView(true);
+$('#vDig').onclick = () => setView(false);
+
+N.multiPicker($('#pickA'), (list) => {
+  As = list; sceneA = list.some((im) => im.isScene);
+  $('#mkLegend').style.display = sceneA ? '' : 'none';
+  renderA();
+}, { max: 3 });
+window.addEventListener('resize', () => schedule('chart', drawChart));
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => schedule('chart', drawChart)); } catch (e) {}
+
+/* ---------- Widget B: halacja, dyfuzja, ziarno (1–3 zdjęcia) ---------- */
+function addLamps(im) {   // trzy lampy na ciemnym wzgórzu przykładowej sceny
+  const { w, h, d } = im;
+  [0.46, 0.52, 0.93].forEach((u) => {
+    const hill = 0.56 + 0.035 * Math.sin(u * 9) + 0.02 * Math.sin(u * 23 + 1);
+    const X = u * w, Y = (hill + 0.022) * h, r = 0.0055 * w;
+    for (let y = Math.floor(Y - r); y <= Math.ceil(Y + r); y++) for (let x = Math.floor(X - r); x <= Math.ceil(X + r); x++) {
+      if ((x - X) ** 2 + (y - Y) ** 2 > r * r || x < 0 || y < 0 || x >= w || y >= h) continue;
+      const i = (y * w + x) * 3; d[i] = 22; d[i + 1] = 16; d[i + 2] = 9;
+    }
+  });
+}
+// zmniejszenie przez uśrednianie bloków pikseli (liniowo)
+function downscale(im, w2) {
+  if (im.w <= w2) return im;
+  const h2 = Math.max(1, Math.round(im.h * w2 / im.w)), out = N.makeImage(w2, h2), s = im.d, o = out.d;
+  for (let y = 0; y < h2; y++) {
+    const y0 = Math.floor(y * im.h / h2), y1 = Math.max(y0 + 1, Math.floor((y + 1) * im.h / h2));
+    for (let x = 0; x < w2; x++) {
+      const x0 = Math.floor(x * im.w / w2), x1 = Math.max(x0 + 1, Math.floor((x + 1) * im.w / w2));
+      let r = 0, g = 0, b = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += s[i]; g += s[i + 1]; b += s[i + 2]; }
+      const k = 1 / ((y1 - y0) * (x1 - x0)), j = (y * w2 + x) * 3; o[j] = r * k; o[j + 1] = g * k; o[j + 2] = b * k;
+    }
+  }
+  return out;
+}
+// budżet pikseli na zdjęcie (niezależnie od orientacji). PC: 1 zdjęcie ≈ 1440×900, 2 ≈ 1020×640, 3 ≈ 800×500;
+// mniejszy ekran: 960×600 / 720×450 / 560×350. Obraz roboczy jest większy niż widok, więc „100%” naprawdę powiększa.
+const BIG = N.defaultW() >= 900;
+const BUDGET = BIG ? [0, 1296000, 648000, 400000] : [0, 576000, 324000, 196000];
+
+function prepB(src, count, idx) {
+  const bud = BUDGET[Math.min(3, count)];
+  let im;
+  if (src.isScene) { const W = Math.round(Math.sqrt(bud / 0.625)); im = src.w === W ? src : N.scene(W, Math.round(W * 0.625)); addLamps(im); }
+  else im = downscale(src, Math.max(1, Math.min(src.w, Math.round(src.w * Math.sqrt(bud / (src.w * src.h))))));
+  const { w, h, d } = im, n = w * h;
+  const ch = [0, 1, 2].map((c) => { const a = new Float32Array(n); for (let p = 0; p < n; p++) a[p] = d[p * 3 + c]; return a; });
+  const sig = 0.025 * Math.max(w, h), rand = rng(31 + idx);
+  const off = document.createElement('canvas'); off.width = w; off.height = h;
+  const offCtx = off.getContext('2d');
+  return {
+    w, h, ch, name: src.name, isScene: !!src.isScene, src, cache: {}, off, offCtx, out: offCtx.createImageData(w, h),
+    dAll: ch.map((a) => gauss1(a, w, h, sig)),
+    dHi: ch.map((a) => gauss1(a.map((v) => Math.min(3, Math.max(0, v - 0.8))), w, h, sig)),
+    mean: ch.map((a) => { let s = 0; for (let p = 0; p < n; p++) s += a[p]; return s / n; }),
+    noise: [0, 1, 2].map(() => noiseField(n, rand)),
+  };
+}
+let listB = [];
+function loadB(list) {
+  listB = list;
+  Bims = list.map((im, i) => prepB(im, list.length, i));
+  const thr = $('#halThr'); thr.value = list.every((im) => im.isScene) ? 150 : 85; thr.dispatchEvent(new Event('input'));
+  setZoom(-1);
+}
+
+function halBlur(B) {
+  const thr = +$('#halThr').value / 100, sp = +$('#halSpill').value * Math.max(B.w, B.h) / 960, key = 'h' + thr + '|' + sp;
+  if (!B.cache[key]) {
+    for (const k in B.cache) if (k[0] === 'h') delete B.cache[k];
+    const R = B.ch[0], src = new Float32Array(R.length);
+    for (let p = 0; p < R.length; p++) src[p] = halSrc(R[p], thr);
+    B.cache[key] = gauss1(src, B.w, B.h, sp);
+  }
+  return B.cache[key];
+}
+function grainFields(B, size) {
+  const key = 'g' + size;
+  if (!B.cache[key]) B.cache[key] = B.noise.map((a) => normalize(size > 0 ? box1(a, B.w, B.h, size) : Float32Array.from(a)));
+  return B.cache[key];
+}
+
+// widok panelu: cały kadr w rozdzielczości ekranu albo wycinek 1:1 (piksel obrazu = piksel ekranu, tylko w wybranym panelu)
+const lim = (v, f) => (f >= 1 ? 0.5 : N.clamp(v, f / 2, 1 - f / 2));
+function drawPanel(i) {
+  const B = Bims[i], pn = gridFx._panels && gridFx._panels[i]; if (!B || !pn) return;
+  const cv = pn.canvas, W = B.w, H = B.h, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const colW = pn.fig.clientWidth || 480, maxH = (window.innerHeight || 800) * (Bims.length > 1 ? 0.55 : 0.72);
+  const cssW = Math.max(120, Math.min(colW, maxH * W / H));
+  const vw = Math.max(1, Math.min(W, Math.round(cssW * dpr))), vh = Math.max(1, Math.round(vw * H / W));
+  if (cv.width !== vw || cv.height !== vh) { cv.width = vw; cv.height = vh; }
+  cv.style.width = Math.round(cssW) + 'px';
+  cv._view = { fx: vw / W, fy: vh / H };
+  const z = zoomIdx === i, c = cv.getContext('2d');
+  cv.classList.toggle('zoomed', z);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  if (!z) c.drawImage(B.off, 0, 0, W, H, 0, 0, vw, vh);
+  else {
+    cx = lim(cx, vw / W); cy = lim(cy, vh / H);
+    const sx = Math.round(N.clamp(cx * W - vw / 2, 0, W - vw)), sy = Math.round(N.clamp(cy * H - vh / 2, 0, H - vh));
+    c.drawImage(B.off, sx, sy, vw, vh, 0, 0, vw, vh);
+  }
+  if (i === 0 && zoomIdx < 0) {
+    const sc = Math.round(vw / W * 100);
+    $('#zNote').textContent = sc >= 98 ? 'Na tym ekranie cały kadr jest już pokazany prawie w 100%.'
+      : `Cały kadr w skali ${sc}% (${vw} z ${W} px obrazu roboczego). Dotknij obrazu, żeby obejrzeć to miejsce w 100%.`;
+  }
+}
+window.addEventListener('resize', () => schedule('fxv', () => Bims.forEach((_, k) => drawPanel(k))));
+let drag = null;
+function wire(cv, i) {   // dotknięcie: 100% w tym panelu; w trybie 100% przeciąganie przesuwa wycinek
+  if (cv._wired) return; cv._wired = true; cv.classList.add('fxc');
+  cv.addEventListener('click', (e) => {
+    if (zoomIdx === i) return;
+    const rc = cv.getBoundingClientRect();
+    const v = cv._view || { fx: 0.5, fy: 0.5 };
+    cx = lim((e.clientX - rc.left) / rc.width, v.fx); cy = lim((e.clientY - rc.top) / rc.height, v.fy); setZoom(i);
+  });
+  cv.addEventListener('pointerdown', (e) => {
+    if (zoomIdx !== i) return;
+    drag = { x: e.clientX, y: e.clientY, cx, cy }; cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag || zoomIdx !== i) return;
+    const rc = cv.getBoundingClientRect();
+    // szerokość widoku odpowiada ułamkowi fx szerokości obrazu (wycinek 1:1)
+    const v = cv._view;
+    cx = lim(drag.cx - (e.clientX - drag.x) / rc.width * v.fx, v.fx);
+    cy = lim(drag.cy - (e.clientY - drag.y) / rc.height * v.fy, v.fy);
+    drawPanel(i);
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+}
+
+function renderB() {
+  if (!Bims.length) return;
+  schedule('B', () => {
+    const n = Bims.length, panels = N.compareGrid(gridFx, n);
+    const halOn = $('#halOn').checked, difOn = $('#difOn').checked, grOn = $('#grOn').checked;
+    const ha = 3 * +$('#halAmt').value / 100, hs = +$('#halHue').value / 100;
+    const tint = [1, 0.12 + 0.38 * hs, 0.03 + 0.07 * hs];          // od czerwieni do pomarańczu
+    const hiOnly = $('#difHi').checked, da = difOn ? 0.6 * +$('#difAmt').value / 100 : 0, fog = difOn ? 0.3 * +$('#difFog').value / 100 : 0;
+    const T = useCurve.checked ? lutFilm : lutDig;
+    const gSize = +$('#grSize').value, gA = 0.14 * +$('#grAmt').value / 100, gc = +$('#grChroma').value / 100;
+    const k1 = 1 - gc, k3 = 1 / Math.sqrt(3), kn = 1 / Math.sqrt(k1 * k1 + gc * gc + 2 * gc * k1 * k3);
+    Bims.forEach((B, i) => {
+      const { w, h, ch, mean } = B, np = w * h, o = B.out.data;
+      const hb = halOn ? halBlur(B) : null, dB = hiOnly ? B.dHi : B.dAll, G = grOn ? grainFields(B, gSize) : null;
+      const R0 = ch[0], G0 = ch[1], B0 = ch[2];
+      for (let p = 0, j = 0; p < np; p++, j += 4) {
+        let r = R0[p], g = G0[p], b = B0[p];
+        if (hb) { const k = hb[p] * ha; r += k * tint[0]; g += k * tint[1]; b += k * tint[2]; }
+        if (da > 0) {
+          if (hiOnly) { r += da * dB[0][p]; g += da * dB[1][p]; b += da * dB[2][p]; }
+          else { r = (1 - da) * r + da * dB[0][p]; g = (1 - da) * g + da * dB[1][p]; b = (1 - da) * b + da * dB[2][p]; }
+        }
+        if (fog > 0) { r = (1 - fog) * r + fog * mean[0]; g = (1 - fog) * g + fog * mean[1]; b = (1 - fog) * b + fog * mean[2]; }
+        let yr = lut(T, r), yg = lut(T, g), yb = lut(T, b);
+        if (G) {
+          const L = 0.2126 * yr + 0.7152 * yg + 0.0722 * yb, amp = gA * grainAmp(L);
+          const n0 = G[0][p], n1 = G[1][p], n2 = G[2][p], mono = (n0 + n1 + n2) * k3 * k1;
+          yr += amp * (mono + gc * n0) * kn; yg += amp * (mono + gc * n1) * kn; yb += amp * (mono + gc * n2) * kn;
+        }
+        o[j] = yr * 255; o[j + 1] = yg * 255; o[j + 2] = yb * 255; o[j + 3] = 255;
+      }
+      B.offCtx.putImageData(B.out, 0, 0);
+      const pn = panels[i];
+      if (n > 1) caption(pn, i, B.name + (zoomIdx === i ? ' · 100%' : '')); else plainCaption(pn, '');
+      wire(pn.canvas, i);
+      drawPanel(i);
+    });
+    showYours($('#yoursB'), listB, linesB);
+  });
+}
+
+// jasne źródła nad progiem halacji (kanał R): małe punkty i większe plamy + najjaśniejsza dziewiątka kadru
+function brightInfo(B, thr) {
+  const key = 'b' + thr; if (B.cache[key]) return B.cache[key];
+  const { w, h, ch } = B, n = w * h, R = ch[0], lab = new Uint8Array(n), stack = new Int32Array(n);
+  const cell = new Float64Array(9), cellL = new Float64Array(9);
+  let over = 0, small = 0, large = 0;
+  for (let p = 0; p < n; p++) {
+    const x = p % w, y = (p / w) | 0, c = Math.min(2, (3 * y / h) | 0) * 3 + Math.min(2, (3 * x / w) | 0), v = R[p] - thr;
+    if (v > 0) { over++; cell[c] += Math.min(v, 4); }
+    cellL[c] += N.luma(R[p], ch[1][p], ch[2][p]);
+  }
+  const smallMax = 0.002 * n;   // „mały punkt” = mniej niż 0,2% kadru
+  for (let p = 0; p < n; p++) {
+    if (lab[p] || !(R[p] > thr)) continue;
+    let sp = 0, area = 0; stack[sp++] = p; lab[p] = 1;
+    while (sp) {
+      const q = stack[--sp], x = q % w; area++;
+      if (x > 0 && !lab[q - 1] && R[q - 1] > thr) { lab[q - 1] = 1; stack[sp++] = q - 1; }
+      if (x < w - 1 && !lab[q + 1] && R[q + 1] > thr) { lab[q + 1] = 1; stack[sp++] = q + 1; }
+      if (q >= w && !lab[q - w] && R[q - w] > thr) { lab[q - w] = 1; stack[sp++] = q - w; }
+      if (q < n - w && !lab[q + w] && R[q + w] > thr) { lab[q + w] = 1; stack[sp++] = q + w; }
+    }
+    if (area < 3) continue;   // pojedyncze piksele to raczej szum
+    if (area <= smallMax) small++; else large++;
+  }
+  const arr = over > 0 ? cell : cellL; let pos = 0;
+  for (let k = 1; k < 9; k++) if (arr[k] > arr[pos]) pos = k;
+  for (const k in B.cache) if (k[0] === 'b') delete B.cache[k];
+  return (B.cache[key] = { over: over / n, small, large, pos });
+}
+// średnie tony i gładkie ciemne partie (tam ziarno widać najmocniej)
+function grainInfo(B) {
+  if (B.cache.gi) return B.cache.gi;
+  const { w, h, ch } = B, n = w * h, Ld = new Float32Array(n);
+  let mid = 0, smooth = 0;
+  for (let p = 0; p < n; p++) { const v = N.linToSrgb(Math.min(1, N.luma(ch[0][p], ch[1][p], ch[2][p]))); Ld[p] = v; if (v >= 0.3 && v <= 0.7) mid++; }
+  const T = 8;
+  for (let ty = 0; ty + T <= h; ty += T) for (let tx = 0; tx + T <= w; tx += T) {
+    let s1 = 0, s2 = 0;
+    for (let y = ty; y < ty + T; y++) for (let x = tx; x < tx + T; x++) { const v = Ld[y * w + x]; s1 += v; s2 += v * v; }
+    const m = s1 / (T * T), sd = Math.sqrt(Math.max(0, s2 / (T * T) - m * m));
+    if (m >= 0.06 && m < 0.3 && sd < 0.03) smooth += T * T;
+  }
+  return (B.cache.gi = { mid: mid / n, smooth: smooth / n });
+}
+const POS = ['u góry po lewej', 'u góry pośrodku', 'u góry po prawej', 'po lewej stronie', 'w środku kadru', 'po prawej stronie', 'na dole po lewej', 'na dole pośrodku', 'na dole po prawej'];
+const plural = (n, f) => (n === 1 ? f[0] : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? f[1] : f[2]);
+const count = (n, f) => (n > 50 ? 'ponad 50 ' + f[2] : n + ' ' + plural(n, f));
+function linesB(im, st, meta) {
+  const B = Bims[listB.indexOf(im)]; if (!B) return [];
+  const thr = +$('#halThr').value / 100, bi = brightInfo(B, thr), gi = grainInfo(B), L = [];
+  L.push(`Najjaśniejsza partia leży ${POS[bi.pos]}.`);
+  if (bi.over > 0) {
+    const parts = [];
+    if (bi.small) parts.push(count(bi.small, ['mały jasny punkt', 'małe jasne punkty', 'małych jasnych punktów']));
+    if (bi.large) parts.push(count(bi.large, ['większa plama', 'większe plamy', 'większych plam']));
+    const share = bi.over < 0.001 ? 'mniej niż 0,1%' : pc1(bi.over);
+    L.push(`Nad progiem halacji (${Math.round(thr * 100)}% bieli w kanale czerwonym) jest ${share} kadru${parts.length ? ': ' + parts.join(' i ') : ' (same pojedyncze piksele)'}. ` +
+      (bi.small > 0 ? 'Wokół małych jasnych punktów halacja będzie najlepiej widoczna: czerwone obwódki jak na CineStill.' : 'Są tylko większe jasne plamy, więc halacja da raczej poświatę na ich brzegach niż wyraźne obwódki.'));
+  } else L.push(`Nic nie przekracza progu ${Math.round(thr * 100)}% w kanale czerwonym, więc halacji nie będzie widać. Obniż próg, jeśli chcesz ją zobaczyć.`);
+  L.push(`Średnie tony, w których ziarno widać najmocniej, zajmują ${pc(gi.mid)} kadru, a gładkie ciemne partie ${pc(gi.smooth)}. ` +
+    (gi.mid + gi.smooth > 0.4 ? 'Ziarno będzie tu dobrze widoczne; oceniaj je w 100% (dotknij zdjęcia).' : 'Kadr jest głównie bardzo jasny albo bardzo ciemny, więc ziarno będzie mniej widoczne.'));
+  if (meta && meta.iso >= 1600) L.push(`ISO ${meta.iso}: zdjęcie ma już własny szum, a ziarno doda się do niego, więc zacznij od mniejszej ilości.`);
+  if (isRaw(meta)) L.push('To podgląd JPEG z krzywą aparatu: jasne partie są w nim ucięte na 100%, więc halacja ma mniej „paliwa” niż w scenie. W samym RAW światła mają zwykle więcej zapasu.');
+  return L;
+}
+
+function setZoom(z) {
+  zoomIdx = z;
+  const btn = $('#z100'), n = Bims.length;
+  btn.textContent = z >= 0 ? 'Cały kadr' : '100%'; btn.classList.toggle('on', z >= 0);
+  $('#zNote').textContent = z < 0 ? 'Dotknij obrazu, żeby obejrzeć to miejsce w 100%.'
+    : 'Wycinek 1:1' + (n > 1 ? ' zdjęcia ' + N.cmpLetter(z) : '') + '. Przeciągnij, żeby go przesunąć' + (n > 1 ? ', albo dotknij innego zdjęcia.' : '.');
+  renderB();   // odświeża też podpisy („· 100%”)
+}
+$('#z100').onclick = () => setZoom(zoomIdx >= 0 ? -1 : 0);
+
+const pct = (v) => v + '%';
+N.bind('#halAmt', pct, renderB);
+N.bind('#halSpill', (v) => v + ' px', renderB);
+N.bind('#halHue', (v) => (v < 34 ? 'czerwień' : v < 67 ? 'pośredni' : 'pomarańcz'), renderB);
+N.bind('#halThr', (v) => v + '% bieli', renderB);
+N.bind('#difAmt', pct, renderB);
+N.bind('#difFog', pct, renderB);
+N.bind('#grAmt', pct, renderB);
+N.bind('#grSize', (v) => ['b. drobne', 'drobne', 'średnie', 'grube'][v], renderB);
+N.bind('#grChroma', pct, renderB);
+[['#halOn', '#gHal'], ['#difOn', '#gDif'], ['#grOn', '#gGr']].forEach(([c, g]) => {
+  $(c).addEventListener('change', () => { $(g).classList.toggle('off', !$(c).checked); renderB(); });
+});
+$('#difHi').addEventListener('change', renderB);
+useCurve.addEventListener('change', renderB);
+
+N.multiPicker($('#pickB'), loadB, { max: 3, maxW: BIG ? 1440 : 960 });
+</script>
+</body>
+</html>

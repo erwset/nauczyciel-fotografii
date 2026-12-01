@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUT od środka</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  #cube{touch-action:none;cursor:grab;background:#5a5a5a}
+  #cube:active{cursor:grabbing}
+  .modes .btn{flex:1 1 auto}
+  #cubeInfo{min-height:1.6em}
+  table.ladder td{text-align:left}
+  .info{font-size:.92rem;color:var(--muted);margin:10px 0 8px}
+  .info b{color:var(--ink)}
+  .slot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+  .slot select{min-width:0;width:100%}
+  .chip{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:.72rem;color:var(--bg);background:var(--c)}
+  #cubeSel .btn{padding:3px 8px}
+  .stats{font-size:.86rem;color:var(--muted);line-height:1.45;font-variant-numeric:tabular-nums}
+  .stats b{color:var(--ink)}
+  canvas.ramp{margin-top:2px;max-width:420px}
+  .cmp figcaption{font-size:.88rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>LUT od środka</h1>
+  <p class="lead">LUT to tabela: dla wybranych kolorów zapisuje, w jaki kolor każdy z nich ma się zamienić. Kolory spomiędzy zapisanych punktów program zgaduje.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, co naprawdę przenosisz z Color.io</h2>
+    <p>Twój workflow B: look w Color.io → eksport .cube → w Photoshopie warstwa Adjustment → Color Lookup → siła przez Opacity i maskę. Po tej lekcji wiesz, dlaczego halacja i ziarno zostały w Color.io, dlaczego LUT czasem wychodzi wyprany albo przesycony i dlaczego rozmiar 33 to rozsądny standard.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Sampler zamiast nagrania każdego dźwięku</h2>
+    <p>Sampler fortepianu nie ma nagranego każdego klawisza. Ma próbki co kilka klawiszy, a dźwięk pomiędzy nimi tworzy z najbliższych próbek, lekko je przestrajając. Im gęstsze próbki, tym mniej słychać zgadywanie.</p>
+    <p>LUT robi to samo z kolorami. Wszystkie kolory RGB tworzą kostkę: w jednym rogu czerń, w przeciwnym biel, wzdłuż krawędzi rośnie czerwony, zielony i niebieski. W kostce leży siatka punktów, a przy każdym zapisano wynik looka. Kolor spomiędzy punktów dostaje mieszankę odpowiedzi ośmiu najbliższych sąsiadów.</p>
+    <p>Filtr w VSCO działa dla Ciebie podobnie: jeden ruch i cały obraz zmienia kolory, a suwaków, które go zbudowały, nie widać.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: kostka kolorów</h2>
+    <div class="split">
+      <div class="view">
+        <canvas id="cube" aria-label="Kostka RGB z punktami siatki LUT"></canvas>
+        <p class="note">Przeciągnij, żeby obrócić. Położenie punktu to kolor wejściowy, barwa punktu to wynik looka.</p>
+      </div>
+      <div class="panel">
+        <h3>Looki do porównania</h3>
+        <div id="slots"></div>
+        <div class="row">
+          <button class="btn" id="addSlot">+ Dodaj look do porównania</button>
+        </div>
+        <div class="row" id="cubeSel" hidden></div>
+        <h3>Siatka LUT-a</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Siatka</span><input type="range" id="size" min="0" max="4" step="1" value="2"><output></output></label>
+        </div>
+        <div class="row">
+          <button class="btn" id="morph">Przesuń punkty do wyniku</button>
+        </div>
+        <p class="readout" id="cubeInfo"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: LUT na zdjęciu</h2>
+    <div class="split">
+      <div class="view">
+        <div id="grid"></div>
+      </div>
+      <div class="panel">
+        <p class="note">Używa looków i siatki z kostki powyżej. Porównanie 2–3 LUT-ów na tym samym zdjęciu pokazuje, czym naprawdę się różnią: czy jeden po prostu mocniej podbija kontrast, czy inaczej przesuwa odcienie.</p>
+        <h3>Zdjęcie</h3>
+        <div id="pick"></div>
+        <h3>Widok</h3>
+        <div class="row modes" id="modes">
+          <button class="btn on" data-m="lut">LUT z siatki</button>
+          <button class="btn" data-m="exact">Dokładny look</button>
+          <button class="btn" data-m="diff">Błąd siatki ×8</button>
+          <button class="btn" data-m="vsA" id="vsA" hidden>Różnica względem A ×8</button>
+          <button class="btn" data-m="orig">Oryginał</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Siła (Opacity)</span><input type="range" id="str" min="0" max="100" step="1" value="100"><output></output></label>
+        </div>
+        <p class="note">Pod każdym obrazem: jak mocno LUT zmienia zdjęcie (w poziomach 0–255 każdego kanału), średnia zmiana jasności, nasycenia i odcienia oraz błąd siatki względem dokładnego looka. Poniżej ok. 2 poziomów różnicy zwykle nie widać. Przy siatce 2 i 5 błąd widać w mocnych lookach (teal &amp; orange, cross), przy 33 prawie znika.</p>
+        <p class="note">Mały wykres to szara rampa od czerni do bieli przepuszczona przez LUT: krzywe R, G, B. Krzywa bardziej stroma w środku oznacza więcej kontrastu, podniesiony początek to matowa czerń, a rozjechane krzywe to tint (np. czerwona nad niebieską = cieplej).</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="widget">
+    <h2>Wczytaj własne pliki .cube</h2>
+    <div class="row">
+      <label class="btn">Wczytaj .cube (1–3)<input type="file" id="cubeFile" accept=".cube,.CUBE,.txt,text/plain" multiple hidden></label>
+      <label class="btn" id="addFileBtn">+ Dodaj LUT<input type="file" id="cubeAdd" accept=".cube,.CUBE,.txt,text/plain" multiple hidden></label>
+      <button class="btn" id="save">Zapisz look z kostki jako .cube (33)</button>
+    </div>
+    <p class="info" id="fileInfo">Możesz wczytać od jednego do trzech LUT-ów wyeksportowanych z Color.io. Pliki zostają na Twoim urządzeniu.</p>
+    <p class="note">„Wczytaj” zastępuje looki w porównaniu, „+ Dodaj LUT” dopisuje kolejny (najwyżej trzy: A, B, C). Wczytane pliki trafiają na kostkę i na zdjęcie. Suwak siatki pokazuje wtedy, co by się stało, gdyby ten sam LUT zapisać rzadziej. Zapisany plik wczytasz w Photoshopie: Color Lookup → 3DLUT File → Load 3D LUT.</p>
+  </section>
+
+  <section class="box">
+    <h2>1D czy 3D</h2>
+    <p><b>LUT 1D</b> to trzy osobne krzywe, po jednej na kanał, jak krzywe R, G, B w Snapseedzie. Czerwony na wyjściu zależy tylko od czerwonego na wejściu. Zwykle ma 1024 albo 4096 punktów na kanał, bo jest tani.</p>
+    <p><b>LUT 3D</b> zapisuje odpowiedź dla każdego punktu kostki, więc wynik w jednym kanale może zależeć od wszystkich trzech. Tylko tak zrobisz czarno-białe z filtrem czerwonym, przesunięcie odcienia skóry bez ruszania nieba albo teal &amp; orange.</p>
+    <p class="note">W widgecie „ciepły” i „cross” to czyste krzywe kanałów, więc zmieściłyby się w 1D. Teal &amp; orange, czarno-białe i matowy film (który też odbarwia) potrzebują 3D.</p>
+  </section>
+
+  <section class="box">
+    <h2>Czego LUT nie zawiera</h2>
+    <ul>
+      <li><b>Efektów FX z Color.io</b>: Halation, Diffusion, Texture (ziarno), Spotlight. LUT widzi zawsze jeden piksel naraz, a te efekty zależą od sąsiadów: poświata wokół jasnych miejsc, losowe ziarno, światło skupione w części kadru. Dodajesz je osobno w Photoshopie albo eksportujesz z Color.io gotowy obraz.</li>
+      <li><b>Poprawek lokalnych</b>: masek, gradientów, pędzla. LUT nie wie, gdzie w kadrze jest piksel. Dlatego miejsce działania wyznaczasz maską warstwy Color Lookup.</li>
+      <li><b>Wiedzy, z jakiego materiału go zrobiono.</b> W Color.io ustawiasz input color space (sRGB, Display P3, Rec709, Sony S-Log…). LUT zakłada, że dostanie dokładnie taki materiał. LUT zrobiony dla S-Log2 nałożony na zwykły JPEG da przepalony kontrast i przesycone barwy, a LUT dla sRGB nałożony na płaski S-Log2 da obraz wyprany. Ustaw w Color.io tę przestrzeń, w której jest dokument w Photoshopie.</li>
+      <li><b>Kolorów spoza zakresu.</b> Wszystko poniżej DOMAIN_MIN i powyżej DOMAIN_MAX (zwykle 0 i 1) jest przycinane, więc LUT nie odzyska przepalonego nieba.</li>
+    </ul>
+  </section>
+
+  <section class="box">
+    <h2>Preset a LUT</h2>
+    <div class="scroll">
+      <table class="ladder">
+        <tr><th></th><th>Preset (Lightroom, Camera Raw, VSCO)</th><th>LUT</th></tr>
+        <tr><th>Co zapisuje</th><td>ustawienia suwaków: Exposure +0,3, Temp +5…</td><td>gotowe odpowiedzi: kolor wejścia → kolor wyjścia</td></tr>
+        <tr><th>Na RAW</th><td>pracuje na pełnych danych, odzyskuje światła</td><td>dostaje już wywołany obraz</td></tr>
+        <tr><th>Po nałożeniu</th><td>każdy suwak możesz poprawić</td><td>zostaje tylko siła (Opacity) i maska</td></tr>
+        <tr><th>Gdzie działa</th><td>tylko w swoim programie</td><td>Photoshop, Resolve, Color.io, Premiere, część aparatów</td></tr>
+        <tr><th>Ziarno, maski</th><td>może zawierać</td><td>nie może</td></tr>
+      </table>
+    </div>
+    <p class="note" style="margin-top:8px">Eksport XMP dla Camera Raw z Color.io trafia do Camera Raw jako profil, czyli LUT zapakowany w plik Adobe. Profile kreatywne mają suwak Amount (Wartość), który działa podobnie jak Opacity warstwy Color Lookup.</p>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Tablica, zgadywanie pomiędzy i miks</h2>
+    <span class="op">op 7 · Tablica + zgadywanie pomiędzy</span><span class="op">op 5 · Średnia ważona</span>
+    <p><b>Tablica.</b> Siatka 33 to 33 punkty na każdej osi, czyli 33 × 33 × 33 = 35 937 zapisanych odpowiedzi. Siatka 2 to tylko 8 rogów kostki. Plik .cube to po prostu ta lista: wiersz po wierszu trzy liczby, a czerwony zmienia się najszybciej.</p>
+    <p><b>Zgadywanie pomiędzy.</b> Kolor, który nie trafił w punkt siatki, leży w małym sześcianiku między ośmioma punktami. Program miesza ich odpowiedzi: im bliżej danego rogu, tym głośniej ten róg w miksie. Robi to po kolei wzdłuż osi R, potem G, potem B. Tak sampler przestraja najbliższe próbki. Gdy look zakręca kolory mocniej, niż mieści się między próbkami, zgadywanie się myli. To jest błąd, który widzisz przy siatce 5.</p>
+    <p><b>Siła to średnia ważona.</b> Opacity 60% oznacza: 60% obrazu po LUT-cie i 40% oryginału, jak suwak balansu między dwoma śladami w mikserze. Maska ustala ten balans osobno w każdym miejscu kadru.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">pozycja w siatce:  p = wartość · (N − 1)      (osobno dla R, G, B)
+róg dolny:         i = część całkowita p,  t = p − i   (0 … 1)
+
+wzdłuż R:  c00 = L[i,j,k]·(1−tR) + L[i+1,j,k]·tR      (tak samo c10, c01, c11)
+wzdłuż G:  c0  = c00·(1−tG) + c10·tG
+wzdłuż B:  wynik = c0·(1−tB) + c1·tB
+
+kolejność w pliku .cube:  indeks = r + g·N + b·N²
+
+Opacity:   wynik końcowy = oryginał·(1 − s) + LUT·s</div>
+      <p class="note">To interpolacja trójliniowa. Część programów używa czworościennej (tetrahedral): miesza 4 rogi zamiast 8 i lepiej zachowuje szarości.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Łuk „Preset a LUT”</h2>
+    <p>Ta lekcja domyka drogę z Color.io do Photoshopa. Łączy się z:</p>
+    <ul>
+      <li><a href="18-gamut.html">18. Gamut na diagramie</a>: przestrzeń wejściowa LUT-a to jeden z trójkątów z tamtego diagramu.</li>
+      <li><a href="26-krzywe.html">26. Krzywe</a>: LUT 1D to po prostu trzy krzywe zapisane jako tabela.</li>
+      <li><a href="14-bity-banding.html">14. Bity i banding</a>: mocny LUT na 8-bitowym pliku potrafi rozciągnąć gradient nieba w schodki. Pracuj w 16 bitach.</li>
+      <li><a href="31-emulacja-filmu.html">31. Emulacja filmu</a>: część looka filmowego siedzi w LUT-cie, a część (ziarno, halacja) poza nim.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Look w Color.io ma Halation i ziarno. Po wczytaniu wyeksportowanego .cube w Photoshopie kolory się zgadzają, ale halacji i ziarna nie ma. Dlaczego?</p>
+      <div class="opts"><button>Eksport się nie udał, trzeba wybrać większą siatkę</button><button>LUT zamienia każdy piksel osobno, a te efekty zależą od sąsiednich pikseli</button><button>Photoshop 2021 nie obsługuje ziarna</button></div>
+      <p class="expl">LUT to tabela „kolor wejścia → kolor wyjścia” dla jednego piksela. Poświata i ziarno potrzebują informacji o otoczeniu albo losowości, więc żadna siatka ich nie zapisze.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>LUT zrobiony w Color.io z input color space „Sony S-Log2” nakładasz na zwykły JPEG z telefonu. Czego się spodziewać?</p>
+      <div class="opts"><button>Wynik będzie identyczny jak na S-Log2</button><button>Obraz wyjdzie wyprany i płaski</button><button>Za mocny kontrast i przesycone barwy</button></div>
+      <p class="expl">LUT dla S-Log2 zawiera w sobie mocne „rozprostowanie” płaskiego obrazu. Zwykły JPEG ma już kontrast, więc dostaje go podwójnie. Odwrotna pomyłka (LUT dla sRGB na S-Log2) daje obraz wyprany.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Warstwa Color Lookup ma Opacity 50%. Co dostajesz w pikselu, który LUT zmienia z szarości 100 na 160?</p>
+      <div class="opts"><button>130, czyli średnią obu wartości</button><button>160, bo Opacity działa tylko na maskę</button><button>80, bo LUT działa o połowę słabiej na wejściu</button></div>
+      <p class="expl">Opacity to średnia ważona oryginału i wyniku: 0,5 · 100 + 0,5 · 160 = 130. Działa tak samo w każdym kanale.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(22);
+
+// ==PURE==
+const cl01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const smooth = (a, b, x) => { const t = cl01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const scurve = (v, k) => cl01(v - k * Math.sin(2 * Math.PI * v) / (2 * Math.PI));   // k 0..1: łagodne S
+/* Looki działają na wartościach zakodowanych sRGB (0..1), tak jak Color Lookup w dokumencie sRGB. f(r,g,b,o) zapisuje wynik do o. */
+const LOOKS = {
+  ident: { name: 'Bez zmian (tożsamość)', f: (r, g, b, o) => { o[0] = r; o[1] = g; o[2] = b; } },
+  teal: { name: 'Teal & orange', f: (r, g, b, o) => {
+    const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const w = cl01(0.65 * smooth(-0.15, 0.25, r - b) + 0.35 * smooth(0.15, 0.85, y));   // 1 = ciepłe (skóra, światła), 0 = zimne (niebo, cienie)
+    const tr = 0.55 + 0.70 * w, tg = 1.07 - 0.14 * w, tb = 1.12 - 0.50 * w, a = 0.6;
+    o[0] = scurve(cl01(r + a * (y * tr - r)), 0.35); o[1] = scurve(cl01(g + a * (y * tg - g)), 0.35); o[2] = scurve(cl01(b + a * (y * tb - b)), 0.35);
+  } },
+  fade: { name: 'Matowy film (fade)', f: (r, g, b, o) => {
+    const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const rr = r + 0.2 * (y - r), gg = g + 0.2 * (y - g), bb = b + 0.2 * (y - b);
+    o[0] = 0.08 + 0.84 * scurve(rr, 0.3); o[1] = 0.075 + 0.83 * scurve(gg, 0.3); o[2] = 0.09 + 0.78 * scurve(bb, 0.3);
+  } },
+  warm: { name: 'Ciepły', f: (r, g, b, o) => { o[0] = Math.pow(r, 0.88); o[1] = Math.pow(g, 0.97); o[2] = Math.pow(b, 1.18); } },
+  bw: { name: 'Czarno-biały (filtr czerwony)', f: (r, g, b, o) => {
+    const y = scurve(cl01(0.5 * r + 0.42 * g + 0.08 * b), 0.4); o[0] = o[1] = o[2] = y;
+  } },
+  cross: { name: 'Cross (proces krzyżowy)', f: (r, g, b, o) => {
+    o[0] = scurve(r, 0.8); o[1] = 0.03 + 0.95 * scurve(g, 0.45); o[2] = 0.2 + 0.6 * b;
+  } },
+};
+/* siatka N×N×N wyników f, kolejność jak w .cube: R najszybciej */
+function bake(f, n) {
+  const L = new Float32Array(n * n * n * 3), o = [0, 0, 0];
+  let p = 0;
+  for (let k = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    f(i / (n - 1), j / (n - 1), k / (n - 1), o);
+    L[p++] = o[0]; L[p++] = o[1]; L[p++] = o[2];
+  }
+  return L;
+}
+/* interpolacja trójliniowa; wejście 0..1 */
+function sample3(L, n, r, g, b, o) {
+  const m = n - 1;
+  let fr = cl01(r) * m, fg = cl01(g) * m, fb = cl01(b) * m;
+  let i = Math.floor(fr), j = Math.floor(fg), k = Math.floor(fb);
+  if (i >= m) i = m - 1; if (j >= m) j = m - 1; if (k >= m) k = m - 1;
+  const tr = fr - i, tg = fg - j, tb = fb - k;
+  const sR = 3, sG = 3 * n, sB = 3 * n * n, p = (i + j * n + k * n * n) * 3;
+  for (let c = 0; c < 3; c++) {
+    const q = p + c;
+    const c00 = L[q] + (L[q + sR] - L[q]) * tr;
+    const c10 = L[q + sG] + (L[q + sG + sR] - L[q + sG]) * tr;
+    const c01 = L[q + sB] + (L[q + sB + sR] - L[q + sB]) * tr;
+    const c11 = L[q + sB + sG] + (L[q + sB + sG + sR] - L[q + sB + sG]) * tr;
+    const c0 = c00 + (c10 - c00) * tg, c1 = c01 + (c11 - c01) * tg;
+    o[c] = c0 + (c1 - c0) * tb;
+  }
+  return o;
+}
+/* parser .cube (Adobe/Resolve): TITLE, LUT_3D_SIZE / LUT_1D_SIZE, DOMAIN_MIN/MAX, LUT_*_INPUT_RANGE, komentarze # */
+function parseCube(text) {
+  let n3 = 0, n1 = 0, title = '', min = [0, 0, 0], max = [1, 1, 1];
+  const vals = [];
+  const lines = text.split(/\r?\n/);
+  for (let ln = 0; ln < lines.length; ln++) {
+    let s = lines[ln].trim();
+    if (/^TITLE\b/i.test(s)) { title = s.slice(5).trim().replace(/^"(.*)"$/, '$1'); continue; }
+    s = s.replace(/#.*$/, '').trim();
+    if (!s) continue;
+    const t = s.split(/\s+/), key = t[0].toUpperCase();
+    if (/^[A-Z_][A-Z0-9_]*$/.test(key)) {
+      if (key === 'LUT_3D_SIZE') n3 = parseInt(t[1], 10);
+      else if (key === 'LUT_1D_SIZE') n1 = parseInt(t[1], 10);
+      else if (key === 'DOMAIN_MIN') min = t.slice(1, 4).map(Number);
+      else if (key === 'DOMAIN_MAX') max = t.slice(1, 4).map(Number);
+      else if (key === 'LUT_3D_INPUT_RANGE' || key === 'LUT_1D_INPUT_RANGE') { const a = +t[1], b = +t[2]; min = [a, a, a]; max = [b, b, b]; }
+      continue;   // inne słowa kluczowe pomijamy
+    }
+    if (t.length < 3) throw new Error(`Wiersz ${ln + 1}: oczekiwano trzech liczb, jest „${s}”.`);
+    const a = +t[0], b = +t[1], c = +t[2];
+    if (!isFinite(a) || !isFinite(b) || !isFinite(c)) throw new Error(`Wiersz ${ln + 1}: to nie są liczby („${s}”).`);
+    vals.push(a, b, c);
+  }
+  if (n3 && n1) throw new Error('Plik ma naraz tablicę 1D i 3D (tzw. shaper). Ten widget obsługuje tylko jedną z nich.');
+  if (!n3 && !n1) throw new Error('Brak LUT_3D_SIZE ani LUT_1D_SIZE. To chyba nie jest plik .cube.');
+  if (min.length !== 3 || max.length !== 3 || min.some((v, i) => !(max[i] > v))) throw new Error('DOMAIN_MIN / DOMAIN_MAX są niepoprawne.');
+  const kind = n3 ? '3D' : '1D', n = n3 || n1;
+  if (n < 2 || n > (n3 ? 256 : 65536)) throw new Error(`Nietypowy rozmiar siatki: ${n}.`);
+  const want = (n3 ? n * n * n : n) * 3;
+  if (vals.length !== want) throw new Error(`Rozmiar ${n} wymaga ${want / 3} wierszy danych, a plik ma ${vals.length / 3}.`);
+  return { title, kind, n, min, max, data: Float32Array.from(vals) };
+}
+/* plik .cube jako funkcja f(r,g,b,o) z uwzględnieniem DOMAIN */
+function cubeFn(c) {
+  const sc = c.min.map((v, i) => 1 / (c.max[i] - v));
+  if (c.kind === '3D') return (r, g, b, o) => sample3(c.data, c.n, (r - c.min[0]) * sc[0], (g - c.min[1]) * sc[1], (b - c.min[2]) * sc[2], o);
+  const m = c.n - 1, D = c.data;
+  return (r, g, b, o) => {
+    const v = [r, g, b];
+    for (let ch = 0; ch < 3; ch++) {
+      const f = cl01((v[ch] - c.min[ch]) * sc[ch]) * m; let i = Math.floor(f); if (i >= m) i = m - 1;
+      const t = f - i; o[ch] = D[i * 3 + ch] + (D[(i + 1) * 3 + ch] - D[i * 3 + ch]) * t;
+    }
+    return o;
+  };
+}
+function toCube(f, n, title) {
+  const L = bake(f, n), out = [`TITLE "${title.replace(/"/g, '')}"`, '# zapisane w lekcji 22 „LUT od środka”', `LUT_3D_SIZE ${n}`, 'DOMAIN_MIN 0.0 0.0 0.0', 'DOMAIN_MAX 1.0 1.0 1.0'];
+  for (let p = 0; p < L.length; p += 3) out.push(`${L[p].toFixed(6)} ${L[p + 1].toFixed(6)} ${L[p + 2].toFixed(6)}`);
+  return out.join('\n') + '\n';
+}
+// ==/PURE==
+
+const SIZES = [2, 5, 9, 17, 33], RAD = { 2: 9, 5: 6, 9: 4.2, 17: 2.6, 33: 1.5 }, MAXS = 3;
+const ORDER = ['teal', 'fade', 'warm', 'bw', 'cross', 'ident'];
+let slots = ['teal'], cubeSlot = 0, n = 9, lattices = [], fileCount = 0;
+const esc = (t) => String(t).replace(/[<>&"]/g, (ch) => '&#' + ch.charCodeAt(0) + ';');
+const chip = (i) => `<b class="chip" style="--c:var(--cmp${i + 1})">${N.cmpLetter(i)}</b>`;
+const sizeInp = N.$('#size');
+
+/* ---------- looki do porównania (A, B, C) ---------- */
+function slotsUI() {
+  if (cubeSlot >= slots.length) cubeSlot = 0;
+  const box = N.$('#slots');
+  const opts = Object.keys(LOOKS).map((k) => `<option value="${k}">${esc(LOOKS[k].name)}</option>`).join('');
+  box.innerHTML = slots.map((k, i) => `<div class="slot">${chip(i)}<select data-i="${i}" aria-label="Look ${N.cmpLetter(i)}">${opts}</select>` +
+    (slots.length > 1 ? `<button class="btn" type="button" data-x="${i}" aria-label="Usuń ${N.cmpLetter(i)}">×</button>` : '') + '</div>').join('');
+  N.$$('select', box).forEach((s) => { s.value = slots[+s.dataset.i]; s.onchange = () => { slots[+s.dataset.i] = s.value; changed(); }; });
+  N.$$('button[data-x]', box).forEach((b) => (b.onclick = () => { slots.splice(+b.dataset.x, 1); changed(); }));
+  N.$('#addSlot').hidden = slots.length >= MAXS;
+  const full = slots.length >= MAXS, af = N.$('#addFileBtn'); af.style.opacity = full ? 0.45 : ''; af.title = full ? 'Najwyżej 3 looki naraz' : '';
+  const cs = N.$('#cubeSel'); cs.hidden = slots.length < 2;
+  cs.innerHTML = '<span class="note">Kostka pokazuje:</span>' + slots.map((k, i) => `<button class="btn${i === cubeSlot ? ' on' : ''}" type="button" data-c="${i}">${chip(i)}</button>`).join('');
+  N.$$('button[data-c]', cs).forEach((b) => (b.onclick = () => { cubeSlot = +b.dataset.c; slotsUI(); updInfo(); drawCube(); }));
+  const vs = N.$('#vsA'); vs.hidden = slots.length < 2;
+  if (vs.hidden && mode === 'vsA') { mode = 'lut'; N.$$('#modes .btn').forEach((x) => x.classList.toggle('on', x.dataset.m === 'lut')); }
+}
+function changed() { slotsUI(); updInfo(); rebuild(); }
+N.$('#addSlot').onclick = () => {
+  if (slots.length >= MAXS) return;
+  slots.push(ORDER.find((k) => !slots.includes(k)) || 'ident'); changed();
+};
+function rebuild() { lattices = slots.map((k) => bake(LOOKS[k].f, n)); drawCube(); renderImg(); }
+
+/* ---------- kostka ---------- */
+const CW = 400, CH = 340, cube = N.$('#cube');
+let yaw = Math.PI / 4, pitch = 0.6155, morph = 0, morphTo = 0, buf = null, zb = null, cubeRaf = 0;
+function drawCube() { cancelAnimationFrame(cubeRaf); cubeRaf = requestAnimationFrame(drawCubeNow); }
+function drawCubeNow() {
+  const L = lattices[cubeSlot]; if (!L) return;
+  if (Math.abs(cube.width / cube.height - CW / CH) > 0.01) { cube.width = CW; cube.height = CH; }
+  N.fit(cube, 0.72);   // kostka dopasowana do kolumny i wysokości ekranu
+  const cssW = parseFloat(cube.style.width) || cube.clientWidth || CW;
+  const dpr = Math.min(2.5, Math.max(1, cssW / CW) * Math.min(2, window.devicePixelRatio || 1)), w = Math.round(CW * dpr), h = Math.round(CH * dpr);
+  if (cube.width !== w || cube.height !== h) { cube.width = w; cube.height = h; buf = null; }
+  const ctx = cube.getContext('2d');
+  if (!buf) { buf = ctx.createImageData(w, h); zb = new Float32Array(w * h); }
+  const d = buf.data; d.fill(90); for (let i = 3; i < d.length; i += 4) d[i] = 255; zb.fill(-1e9);
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), S = 0.52 * CH * dpr, ox = w / 2, oy = h / 2;
+  const proj = (x, y, z) => {   // x = R, y = G (w górę), z = B
+    x -= 0.5; y -= 0.5; z -= 0.5;
+    const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+    return [ox + x1 * S, oy - y2 * S, z2];
+  };
+  const rad = RAD[n] * dpr, r2 = rad * rad, R = Math.ceil(rad);
+  for (let k = 0, p = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++, p += 3) {
+    const a = i / (n - 1), b = j / (n - 1), c = k / (n - 1);
+    const P = proj(a + (L[p] - a) * morph, b + (L[p + 1] - b) * morph, c + (L[p + 2] - c) * morph);
+    const cr = Math.round(cl01(L[p]) * 255), cg = Math.round(cl01(L[p + 1]) * 255), cb = Math.round(cl01(L[p + 2]) * 255);
+    const px = Math.round(P[0]), py = Math.round(P[1]), z = P[2];
+    for (let dy = -R; dy <= R; dy++) {
+      const yy = py + dy; if (yy < 0 || yy >= h) continue;
+      for (let dx = -R; dx <= R; dx++) {
+        const q2 = dx * dx + dy * dy; if (q2 > r2) continue;
+        const xx = px + dx; if (xx < 0 || xx >= w) continue;
+        const zi = yy * w + xx, zz = z + 0.002 * (1 - q2 / r2);   // lekka „kulka”
+        if (zz <= zb[zi]) continue;
+        zb[zi] = zz; const o = zi * 4;
+        const edge = rad > 3 && q2 > (rad - 1.2 * dpr) ** 2 ? 0.6 : 1;
+        d[o] = cr * edge; d[o + 1] = cg * edge; d[o + 2] = cb * edge;
+      }
+    }
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.putImageData(buf, 0, 0);
+  // krawędzie kostki (stała rama: kolory wejściowe)
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const C = (a, b, c) => { const P = proj(a, b, c); return [P[0] / dpr, P[1] / dpr]; };
+  ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (const [a, b] of [[[0,0,0],[1,0,0]],[[0,0,0],[0,1,0]],[[0,0,0],[0,0,1]],[[1,1,1],[0,1,1]],[[1,1,1],[1,0,1]],[[1,1,1],[1,1,0]],[[1,0,0],[1,1,0]],[[1,0,0],[1,0,1]],[[0,1,0],[1,1,0]],[[0,1,0],[0,1,1]],[[0,0,1],[1,0,1]],[[0,0,1],[0,1,1]]]) {
+    const p = C(...a), q = C(...b); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]);
+  }
+  ctx.stroke();
+  ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+  for (const [t, a, b, c] of [['czerń', 0, 0, 0], ['biel', 1, 1, 1], ['R', 1, 0, 0], ['G', 0, 1, 0], ['B', 0, 0, 1]]) {
+    const p = C(a, b, c), q = C(0.5, 0.5, 0.5), dx = p[0] - q[0], dy = p[1] - q[1], l = Math.hypot(dx, dy) || 1;
+    const x = p[0] + dx / l * 14, y = p[1] + dy / l * 14 + 4;
+    ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillText(t, x + 1, y + 1); ctx.fillStyle = '#fff'; ctx.fillText(t, x, y);
+  }
+  if (slots.length > 1) {   // litera looka w rogu
+    ctx.beginPath(); ctx.arc(18, 18, 11, 0, 7); ctx.fillStyle = N.cmpColor(cubeSlot); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '700 12px system-ui, sans-serif'; ctx.fillText(N.cmpLetter(cubeSlot), 18, 22);
+  }
+}
+let drag = null;
+cube.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; cube.setPointerCapture(e.pointerId); });
+cube.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  yaw += (e.clientX - drag[0]) * 0.01; pitch = N.clamp(pitch + (e.clientY - drag[1]) * 0.01, -1.5, 1.5);
+  drag = [e.clientX, e.clientY]; drawCube();
+});
+const endDrag = () => (drag = null);
+cube.addEventListener('pointerup', endDrag); cube.addEventListener('pointercancel', endDrag);
+
+let morphT0 = 0;
+function animMorph(t) {
+  if (!morphT0) morphT0 = t;
+  const from = morphTo ? 0 : 1, k = N.clamp((t - morphT0) / 450);
+  morph = from + (morphTo - from) * (k * k * (3 - 2 * k));
+  drawCubeNow();
+  if (k < 1) requestAnimationFrame(animMorph); else morphT0 = 0;
+}
+N.$('#morph').onclick = (e) => {
+  morphTo = morphTo ? 0 : 1; e.currentTarget.classList.toggle('on', !!morphTo);
+  e.currentTarget.textContent = morphTo ? 'Wróć do siatki wejściowej' : 'Przesuń punkty do wyniku';
+  morphT0 = 0; requestAnimationFrame(animMorph);
+};
+
+function updInfo() {
+  const lk = LOOKS[slots[cubeSlot]];
+  N.$('#cubeInfo').innerHTML = `<span>Punktów w siatce: <b>${(n * n * n).toLocaleString('pl-PL')}</b></span>` +
+    (lk && lk.file ? `<span>Plik: <b>${lk.file.kind}, siatka ${lk.file.n}</b></span>` : '');
+}
+N.bind(sizeInp, (v) => SIZES[v] + ' × ' + SIZES[v] + ' × ' + SIZES[v], (v) => { n = SIZES[v]; updInfo(); if (lattices.length) rebuild(); });
+
+/* ---------- zdjęcie: panele A / B / C ---------- */
+let im = null, enc = null, mode = 'lut', strength = 1, imgRaf = 0;
+N.photoPicker(N.$('#pick'), (m, isScene) => {
+  m.isScene = !!isScene; if (isScene) m.name = 'Przykładowa scena';
+  im = m; enc = new Float32Array(m.w * m.h * 3);
+  for (let i = 0; i < enc.length; i++) enc[i] = N.lin8(m.d[i]) / 255;   // liniowe -> zakodowane sRGB, jak w dokumencie PS
+  renderImg();
+});
+N.bind('#str', (v) => v + '%', (v) => { strength = v / 100; renderImg(); });
+N.$$('#modes .btn').forEach((b) => b.addEventListener('click', () => {
+  N.$$('#modes .btn').forEach((x) => x.classList.toggle('on', x === b)); mode = b.dataset.m; renderImg();
+}));
+function renderImg() { if (!enc || lattices.length !== slots.length) return; cancelAnimationFrame(imgRaf); imgRaf = requestAnimationFrame(renderImgNow); }
+const hueOf = (r, g, b) => Math.atan2(1.7320508 * (g - b), 2 * r - g - b) * 57.29578;
+const sg = (v, d = 1) => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + N.fmt(Math.abs(v), d);
+/* obraz roboczy porównania: przy 1 LUT-cie pełna rozdzielczość, przy 2–3 tyle, ile widać w kolumnie (szybciej) */
+let workCache = null;
+function work(k) {
+  const tw = k === 1 ? im.w : Math.min(im.w, Math.max(360, Math.round(N.workW(N.$('#grid'), 1000) / k)));
+  if (workCache && workCache.im === im && workCache.w === tw) return workCache;
+  if (tw === im.w) return (workCache = { im, w: im.w, h: im.h, enc });
+  const sc = im.w / tw, th = Math.max(1, Math.round(im.h / sc)), e = new Float32Array(tw * th * 3), d = im.d;
+  for (let y = 0; y < th; y++) {
+    const y0 = Math.floor(y * sc), y1 = Math.max(y0 + 1, Math.min(im.h, Math.floor((y + 1) * sc)));
+    for (let x = 0; x < tw; x++) {
+      const x0 = Math.floor(x * sc), x1 = Math.max(x0 + 1, Math.min(im.w, Math.floor((x + 1) * sc)));
+      let r = 0, g = 0, b = 0, c = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += d[i]; g += d[i + 1]; b += d[i + 2]; c++; }
+      const o = (y * tw + x) * 3; e[o] = N.lin8(r / c) / 255; e[o + 1] = N.lin8(g / c) / 255; e[o + 2] = N.lin8(b / c) / 255;
+    }
+  }
+  return (workCache = { im, w: tw, h: th, enc: e });
+}
+function renderImgNow() {
+  const k = slots.length, W0 = work(k), w = W0.w, h = W0.h, enc = W0.enc, np = w * h, s = strength;
+  const panels = N.compareGrid(N.$('#grid'), k, { extra: (fig) => fig.insertAdjacentHTML('beforeend', '<div class="stats"></div><canvas class="ramp plain" aria-label="Szara rampa przez LUT"></canvas>') });
+  let resA = null;
+  slots.forEach((key, si) => {
+    const P = panels[si], L = lattices[si], f = LOOKS[key].f, a = [0, 0, 0], e = [0, 0, 0];
+    P.fig.style.setProperty('--c', `var(--cmp${si + 1})`);
+    P.cap.innerHTML = `<b>${N.cmpLetter(si)}</b><span>${esc(LOOKS[key].name)}</span>`;
+    P.canvas.width = w; P.canvas.height = h; N.fit(P.canvas, 0.62);
+    const ctx = P.canvas.getContext('2d'), id = ctx.createImageData(w, h), o = id.data;
+    if (si === 0 && k > 1) resA = new Float32Array(np * 3);
+    const needEx = mode === 'exact' || mode === 'diff';
+    let nE = 0, sh = 0, shMax = 0, er = 0, erMax = 0, dY = 0, dS = 0, dH = 0, nH = 0, nS = 0, vsA = 0, dW = 0, hiN = 0, loN = 0, skN = 0, skH = 0, skSh = 0;
+    for (let p = 0, i = 0, j = 0; p < np; p++, i += 3, j += 4) {
+      const r = enc[i], g = enc[i + 1], b = enc[i + 2];
+      // dokładny look liczymy tylko tam, gdzie trzeba: w widokach „dokładny” i „błąd”, a do statystyki błędu co 4. piksel
+      const ex = needEx || (p & 3) === 0;
+      sample3(L, n, r, g, b, a); if (ex) { f(r, g, b, e); nE++; }
+      for (let c = 0; c < 3; c++) {
+        const v = enc[i + c], lv = v + (a[c] - v) * s, ev = ex ? v + (e[c] - v) * s : lv;
+        const df = Math.abs(lv - ev) * 255, dv = Math.abs(lv - v) * 255;
+        er += df; if (df > erMax) erMax = df; sh += dv; if (dv > shMax) shMax = dv;
+        a[c] = lv;
+        let out;
+        if (mode === 'lut') out = lv * 255;
+        else if (mode === 'exact') out = ev * 255;
+        else if (mode === 'diff') out = df * 8;
+        else if (mode === 'vsA' && si > 0) { const dd = Math.abs(lv - resA[i + c]) * 255; vsA += dd; out = dd * 8; }
+        else if (mode === 'vsA') out = lv * 255;
+        else out = v * 255;
+        o[j + c] = out;
+        if (resA && si === 0) resA[i + c] = lv;
+      }
+      o[j + 3] = 255;
+      // nowe przepalenia / zalania po LUT-cie (choć jeden kanał na 255 albo na 0)
+      if ((a[0] >= 0.998 || a[1] >= 0.998 || a[2] >= 0.998) && !(r >= 0.998 || g >= 0.998 || b >= 0.998)) hiN++;
+      if ((a[0] <= 0.004 || a[1] <= 0.004 || a[2] <= 0.004) && !(r <= 0.004 || g <= 0.004 || b <= 0.004)) loN++;
+      if (p % 3 === 0) {   // jasność, nasycenie, odcień, ciepło, skóra (na co trzecim pikselu wystarczy)
+        dW += (a[0] - a[2]) - (r - b);
+        if (r > g && g > b && r > 0.08) {   // odcień skóry: te same progi co w statystykach zdjęcia
+          const hs = (g - b) / (r - b) * 60, sat = (r - b) / r;
+          if (hs >= 5 && hs <= 50 && sat > 0.15 && sat < 0.65) {
+            let dh = Math.abs(hueOf(a[0], a[1], a[2]) - hueOf(r, g, b)); if (dh > 180) dh = 360 - dh;
+            skN++; skH += dh; skSh += (Math.abs(a[0] - r) + Math.abs(a[1] - g) + Math.abs(a[2] - b)) / 3 * 255;
+          }
+        }
+        dY += 0.2126 * (a[0] - r) + 0.7152 * (a[1] - g) + 0.0722 * (a[2] - b);
+        const c0 = Math.max(r, g, b) - Math.min(r, g, b), c1 = Math.max(a[0], a[1], a[2]) - Math.min(a[0], a[1], a[2]);
+        dS += c1 - c0; nS++;
+        if (c0 > 0.08 && c1 > 0.08) { let dh = Math.abs(hueOf(a[0], a[1], a[2]) - hueOf(r, g, b)); if (dh > 180) dh = 360 - dh; dH += dh; nH++; }
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+    const m3 = np * 3;
+    P.fig.querySelector('.stats').innerHTML =
+      `Zmiana: śr. <b>${N.fmt(sh / m3, 1)}</b>, maks <b>${N.fmt(shMax, 0)}</b> poz.<br>` +
+      `Jasność <b>${sg(dY / nS * 100)}%</b> · nasycenie <b>${sg(dS / nS * 100)}%</b> · odcień <b>${nH ? N.fmt(dH / nH, 0) + '°' : 'b.d.'}</b><br>` +
+      `Błąd siatki: śr. ${N.fmt(er / (nE * 3 || 1), 2)}, maks ${N.fmt(erMax, 1)} poz.` +
+      (mode === 'vsA' && si > 0 ? `<br>Różnica od A: śr. <b>${N.fmt(vsA / m3, 1)}</b> poz.` : '');
+    drawRamp(P.fig.querySelector('.ramp'), L);
+    info[si] = { name: LOOKS[key].name, sh: sh / m3, shMax, dY: dY / nS * 100, dS: dS / nS * 100, dH: nH ? dH / nH : 0, dW: dW / nS * 100,
+      hi: hiN / np, lo: loN / np, skH: skN ? skH / skN : 0, skSh: skN ? skSh / skN : 0 };
+  });
+  info.length = k;
+  N.yourPhoto(N.$('#yours'), [im], yourLines);
+}
+const info = [];
+/* ---------- „Na Twoim zdjęciu” ---------- */
+function yourLines(im, st, meta) {
+  const L = [], k = info.length, who = (i) => (k > 1 ? `<b>${N.cmpLetter(i)}</b> ` : '') + esc(info[i].name);
+  const pct = (v) => N.fmt(v * 100, v < 0.1 ? 1 : 0) + '%';
+  if (strength < 1) L.push(`Liczby poniżej dotyczą siły ${Math.round(strength * 100)}%.`);
+  if (k > 1) {
+    const b = info.reduce((m, x, i) => (x.sh > info[m].sh ? i : m), 0);
+    L.push(`Najmocniej zmienia to zdjęcie ${who(b)}: średnio o <b>${N.fmt(info[b].sh, 1)}</b> poziomu na kanał (maks ${N.fmt(info[b].shMax, 0)}).`);
+  }
+  info.forEach((x, i) => {
+    const parts = [];
+    if (Math.abs(x.dY) >= 1) parts.push(`${x.dY > 0 ? 'rozjaśnia' : 'przyciemnia'} średnio o ${N.fmt(Math.abs(x.dY), 1)}%`);
+    if (Math.abs(x.dS) >= 1) parts.push(`${x.dS > 0 ? 'podnosi' : 'obniża'} nasycenie o ${N.fmt(Math.abs(x.dS), 1)}%`);
+    if (x.dW >= 1) parts.push('ociepla'); else if (x.dW <= -1) parts.push('ochładza');
+    if (x.dH >= 3) parts.push(`przesuwa odcienie średnio o ${N.fmt(x.dH, 0)}°`);
+    L.push(`${who(i)}${k > 1 ? '' : `: średnio ${x.sh.toFixed(1).replace('.', ',')} poziomu zmiany na kanał`}${parts.length ? (k > 1 ? ': ' : '; ') + parts.join(', ') : ': prawie nic tu nie zmienia'}.`);
+  });
+  if (st.skin > 0.02) {
+    const b = info.reduce((m, x, i) => (x.skH > info[m].skH ? i : m), 0), x = info[b];
+    L.push(`Odcienie skóry to ok. ${pct(st.skin)} kadru. ${k > 1 ? `Najmocniej rusza je ${who(b)}` : 'LUT zmienia je'} średnio o ${x.skSh.toFixed(1).replace('.', ',')} poziomu, a ich odcień o ${N.fmt(x.skH, 0)}°.` +
+      (x.skH >= 8 ? ' Na twarzy to już widać; przy portrecie osłab LUT maską w miejscu skóry.' : ' To niewiele, twarze powinny zostać naturalne.'));
+  }
+  info.forEach((x, i) => {
+    if (x.hi > 0.003) L.push(`Po ${who(i)} dodatkowo ${pct(x.hi)} pikseli ma przepalony choć jeden kanał.`);
+    if (x.lo > 0.003) L.push(`Po ${who(i)} dodatkowo ${pct(x.lo)} pikseli ma zalany choć jeden kanał w cieniach.`);
+  });
+  if (im.isScene) L.push('Scena to obraz w sRGB, więc pasuje do niej LUT zrobiony w Color.io z input color space sRGB.');
+  else if (meta) {
+    const raw = meta.kind === 'ARW' || meta.kind === 'DNG';
+    L.push(`To ${raw ? `wbudowany podgląd JPEG z pliku ${meta.kind}, czyli obraz już z krzywą i kolorami aparatu` : `gotowy, wywołany obraz (${meta.kind})`}. LUT zrobiony pod S-Log2 albo pod płaski obraz z RAW-a da na nim przesadę: za dużo kontrastu i nasycenia.`);
+    if (/P3/i.test(meta.icc || '')) L.push('Plik ma profil Display P3, a Color Lookup działa na liczbach dokumentu. LUT zrobiony pod sRGB nałóż po konwersji do sRGB (Edit → Convert to Profile) albo zrób go w Color.io z input color space Display P3.');
+  }
+  return L;
+}
+/* szara rampa 0..1 przez LUT (z siłą): krzywe R, G, B */
+function drawRamp(cv, L) {
+  const W = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 240, 200, 420)), H = Math.round(W * 0.45), ctx = N.chart(cv, W, H), m = 6, pw = W - 2 * m, ph = H - 2 * m, s = strength, o = [0, 0, 0];
+  const X = (t) => m + t * pw, Y = (v) => m + (1 - v) * ph;
+  ctx.strokeStyle = N.css('--line'); ctx.lineWidth = 1; ctx.strokeRect(m, m, pw, ph);
+  ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(1), Y(1)); ctx.stroke(); ctx.setLineDash([]);
+  const cols = ['#e0483e', '#2f9e44', '#3b74e0'], pts = [[], [], []];
+  for (let q = 0; q <= 48; q++) {
+    const t = q / 48; sample3(L, n, t, t, t, o);
+    for (let c = 0; c < 3; c++) pts[c].push([X(t), Y(cl01(t + (o[c] - t) * s))]);
+  }
+  ctx.lineWidth = 1.6; ctx.globalAlpha = 0.9;
+  for (let c = 0; c < 3; c++) { ctx.beginPath(); pts[c].forEach(([x, y], q) => (q ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.strokeStyle = cols[c]; ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderImg);
+let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { drawCube(); renderImg(); }, 160); });
+new MutationObserver(renderImg).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+/* ---------- pliki .cube (1–3) ---------- */
+async function loadCubes(inp, append) {
+  const files = [...(inp.files || [])]; inp.value = ''; if (!files.length) return;
+  const info = N.$('#fileInfo'), room = append ? MAXS - slots.length : MAXS;
+  if (room <= 0) { info.innerHTML = 'Najwyżej 3 looki naraz. Usuń któryś przyciskiem ×.'; return; }
+  let texts;
+  try { texts = await N.readTextFiles(files.slice(0, room)); } catch (err) { info.textContent = 'Nie udało się odczytać pliku.'; return; }
+  const ok = [], msgs = [];
+  for (const t of texts) {
+    try {
+      const c = parseCube(t.text), key = 'f' + (++fileCount);
+      LOOKS[key] = { name: 'Plik: ' + N.shortName(c.title || t.name), f: cubeFn(c), file: c, fileName: t.name };
+      ok.push(key);
+      msgs.push(`<b>${esc(t.name)}</b>: LUT ${c.kind}, ${c.kind === '3D' ? 'siatka ' + c.n + ' (' + (c.n ** 3).toLocaleString('pl-PL') + ' próbek)' : c.n + ' punktów na kanał'}, zakres wejścia ${c.min.join(' / ')} … ${c.max.join(' / ')}` + (c.title ? `, tytuł „${esc(c.title)}”` : '') + '.');
+    } catch (err) { msgs.push(`<b style="color:var(--bad)">${esc(t.name)}</b>: ${esc(err.message)}`); }
+  }
+  if (files.length > room) msgs.push(`Pominięto ${files.length - room} (limit 3 looków).`);
+  info.innerHTML = msgs.join('<br>');
+  if (!ok.length) return;
+  slots = append ? slots.concat(ok) : ok;
+  cubeSlot = slots.indexOf(ok[0]);
+  slotsUI(); updInfo();
+  const big = Math.max(...ok.map((k) => LOOKS[k].file.n)), si = SIZES.findIndex((v) => v >= big);
+  sizeInp.value = si < 0 ? 4 : si; sizeInp.dispatchEvent(new Event('input'));   // przebudowuje siatki
+}
+N.$('#cubeFile').addEventListener('change', (e) => loadCubes(e.target, false));
+N.$('#cubeAdd').addEventListener('change', (e) => loadCubes(e.target, true));
+N.$('#save').onclick = () => {
+  const key = slots[cubeSlot], lk = LOOKS[key];
+  const name = lk.file ? lk.fileName.replace(/\.cube$/i, '') + '-33' : 'lekcja22-' + key;
+  const blob = new Blob([toCube(lk.f, 33, lk.name)], { type: 'text/plain' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.cube';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+slotsUI();
+updInfo();
+rebuild();
+</script>
+</body>
+</html>

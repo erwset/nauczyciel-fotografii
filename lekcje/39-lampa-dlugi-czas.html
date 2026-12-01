@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lampa + długi czas</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ol,.how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+  .curt{gap:6px}
+  .curt .btn{padding:4px 10px;font-size:.85rem}
+  .bars{display:grid;gap:6px;font-size:.85rem}
+  .bar{display:grid;grid-template-columns:88px 1fr 64px;gap:8px;align-items:center}
+  .bar .track{position:relative;height:12px;border-radius:6px;background:var(--soft);border:1px solid var(--line)}
+  .bar .track::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--muted)}
+  .bar .fill{position:absolute;top:1px;bottom:1px;border-radius:5px;background:var(--c)}
+  .bar b{text-align:right;font-variant-numeric:tabular-nums}
+  #delta{margin:0;font-size:.86rem;min-height:2.6em}
+  table.who{border-collapse:collapse;font-size:.82rem;width:100%}
+  table.who td,table.who th{border:1px solid var(--line);padding:2px 6px;text-align:center}
+  table.who th{background:var(--soft);font-weight:600}
+  table.who td.y{color:var(--ok);font-weight:700}
+  table.who td.n{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Lampa + długi czas</h1>
+  <p class="lead">Jedno naciśnięcie spustu, dwie ekspozycje naraz: długi czas zbiera światło miasta i rysuje smugi, a krótki błysk lampy zamraża postać na pierwszym planie. Każdą sterujesz innymi pokrętłami.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby noc miała tło, a postać ostrość</h2>
+    <p>Sama lampa nocą daje jasną twarz na czarnym tle, jak zdjęcie z imprezy. Sam długi czas daje ładne miasto i rozmazaną postać. Razem dostajesz jedno i drugie: ostrą osobę, za nią światła miasta i smugi samochodów. a6300 ma do tego tryby Slow Sync i Rear Sync, ale żeby nimi świadomie sterować, musisz wiedzieć, które pokrętło zmienia które światło.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Dwa źródła na jednym mikserze</h2>
+    <p>Wyobraź sobie dwa ślady na mikserze: <b>pad</b>, który gra przez cały utwór (światło miasta), i <b>jeden mocny akord</b> (błysk lampy, trwa ok. 1/1000 s albo krócej). Zdjęcie to suma obu.</p>
+    <ul>
+      <li><b>Czas</b> mówi, jak długo gra pad. Dwa razy dłużej to dwa razy więcej światła tła. Na błysk nie wpływa, bo błysk i tak mieści się w całym czasie.</li>
+      <li><b>Moc lampy i odległość</b> zmieniają tylko akord. Dwa razy dalej to cztery razy mniej światła.</li>
+      <li><b>Przysłona i ISO</b> to suwak sumy: zmieniają oba ślady jednocześnie.</li>
+    </ul>
+    <p>Postać, która idzie w trakcie długiego czasu, zostawia półprzezroczystą smugę (pad), a błysk dokłada jej ostry kontur (akord). <b>Pierwsza kurtyna</b> błyska na początku, więc smuga leci przed postacią. <b>Druga kurtyna</b> (Rear Sync) błyska na końcu, więc smuga ciągnie się za nią, jak ślad ruchu.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: nocna ulica, idąca postać i wbudowana lampa a6300</h2>
+    <div class="row" id="src" style="margin:0">
+      <button class="btn on" type="button" id="bNight">Nocna ulica (wygenerowana)</button>
+      <label class="btn" id="bOwn">Twoje zdjęcie jako tło<input type="file" id="fOwn" hidden></label>
+      <span class="note" id="srcNote">zdjęcie zostaje na Twoim urządzeniu</span>
+    </div>
+    <div class="split" style="margin-top:10px">
+      <div class="view">
+        <canvas id="cv" class="fit" data-fitvh="0.68" width="480" height="300" aria-label="Symulacja zdjęcia nocnego z lampą"></canvas>
+        <p class="note" style="margin:0">Postać idzie w prawo z prędkością ok. 0,3 m/s. Kadr zostaje ten sam przy każdej odległości, jakbyś dobierał ogniskową; zmienia się tylko droga światła z lampy. Tło stoi ok. 25 m dalej.</p>
+      </div>
+      <div class="panel">
+        <div class="row curt" id="curt">
+          <button class="btn" data-c="first">1. kurtyna (początek)</button>
+          <button class="btn on" data-c="rear">2. kurtyna (Rear Sync)</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Czas</span><input type="range" id="t" min="0" max="28" step="1" value="22"><output></output></label>
+          <label class="ctrl"><span>ISO</span><input type="range" id="iso" min="0" max="18" step="1" value="3"><output></output></label>
+          <label class="ctrl"><span>Przysłona</span><input type="range" id="ap" min="0" max="19" step="1" value="7"><output></output></label>
+          <label class="ctrl"><span>Moc lampy</span><input type="range" id="pw" min="-12" max="0" step="1" value="0"><output></output></label>
+          <label class="ctrl"><span>Odległość</span><input type="range" id="d" min="0" max="60" step="1" value="31"><output></output></label>
+        </div>
+        <div class="bars" id="bars">
+          <div class="bar" style="--c:var(--t3)"><span>Tło (czas)</span><span class="track"><span class="fill" id="fBg"></span></span><b id="vBg">0</b></div>
+          <div class="bar" style="--c:var(--t1)"><span>Postać (lampa)</span><span class="track"><span class="fill" id="fFl"></span></span><b id="vFl">0</b></div>
+        </div>
+        <p class="note" id="delta"></p>
+        <table class="who" aria-label="Co zmienia które pokrętło">
+          <tr><th></th><th>czas</th><th>ISO</th><th>przysłona</th><th>moc</th><th>odległość</th></tr>
+          <tr><th>tło</th><td class="y">tak</td><td class="y">tak</td><td class="y">tak</td><td class="n">nie</td><td class="n">nie</td></tr>
+          <tr><th>lampa</th><td class="n">nie</td><td class="y">tak</td><td class="y">tak</td><td class="y">tak</td><td class="y">tak</td></tr>
+        </table>
+        <p class="note" id="reach" style="margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box">
+    <h2>Liczba przewodnia: zasięg lampy w jednym dzieleniu</h2>
+    <p>Moc lampy opisuje <b>liczba przewodnia</b> (LP, ang. guide number). Wbudowana lampa a6300 ma LP ok. 6 przy ISO 100, w metrach (sprawdź w instrukcji). Znaczy to: przy f/1 lampa dobrze doświetla obiekt z 6 m. Przy innej przysłonie dzielisz: <b>zasięg = LP / przysłona</b>. Przy f/4 to 1,5 m, przy f/2 to 3 m.</p>
+    <p>ISO wydłuża zasięg wolniej, niż się wydaje: czterokrotne ISO podwaja zasięg. ISO 400 zamiast 100 to dwa razy dalej, czyli przy f/4 ok. 3 m. To wprost prawo odwrotności kwadratu: żeby lampa doświetliła obiekt dwa razy dalej, potrzebuje cztery razy więcej światła.</p>
+    <p class="note">a6300 synchronizuje lampę najwyżej przy 1/160 s. Dłuższe czasy są zawsze w porządku, krótsze wymagają lampy zewnętrznej z trybem HSS.</p>
+  </section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Twoje trzy aparaty</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300 + Minolta</h3>
+        <ol>
+          <li>Tryb M. Czas 1/4–1 s na tło, ISO 400, przysłona f/2.8–f/4. Ustaw ekspozycję tła na miasto (światłomierz w M pokaże, czy tło jest ok).</li>
+          <li>Wysuń lampę przyciskiem obok wizjera. Menu → Tryb błysku → <b>Rear Sync</b> (błysk na końcu). Slow Sync to błysk na początku z długim czasem; w trybach P i A aparat sam wydłuża wtedy czas.</li>
+          <li>Moc zmieniasz kompensacją błysku (Flash Comp., zakres ok. ±3 EV, sprawdź w instrukcji). Postać za jasna? Zmniejsz kompensację, a nie czas: czas zmienia tylko tło.</li>
+          <li>Zasięg: LP ok. 6 × √(ISO/100) / przysłona. ISO 400 i f/4 daje ok. 3 m. Z Minoltą ustaw ostrość ręcznie na odległość postaci (skala na obiektywie albo lupa).</li>
+          <li>a6300 nie ma stabilizacji, więc przy 1 s z ręki tło się rozmaże. To bywa częścią efektu, a ze statywem tło będzie ostre, a smugi tylko na tym, co się rusza.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ol>
+          <li>Telefon ma diodę LED, a nie lampę błyskową. Świeci dłużej i słabiej (zasięg ok. 1–2 m), więc nie zamrozi ruchu tak jak błysk.</li>
+          <li>Tryb Pro: czas 1/2–1 s, ISO 400–800, lampa włączona. Czy dioda zadziała razem z długim czasem, zależy od wersji oprogramowania: sprawdź u siebie.</li>
+          <li>Pewniejsza droga: dwa zdjęcia ze statywu. Jedno z długim czasem (tło i smugi), drugie zwykłe z lampą (postać). Złóż je w trybie Lighten albo Screen jak w lekcji 37.</li>
+          <li>Tryb Noc składa wiele krótkich klatek i usuwa smugi. Do tej techniki się nie nadaje.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Analog</h3>
+        <ol>
+          <li>Lampa w gorącej stopce albo na kablu PC. Czas synchronizacji sprawdź w instrukcji aparatu (w wielu lustrzankach Minolty to 1/60 s albo 1/100 s); dłuższe czasy zawsze działają.</li>
+          <li>Większość analogów błyska na początku (1. kurtyna), więc smuga wyjdzie przed postacią. Obejście: czas B, migawka otwarta, a lampę wyzwalasz ręcznie przyciskiem TEST na końcu, tuż przed puszczeniem spustu.</li>
+          <li>Przysłonę liczysz z liczby przewodniej: przysłona = LP / odległość, przy ISO filmu (LP rośnie razy √(ISO/100)).</li>
+          <li>Tło naświetl na światłomierz, a lampę dobierz osobno. Negatyw wybaczy błąd 1–2 EV w tle.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Suma dwóch świateł i odwrotność kwadratu</h2>
+    <span class="op">op 5 · Średnia ważona</span><span class="op">op 3 · Mnożenie</span><span class="op">op 1 · Podwajanie</span>
+    <p><b>Suma.</b> Piksel to światło tła plus światło lampy, dodane jak dwa ślady w miksie. Postać w ruchu zajmuje dany punkt tylko przez część czasu, więc w tle jest jej tyle, ile czasu tam stała: to średnia ważona chwil, stąd półprzezroczysta smuga.</p>
+    <p><b>Mnożenie.</b> Każde pokrętło to gałka głośności na jednym albo obu śladach. Czas mnoży tylko ślad tła. Moc lampy mnoży tylko ślad błysku. ISO i przysłona mnożą sumę, czyli oba naraz. Dlatego proporcję lampa / tło zmieniasz czasem albo mocą, a jasność całości przysłoną albo ISO.</p>
+    <p><b>Podwajanie i odwrotność kwadratu.</b> Światło lampy rozchodzi się na coraz większą powierzchnię. Dwa razy dalej ta sama porcja pada na powierzchnię cztery razy większą, więc na każdy jej fragment przypada cztery razy mniej. Cztery razy to dwa podwojenia, czyli −2 EV. Tak samo cichnie głośnik w otwartej przestrzeni: dwa razy dalej to ok. 6 dB mniej.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">piksel = tło · t · (ISO/100) / N² · k   +   odbicie · LP² · moc · (ISO/100) / (N² · d²)
+          (zależy od czasu t)              (nie zależy od czasu)
+
+zasięg lampy:  d = LP · √(moc · ISO/100) / N
+przykład: LP 6, ISO 400, f/4, pełna moc → d = 6 · 2 / 4 = 3 m
+
+dwa razy dalej:  (1/2)² = 1/4  →  −2 EV</div>
+      <p class="note">N to liczba przysłony, d odległość od lampy w metrach, k stała zależna od jasności sceny. W widgecie scena ma EV 3 przy ISO 100 (słabo oświetlona ulica).</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Nici „Ilość światła” i „Czas”</h2>
+    <p>Moduł G, techniki artystyczne. Ta lekcja łączy:</p>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: czas, ISO i przysłona jako podwojenia światła.</li>
+      <li><a href="36-duchy-dlugi-czas.html">36. Duchy w tłumie</a>: półprzezroczysta smuga postaci to ten sam mechanizm co duch.</li>
+      <li><a href="37-podwojna-ekspozycja.html">37. Podwójna ekspozycja</a>: lampa + długi czas to dwie ekspozycje zsumowane na jednej klatce.</li>
+      <li><a href="38-ruch-aparatu.html">38. ICM, zoom burst i obrót</a>: błysk na końcu ruchu aparatu daje ostry kontur na smudze.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Wydłużasz czas z 1/60 s do 1/4 s, reszta bez zmian. Co się zmieni?</p>
+      <div class="opts"><button>Postać i tło pojaśnieją o 2 EV</button><button>Tło pojaśnieje o 2 EV, postać oświetlona lampą prawie się nie zmieni</button><button>Nic, bo lampa ustala ekspozycję</button></div>
+      <p class="expl">Błysk trwa ułamek tysięcznej sekundy i mieści się w każdym z tych czasów. Czas mnoży tylko światło zastane: 1/60 → 1/4 s to cztery razy dłużej, czyli +2 EV dla tła.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Postać odchodzi z 1,5 m na 3 m. Jak zachować tę samą jasność postaci od lampy?</p>
+      <div class="opts"><button>Wydłużyć czas dwa razy</button><button>Otworzyć przysłonę o jeden stopień</button><button>Otworzyć przysłonę o dwa stopnie (np. f/5.6 → f/2.8) albo podnieść ISO cztery razy</button></div>
+      <p class="expl">Dwa razy dalej to cztery razy mniej światła, czyli −2 EV. Odzyskasz je przysłoną, ISO albo mocą lampy. Czas nie pomoże, bo na błysk nie działa.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Postać idzie w prawo. Gdzie będzie smuga przy Rear Sync (2. kurtyna)?</p>
+      <div class="opts"><button>Za postacią, po lewej, jak naturalny ślad ruchu</button><button>Przed postacią, po prawej</button><button>Nie będzie smugi</button></div>
+      <p class="expl">Błysk na końcu zamraża postać tam, gdzie skończyła iść. Wcześniejsze chwile zostawiły smugę za nią. Przy 1. kurtynie ostry kontur jest na początku drogi, a smuga leci przed nim.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(39);
+
+// ==PURE==
+function rng(seed) {
+  return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const GN = 6, HZ = 0.6, FEET = 0.93, BG_Z = 25;   // LP lampy a6300 (ISO 100, m), linia horyzontu, stopy postaci, odległość tła
+/* Nocna ulica w świetle liniowym. bg = radiancja stałych świateł (poprawnie naświetlona przy mnożniku 1),
+   refl = współczynnik odbicia (do błysku), z = odległość względem postaci (1 = postać), lights = ruchome światła samochodów. */
+function nightScene(w, h) {
+  const n = w * h, bg = new Float32Array(n * 3), refl = new Float32Array(n), z = new Float32Array(n), R = rng(11);
+  const bld = []; for (let x = 0; x < w;) { const bw = (0.07 + R() * 0.11) * w; bld.push({ x0: x, x1: x + bw, top: (0.12 + R() * 0.3) * h, c: 0.006 + R() * 0.006, seed: R() * 1e4 }); x += bw; }
+  const lamps = [0.13, 0.52, 0.9].map((u) => ({ x: u * w, y: 0.36 * h, r: Math.max(2, 0.007 * w) }));
+  const base = 0.66 * h;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = y * w + x, i = p * 3, v = y / h;
+    let r, g, b, rf = 0.12, zz = 1e9;
+    if (y < base) {
+      const B = bld.find((q) => x >= q.x0 && x < q.x1);
+      if (B && y >= B.top) {
+        r = B.c; g = B.c * 0.95; b = B.c * 1.1; rf = 0.15; zz = -BG_Z;   // ujemne = odległość bezwzględna w metrach
+        const cw = 0.02 * w, ch = 0.034 * h, lx = (x - B.x0) % cw, ly = (y - B.top) % ch;
+        if (lx > cw * 0.3 && lx < cw * 0.85 && ly > ch * 0.3 && ly < ch * 0.8 && x - B.x0 > cw * 0.5 && B.x1 - x > cw * 0.4) {
+          const cell = Math.floor((x - B.x0) / cw) * 131 + Math.floor((y - B.top) / ch) * 17 + B.seed, rr = Math.abs(Math.sin(cell) * 1e4) % 1;
+          if (rr < 0.38) { const k = 0.5 + rr * 2.2; r = 0.3 * k; g = 0.2 * k; b = 0.09 * k; } else { r = g = b = 0.003; }
+        }
+      } else {   // niebo z łuną miasta
+        r = 0.0025 + 0.006 * v; g = 0.003 + 0.004 * v; b = 0.007 + 0.002 * v; rf = 0; zz = 1e9;
+      }
+    } else {
+      zz = v > HZ ? (FEET - HZ) / (v - HZ) * 1 : 1e9;   // odległość podłoża względem postaci
+      r = g = b = v < 0.72 ? 0.012 : 0.006;
+      if (v > 0.855 && v < 0.865 && (x / w * 14) % 1 < 0.5) r = g = b = 0.03;   // pasy
+      rf = v < 0.72 ? 0.15 : 0.1;
+    }
+    for (const L of lamps) {
+      const dx = x - L.x, dy = y - L.y, dd = Math.sqrt(dx * dx + dy * dy);
+      if (Math.abs(dx + 0.012 * w) < Math.max(1, 0.0025 * w) && y > L.y && y < 0.8 * h) { r = g = b = 0.004; }   // słup
+      const glow = 0.25 * Math.exp(-dd / (0.025 * w)) + 0.04 * Math.exp(-dd / (0.12 * w));
+      r += glow; g += glow * 0.72; b += glow * 0.42;
+      if (y > base) { const pool = 0.06 * Math.exp(-((dx / (0.13 * w)) ** 2) - (((y - 0.79 * h) / (0.07 * h)) ** 2)); r += pool; g += pool * 0.75; b += pool * 0.45; }
+      if (dd < L.r) { r = 40; g = 30; b = 18; }
+    }
+    bg[i] = r; bg[i + 1] = g; bg[i + 2] = b; refl[p] = rf; z[p] = zz;
+  }
+  const rL = Math.max(1.5, 0.0045 * w), cars = [];
+  [[0.78, 0.5, -0.1], [0.78, 0.5, -0.75], [0.84, -0.62, 1.15], [0.84, -0.62, 1.9]].forEach(([yy, v, x0]) => {
+    const dir = Math.sign(v);
+    cars.push({ y: yy * h, v: v * w, x0: x0 * w, r: rL, I: [22, 21, 18] });                                // przednie światło
+    cars.push({ y: yy * h, v: v * w, x0: (x0 - dir * 0.11) * w, r: rL * 0.9, I: [12, 0.5, 0.35] });   // tylne światło
+  });
+  return { w, h, bg, refl, z, cars };
+}
+/* Postać (współczynnik odbicia i maska) w położeniu początkowym x0 = 0,22 szerokości. */
+function person(w, h) {
+  const n = w * h, m = new Float32Array(n), rf = new Float32Array(n * 3), H = 0.42 * h, cx = 0.22 * w, fy = FEET * h;
+  const put = (x, y, c) => { const p = y * w + x; m[p] = 1; rf[p * 3] = c[0]; rf[p * 3 + 1] = c[1]; rf[p * 3 + 2] = c[2]; };
+  const SKIN = [0.45, 0.28, 0.2], HAIR = [0.03, 0.02, 0.015], JACKET = [0.5, 0.06, 0.04], PANTS = [0.05, 0.06, 0.13];
+  for (let y = Math.max(0, Math.floor(fy - H)); y < Math.min(h, fy); y++) for (let x = Math.max(0, Math.floor(cx - 0.2 * H)); x < Math.min(w, cx + 0.2 * H); x++) {
+    const u = (x - cx) / H, v = (fy - y) / H;   // v = 0 stopy, 1 czubek głowy
+    const hx = u / 0.06, hy = (v - 0.9) / 0.075;
+    if (hx * hx + hy * hy < 1) { put(x, y, hy > 0.35 || hx < -0.65 ? HAIR : SKIN); continue; }
+    if (v > 0.81 && v <= 0.84 && Math.abs(u) < 0.025) { put(x, y, SKIN); continue; }
+    if (v > 0.45 && v <= 0.81 && Math.abs(u) < 0.1 + 0.03 * (0.81 - v)) { put(x, y, JACKET); continue; }
+    if (v > 0.5 && v <= 0.8 && Math.abs(u) >= 0.1 && Math.abs(u) < 0.145 - 0.06 * (0.8 - v)) { put(x, y, JACKET); continue; }   // ręce
+    if (v <= 0.46 && (Math.abs(u - 0.04 - 0.08 * (0.46 - v)) < 0.035 || Math.abs(u + 0.04 + 0.04 * (0.46 - v)) < 0.035)) put(x, y, PANTS);   // nogi w kroku
+  }
+  return { m, rf, cx };
+}
+/* średnia krocząca w poziomie: out(x) = średnia z in(x − k) dla k = 0…L (postać idzie w prawo) */
+function smearRight(src, w, h, ch, L) {
+  if (L < 1) return src;
+  const out = new Float32Array(src.length), n = L + 1;
+  for (let y = 0; y < h; y++) for (let c = 0; c < ch; c++) {
+    let s = 0;
+    for (let x = 0; x < w; x++) {
+      s += src[(y * w + x) * ch + c];
+      if (x - n >= 0) s -= src[(y * w + x - n) * ch + c];
+      out[(y * w + x) * ch + c] = s / n;
+    }
+  }
+  return out;
+}
+/* Ruchome światło: ile sekund świeciło na piksel (x, y) w czasie t (pozycja x0 + v·τ, promień r). */
+function lightTime(c, x, y, t) {
+  const dy = y - c.y; if (Math.abs(dy) >= c.r) return 0;
+  const rr = Math.sqrt(c.r * c.r - dy * dy);
+  if (Math.abs(c.v) < 1e-6) return Math.abs(x - c.x0) < rr ? t : 0;
+  let a = (x - rr - c.x0) / c.v, b = (x + rr - c.x0) / c.v; if (a > b) { const q = a; a = b; b = q; }
+  return Math.max(0, Math.min(b, t) - Math.max(a, 0));
+}
+/* Ekspozycja: s = {t, iso, N, pw (moc 0…1), d (m), rear}. Zwraca mnożniki tła i lampy (1 = poprawnie). */
+function gains(s) {
+  const k = s.iso / 100 / (s.N * s.N);
+  return { g0: k * 8, amb: s.t * k * 8, fl: GN * GN * s.pw * k / (s.d * s.d) };   // scena: EV 3 przy ISO 100
+}
+/* Złożenie zdjęcia. S = scena, P = postać, s = ustawienia. px = RGBA. Zwraca {walk (px drogi postaci)}. */
+function exposeNight(S, P, s, px, cache) {
+  const { w, h } = S, G = gains(s), L = Math.round(Math.min(0.12 * w * s.t, 0.5 * w));   // ok. 0,3 m/s przy postaci 3 m od aparatu
+  const key = w + ':' + L;
+  if (!cache.sm || cache.key !== key) {
+    const amb = new Float32Array(w * h * 3);
+    for (let p = 0; p < w * h; p++) for (let c = 0; c < 3; c++) amb[p * 3 + c] = P.rf[p * 3 + c] * P.m[p] * 0.08;   // postać w świetle latarni
+    cache.cov = smearRight(P.m, w, h, 1, L); cache.sm = smearRight(amb, w, h, 3, L); cache.key = key;
+  }
+  const cov = cache.cov, sm = cache.sm, sf = s.rear ? L : 0;
+  const trails = new Float32Array(w * h * 3);
+  if (S.cars) for (const c of S.cars) {
+    const xa = Math.max(0, Math.floor(Math.min(c.x0, c.x0 + c.v * s.t) - c.r - 1)), xb = Math.min(w - 1, Math.ceil(Math.max(c.x0, c.x0 + c.v * s.t) + c.r + 1));
+    for (let y = Math.max(0, Math.floor(c.y - c.r)); y <= Math.min(h - 1, Math.ceil(c.y + c.r)); y++) for (let x = xa; x <= xb; x++) {
+      const tt = lightTime(c, x, y, s.t); if (!tt) continue;
+      const i = (y * w + x) * 3; trails[i] += c.I[0] * tt; trails[i + 1] += c.I[1] * tt; trails[i + 2] += c.I[2] * tt;
+    }
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = y * w + x, i = p * 3, j = p * 4, cv = cov[p], q = x - sf, pf = q >= 0 ? y * w + q : -1;
+    const z0 = S.z ? S.z[p] : 1e9, zf = z0 < 0 ? -z0 / s.d : z0, envFl = S.refl ? S.refl[p] * G.fl / (zf * zf) * (1 - cv) : 0;   // lampa na tle i podłożu (odwrotność kwadratu)
+    for (let c = 0; c < 3; c++) {
+      let v = G.amb * ((1 - cv) * S.bg[i + c] + sm[i + c]) + G.g0 * trails[i + c] * (1 - cv) + envFl;
+      if (pf >= 0 && P.m[pf]) v += G.fl * P.rf[pf * 3 + c];   // błysk dodaje ostrą postać; tło zebrane wcześniej zostaje (lekko prześwituje)
+      px[j + c] = N.lin8(v);
+    }
+    px[j + 3] = 255;
+  }
+  return { walk: L, G };
+}
+// ==/PURE==
+
+const TS = [1 / 160, 1 / 125, 1 / 100, 1 / 80, 1 / 60, 1 / 50, 1 / 40, 1 / 30, 1 / 25, 1 / 20, 1 / 15, 1 / 13, 1 / 10, 1 / 8, 1 / 6, 1 / 5, 1 / 4, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.3, 1.6, 2, 2.5, 3.2, 4];
+const TT = ['1/160', '1/125', '1/100', '1/80', '1/60', '1/50', '1/40', '1/30', '1/25', '1/20', '1/15', '1/13', '1/10', '1/8', '1/6', '1/5', '1/4', '0,3', '0,4', '0,5', '0,6', '0,8', '1', '1,3', '1,6', '2', '2,5', '3,2', '4'];
+const ISO = [100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400];
+const AP = [1.7, 2, 2.2, 2.5, 2.8, 3.2, 3.5, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11, 13, 14, 16];
+const W = N.defaultW(), Hh = Math.round(W * 0.625);
+const cv = N.$('#cv'), tI = N.$('#t'), isoI = N.$('#iso'), apI = N.$('#ap'), pwI = N.$('#pw'), dI = N.$('#d');
+const dist = (u) => 0.5 * Math.pow(2, u / 15);   // 0,5 … 8 m, co 15 kroków podwojenie
+const pwOf = (k) => Math.pow(2, k / 3);
+let S = nightScene(W, Hh), P = person(W, Hh), cache = {}, rear = true, raf = 0, last = null, bgIm = null;
+const settings = () => ({ t: TS[+tI.value], iso: ISO[+isoI.value], N: AP[+apI.value], pw: pwOf(+pwI.value), d: dist(+dI.value), rear });
+const sEV = (x) => (x > 0.05 ? '+' : x < -0.05 ? '−' : '') + N.fmt(Math.abs(x), 1) + ' EV';
+
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+function draw() {
+  const s = settings();
+  if (cv.width !== S.w || cv.height !== S.h) { cv.width = S.w; cv.height = S.h; }
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(S.w, S.h);
+  const r = exposeNight(S, P, s, out.data, cache);
+  ctx.putImageData(out, 0, 0);
+  N.fit(cv, 0.68);
+  const eB = Math.log2(r.G.amb), eF = Math.log2(r.G.fl);
+  const bar = (el, e) => { const x = N.clamp(e / 8 + 0.5); el.style.left = Math.min(50, x * 100) + '%'; el.style.width = Math.abs(x * 100 - 50) + '%'; };
+  bar(N.$('#fBg'), eB); bar(N.$('#fFl'), eF);
+  N.$('#vBg').textContent = sEV(eB); N.$('#vFl').textContent = sEV(eF);
+  if (last) {
+    const dB = eB - last.b, dF = eF - last.f;
+    if (Math.abs(dB) > 0.01 || Math.abs(dF) > 0.01) N.$('#delta').innerHTML = `Ostatnia zmiana: tło <b>${sEV(dB)}</b>, postać od lampy <b>${sEV(dF)}</b>.` +
+      (Math.abs(dF) < 0.01 ? ' Lampa się nie zmieniła.' : Math.abs(dB) < 0.01 ? ' Tło się nie zmieniło.' : '');
+  }
+  last = { b: eB, f: eF };
+  const reach = GN * Math.sqrt(s.pw * s.iso / 100) / s.N;
+  N.$('#reach').innerHTML = `Lampa doświetla poprawnie z ok. <b>${N.fmt(reach, 1)} m</b> (LP 6 × √(ISO/100 × moc) / przysłona). Postać idzie w czasie naświetlania ok. ${N.fmt(r.walk / S.w * 2.5, 1)} m.` +
+    (s.t < 1 / 30 ? ' Przy tak krótkim czasie tło prawie znika: to zwykły błysk w czerń.' : '');
+}
+
+N.bind(tI, (i) => TT[i] + ' s', render);
+N.bind(isoI, (i) => String(ISO[i]), render);
+N.bind(apI, (i) => 'f/' + AP[i], render);
+N.bind(pwI, (k) => (k === 0 ? 'pełna' : '1/' + N.fmt(1 / pwOf(k), 1)) + (k ? ' (' + sEV(k / 3) + ')' : ''), render);
+N.bind(dI, (u) => N.fmt(dist(u), 1) + ' m', render);
+N.$$('#curt .btn').forEach((b) => b.addEventListener('click', () => {
+  rear = b.dataset.c === 'rear';
+  N.$$('#curt .btn').forEach((x) => x.classList.toggle('on', x === b)); render();
+}));
+
+/* tło: wygenerowana ulica albo zdjęcie ucznia (bez ruchomych świateł i bez geometrii podłoża) */
+function useImage(im) {
+  const n = im.w * im.h;
+  S = { w: im.w, h: im.h, bg: im.d, refl: null, z: null, cars: null };
+  P = person(im.w, im.h); cache = {}; bgIm = im;
+  N.yourPhoto(N.$('#yours'), [im], yourLines);
+  render();
+}
+N.$('#bNight').onclick = () => {
+  S = nightScene(W, Hh); P = person(W, Hh); cache = {}; bgIm = null;
+  N.$('#bNight').classList.add('on'); N.$('#bOwn').classList.remove('on'); N.$('#srcNote').textContent = 'zdjęcie zostaje na Twoim urządzeniu';
+  showScene(); render();
+};
+const fOwn = N.$('#fOwn'); fOwn.accept = N.ACCEPT;
+fOwn.addEventListener('change', () => {
+  const f = fOwn.files && fOwn.files[0]; if (!f) return; fOwn.value = '';
+  N.readPhotoFile(f, W).then((im) => {
+    N.$('#bNight').classList.remove('on'); N.$('#bOwn').classList.add('on');
+    N.$('#srcNote').textContent = 'Twoje zdjęcie traktuję jak tło poprawnie naświetlone przy f/4, 1 s, ISO 200. Smug samochodów tu nie ma.';
+    useImage(im);
+  }).catch((e) => { N.$('#srcNote').textContent = e.message; });
+});
+
+/* ---------- Na Twoim zdjęciu ---------- */
+function yourLines(im, st, meta) {
+  const L = [];
+  if (!meta) return ['Wygenerowana ulica nie ma EXIF. Ustawienia startowe: 1 s, ISO 200, f/4, lampa na pełnej mocy z 2,1 m. Tło i postać wychodzą wtedy poprawnie naświetlone, a smuga postaci ma ok. 0,3 m.'];
+  const t = meta.t, iso = meta.iso, f = meta.f, evS = f && t && iso ? Math.log2(f * f / t) - Math.log2(iso / 100) : null;
+  if (!t || !iso) return ['W pliku nie ma czasu ani ISO w EXIF. Wczytaj oryginał z aparatu albo telefonu (JPG, ARW, DNG).'];
+  L.push(`Czas <b>${N.fmtTime(t)}</b>, ISO <b>${iso}</b>. Stałe światła (latarnie, okna, niebo) zbierały światło przez całe ${N.fmtTime(t)}. Błysk trwa ok. 1/1000 s albo krócej, więc gdyby lampa błysnęła, jej udział nie zależałby od czasu.`);
+  if (f) {
+    const ev = Math.log2(f * f / t) - Math.log2(iso / 100), reach = GN * Math.sqrt(iso / 100) / f;
+    L.push(`f/${N.fmt(f, 1)}, ${N.fmtTime(t)}, ISO ${iso} to EV ${N.fmt(ev, 1)} (w przeliczeniu na ISO 100). ${ev < 6 ? 'To ekspozycja na noc albo ciemne wnętrze.' : ev < 10 ? 'To zmierzch albo jasne wnętrze.' : 'To ekspozycja dzienna: przy niej długi czas i smugi nie wyjdą.'}`);
+    L.push(`Lampa a6300 (LP ok. 6) przy tych ustawieniach doświetliłaby poprawnie postać z ok. <b>${N.fmt(reach, 1)} m</b>. Z ${N.fmt(reach * 2, 1)} m byłoby jej cztery razy mniej, czyli o 2 EV za ciemno.`);
+  } else {
+    const r2 = GN * Math.sqrt(iso / 100) / 2, r56 = GN * Math.sqrt(iso / 100) / 5.6;
+    L.push(`EXIF nie zna przysłony. Przy ISO ${iso} lampa a6300 sięgałaby ok. ${N.fmt(r2, 1)} m przy f/2 i ok. ${N.fmt(r56, 1)} m przy f/5.6 (zasięg = LP / przysłona).`);
+  }
+  if (evS !== null && evS >= 10) L.push('W dzień lampa nie walczy z tłem, tylko rozjaśnia cienie na twarzy (doświetlenie, fill flash). Do smug świateł potrzebujesz zmierzchu albo filtra ND.');
+  else if (t < 1 / 30) L.push(`Krótki czas: nocne tło przy ${N.fmtTime(t)} wychodzi ciemne. Z lampą to klasyczny błysk w czerń. Żeby pojawiło się miasto, wydłuż czas do ok. 1/4–1 s (Slow Sync albo tryb M); postać od lampy zostanie tak samo jasna.`);
+  else if (t >= 1 / 8) L.push(`Przy ${N.fmtTime(t)} ruchome światła zostawiły smugi, a postać w ruchu jest rozmyta. Ostry kontur przy takim czasie daje tylko błysk albo zupełny bezruch.`);
+  const lit = st.hist.slice(240).reduce((a, b) => a + b, 0) / st.n;
+  if (st.key.startsWith('ciemne') && lit > 0.002) L.push(`Zdjęcie jest ciemne, a ok. ${N.fmt(lit * 100, 1)}% pikseli to prawie biel: to źródła światła (latarnie, okna, reflektory). Typowy obraz światła zastanego nocą. Jeśli na pierwszym planie jest jasna, ostra postać na tle smug, pochodzi z błysku.`);
+  L.push(`ISO ${iso} mnoży oba składniki naraz: i tło, i błysk. Proporcję między nimi zmienisz tylko czasem (tło) albo mocą lampy i odległością (postać).`);
+  L.push('<span class="note">Czy lampa naprawdę błysnęła, zapisane jest w EXIF w polu Flash. Tutaj go nie odczytuję. Zobaczysz je w Photoshopie (File → File Info) albo w Bridge.</span>');
+  return L;
+}
+function showScene() { N.yourPhoto(N.$('#yours'), [{ w: S.w, h: S.h, d: S.bg, m: new Float32Array(S.w * S.h), isScene: true, name: 'Nocna ulica' }], yourLines); }
+showScene();
+render();
+</script>
+</body>
+</html>

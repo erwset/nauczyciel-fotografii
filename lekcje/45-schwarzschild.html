@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Długie czasy na filmie</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .panel select{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;width:100%;min-width:0}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .big > div{background:var(--soft);border-radius:10px;padding:6px 10px;min-width:0}
+  .big small{display:block;color:var(--muted);font-size:.78rem;line-height:1.3}
+  .big b{display:block;font-size:1.45rem;line-height:1.25;font-variant-numeric:tabular-nums}
+  .big .w2{grid-column:span 2}
+  .split > .panel .row{gap:5px}
+  .split > .panel .row .btn{padding:2px 9px;font-size:.84rem}
+  table.films{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+  table.films th,table.films td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+  table.films th{color:var(--muted);font-weight:600;font-size:.8rem}
+  table.films td.n{text-align:right;white-space:nowrap}
+  table.films tr.sel td{background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+  table.films tr{cursor:pointer}
+  table.films .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+  table.films .src{color:var(--muted);font-size:.8rem}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pair figure{margin:0;min-width:0;display:grid;gap:4px}
+  .pair figcaption{font-size:.85rem;color:var(--muted)}
+  .pair figcaption b{color:var(--ink)}
+  @media (max-width:560px){.pair{grid-template-columns:1fr}}
+  .how3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 14px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.98rem}
+  .how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:4px 0}
+  @media (max-width:899px),(orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+</style>
+<style>
+  /* Twoje zdjęcie */
+  #ysBox.box{margin:0}
+  @media (min-width:1200px), (min-width:900px) and (orientation:landscape){
+    #ys .split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  }
+  .ysIn{display:grid;gap:6px;font-size:.85rem;margin-top:4px}
+  .ysIn label{display:grid;gap:2px;color:var(--muted)}
+  .ysIn select,.ysIn input{width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px}
+  .ysIn .btn[data-k="apply"]{font-size:.82rem;text-align:left}
+  .ysIn .note{margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Długie czasy na filmie (efekt Schwarzschilda)</h1>
+  <p class="lead">Światłomierz mówi 30 sekund, a film potrzebuje półtorej minuty. Przy słabym świetle film traci czułość: dwa razy dłuższy czas nie daje już dwa razy więcej zaczernienia. Ta lekcja pokazuje, ile dodać i dlaczego tak się dzieje.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby nocne zdjęcia na filmie nie wychodziły puste</h2>
+    <p>Na a6300 czas 30 s to po prostu 30 s światła. Na HP5+ te same 30 s daje negatyw za cienki o ponad stopień. Przy nocnym mieście, gwiazdach, pinhole i filtrach ND czasy są długie, więc bez poprawki niedoświetlasz prawie każdą klatkę. Poprawkę liczy się prostym wzorem z karty filmu, a kalkulator robi to za Ciebie.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Kryształ, który zapomina</h2>
+    <p>Film to miliardy kryształków halogenku srebra. Foton, który trafi w kryształek, uwalnia elektron, a ten zamienia jeden jon srebra w atom srebra. Pojedynczy atom jest nietrwały i po chwili się rozpada. Trwały ślad, który wywoływacz rozpozna (<b>obraz utajony</b>), powstaje dopiero z grupki ok. czterech atomów.</p>
+    <p>Przy mocnym świetle fotony przychodzą gęsto: atomy powstają szybciej, niż zdążą się rozpaść, i grupka rośnie. Przy słabym świetle fotony przychodzą rzadko: pierwszy atom często znika, zanim przyjdzie drugi. Światło przyszło, ale kryształ o nim „zapomniał”. Dlatego przy długich czasach trzeba dać więcej światła, niż wynika z mnożenia.</p>
+    <p>Muzycznie: film działa jak bramka szumów (noise gate). Głośne dźwięki przechodzą w całości, a ciche, rozciągnięte w czasie, bramka częściowo wycina. Matryca cyfrowa bramki nie ma: każdy foton jest liczony.</p>
+  </section>
+
+  <section class="widget" id="w1">
+    <h2>Pokręć: zmierzony czas → czas dla filmu</h2>
+    <div class="split">
+      <div class="view">
+        <canvas id="cvChart" class="plain" aria-label="Wykres czasu zmierzonego i skorygowanego w skali logarytmicznej"></canvas>
+        <div class="scroll"><table class="films" id="tbl"></table></div>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Zmierzony czas</span><input type="range" id="tm" min="0" max="100" step="1"><output></output></label>
+          <label class="ctrl"><span>Film</span><select id="film" style="grid-column:span 2"></select></label>
+        </div>
+        <div class="row" id="quick"></div>
+        <div class="big">
+          <div><small>Światłomierz</small><b id="rTm"></b></div>
+          <div><small>Naświetlaj</small><b id="rTc"></b></div>
+          <div><small>Dodatkowo</small><b id="rEV"></b></div>
+          <div><small>Czas razy</small><b id="rX"></b></div>
+        </div>
+        <p class="note" id="rNote" style="margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="w2">
+    <h2>Pod mikroskopem: te same fotony, inny czas</h2>
+    <div class="split">
+      <div class="view">
+        <div class="pair">
+          <figure><canvas id="cvA" aria-label="Kryształy naświetlane krótko i mocno"></canvas><figcaption id="capA"></figcaption></figure>
+          <figure><canvas id="cvB" aria-label="Kryształy naświetlane długo i słabo"></canvas><figcaption id="capB"></figcaption></figure>
+        </div>
+        <p class="note" style="margin:0">Każdy sześciokąt to kryształek. Żółty błysk to foton, kropki to atomy srebra. Przy czterech atomach kryształek ciemnieje: wywoływacz go wywoła. Obie strony dostają średnio tyle samo fotonów na kryształek.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Czas po prawej</span><input type="range" id="simT" min="0" max="5" step="1" value="4"><output></output></label>
+        </div>
+        <div class="row"><button class="btn" id="simPlay" type="button">▶ Naświetl jeszcze raz</button></div>
+        <div class="big">
+          <div><small>Wywołane: 1/100 s</small><b id="sA"></b></div>
+          <div><small>Wywołane: długo</small><b id="sB"></b></div>
+          <div class="w2"><small>Żeby wyrównać, model potrzebuje</small><b id="sNeed"></b></div>
+        </div>
+        <p class="note" id="sNote" style="margin:0"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>Kolor, cyfra i bardzo krótkie czasy</h2>
+    <p><b>Filmy kolorowe</b> mają trzy warstwy (czułe na niebieski, zielony i czerwony), a każda traci czułość trochę inaczej. Przy długim czasie jedna warstwa „zostaje w tyle” i całe zdjęcie przesuwa się w kolorze. Na negatywie część tego naprawisz przy skanowaniu, ale przesunięcie bywa różne w cieniach i w światłach, więc nie zawsze da się go usunąć jednym suwakiem. Na slajdach producenci podają przy długich czasach także filtry korekcyjne w kolorze, który się „zgubił”. Wartości są w karcie konkretnego filmu i tylko tam warto ich szukać.</p>
+    <p><b>Matryca cyfrowa</b> nie ma tego efektu. Fotodioda gromadzi każdy elektron i nic się nie rozpada, więc 60 s to dokładnie dwa razy więcej sygnału niż 30 s. Cyfra ma za to inny problem: przez cały czas naświetlania matryca się nagrzewa i sama „produkuje” elektrony (prąd ciemny). Wychodzą z tego szum, gorące piksele i czasem poświata przy krawędzi. Long Exposure NR na a6300 robi po zdjęciu drugą, ciemną klatkę tak samo długą i odejmuje ją. Działa, ale podwaja czas.</p>
+    <p class="note">Film zawodzi też przy bardzo krótkich czasach (poniżej ok. 1/1000–1/10 000 s, np. przy błysku lampy z bliska): fotonów jest wtedy tak dużo naraz, że kryształek nie nadąża ich wykorzystać. W zwykłej fotografii to rzadkość.</p>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Twoje zdjęcie jako pomiar dla filmu</h2>
+    <p class="note">Wczytaj zdjęcie z a6300 albo telefonu zrobione w scenie, którą chcesz sfotografować na filmie. Z EXIF policzę jasność sceny i podam czas zmierzony oraz skorygowany dla wybranego filmu przy f/8 i f/16. Pliki nie opuszczają Twojego urządzenia.</p>
+    <div id="ysPick"></div>
+    <div class="split" style="margin-top:12px">
+      <div class="view"><div id="ysCards"></div></div>
+      <div class="panel"><div id="ysBox"></div></div>
+    </div>
+  </section>
+
+  <section class="box wide">
+    <h2>Jak to zrobić</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300 + Minolta</h3>
+        <ul>
+          <li><b>a6300 jako światłomierz dla filmu.</b> Ustaw ISO filmu i przysłonę, którą dasz na aparacie analogowym, odczytaj czas. a6300 w M mierzy do 30 s.</li>
+          <li>Gdy wychodzi więcej niż 30 s, zmierz przy wyższym ISO albo jaśniejszej przysłonie i przelicz stopnie. Przykład: ISO 6400, f/2.8, 4 s. Dla HP5+ (ISO 400) przy f/8: ISO to 4 stopnie, przysłona 3 stopnie, razem 7 stopni, czyli 4 s × 128 = ok. 8,5 min. Po poprawce: ok. 59 min.</li>
+          <li><b>Na samej a6300</b> długi czas liczysz wprost, bez poprawki. Pojedyncze długie zdjęcie: Long Exposure NR włączony. Serie (ślady, timelapse): wyłączony, bo podwaja czas (<a href="40-gwiazdy.html">lekcja 40</a>).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Galaxy S23+</h3>
+        <ul>
+          <li>Tryb Pro działa jak światłomierz: ustaw ISO jak na filmie i odczytaj czas (do 30 s). Telefon ma stałą przysłonę f/1.8 (główny obiektyw), więc przeliczasz ją na swoją: z f/1.8 na f/8 to ok. 4,3 stopnia, czyli czas × 20.</li>
+          <li>Zmierz punktowo na tym, co ma mieć szczegóły (np. oświetlona fasada), a nie na czarnym niebie, które światłomierz chciałby rozjaśnić.</li>
+          <li>Zmierzony czas wpisz w kalkulator wyżej i odczytaj czas dla swojego filmu.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Analog</h3>
+        <ul>
+          <li><b>B i wężyk z blokadą</b>, statyw, stoper w telefonie. Zapisz na kartce każdą klatkę: zmierzony czas i ten, który dałeś.</li>
+          <li>Przy dużych poprawkach zrób też klatkę o stopień dłuższą. Negatyw lepiej znosi prześwietlenie niż niedoświetlenie.</li>
+          <li><b>Tri-X:</b> Kodak przy długich czasach zaleca też krótsze wywołanie (ok. 10% przy 1 s, 20% przy 10 s, 30% przy 100 s), bo długi czas podbija kontrast.</li>
+          <li>Kolorowy negatyw przy kilkudziesięciu sekundach i więcej: licz się z przesunięciem barw i sprawdź kartę filmu. Jeśli jej dane się kończą, zrób próbę.</li>
+          <li>Pinhole na filmie (<a href="44-pinhole.html">lekcja 44</a>) prawie zawsze potrzebuje tej poprawki.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Potęga, która na skali logarytmicznej jest prostą</h2>
+    <span class="op">op 2 · Logarytm</span><span class="op">op 4 · Krzywa</span><span class="op">op 1 · Podwajanie</span>
+    <p><b>Krzywa.</b> Bez efektu Schwarzschilda czas na filmie jest równy zmierzonemu: na wykresie to przekątna. Wzór z karty Ilford mówi: weź zmierzony czas i podnieś go do potęgi p (dla HP5+ p = 1,31). Dla krótkich czasów to prawie nic nie zmienia, dla długich bardzo dużo: 10 s → 20 s, 100 s → ok. 7 min, 1000 s → ponad 2 h. To krzywa, która ugina się coraz mocniej, jak kompresor, który przy cichych sygnałach tłumi coraz bardziej.</p>
+    <p><b>Logarytm.</b> Na osiach logarytmicznych (każdy krok to ×10, jak skala w decybelach) potęga zamienia się w prostą. Wykładnik p to po prostu jej nachylenie: przekątna ma nachylenie 1, HP5+ ma 1,31. Bardziej stromo = film szybciej traci czułość. Dlatego producent może opisać cały film jedną liczbą.</p>
+    <p><b>Podwajanie.</b> Poprawkę wygodnie liczyć w stopniach. Ile razy trzeba podwoić zmierzony czas, żeby dostać skorygowany? Dla HP5+ przy 10 s to ok. jeden stopień, przy 100 s ok. dwa, przy 1000 s ok. trzy. Co dziesięciokrotne wydłużenie czasu przybywa ok. stopnia poprawki.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">czas skorygowany  Tc = Tm ^ p        (Tm w sekundach, dla Tm > 1 s; do 1 s bez poprawki)
+poprawka w stopniach = log₂(Tc / Tm) = (p − 1) · log₂(Tm)
+
+p wg kart Ilford:  Pan F Plus 1,33 · FP4 Plus 1,26 · HP5 Plus 1,31 · Delta 100 1,26 · Delta 400 1,41
+
+przykład HP5+:  Tm = 30 s → Tc = 30^1,31 ≈ 86 s  (+1,5 stopnia)
+                Tm = 8 min = 480 s → Tc ≈ 3300 s ≈ 55 min
+
+Kodak Tri-X 400 (tabela Kodaka, między punktami interpolacja na osiach log):
+  1 s → 2 s,  10 s → 50 s,  100 s → 1200 s
+
+Fujifilm Acros II: bez poprawki do 120 s, od 120 do 1000 s +½ stopnia</div>
+      <p class="note">Wartości w kalkulatorze to punkt startowy. Producenci aktualizują karty, a wynik zależy też od wywołania, więc przy ważnych zdjęciach zrób próbę i sprawdź aktualną kartę filmu.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Ogniwo „Zapis światła”, nić „Ilość światła”</h2>
+    <ul>
+      <li><a href="04-ekspozycja.html">4. Ekspozycja w EV</a>: stopnie, podwajanie czasu i przeliczanie ISO i przysłony.</li>
+      <li><a href="44-pinhole.html">44. Pinhole</a>: f/150–f/200 i czasy, przy których poprawka jest konieczna.</li>
+      <li><a href="40-gwiazdy.html">40. Gwiazdy</a>: ślady gwiazd jedną klatką na filmie.</li>
+      <li><a href="36-duchy-dlugi-czas.html">36. Duchy i długi czas</a>: długi czas w dzień z filtrem ND.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Światłomierz pokazuje 10 s, w aparacie jest Ilford HP5+ (p = 1,31). Ile naświetlasz?</p>
+      <div class="opts"><button>10 s</button><button>Ok. 20 s</button><button>Ok. 13 s</button></div>
+      <p class="expl">10^1,31 ≈ 20,4 s, czyli ok. stopień więcej. 13 s wyszłoby z pomnożenia przez 1,31, a wzór to potęga, nie mnożenie.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Dlaczego a6300 nie potrzebuje tej poprawki?</p>
+      <div class="opts"><button>Bo ma wbudowaną poprawkę w Long Exposure NR</button><button>Bo matryca jest mniejsza niż klatka filmu</button><button>Bo fotodioda gromadzi każdy elektron i nic się w niej nie rozpada, więc światło sumuje się liniowo</button></div>
+      <p class="expl">W filmie pojedynczy atom srebra jest nietrwały, a w fotodiodzie elektron zostaje do odczytu. Cyfra ma za to szum termiczny przy długich czasach, z którym walczy Long Exposure NR.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Co dokładnie „gubi” film przy bardzo słabym świetle?</p>
+      <div class="opts"><button>Pojedyncze atomy srebra, które rozpadają się, zanim dołączą do nich następne</button><button>Fotony, które przelatują przez emulsję bez zatrzymania</button><button>Wywoływacz, który przy długim czasie słabiej działa</button></div>
+      <p class="expl">Trwały obraz utajony wymaga grupki kilku atomów. Gdy fotony przychodzą rzadko, pierwszy atom często znika, zanim powstanie drugi.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(45);
+
+/* PHYS-START: fizyka bez DOM (testowana w node) */
+// type: 'pow' Tc = Tm^p (Ilford), 'table' interpolacja log-log (Kodak), 'acros' stopień (Fujifilm), 'approx' orientacyjnie
+const FILMS = [
+  { id: 'hp5', name: 'Ilford HP5 Plus', iso: 400, type: 'pow', p: 1.31, src: 'karta Ilford' },
+  { id: 'fp4', name: 'Ilford FP4 Plus', iso: 125, type: 'pow', p: 1.26, src: 'karta Ilford' },
+  { id: 'd100', name: 'Ilford Delta 100', iso: 100, type: 'pow', p: 1.26, src: 'karta Ilford' },
+  { id: 'panf', name: 'Ilford Pan F Plus', iso: 50, type: 'pow', p: 1.33, src: 'karta Ilford' },
+  { id: 'd400', name: 'Ilford Delta 400', iso: 400, type: 'pow', p: 1.41, src: 'karta Ilford' },
+  { id: 'trix', name: 'Kodak Tri-X 400', iso: 400, type: 'table', pts: [[0.1, 0.1], [1, 2], [10, 50], [100, 1200]], src: 'tabela Kodaka (1 s, 10 s, 100 s)' },
+  { id: 'acros', name: 'Fujifilm Acros II', iso: 100, type: 'acros', src: 'karta Fujifilm: do 120 s bez poprawki, 120–1000 s +½ EV' },
+  { id: 'portra', name: 'Kodak Portra 400', iso: 400, type: 'approx', p: 1.3, src: 'orientacyjnie (p ≈ 1,3); Kodak podaje tylko: do 1 s bez poprawki, dłużej zrób próbę' },
+  { id: 'ektar', name: 'Kodak Ektar 100', iso: 100, type: 'approx', p: 1.3, src: 'orientacyjnie (p ≈ 1,3); Kodak podaje tylko: do 1 s bez poprawki, dłużej zrób próbę' },
+];
+function corrected(film, Tm) {
+  if (film.type === 'pow' || film.type === 'approx') return Tm <= 1 ? Tm : Math.pow(Tm, film.p);
+  if (film.type === 'acros') return Tm <= 120 ? Tm : Tm * Math.SQRT2;
+  if (film.type === 'table') {
+    const P = film.pts; if (Tm <= P[0][0]) return Tm;
+    let i = 0; while (i < P.length - 2 && Tm > P[i + 1][0]) i++;      // ostatni odcinek przedłużony (ekstrapolacja)
+    const [x0, y0] = P[i], [x1, y1] = P[i + 1], k = (Math.log(y1) - Math.log(y0)) / (Math.log(x1) - Math.log(x0));
+    return Math.exp(Math.log(y0) + k * (Math.log(Tm) - Math.log(x0)));
+  }
+  return Tm;
+}
+// czy wynik wychodzi poza dane producenta
+function caveat(film, Tm) {
+  if (film.type === 'table' && Tm > 100) return 'ekstrapolacja ponad 100 s';
+  if (film.type === 'acros' && Tm > 1000) return 'poza danymi (ponad 1000 s)';
+  if (film.type === 'approx' && Tm > 1) return 'orientacyjnie';
+  return '';
+}
+const extraEV = (Tm, Tc) => Math.log2(Tc / Tm);
+// zmierzony czas dla filmu z jasności sceny (EV przy ISO 100) i przysłony
+const meteredT = (ev100, iso, Nf) => Nf * Nf * 100 / (iso * Math.pow(2, ev100));
+
+/* model zabawkowy kryształu: stany 0..4 atomów (4 = trwały obraz utajony) */
+const TAU1 = 0.3, TAU2 = 100;            // życie pojedynczego atomu i małej grupki [s], dobrane tak, by model przypominał HP5+
+function expm5(Q, T) {
+  const n = 5, mul = (X, Y) => X.map((r, i) => Y[0].map((_, j) => { let s = 0; for (let m = 0; m < n; m++) s += X[i][m] * Y[m][j]; return s; }));
+  let A = Q.map((row) => row.map((v) => v * T)), nrm = Math.max(...A.map((r) => r.reduce((s, v) => s + Math.abs(v), 0))), k = 0;
+  while (nrm > 0.5) { nrm /= 2; k++; }
+  A = A.map((r) => r.map((v) => v / Math.pow(2, k)));
+  let E = A.map((r, i) => r.map((_, j) => (i === j ? 1 : 0))), term = E;
+  for (let t = 1; t < 18; t++) { term = mul(term, A).map((r) => r.map((v) => v / t)); E = E.map((r, i) => r.map((v, j) => v + term[i][j])); }
+  for (let i = 0; i < k; i++) E = mul(E, E);
+  return E;
+}
+// prawdopodobieństwo, że kryształ zostanie wywołany: mu fotonów średnio, w czasie T
+function pDev(mu, T) {
+  const r = mu / T, Q = [0, 1, 2, 3, 4].map(() => [0, 0, 0, 0, 0]);
+  for (let s = 0; s < 4; s++) { Q[s][s + 1] += r; Q[s][s] -= r; }
+  Q[1][0] += 1 / TAU1; Q[1][1] -= 1 / TAU1;
+  for (const s of [2, 3]) { Q[s][s - 1] += 1 / TAU2; Q[s][s] -= 1 / TAU2; }
+  return expm5(Q, T)[0][4];
+}
+// ile razy więcej światła trzeba przy czasie T, żeby wywołało się tyle samo co przy Tref
+function needMult(T, mu, Tref) {
+  const target = pDev(mu, Tref); let lo = Math.log(mu) - 1, hi = Math.log(mu) + 10;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (pDev(Math.exp(m), T) < target) lo = m; else hi = m; }
+  return Math.exp((lo + hi) / 2) / mu;
+}
+// jedno ziarno metodą Gillespiego: lista zdarzeń [czas, liczba atomów, foton?]
+function simGrain(r, T, rnd) {
+  const ev = []; let t = 0, a = 0;
+  while (a < 4) {
+    const d = a === 1 ? 1 / TAU1 : a >= 2 ? 1 / TAU2 : 0, tot = r + d;
+    t += -Math.log(1 - rnd()) / tot; if (t > T) break;
+    if (rnd() * tot < r) ev.push([t, ++a, 1]); else ev.push([t, --a, 0]);
+  }
+  return ev;
+}
+/* PHYS-END */
+
+const tmOf = (v) => Math.pow(1800, v / 100);                        // 1 s … 30 min (log)
+const vOfTm = (t) => Math.round(N.clamp(100 * Math.log(t) / Math.log(1800), 0, 100));
+const fmtDur = (s) => {
+  if (s < 10) return N.fmt(s, 1) + ' s';
+  if (s < 60) return Math.round(s) + ' s';
+  if (s < 3600) { const m = Math.floor(s / 60), r = Math.round(s - m * 60); return r && m < 10 ? `${m} min ${r} s` : `${Math.round(s / 60)} min`; }
+  const h = Math.floor(s / 3600), m = Math.round((s - h * 3600) / 60); return m ? `${h} h ${m} min` : `${h} h`;
+};
+const COLS = ['--t1', '--t2', '--t3', '--t4', '--arc', '--cmp3', '--bad', '--t5', '--warn'];
+const tmEl = N.$('#tm'), filmEl = N.$('#film');
+filmEl.innerHTML = FILMS.map((f) => `<option value="${f.id}">${f.name} (ISO ${f.iso})</option>`).join('');
+const film = () => FILMS.find((f) => f.id === filmEl.value) || FILMS[0];
+let TM = 30;
+N.$('#quick').innerHTML = [1, 4, 15, 30, 120, 480].map((t) => `<button class="btn" type="button" data-t="${t}">${fmtDur(t)}</button>`).join('');
+N.$$('#quick .btn').forEach((b) => (b.onclick = () => { tmEl.value = vOfTm(+b.dataset.t); tmEl.dispatchEvent(new Event('input')); }));
+function sizeChart(cv, aspect, maxVH, minW = 240) {
+  const pw = (cv.parentElement && cv.parentElement.clientWidth) || 600;
+  const w = Math.round(Math.max(Math.min(minW, pw), Math.min(pw, (window.innerHeight || 800) * maxVH / aspect)));
+  cv.style.width = w + 'px'; cv.style.marginInline = 'auto';
+  return { w, h: Math.round(w * aspect) };
+}
+
+function drawChart() {
+  const cv = N.$('#cvChart'), pw = (cv.parentElement && cv.parentElement.clientWidth) || 600;
+  const w = Math.round(pw), h = Math.round(N.clamp(Math.min(w * 0.5, (window.innerHeight || 800) * 0.42), 200, 420));   // szeroko, ale nie wyżej niż ok. 40% ekranu
+  cv.style.width = w + 'px';
+  const ctx = N.chart(cv, w, h);
+  const ink = N.css('--ink'), muted = N.css('--muted'), line = N.css('--line'), acc = N.css('--accent');
+  const L = 58, R = w - 12, T = 14, B = h - 34, xA = 0.5, xB = 1800, yA = 0.5, yB = 1e5;
+  const X = (t) => L + Math.log(t / xA) / Math.log(xB / xA) * (R - L), Y = (t) => B - Math.log(N.clamp(t, yA, yB) / yA) / Math.log(yB / yA) * (B - T);
+  const TK = [[1, '1 s'], [10, '10 s'], [60, '1 min'], [600, '10 min'], [3600, '1 h'], [36000, '10 h']];
+  ctx.font = '11px system-ui, sans-serif'; ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.fillStyle = muted;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (const [t, l] of TK) if (t <= xB) { ctx.beginPath(); ctx.moveTo(X(t), T); ctx.lineTo(X(t), B); ctx.stroke(); ctx.fillText(l, X(t), B + 4); }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (const [t, l] of TK) { ctx.beginPath(); ctx.moveTo(L, Y(t)); ctx.lineTo(R, Y(t)); ctx.stroke(); ctx.fillText(l, L - 5, Y(t)); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('czas zmierzony (światłomierz), skala logarytmiczna', (L + R) / 2, h - 3);
+  ctx.save(); ctx.translate(12, (T + B) / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('czas dla filmu', 0, 0); ctx.restore();
+  // przekątna: cyfra, bez efektu
+  ctx.strokeStyle = muted; ctx.setLineDash([2, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(xA), Y(xA)); ctx.lineTo(X(xB), Y(xB)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText('matryca cyfrowa: bez poprawki', X(150), Y(150) + 16);
+  const sel = film();
+  FILMS.forEach((f, i) => {
+    const on = f === sel, col = N.css(COLS[i % COLS.length]);
+    ctx.strokeStyle = col; ctx.lineWidth = on ? 3.2 : 1.3; ctx.globalAlpha = on ? 1 : 0.55; ctx.setLineDash(f.type === 'approx' ? [6, 4] : []);
+    ctx.beginPath();
+    for (let k = 0; k <= 160; k++) { const t = xA * Math.pow(xB / xA, k / 160), x = X(t), y = Y(corrected(f, t)); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  });
+  // Twój czas
+  const tc = corrected(sel, TM);
+  ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(X(TM), B); ctx.lineTo(X(TM), Y(tc)); ctx.lineTo(L, Y(tc)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(X(TM), Y(tc), 6, 0, 2 * Math.PI); ctx.fill();
+  ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+  const lab = `${sel.name}: ${fmtDur(TM)} → ${fmtDur(tc)}`, lw = ctx.measureText(lab).width;
+  ctx.fillText(lab, N.clamp(X(TM) + 10, L + 4, R - lw), Y(tc) - 8);
+}
+
+function buildTable() {
+  const sel = film();
+  let h = '<tr><th>Film</th><th>ISO</th><th class="n">Naświetlaj</th><th class="n">Dodatkowo</th><th>Skąd dane</th></tr>';
+  FILMS.forEach((f, i) => {
+    const tc = corrected(f, TM), ev = extraEV(TM, tc), cv = caveat(f, TM);
+    h += `<tr data-id="${f.id}"${f === sel ? ' class="sel"' : ''}><td><span class="sw" style="background:${N.css(COLS[i % COLS.length])}"></span>${f.name}</td><td>${f.iso}</td>` +
+      `<td class="n"><b>${fmtDur(tc)}</b></td><td class="n">${ev < 0.05 ? '—' : '+' + N.fmt(ev, 1) + ' EV'}</td><td class="src">${f.src}${cv ? ` · <b>${cv}</b>` : ''}</td></tr>`;
+  });
+  const tb = N.$('#tbl'); tb.innerHTML = h;
+}
+N.$('#tbl').addEventListener('click', (e) => { const tr = e.target.closest && e.target.closest('tr[data-id]'); if (tr) { filmEl.value = tr.dataset.id; render(); } });
+
+function readouts() {
+  const f = film(), tc = corrected(f, TM), ev = extraEV(TM, tc);
+  N.$('#rTm').textContent = fmtDur(TM);
+  N.$('#rTc').textContent = fmtDur(tc);
+  N.$('#rEV').textContent = ev < 0.05 ? 'nic' : '+' + N.fmt(ev, 1) + ' EV';
+  N.$('#rX').textContent = '×' + N.fmt(tc / TM, tc / TM < 10 ? 1 : 0);
+  const notes = [];
+  if (TM <= 1) notes.push('Do 1 s producenci nie każą nic dodawać.');
+  if (f.type === 'table') notes.push(`Kodak przy takich czasach zaleca też krótsze wywołanie o ok. ${TM < 3 ? 10 : TM < 30 ? 20 : 30}%.`);
+  if (f.type === 'acros') notes.push(TM <= 120 ? 'Acros II słynie z odporności: do 2 minut bez poprawki.' : 'Powyżej 2 minut Fujifilm zaleca +½ stopnia.');
+  if (f.type === 'approx') notes.push('To przybliżenie, nie dane Kodaka. Licz się też z przesunięciem barw i zrób próbę.');
+  const cv = caveat(f, TM); if (cv && f.type !== 'approx') notes.push(`Uwaga: ${cv}, wynik orientacyjny.`);
+  if (tc > 3600) notes.push('Ponad godzinę: sprawdź, czy przez ten czas nie zmieni się światło (zmierzch, księżyc).');
+  N.$('#rNote').textContent = notes.join(' ');
+}
+let raf = 0;
+function render() { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { readouts(); drawChart(); buildTable(); }); }
+N.bind(tmEl, (v) => fmtDur(tmOf(v)), (v) => { TM = tmOf(v); render(); });
+filmEl.addEventListener('change', render);
+tmEl.value = vOfTm(30); tmEl.dispatchEvent(new Event('input'));
+
+/* ---------- symulacja kryształów ---------- */
+const SIM_T = [1, 4, 15, 60, 240, 1000], MU = 6, TA = 0.01, GC = 14, GR = 9, WALL = 5000;
+const simEl = N.$('#simT');
+let sim = null;
+function rng(seed) { let s = seed >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); }
+function startSim() {
+  const TB = SIM_T[+simEl.value], R = rng((Math.random() * 1e9) | 0);
+  const mk = (T) => Array.from({ length: GC * GR }, () => simGrain(MU / T, T, R));
+  sim = { A: { T: TA, g: mk(TA) }, B: { T: TB, g: mk(TB) }, t0: performance.now(), id: (sim ? sim.id : 0) + 1 };
+  const id = sim.id;
+  N.$('#capA').innerHTML = '<b>Krótko i jasno</b>: 1/100 s';
+  N.$('#capB').innerHTML = `<b>Długo i ciemno</b>: ${fmtDur(TB)}`;
+  const need = needMult(TB, MU, TA), hp5 = TB > 1 ? Math.pow(TB, 1.31) / TB : 1;
+  N.$('#sNeed').textContent = `×${N.fmt(need, 1)} więcej światła (+${N.fmt(Math.log2(need), 1)} EV); HP5+ wg wzoru: +${N.fmt(Math.log2(hp5), 1)} EV`;
+  N.$('#sNote').textContent = `Model zabawkowy: pojedynczy atom żyje średnio ${N.fmt(TAU1, 1)} s, grupka 2–3 atomów ok. ${TAU2} s, cztery atomy są trwałe. Kryształek dostaje średnio ${MU} fotonów. Liczby dobrane tak, żeby model zachowywał się podobnie do HP5+, ale prawdziwa chemia jest bardziej złożona.`;
+  const step = (now) => {
+    if (!sim || sim.id !== id) return;
+    const k = N.clamp((now - sim.t0) / WALL);
+    drawGrains(N.$('#cvA'), sim.A, k, 'A'); drawGrains(N.$('#cvB'), sim.B, k, 'B');
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function stateAt(ev, t) { let a = 0; for (const e of ev) { if (e[0] > t) break; a = e[1]; } return a; }
+function drawGrains(cv, S, k, which) {
+  const { w, h } = sizeChart(cv, GR / GC * 1.02, 0.5, 200);
+  const ctx = N.chart(cv, w, h), t = S.T * k, dtF = S.T * 0.03;
+  ctx.fillStyle = '#d8cfb8'; ctx.fillRect(0, 0, w, h);
+  const cw = w / GC, ch = h / GR, rr = Math.min(cw, ch) * 0.46;
+  let dev = 0;
+  S.g.forEach((ev, i) => {
+    const c = i % GC, r = (i / GC) | 0, x = (c + 0.5 + (r % 2 ? 0.25 : -0.25)) * cw, y = (r + 0.5) * ch;
+    const a = stateAt(ev, t); if (a >= 4) dev++;
+    ctx.beginPath();
+    for (let j = 0; j < 6; j++) { const an = Math.PI / 6 + j * Math.PI / 3, px = x + rr * Math.cos(an), py = y + rr * Math.sin(an); j ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+    ctx.closePath();
+    ctx.fillStyle = a >= 4 ? '#1b1a18' : '#f3eee0'; ctx.fill();
+    ctx.strokeStyle = 'rgba(80,70,50,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+    if (a > 0 && a < 4) { ctx.fillStyle = '#4a4540'; for (let j = 0; j < a; j++) { ctx.beginPath(); ctx.arc(x + (j - (a - 1) / 2) * rr * 0.42, y, rr * 0.16, 0, 2 * Math.PI); ctx.fill(); } }
+    if (ev.some((e) => e[2] && e[0] <= t && e[0] > t - dtF)) { ctx.strokeStyle = 'rgba(255,190,0,0.95)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, rr * 0.75, 0, 2 * Math.PI); ctx.stroke(); }
+  });
+  ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+  ctx.fillText(`czas: ${t < 1 ? N.fmt(t, 3) : fmtDur(t)}`, 6, h - 4);
+  N.$(which === 'A' ? '#sA' : '#sB').textContent = Math.round(100 * dev / (GC * GR)) + '%';
+}
+N.bind(simEl, (v) => fmtDur(SIM_T[v]), () => startSim());
+N.$('#simPlay').onclick = startSim;
+
+const mq = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+if (mq && mq.addEventListener) mq.addEventListener('change', render);
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); if (sim) { drawGrains(N.$('#cvA'), sim.A, 1, 'A'); drawGrains(N.$('#cvB'), sim.B, 1, 'B'); } }, 140); });
+
+/* ===== Twoje zdjęcie: EXIF → pomiar dla filmu (szkielet jak w lekcjach 4, 7, 35, 36) ===== */
+const YS = { list: [], FST: [1.4, 1.7, 1.8, 2, 2.8, 3.5, 4, 5.6, 8, 11, 16, 22], withDist: false, target: '' };
+YS.DEMO = { make: 'Sony', model: 'ILCE-6300', t: 2, iso: 3200 };
+YS.eff = function (im) {
+  const m = im.meta || YS.DEMO, u = im._u || (im._u = im.meta ? {} : { f: 2.8, focal: 28 });
+  const crop = m.focal && m.focal35 ? m.focal35 / m.focal : 1.5, phone = crop > 3;
+  return { m, u, demo: !im.meta, phone, f: m.f || u.f || null, t: m.t || null, iso: m.iso || null, needF: !m.f && !phone && !!m.t };
+};
+YS.fTxt = (x) => 'f/' + Math.round(x * 10) / 10;
+YS.lines = function (im, st) {
+  const e = YS.eff(im);
+  if (!e.t || !e.iso) return ['W pliku nie ma EXIF z czasem i ISO (eksport bez metadanych albo zrzut ekranu). Wczytaj oryginał: JPG z aparatu lub telefonu, ARW albo DNG.'];
+  return YS.explain(e, st);
+};
+YS.explainAll = () => N.yourPhoto(N.$('#ysBox'), YS.list, YS.lines);
+YS.cards = function () {
+  const box = N.$('#ysCards'); box.innerHTML = '';
+  box.classList.add('cmp'); box.style.setProperty('--cols', YS.list.length);
+  YS.list.forEach((im, i) => {
+    const e = YS.eff(im), u = e.u;
+    const fig = document.createElement('figure'); fig.style.setProperty('--c', N.cmpColor(i));
+    const cv = document.createElement('canvas'); cv.setAttribute('aria-label', 'Miniatura zdjęcia'); N.show(cv, im);
+    const cap = document.createElement('figcaption');
+    cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span>${im.isScene ? 'Przykładowa scena' : N.shortName(im.name || 'zdjęcie', 30)}</span>`;
+    const form = document.createElement('div'); form.className = 'ysIn';
+    let h = '';
+    if (e.needF) h += `<p class="note">${im.meta ? 'EXIF nie zna przysłony (obiektyw bez styków). Wpisz ją:' : 'Ustawienia przykładu:'}</p>` +
+      `<label>Przysłona<select data-k="f"><option value="">wpisz przysłonę</option>${YS.FST.map((f) => `<option value="${f}"${u.f === f ? ' selected' : ''}>f/${f}</option>`).join('')}</select></label>`;
+    if (e.t) h += '<button type="button" class="btn" data-k="apply">Wpisz czas (f/8) do kalkulatora</button>';
+    form.innerHTML = h;
+    form.addEventListener('input', (ev) => {
+      const k = ev.target.dataset.k; if (!k || k === 'apply') return;
+      const v = parseFloat(String(ev.target.value).replace(',', '.'));
+      u[k] = v > 0 ? v : null; YS.explainAll();
+    });
+    form.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.k === 'apply') { YS.apply(YS.eff(im), im._stats || (im._stats = N.photoStats(im))); const t = N.$(YS.target); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    fig.append(cv, cap, form); box.appendChild(fig);
+    cv.dataset.fitvh = YS.list.length > 1 ? '0.4' : '0.55'; N.fit(cv, +cv.dataset.fitvh);
+  });
+  YS.explainAll();
+};
+YS.start = () => N.multiPicker(N.$('#ysPick'), (l) => { YS.list = l; YS.cards(); }, { max: 3 });
+
+/* --- lekcja 45: pomiar ze zdjęcia → czas dla filmu --- */
+YS.target = '#w1';
+YS.ev100 = (e) => Math.log2(e.f * e.f / e.t) - Math.log2(e.iso / 100);
+YS.explain = function (e, st) {
+  const L = [];
+  if (e.demo) L.push('Przykładowa scena nie ma EXIF, więc przyjmuję nocny pomiar z a6300: f/2.8, 2 s, ISO 3200. Wczytaj zdjęcie ze sceny, którą chcesz zrobić na filmie.');
+  if (!e.f) { L.push('Wpisz przysłonę obok miniatury, a policzę czasy dla filmu.'); return L; }
+  const ev = YS.ev100(e), off = N.clamp(Math.log2(Math.max(st.medianLin, 1e-4) / 0.18), -2, 2), f = film();
+  L.push(`${YS.fTxt(e.f)}, ${N.fmtTime(e.t)}, ISO ${e.iso} to <b>EV ${N.fmt(ev, 1)}</b> przy ISO 100. ${ev > 8 ? 'To jasna scena: na filmie czasy będą krótkie i poprawka nie będzie potrzebna.' : 'To ciemna scena: czasy na filmie będą długie.'}`);
+  for (const Nf of [8, 16]) {
+    const tm = meteredT(ev, f.iso, Nf);
+    if (tm <= 1) { L.push(`${f.name} przy f/${Nf}: ${N.fmtTime(tm)}, bez poprawki.`); continue; }
+    const tc = corrected(f, tm);
+    L.push(`${f.name} (ISO ${f.iso}) przy f/${Nf}: światłomierz <b>${fmtDur(tm)}</b> → naświetlaj <b>${fmtDur(tc)}</b> (+${N.fmt(extraEV(tm, tc), 1)} EV)${caveat(f, tm) ? ', ' + caveat(f, tm) : ''}.`);
+  }
+  const hp = FILMS[0];
+  if (f !== hp) { const tm = meteredT(ev, hp.iso, 8); if (tm > 1) L.push(`Dla porównania HP5+ przy f/8: ${fmtDur(tm)} → ${fmtDur(corrected(hp, tm))}.`); }
+  if (Math.abs(off) > 0.7) L.push(`Zdjęcie wyszło ${off > 0 ? 'jaśniejsze' : 'ciemniejsze'} od średniej szarości o ok. ${N.fmt(Math.abs(off), 1)} stopnia. Jeśli to zamierzone (noc ma być ciemna), zostaw. Jeśli chcesz szarość jak na zdjęciu „poprawnym”, ${off > 0 ? 'skróć' : 'wydłuż'} czas zmierzony o tyle samo przed poprawką.`);
+  if (e.phone) L.push(`Telefon mierzył przy stałej przysłonie ${YS.fTxt(e.f)}. Przeliczenie przez EV uwzględnia to samo.`);
+  return L;
+};
+YS.apply = function (e) {
+  if (!e.f || !e.t || !e.iso) return;
+  const tm = meteredT(YS.ev100(e), film().iso, 8);
+  tmEl.value = vOfTm(N.clamp(tm, 1, 1800)); tmEl.dispatchEvent(new Event('input'));
+};
+YS.start();
+startSim();
+</script>
+</body>
+</html>

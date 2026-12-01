@@ -1,0 +1,5 @@
+﻿# lokalne testy i kopie
+_test/
+*.bak
+.DS_Store
+Thumbs.db

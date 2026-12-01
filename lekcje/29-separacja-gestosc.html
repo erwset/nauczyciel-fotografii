@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Separacja i gęstość</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;cursor:pointer;user-select:none}
+  .chk input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+  figure{margin:0;min-width:0}
+  figcaption{font-size:.85rem;color:var(--muted);margin-top:4px;text-align:center}
+  .grid2 > *{min-width:0}
+  #scope{aspect-ratio:1 / 1}
+  .patches{display:grid;grid-template-columns:minmax(64px,auto) repeat(3,1fr);gap:4px;font-size:.82rem}
+  .patches .hd{color:var(--muted);text-align:center;align-self:end}
+  .patches .nm{align-self:center;color:var(--ink)}
+  .patches .sw{position:relative;border-radius:6px;height:38px;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;overflow:hidden}
+  .patches .sw i{position:absolute;left:0;bottom:0;height:4px;background:currentColor;opacity:.75}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+  .legend b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;margin-right:5px;font-size:.7rem;color:var(--bg);background:var(--c)}
+  /* widżet A: zdjęcie | wektorskop; przy 2–3 zdjęciach: zdjęcia u góry, pod nimi wektorskop | odczyty */
+  .layA{display:grid;gap:12px 16px;align-items:start}
+  .layA > #gridA{grid-area:img;min-width:0} .layA > #scopeFig{grid-area:scope;min-width:0} .layA > .info{grid-area:info;min-width:0}
+  .layA.one{grid-template-columns:minmax(0,1fr) clamp(300px,46%,460px);grid-template-areas:"img scope" "info scope"}
+  .layA.multi{grid-template-columns:clamp(300px,46%,440px) minmax(0,1fr);grid-template-areas:"img img" "scope info"}
+  .layA.multi.sepm{grid-template-columns:minmax(0,1fr);grid-template-areas:"img" "info"}
+  #scope{width:100%;max-width:min(100%,62vh);margin-inline:auto}
+  .box.yours.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 24px}
+  .box.yours.cols > h2,.box.yours.cols > p{grid-column:1 / -1}
+  .box.yours.cols .yp{margin-top:4px}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){
+    .layA.one,.layA.multi{grid-template-columns:minmax(0,1fr);grid-template-areas:"img" "scope" "info"}
+    .box.yours.cols{grid-template-columns:minmax(0,1fr)}
+  }
+  .cmp canvas.sc{aspect-ratio:1 / 1;display:none}
+  .cmp.sep canvas.sc{display:block}
+  .stats{display:grid;gap:4px;margin-top:10px;font-size:.88rem;color:var(--muted)}
+  .stats div{display:flex;gap:6px;align-items:baseline;min-width:0}
+  .stats div > b:first-child{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;color:var(--bg);background:var(--c)}
+  .stats em{font-style:normal;color:var(--ink);font-weight:600}
+  .seg{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
+</style>
+</head>
+<body>
+<main>
+  <h1>Separacja kolorów i gęstość</h1>
+  <p class="lead">Dwa ruchy, które odróżniają „look” od zwykłej korekty: rozsuwanie odcieni na dwa przeciwne bieguny i przyciemnianie kolorów, które są mocno nasycone.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, co robi preset, zanim go klikniesz</h2>
+    <p>Większość Twoich presetów robi pod spodem dwie rzeczy. Po pierwsze <b>ściąga odcienie do pary kolorów</b>, najczęściej pomarańczu i turkusu. Po drugie <b>zmienia związek nasycenia z jasnością</b>: albo nasycone kolory ciemnieją (wygląda to „drogo”), albo świecą jak neon (wygląda „tanio”).</p>
+    <p>Gdy rozpoznajesz oba ruchy na wektorskopie i na lumie, możesz je stroić świadomie: suwakami HSL i Calibration w Camera Raw, panelami Refraction, Density Curve i Chroma Curve w Color.io, a także po Color Match, kiedy wynik jest „prawie dobry”.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Zegar odcieni i dwa magnesy</h2>
+    <p>Wyobraź sobie tarczę zegara. Każdy piksel to kropka na tej tarczy: <b>kierunek</b> mówi, jaki to odcień (czerwień, żółć, zieleń…), a <b>odległość od środka</b> mówi, jak bardzo jest nasycony. Szarości siedzą w samym środku. Tak właśnie wygląda wektorskop.</p>
+    <p>Separacja to dwa magnesy ustawione naprzeciw siebie na brzegu tarczy. Kropki blisko magnesu przesuwają się do niego, kropki w połowie drogi zostają. Odległość od środka się nie zmienia, jasność też nie. Zmienia się tylko <b>kierunek</b>, więc separacja to kontrast <b>koloru</b>, a nie jasności.</p>
+    <p>Dlaczego akurat pomarańcz i turkus? Skóra ludzi, jasna i ciemna, leży na wektorskopie prawie na jednej linii, skierowanej w stronę pomarańczu (to tzw. linia skóry). Po przeciwnej stronie tarczy jest turkus. Jeśli tło pójdzie w turkus, a skóra zostanie na swojej linii, temat odcina się od tła najmocniej, jak się da. Do tego wygląda to znajomo: ciepłe słońce na twarzy i niebieskawy cień to codzienny widok, tylko przesadzony.</p>
+    <p>W Lightroom mobile robisz to w panelu Kolor, w mikserze barw (Mix), gdzie każda barwa ma własny suwak odcienia. W VSCO służy do tego narzędzie HSL. Snapseed nie ma suwaków odcienia dla poszczególnych barw, więc tej separacji po odcieniu w nim nie zrobisz.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: separacja na wektorskopie</h2>
+    <div class="split">
+      <div class="view">
+        <div id="pickA"></div>
+        <div id="layA" class="layA one">
+          <div id="gridA"></div>
+          <figure id="scopeFig"><canvas id="scope" width="400" height="400" aria-label="Wektorskop: każdy piksel jako kropka"></canvas><figcaption>wektorskop: kąt = odcień, odległość = nasycenie</figcaption><div class="legend" id="legendA"></div></figure>
+          <div class="info">
+            <div class="stats" id="statsA" aria-live="polite"></div>
+            <p class="note" style="margin-top:8px">Po co porównywać: wczytaj referencję (np. z folderu „color steal”) i własne zdjęcie, a od razu zobaczysz, czy referencja ma dwie wyspy, na jakiej osi one leżą i jak daleko do nich jest Twojemu zdjęciu. Odczyt „skupienie na osi” rośnie, gdy kolory układają się na jednej linii przez środek tarczy (opis w „Matma słowami”).</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Para biegunów</span>
+            <select id="pair" style="grid-column:span 2">
+              <option value="to">pomarańcz ↔ turkus (teal &amp; orange)</option>
+              <option value="ab">bursztyn ↔ niebieski</option>
+              <option value="mg">magenta ↔ zieleń</option>
+            </select>
+          </label>
+          <label class="ctrl"><span>Separacja</span><input type="range" id="sep" min="0" max="90" step="1" value="0"><output></output></label>
+        </div>
+        <div class="row">
+          <label class="chk"><input type="checkbox" id="skinChk" checked> Ochrona skóry</label>
+          <button class="btn" id="zoom">Wektorskop ×2</button>
+        </div>
+        <div class="row seg" id="modeRow"><span class="note">Wektorskop:</span><button class="btn on" id="mOver">nałożone</button><button class="btn" id="mSep">osobno</button></div>
+        <p class="note">Przesuń separację na maksimum i patrz na wektorskop: rozmyta chmura kropek zbija się w dwie wyspy przy przerywanych liniach biegunów. Potem wyłącz ochronę skóry i wybierz parę magenta ↔ zieleń: twarz zaczyna różowieć, bo jej odcień też ciągnie magnes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yoursA" aria-live="polite"></section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Gęstość: farba kontra światło</h2>
+    <p>Ekran tworzy kolor <b>światłem</b>: im mocniej świeci czerwony piksel, tym czerwień jest jaśniejsza. Film i druk tworzą kolor <b>barwnikiem</b>, który zabiera światło. Żeby kolor był bardziej nasycony, trzeba dać więcej barwnika, a więcej barwnika przepuszcza mniej światła. Na filmie i odbitce nasycony kolor jest więc zawsze <b>ciemniejszy</b>. To jest właśnie gęstość.</p>
+    <p>Typowy cyfrowy suwak Saturation (ten ze Snapseeda też) zostawia lumę mniej więcej w miejscu, a gdy kanał dobije do zera, potrafi ją nawet podnieść. Oko widzi nasycony kolor jako jaśniejszy od szarości o tej samej lumie (to efekt Helmholtza–Kohlrauscha), więc taki kolor „świeci”. Tak powstaje plastikowy, neonowy wygląd.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: nasycenie cyfrowe kontra gęstość</h2>
+    <div class="split">
+      <div class="view">
+        <div id="pickB"></div>
+        <div id="gridB"></div>
+        <div class="stats" id="statsB"></div>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Siła</span><input type="range" id="satAmt" min="0" max="100" step="1" value="60"><output></output></label>
+        </div>
+        <div class="row" id="modeRowB"><span class="note">Pokaż:</span><button class="btn" id="bDig">nasycenie cyfrowe</button><button class="btn on" id="bDen">z gęstością</button></div>
+        <div class="patches" id="patches"></div>
+        <p class="note">Liczba na polu to luma (0 = czerń, 100 = biel), a pasek pod nią pokazuje ją graficznie. W wersji cyfrowej luma prawie stoi w miejscu, w wersji z gęstością spada tym mocniej, im bardziej nasycony jest kolor. Szarości nie zmieniają się w żadnej z wersji. Przy 2–3 zdjęciach przełącznik „Pokaż” zmienia wersję na wszystkich naraz, więc widać, które zdjęcie ma najwięcej nasyconych kolorów do przyciemnienia.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="yoursB" aria-live="polite"></section>
+
+  <section class="box">
+    <h2>Gdzie to kręcisz</h2>
+    <p><b>Separacja po odcieniu.</b> W Color.io służy do tego Refraction („filmowe HSL”): przesuwasz odcienie konkretnych barw w stronę biegunów. W Camera Raw to suwaki Hue w panelu HSL, a do przesunięcia całej palety naraz Calibration (zwłaszcza Blue Primary Hue i Saturation, popularny sposób na teal &amp; orange).</p>
+    <p><b>Separacja po jasności</b> to inny ruch: cienie barwisz na zimno, światła na ciepło. W Color.io robią to koła Scattering, w Camera Raw Color Grading, w VSCO Split Tone. Oba ruchy często idą w parze, ale pierwszy sortuje po kolorze, a drugi po jasności.</p>
+    <p><b>Gęstość.</b> W Color.io Density Curve ustala gęstość osobno dla każdego odcienia (np. tylko zieleń i błękit ciemnieją), a Chroma Curve ustala gęstość w zależności od nasycenia, czyli robi w zasadzie to, co prawy obrazek wyżej. W Camera Raw podobny efekt uzyskasz ręcznie: podnosząc Saturation danej barwy w HSL, obniżasz jej Luminance.</p>
+    <p>Kiedy preset wygląda „tanio”, sprawdź dwie rzeczy: czy czerwienie i żółcie nie są jaśniejsze niż w oryginale i czy skóra nie zjechała z linii skóry. Kiedy wygląda „drogo”, zwykle ma umiarkowaną separację, skórę na swoim miejscu i ciężkie, ciemne kolory nasycone.</p>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Kąt, mikser i miks z czernią</h2>
+    <span class="op">op 8 · Kąt i odległość</span><span class="op">op 6 · Mikser 3×3</span><span class="op">op 5 · Średnia ważona</span><span class="op">op 9 · Statystyka</span>
+    <p><b>Kąt i odległość.</b> Kolor można opisać jasnością i punktem na tarczy: kąt to odcień, odległość od środka to nasycenie. Obrót punktu wokół środka zmienia odcień i nie rusza niczego innego. To jak koło kwintowe: sąsiednie tonacje brzmią podobnie, bo mają prawie te same dźwięki, a naprzeciwko siebie leżą tonacje najbardziej odległe, jak C-dur i Fis-dur. Pomarańcz i turkus to takie „C i Fis” koła barw. Separacja przestraja wszystkie ścieżki w stronę dwóch przeciwnych tonacji.</p>
+    <p><b>Mikser 3×3.</b> Żeby z RGB dostać punkt na wektorskopie, mieszasz kanały: jasność to przepis „trochę czerwieni, dużo zieleni, odrobina niebieskiego”, a dwie osie tarczy to „o ile niebieski wystaje ponad jasność” i „o ile czerwony wystaje ponad jasność”. To mikser trzy wejścia na trzy wyjścia, jak Channel Mixer w Photoshopie. Obrót o stały kąt to też mikser, dlatego Calibration w Camera Raw przesuwa odcienie całego zdjęcia naraz.</p>
+    <p><b>Średnia ważona.</b> Luma to średnia ważona kanałów: zieleń liczy się najmocniej, bo oko jest na nią najczulsze. Ochrona skóry to miks dwóch wersji (oryginału i przesuniętej), a waga zależy od tego, jak blisko linii skóry leży odcień piksela. Gęstość to miks koloru z czernią: im bardziej nasycony kolor, tym więcej czerni dostaje, a szarość nie dostaje nic. Działa to jak kompresor na sumie miksu: ślad, który najbardziej wystaje, jest ściszany najmocniej, więc nic nie krzyczy.</p>
+    <p><b>Statystyka.</b> Odczyt pod obrazkami streszcza chmurę kropek z wektorskopu. Najpierw każdy kąt jest podwajany: wtedy pomarańcz i turkus, które leżą naprzeciw siebie, trafiają w to samo miejsce, a dwie przeciwne wyspy liczą się jak jedna. „Skupienie na osi” mówi, jak ciasno kropki trzymają się jednej linii przez środek (0% to kolory rozrzucone po całym kole, 100% to wszystko na jednej linii). Druga liczba, liczona już bez podwajania, rozstrzyga, czy na tej linii jest jedna wyspa, czy dwie, i w jakiej proporcji. Każdy piksel głosuje z siłą równą swojemu nasyceniu, więc szarości prawie się nie liczą. To jak analizator widma, który zamiast każdego dźwięku z osobna mówi „dominuje bas i góra, środka prawie nie ma”.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">R′G′B′ = wartości z gammą (0..1)
+Y′ = 0,2126·R′ + 0,7152·G′ + 0,0722·B′          (luma)
+Cb = (B′ − Y′) / 1,8556     Cr = (R′ − Y′) / 1,5748
+
+odcień  h = atan2(Cr, Cb)        nasycenie  c = √(Cb² + Cr²)
+
+separacja (d = kąt do bliższego bieguna, od −90° do +90°, s = siła):
+h₁ = biegun + d − s · ½ · sin(2d)
+ochrona skóry: h₂ = h + (1 − w)·(h₁ − h),   w = exp(−(h − 123°)² / (2·20°²))
+
+obrót o kąt α jako mikser:
+Cb′ = cos α · Cb − sin α · Cr
+Cr′ = sin α · Cb + cos α · Cr
+
+gęstość (liniowo, k = 1 + siła):
+c′ = k · c
+RGB′ = RGB · 10^(−D),   D = 0,25 · siła · min(1, c′ / 0,35)
+
+statystyka (piksele z c ≥ 0,03, waga = c):
+R₂ = |Σ c·(cos 2h, sin 2h)| / Σ c     skupienie na osi; oś = ½ · kierunek tej sumy
+R₁ = |Σ c·(cos h, sin h)| / Σ c
+b  = R₁ / R₂^¼  ≈  |2p − 1|,         p = udział większej wyspy</div>
+      <p class="note">Wyraz ½·sin(2d) to „magnes”: blisko bieguna ciągnie prawie liniowo, a dokładnie w połowie drogi (90° od obu biegunów) jest zerem, więc nie powstaje skok odcienia. Gęstość D liczy się jak na filmie: D = 0,3 to dwa razy mniej światła, czyli jeden stopień.</p>
+      <p class="note">Werdykt: R₂ ≥ 30% i b ≥ 0,75 to jedna wyspa, R₂ ≥ 30% i b &lt; 0,75 to dwie wyspy, a przy R₂ &lt; 30% kolory są rozrzucone (albo tworzą jedną szeroką plamę, gdy R₁ ≥ 0,5). Progi są umowne: to streszczenie, a nie pomiar laboratoryjny.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Ogniwo „Grading”, nić „Kolor”</h2>
+    <p>Moduł E, ogniwo <b>Grading</b>. Ta lekcja korzysta z wektorskopu i linii skóry (lekcja 25) oraz z rozróżnienia kontrastu tonalnego i kontrastu koloru (lekcja 28), a zasila lekcje o skórze i kolorach pamięciowych (30) i o kradzieży koloru z referencji (33).</p>
+    <ul>
+      <li><a href="18-gamut.html">18. Gamut na diagramie</a>: nasycenie cyfrowe szybko wypycha kolory poza gamut, gęstość trzyma je w środku.</li>
+      <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a>: luma z tej lekcji to ta sama wartość, którą rysuje waveform.</li>
+      <li><a href="26-krzywe.html">26. Krzywe</a>: Density i Chroma Curve w Color.io to krzywe, tylko na innych osiach.</li>
+      <li><a href="31-emulacja-filmu.html">31. Emulacja filmu</a>: gęstość jest jednym z trzech składników „DNA” emulsji.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="2">
+      <p>Dlaczego teal &amp; orange tak dobrze działa w portrecie?</p>
+      <div class="opts"><button>Bo turkus i pomarańcz mają tę samą lumę</button><button>Bo to kolory taśmy filmowej Kodaka</button><button>Bo skóra leży w stronę pomarańczu, a turkus jest po przeciwnej stronie koła barw</button></div>
+      <p class="expl">Skóra niemal każdego człowieka leży na wektorskopie blisko jednej linii w stronę pomarańczu. Turkus jest jej dopełnieniem, więc tło w turkusie daje największą różnicę odcienia między tematem a tłem.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Ustawiasz separację na maksimum, a średnia luma zdjęcia się nie zmienia. Jaki kontrast dodałeś?</p>
+      <div class="opts"><button>Kontrast koloru (odcienia)</button><button>Kontrast tonalny</button><button>Żaden, bo luma się nie zmieniła</button></div>
+      <p class="expl">Separacja obraca kropki na tarczy, nie zmieniając jasności ani odległości od środka. Kolory różnią się mocniej odcieniem, a jasności zostają takie same.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>Preset daje kolory jak neon: czerwona kurtka jest nasycona, a przy tym jasna jak lampka. Co dodać, żeby wyglądało bardziej jak film?</p>
+      <div class="opts"><button>Więcej nasycenia w HSL</button><button>Gęstość: przyciemnić kolory proporcjonalnie do ich nasycenia</button><button>Rozjaśnić czerwienie w HSL Luminance</button></div>
+      <p class="expl">Na filmie i w druku nasycenie bierze się z barwnika, który zabiera światło, więc nasycony kolor jest ciemniejszy. W Color.io robi to Chroma Curve, w Camera Raw obniżenie Luminance tej barwy w HSL.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(29);
+
+/* ================= logika (bez DOM) ================= */
+const KR = 0.2126, KB = 0.0722, KG = 1 - KR - KB;
+const TAU = 2 * Math.PI, DEG = Math.PI / 180;
+const wrap = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+// R'G'B' (z gammą, 0..1) <-> Y', Cb, Cr (Rec.709)
+function toYCC(r, g, b) { const y = KR * r + KG * g + KB * b; return [y, (b - y) / (2 * (1 - KB)), (r - y) / (2 * (1 - KR))]; }
+function fromYCC(y, cb, cr) { const r = y + 2 * (1 - KR) * cr, b = y + 2 * (1 - KB) * cb; return [r, (y - KR * r - KB * b) / KG, b]; }
+const hueOf = (rgb) => { const c = toYCC(rgb[0], rgb[1], rgb[2]); return Math.atan2(c[2], c[1]); };
+// separacja: ściąga kąt h do bliższego z dwóch przeciwnych biegunów (pole i pole + 180°)
+function sepAngle(h, pole, s) {
+  let d = wrap(h - pole), base = pole;
+  if (d > Math.PI / 2) { d -= Math.PI; base += Math.PI; } else if (d < -Math.PI / 2) { d += Math.PI; base -= Math.PI; }
+  return wrap(base + d - s * 0.5 * Math.sin(2 * d));
+}
+const SKIN_H = 123 * DEG, SKIN_SIG = 20 * DEG;
+const skinWeight = (h) => { const d = wrap(h - SKIN_H); return Math.exp(-d * d / (2 * SKIN_SIG * SKIN_SIG)); };
+// o ile obrócić piksel o odcieniu h
+const hueDelta = (h, pole, s, w) => (1 - w) * wrap(sepAngle(h, pole, s) - h);
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+// nasycenie cyfrowe: chroma x k, luma bez zmian (potem obcięcie do 0..1)
+function satDigital(y, cb, cr, k) { const c = fromYCC(y, cb * k, cr * k); return [clamp01(c[0]), clamp01(c[1]), clamp01(c[2])]; }
+// nasycenie z gęstością: to samo + przyciemnienie (liniowo) proporcjonalne do nasycenia
+const DMAX = 0.25;
+function satDensity(y, cb, cr, k, s) {
+  const c = satDigital(y, cb, cr, k), q = Math.min(1, Math.hypot(cb, cr) * k / 0.35);
+  const T = Math.pow(10, -DMAX * s * q);
+  return [N.linToSrgb(N.srgbToLin(c[0]) * T), N.linToSrgb(N.srgbToLin(c[1]) * T), N.linToSrgb(N.srgbToLin(c[2]) * T)];
+}
+const lumaG = (c) => KR * c[0] + KG * c[1] + KB * c[2];
+const PAIRS = {
+  to: { a: [1, 0.55, 0.15], na: 'pomarańcz', nb: 'turkus' },
+  ab: { a: [1, 0.8, 0.1], na: 'bursztyn', nb: 'niebieski' },
+  mg: { a: [0.85, 0.2, 0.85], na: 'magenta', nb: 'zieleń' },
+};
+// obraz roboczy (liniowy) -> tablice Y', Cb, Cr, odcień, waga skóry
+function prep(im) {
+  const n = im.w * im.h, o = { w: im.w, h: im.h, Y: new Float32Array(n), CB: new Float32Array(n), CR: new Float32Array(n), H: new Float32Array(n), W: new Float32Array(n), meanY: 0 };
+  let sum = 0;
+  for (let p = 0, i = 0; p < n; p++, i += 3) {
+    const c = toYCC(N.linToSrgb(clamp01(im.d[i])), N.linToSrgb(clamp01(im.d[i + 1])), N.linToSrgb(clamp01(im.d[i + 2])));
+    o.Y[p] = c[0]; o.CB[p] = c[1]; o.CR[p] = c[2];
+    const h = Math.atan2(c[2], c[1]); o.H[p] = h; o.W[p] = skinWeight(h); sum += c[0];
+  }
+  o.meanY = sum / n;
+  return o;
+}
+// statystyka odcieni (waga = nasycenie): R2 = skupienie na osi (podwojone kąty), R1 = przewaga jednej strony
+function hueStats(CB, CR, n) {
+  let w = 0, x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+  for (let p = 0; p < n; p++) {
+    const cb = CB[p], cr = CR[p], c = Math.hypot(cb, cr);
+    if (c < 0.03) continue;
+    w += c; x1 += cb; y1 += cr; x2 += (cb * cb - cr * cr) / c; y2 += 2 * cb * cr / c;
+  }
+  if (!w) return { meanC: 0, R1: 0, R2: 0, axis: 0, dir: 0, b: 0 };
+  const R1 = Math.hypot(x1, y1) / w, R2 = Math.hypot(x2, y2) / w;
+  return { meanC: w / n, R1, R2, axis: Math.atan2(y2, x2) / 2, dir: Math.atan2(y1, x1), b: R2 > 0 ? Math.min(1, R1 / Math.pow(R2, 0.25)) : 0 };
+}
+const HUES = [['czerwień', [1, 0, 0]], ['pomarańcz', [1, 0.55, 0.15]], ['żółć', [1, 1, 0]], ['zieleń', [0, 1, 0]], ['turkus', [0, 1, 1]], ['niebieski', [0, 0, 1]], ['fiolet', [0.6, 0.2, 1]], ['magenta', [1, 0, 1]]].map(([n, c]) => [n, hueOf(c)]);
+const hueName = (a) => { let best = HUES[0][0], bd = 9; for (const [n, h] of HUES) { const d = Math.abs(wrap(a - h)); if (d < bd) { bd = d; best = n; } } return best; };
+function verdict(st) {
+  if (st.meanC < 0.02) return 'prawie bez koloru';
+  if (st.R2 >= 0.3) {
+    const e1 = Math.abs(wrap(st.dir - st.axis)) < Math.PI / 2 ? st.axis : st.axis + Math.PI, e2 = e1 + Math.PI;   // e1 = strona przeważająca
+    if (st.b >= 0.75) return 'jedna wyspa: ' + hueName(e1);
+    const pc = Math.round((1 + st.b) / 2 * 100);
+    return `dwie wyspy: ${hueName(e1)} ↔ ${hueName(e2)} (${pc}/${100 - pc})`;
+  }
+  return st.R1 >= 0.5 ? 'jedna szeroka plama: ' + hueName(st.dir) : 'kolory rozrzucone po kole';
+}
+// analiza do ramki „Na Twoim zdjęciu”: oś i wyspy bez zmian, piksele o odcieniu skóry, jaskrawe kolory
+function analyze(A) {
+  const n = A.w * A.h; let sx = 0, sy = 0, sk = 0, bright = 0;
+  for (let p = 0; p < n; p++) {
+    const c = fromYCC(A.Y[p], A.CB[p], A.CR[p]), R = clamp01(c[0]), G = clamp01(c[1]), B = clamp01(c[2]);
+    const mx = Math.max(R, G, B), mn = Math.min(R, G, B), ch = mx - mn, sat = mx > 0 ? ch / mx : 0;
+    if (sat > 0.6 && mx > 0.7) bright++;
+    if (ch > 0.08 && mx > 0.08) {   // to samo kryterium skóry co N.photoStats (odcień 5–50°, umiarkowane nasycenie, R > G > B)
+      let h = mx === R ? ((G - B) / ch) % 6 : mx === G ? (B - R) / ch + 2 : (R - G) / ch + 4; h = (h * 60 + 360) % 360;
+      if (h >= 5 && h <= 50 && sat > 0.15 && sat < 0.65 && R > G && G > B) { sx += A.CB[p]; sy += A.CR[p]; sk++; }
+    }
+  }
+  return { st0: hueStats(A.CB, A.CR, n), skinShare: sk / n, skinAng: sk ? Math.atan2(sy, sx) : null, brightSat: bright / n };
+}
+// która para biegunów pasuje: skóra -> pomarańcz/turkus; wyraźna oś -> para o najbliższej osi; inaczej pomarańcz/turkus na start
+function bestPair(an) {
+  if (an.skinShare > 0.03) return { key: 'to', why: 'skin' };
+  if (an.st0.R2 >= 0.15 && an.st0.meanC >= 0.02) {
+    let best = 'to', bd = 9;
+    for (const k in PAIRS) { const d = Math.abs(wrap(2 * (an.st0.axis - hueOf(PAIRS[k].a)))) / 2; if (d < bd) { bd = d; best = k; } }
+    return { key: best, why: 'axis', diff: bd };
+  }
+  return { key: 'to', why: 'none' };
+}
+/* ================= koniec logiki ================= */
+
+const toB = (v) => Math.round(clamp01(v) * 255);
+const degTxt = (a) => Math.round(((a / DEG) % 360 + 360) % 360) + '°';
+const rafs = {};
+const schedule = (key, fn) => { cancelAnimationFrame(rafs[key]); rafs[key] = requestAnimationFrame(fn); };
+const hexRgb = (s) => { const m = /^#?([0-9a-f]{6})$/i.exec((s || '').trim()); if (!m) return [210, 210, 210]; const v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+// podpis panelu: litera w kolorze serii + nazwa pliku (przez textContent, nie HTML)
+function caption(pn, i, name) {
+  pn.fig.style.setProperty('--c', N.cmpColor(i));
+  pn.cap.innerHTML = '<b></b><span></span>';
+  pn.cap.querySelector('b').textContent = N.cmpLetter(i);
+  pn.cap.querySelector('span').textContent = N.shortName(name || '');
+}
+function plainCaption(pn, text) { pn.fig.style.removeProperty('--c'); pn.cap.innerHTML = '<span></span>'; pn.cap.querySelector('span').textContent = text; }
+function statLine(box, i, n, html) {   // jedna linijka odczytu na zdjęcie (html z liczb i stałych tekstów)
+  const d = document.createElement('div');
+  if (n > 1) { const b = document.createElement('b'); b.textContent = N.cmpLetter(i); b.style.setProperty('--c', N.cmpColor(i)); d.appendChild(b); }
+  const s = document.createElement('span'); s.innerHTML = html; d.appendChild(s); box.appendChild(d);
+}
+// ramka „Na Twoim zdjęciu”: przy 2–3 własnych zdjęciach na szerokim ekranie opisy stoją w kolumnach
+function showYours(el, list, fn) {
+  N.yourPhoto(el, list, fn);
+  const own = list.filter((im) => !im.isScene).length;
+  el.classList.toggle('wide', own > 1); el.classList.toggle('cols', own > 1); el.style.setProperty('--n', Math.max(1, own));
+}
+// przy porównaniu liczymy na mniejszych kopiach (2 zdjęcia: 640 px, 3: 520 px), żeby suwaki działały płynnie
+function shrink(im, w2) {
+  if (im.w <= w2) return im;
+  const h2 = Math.max(1, Math.round(im.h * w2 / im.w)), out = N.makeImage(w2, h2), s = im.d, o = out.d;
+  for (let y = 0; y < h2; y++) {
+    const y0 = Math.floor(y * im.h / h2), y1 = Math.max(y0 + 1, Math.floor((y + 1) * im.h / h2));
+    for (let x = 0; x < w2; x++) {
+      const x0 = Math.floor(x * im.w / w2), x1 = Math.max(x0 + 1, Math.floor((x + 1) * im.w / w2));
+      let r = 0, g = 0, b = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const i = (yy * im.w + xx) * 3; r += s[i]; g += s[i + 1]; b += s[i + 2]; }
+      const k = 1 / ((y1 - y0) * (x1 - x0)), j = (y * w2 + x) * 3; o[j] = r * k; o[j + 1] = g * k; o[j + 2] = b * k;
+    }
+  }
+  return out;
+}
+const prepNamed = (im, cnt) => { const o = Object.assign(prep(cnt > 1 ? shrink(im, cnt === 2 ? 640 : 520) : im), { name: im.name, isScene: !!im.isScene, src: im }); o.an = analyze(o); return o; };
+const pc = (v) => N.fmt(v * 100, 0) + '%';
+const statsOf = (im) => im._stats || (im._stats = N.photoStats(im));
+
+/* ---------- Widget A: separacja (1–3 zdjęcia) ---------- */
+const layA = N.$('#layA'), gridA = N.$('#gridA'), scope = N.$('#scope'), scopeFig = N.$('#scopeFig'), legendA = N.$('#legendA'), statsA = N.$('#statsA');
+const sepIn = N.$('#sep'), pairSel = N.$('#pair'), skinChk = N.$('#skinChk'), zoomBtn = N.$('#zoom');
+let As = [], listA = [], zoom = 1, scopeMode = 'over';
+
+// sets = [{pts, n, col}]; col = kolor serii [r,g,b] albo null (kolor piksela); small = mały wektorskop bez napisów
+function drawScope(cv, sets, pole, prot, small) {
+  const S = Math.max(160, Math.min(920, Math.round((cv.clientWidth || 400) * Math.min(2, window.devicePixelRatio || 1))));
+  if (cv.width !== S) { cv.width = S; cv.height = S; }
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(S, S), o = img.data;
+  for (let j = 0; j < o.length; j += 4) { o[j] = 14; o[j + 1] = 14; o[j + 2] = 16; o[j + 3] = 255; }
+  const c0 = S / 2, rad = S * 0.46, R = 0.45 / zoom, dot = Math.max(1, Math.round(S / 320));
+  sets.forEach(({ pts, n, col }) => {
+    for (let k = 0; k < n; k++) {
+      const x = Math.round(c0 + pts[k * 5] / R * rad), y = Math.round(c0 - pts[k * 5 + 1] / R * rad);
+      let r, g, b;
+      if (col) { r = col[0]; g = col[1]; b = col[2]; }
+      else { r = pts[k * 5 + 2]; g = pts[k * 5 + 3]; b = pts[k * 5 + 4]; const m = Math.max(r, g, b, 0.05); r = 230 * r / m; g = 230 * g / m; b = 230 * b / m; }  // kolor kropki rozjaśniony
+      for (let dy = 0; dy < dot; dy++) for (let dx = 0; dx < dot; dx++) {
+        const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= S || Y >= S) continue;
+        const j = (Y * S + X) * 4; o[j] = Math.max(o[j], r); o[j + 1] = Math.max(o[j + 1], g); o[j + 2] = Math.max(o[j + 2], b);
+      }
+    }
+  });
+  ctx.putImageData(img, 0, 0);
+  const fs = Math.round(S / 26);
+  ctx.font = `600 ${fs}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = Math.max(1, S / 400);
+  ctx.strokeStyle = 'rgba(255,255,255,.16)';
+  for (let k = 1; k <= 4; k++) { ctx.beginPath(); ctx.arc(c0, c0, rad * k / 4, 0, TAU); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(c0 - rad, c0); ctx.lineTo(c0 + rad, c0); ctx.moveTo(c0, c0 - rad); ctx.lineTo(c0, c0 + rad); ctx.stroke();
+  const at = (ang, rr) => [c0 + Math.cos(ang) * rr, c0 - Math.sin(ang) * rr];
+  // pola docelowe barw podstawowych (75%), jak na prawdziwym wektorskopie
+  [['R', [0.75, 0, 0]], ['Yl', [0.75, 0.75, 0]], ['G', [0, 0.75, 0]], ['Cy', [0, 0.75, 0.75]], ['B', [0, 0, 0.75]], ['Mg', [0.75, 0, 0.75]]].forEach(([t, c]) => {
+    const q = toYCC(c[0], c[1], c[2]), rr = Math.hypot(q[1], q[2]) / R * rad; if (rr > rad * 1.02) return;
+    const [x, y] = at(Math.atan2(q[2], q[1]), rr), b = S / 40;
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.strokeRect(x - b, y - b, 2 * b, 2 * b);
+    if (!small) { ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillText(t, x + (x > c0 ? 1 : -1) * b * 2.4, y); }
+  });
+  if (prot) {   // ochrona skóry: klin
+    ctx.fillStyle = 'rgba(255,190,150,.08)'; ctx.beginPath(); ctx.moveTo(c0, c0);
+    ctx.arc(c0, c0, rad, -(SKIN_H + 1.6 * SKIN_SIG), -(SKIN_H - 1.6 * SKIN_SIG)); ctx.closePath(); ctx.fill();
+  }
+  ctx.setLineDash([]); ctx.strokeStyle = 'rgba(255,205,170,.7)';   // linia skóry
+  let [x, y] = at(SKIN_H, rad); ctx.beginPath(); ctx.moveTo(c0, c0); ctx.lineTo(x, y); ctx.stroke();
+  if (!small) { ctx.fillStyle = 'rgba(255,205,170,.9)'; [x, y] = at(SKIN_H, rad * 0.8); ctx.fillText('skóra', x - fs * 1.6, y); }
+  ctx.setLineDash([S / 60, S / 80]); ctx.lineWidth = Math.max(1.5, S / 260);   // bieguny
+  [pole, pole + Math.PI].forEach((a, k) => {
+    const q = fromYCC(0.6, Math.cos(a) * 0.25, Math.sin(a) * 0.25), col = `rgb(${toB(q[0])},${toB(q[1])},${toB(q[2])})`;
+    const [x2, y2] = at(a, rad); ctx.strokeStyle = col; ctx.beginPath(); ctx.moveTo(c0, c0); ctx.lineTo(x2, y2); ctx.stroke();
+    if (!small) { const P = PAIRS[pairSel.value]; ctx.fillStyle = col; const [tx, ty] = at(a, rad * 0.62); ctx.fillText(k ? P.nb : P.na, tx, ty + fs); }
+  });
+  ctx.setLineDash([]);
+}
+
+function renderA() {
+  if (!As.length) return;
+  schedule('A', () => {
+    const n = As.length, s = +sepIn.value / 100, prot = skinChk.checked, sepMode = n > 1 && scopeMode === 'sep';
+    const pole = hueOf(PAIRS[pairSel.value].a);
+    layA.classList.toggle('one', n === 1); layA.classList.toggle('multi', n > 1); layA.classList.toggle('sepm', sepMode);
+    N.$('#modeRow').style.display = n > 1 ? '' : 'none';
+    scopeFig.style.display = sepMode ? 'none' : '';
+    const panels = N.compareGrid(gridA, n, { extra: (fig) => { const c = document.createElement('canvas'); c.className = 'sc'; c.setAttribute('aria-label', 'Wektorskop tego zdjęcia'); fig.appendChild(c); } });
+    gridA.classList.toggle('sep', sepMode);
+    statsA.innerHTML = ''; legendA.innerHTML = '';
+    const sets = [];
+    As.forEach((A, i) => {
+      const pn = panels[i], cv = pn.canvas, { w, h } = A, np0 = w * h;
+      if (n > 1) caption(pn, i, A.name); else plainCaption(pn, 'zdjęcie');
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
+      const stride = Math.max(1, Math.floor(np0 / (n > 1 && !sepMode ? 6000 : 9000))), pts = new Float32Array(Math.ceil(np0 / stride) * 5);
+      const CBo = new Float32Array(np0), CRo = new Float32Array(np0);
+      let np = 0, sumY = 0;
+      for (let p = 0, j = 0; p < np0; p++, j += 4) {
+        let cb = A.CB[p], cr = A.CR[p];
+        const dl = s > 0 ? hueDelta(A.H[p], pole, s, prot ? A.W[p] : 0) : 0;
+        if (dl !== 0) { const co = Math.cos(dl), si = Math.sin(dl), t = cb * co - cr * si; cr = cb * si + cr * co; cb = t; }
+        const c = fromYCC(A.Y[p], cb, cr), r = clamp01(c[0]), g = clamp01(c[1]), b = clamp01(c[2]);
+        o[j] = r * 255; o[j + 1] = g * 255; o[j + 2] = b * 255; o[j + 3] = 255;
+        const q = toYCC(r, g, b); CBo[p] = q[1]; CRo[p] = q[2]; sumY += q[0];
+        if (p % stride === 0) { pts[np * 5] = q[1]; pts[np * 5 + 1] = q[2]; pts[np * 5 + 2] = r; pts[np * 5 + 3] = g; pts[np * 5 + 4] = b; np++; }
+      }
+      ctx.putImageData(out, 0, 0);
+      N.fit(cv, n === 1 ? 0.72 : 0.42);
+      if (sepMode) drawScope(pn.fig.querySelector('canvas.sc'), [{ pts, n: np, col: null }], pole, prot, true);
+      else sets.push({ pts, n: np, col: n > 1 ? hexRgb(N.cmpColor(i)) : null });
+      // odczyt: luma, wyspy, skupienie na osi (+ skóra w przykładowej scenie)
+      const st = hueStats(CBo, CRo, np0);
+      let html = `luma <em>${N.fmt(A.meanY * 100, 0)} → ${N.fmt(sumY / np0 * 100, 0)}</em> · <em>${verdict(st)}</em> · skupienie na osi <em>${Math.round(st.R2 * 100)}%</em>`;
+      if (A.isScene) {
+        const sp = Math.round(0.375 * h) * w + Math.round(0.354 * w), h0 = A.H[sp], h1 = h0 + hueDelta(h0, pole, s, prot ? A.W[sp] : 0);
+        html += ` · skóra <em>${degTxt(h0)} → ${degTxt(h1)}</em>`;
+      }
+      statLine(statsA, i, n, html);
+      A.cur = { st, lumaAfter: sumY / np0 };
+      if (n > 1 && !sepMode) {
+        const l = document.createElement('span'), b = document.createElement('b');
+        b.textContent = N.cmpLetter(i); b.style.setProperty('--c', N.cmpColor(i));
+        l.append(b, N.shortName(A.name || '', 18)); legendA.appendChild(l);
+      }
+    });
+    if (!sepMode) drawScope(scope, sets, pole, prot, false);
+    showYours(N.$('#yoursA'), listA, linesA);
+  });
+}
+
+// zdania do ramki „Na Twoim zdjęciu” (tylko liczby i stałe teksty, bez treści z pliku)
+function linesA(im, st) {
+  const A = As.find((a) => a.src === im); if (!A || !A.cur) return [];
+  const an = A.an, s0 = an.st0, sNow = +sepIn.value, P = PAIRS[pairSel.value], L = [];
+  L.push(st.hues.length
+    ? `Dominują: ${st.hues.map((h) => `${h.name} ${pc(h.share)}`).join(', ')} (udział wśród kolorowych pikseli). Średnie nasycenie ${pc(st.meanSat)}.`
+    : `Wyraźnych barw prawie nie ma: średnie nasycenie ${pc(st.meanSat)}.`);
+  const colorful = s0.meanC >= 0.02;
+  L.push(`Bez zmian: <b>${verdict(s0)}</b>${colorful ? `, skupienie na osi ${pc(s0.R2)}` : ''}. ` +
+    (!colorful ? 'Kolorów jest tak mało, że miara osi nic tu nie znaczy. Separacja zadziała dopiero po podbiciu nasycenia.'
+      : colorful && s0.R2 >= 0.3 && s0.b < 0.75 ? 'To zdjęcie już ma separację, suwak tylko ją wzmocni.'
+      : colorful && s0.R2 >= 0.3 ? 'Jeden kolor przeważa: to bardziej tonowanie niż separacja.' : 'Wyraźnej separacji jeszcze nie ma.'));
+  if (an.skinShare >= 0.02) {
+    const d = Math.round(wrap(an.skinAng - SKIN_H) / DEG);
+    L.push(`Piksele w odcieniu skóry: ${pc(an.skinShare)} kadru, średnio ${degTxt(an.skinAng)} na wektorskopie (linia skóry ${degTxt(SKIN_H)}), czyli ${Math.abs(d) < 5 ? 'praktycznie na linii' : d > 0 ? d + '° w stronę żółci' : -d + '° w stronę czerwieni'}. Ten odcień mają też drewno, piasek i ciepłe światło, więc to przybliżenie.`);
+  } else L.push(`Pikseli w odcieniu skóry jest ${pc(an.skinShare)}, więc ochrona skóry niewiele tu zmienia.`);
+  const bp = bestPair(an), Q = PAIRS[bp.key];
+  const why = bp.why === 'skin' ? 'Pasuje para pomarańcz ↔ turkus: jest skóra, a ona leży blisko pomarańczowego bieguna, więc prawie się nie przesunie.'
+    : bp.why === 'axis' ? `Oś kolorów tego zdjęcia (${hueName(s0.axis)} ↔ ${hueName(s0.axis + Math.PI)}) leży najbliżej pary ${Q.na} ↔ ${Q.nb} (różnica ${Math.round(bp.diff / DEG)}°), więc ta para wzmocni kontrast, który już jest.`
+    : colorful ? 'Brak wyraźnej osi, więc każda para to duża zmiana. Na start: pomarańcz ↔ turkus i mała siła.'
+    : 'Na start: pomarańcz ↔ turkus i mała siła, ale najpierw dodaj trochę nasycenia.';
+  L.push(why + (bp.key === pairSel.value ? ' <span class="note">(ta para jest wybrana)</span>' : ` <button class="btn" type="button" data-pair="${bp.key}">Ustaw tę parę</button>`));
+  if (sNow > 0) {
+    const L0 = Math.round(A.meanY * 100), L1 = Math.round(A.cur.lumaAfter * 100);
+    let t = `Teraz (${P.na} ↔ ${P.nb}, ${sNow}%): skupienie na osi ${pc(s0.R2)} → ${pc(A.cur.st.R2)}, średnia luma ${L0} → ${L1}. ` +
+      (L0 === L1 ? 'Luma stoi w miejscu: to kontrast koloru, nie jasności.' : 'Luma lekko drgnęła, bo część kolorów po obrocie wyszła poza zakres i została obcięta.');
+    if (an.skinShare >= 0.02) { const dl = hueDelta(an.skinAng, hueOf(P.a), sNow / 100, skinChk.checked ? skinWeight(an.skinAng) : 0); t += ` Skóra przesuwa się o ${Math.round(Math.abs(dl) / DEG)}°${skinChk.checked ? ' (ochrona skóry włączona)' : ''}.`; }
+    L.push(t);
+  } else L.push('Separacja stoi na 0%. Przesuń suwak, a tutaj zobaczysz, jak zmienia się skupienie na osi i luma.');
+  const R = As[0];
+  if (As.length > 1 && R !== A) {
+    const r0 = R.an.st0, sR = statsOf(R.src), parts = [`skupienie na osi ${pc(s0.R2)} wobec ${pc(r0.R2)}`];
+    if (s0.R2 >= 0.15 && r0.R2 >= 0.15) parts.push(`osie różnią się o ${Math.round(Math.abs(wrap(2 * (s0.axis - r0.axis))) / 2 / DEG)}°`);
+    parts.push(`nasycenie ${pc(st.meanSat)} wobec ${pc(sR.meanSat)}`);
+    const dw = st.warmCool - sR.warmCool; if (Math.abs(dw) > 0.2) parts.push(dw > 0 ? 'barwy cieplejsze' : 'barwy chłodniejsze');
+    L.push(`W porównaniu z ${N.cmpLetter(0)}: ${parts.join(', ')}.`);
+  }
+  return L;
+}
+N.$('#yoursA').addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-pair]'); if (!b) return;
+  pairSel.value = b.dataset.pair; renderA();
+});
+N.bind(sepIn, (v) => v + '%', renderA);
+pairSel.addEventListener('change', renderA);
+skinChk.addEventListener('change', renderA);
+zoomBtn.onclick = () => { zoom = zoom === 1 ? 2 : 1; zoomBtn.classList.toggle('on', zoom === 2); renderA(); };
+const setScopeMode = (m) => { scopeMode = m; N.$('#mOver').classList.toggle('on', m === 'over'); N.$('#mSep').classList.toggle('on', m === 'sep'); renderA(); };
+N.$('#mOver').onclick = () => setScopeMode('over');
+N.$('#mSep').onclick = () => setScopeMode('sep');
+window.addEventListener('resize', renderA);
+N.multiPicker(N.$('#pickA'), (list) => { listA = list; As = list.map((im) => prepNamed(im, list.length)); renderA(); }, { max: 3 });
+
+/* ---------- Widget B: gęstość (1–3 zdjęcia) ---------- */
+const gridB = N.$('#gridB'), statsB = N.$('#statsB'), satIn = N.$('#satAmt');
+let Bs = [], listB = [], showDens = true;
+// średnia luma wersji cyfrowej albo z gęstością, liczona co 3. piksel (do ramki)
+function meanLumaB(Bo, k, s, dens) {
+  let sum = 0, c = 0;
+  for (let p = 0; p < Bo.Y.length; p += 3, c++) sum += lumaG(dens ? satDensity(Bo.Y[p], Bo.CB[p], Bo.CR[p], k, s) : satDigital(Bo.Y[p], Bo.CB[p], Bo.CR[p], k));
+  return sum / c;
+}
+
+const PATCHES = [
+  ['skóra', [0.85, 0.62, 0.5]], ['czerwień', [0.78, 0.22, 0.2]], ['pomarańcz', [0.9, 0.52, 0.18]], ['żółć', [0.88, 0.8, 0.25]],
+  ['zieleń', [0.3, 0.62, 0.3]], ['turkus', [0.12, 0.58, 0.62]], ['błękit', [0.3, 0.48, 0.85]], ['szarość', [0.5, 0.5, 0.5]],
+];
+const patchBox = N.$('#patches');
+patchBox.innerHTML = '<span></span><span class="hd">oryginał</span><span class="hd">cyfrowo</span><span class="hd">z gęstością</span>' +
+  PATCHES.map(([nm], k) => `<span class="nm">${nm}</span>` + [0, 1, 2].map((v) => `<span class="sw" id="sw${k}_${v}"></span>`).join('')).join('');
+function setSw(el, c) {
+  const L = lumaG(c) * 100;
+  el.style.background = `rgb(${toB(c[0])},${toB(c[1])},${toB(c[2])})`;
+  el.style.color = L > 52 ? '#111' : '#f4f4f4';
+  el.innerHTML = Math.round(L) + `<i style="width:${L.toFixed(1)}%"></i>`;
+}
+// jedna wersja jednego zdjęcia na canvas; zwraca średnią lumę
+function paintB(cv, Bo, k, s, dens) {
+  const { w, h } = Bo, n = w * h;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), a = out.data;
+  let sum = 0;
+  for (let p = 0, j = 0; p < n; p++, j += 4) {
+    const c = dens ? satDensity(Bo.Y[p], Bo.CB[p], Bo.CR[p], k, s) : satDigital(Bo.Y[p], Bo.CB[p], Bo.CR[p], k);
+    a[j] = c[0] * 255; a[j + 1] = c[1] * 255; a[j + 2] = c[2] * 255; a[j + 3] = 255;
+    sum += lumaG(c);
+  }
+  ctx.putImageData(out, 0, 0);
+  N.fit(cv, 0.72);
+  return sum / n;
+}
+function renderB() {
+  if (!Bs.length) return;
+  schedule('B', () => {
+    const s = +satIn.value / 100, k = 1 + s, n = Bs.length, single = n === 1;
+    N.$('#modeRowB').style.display = single ? 'none' : '';
+    const panels = N.compareGrid(gridB, single ? 2 : n);
+    statsB.innerHTML = '';
+    if (single) {   // jedno zdjęcie: jak dawniej, obie wersje obok siebie
+      const B = Bs[0];
+      plainCaption(panels[0], 'nasycenie cyfrowe'); plainCaption(panels[1], 'nasycenie z gęstością');
+      const l1 = paintB(panels[0].canvas, B, k, s, false), l2 = paintB(panels[1].canvas, B, k, s, true);
+      statLine(statsB, 0, 1, `średnia luma: oryginał <em>${N.fmt(B.meanY * 100, 0)}</em>, cyfrowo <em>${N.fmt(l1 * 100, 0)}</em>, z gęstością <em>${N.fmt(l2 * 100, 0)}</em>`);
+    } else {
+      Bs.forEach((B, i) => {
+        caption(panels[i], i, B.name);
+        const l = paintB(panels[i].canvas, B, k, s, showDens);
+        statLine(statsB, i, n, `średnia luma <em>${N.fmt(B.meanY * 100, 0)} → ${N.fmt(l * 100, 0)}</em> (${showDens ? 'z gęstością' : 'cyfrowo'})`);
+      });
+    }
+    Bs.forEach((B) => { B.cur = { Ld: meanLumaB(B, k, s, false), Lg: meanLumaB(B, k, s, true) }; });
+    showYours(N.$('#yoursB'), listB, linesB);
+    PATCHES.forEach(([, c], i) => {
+      const q = toYCC(c[0], c[1], c[2]);
+      setSw(N.$('#sw' + i + '_0'), c);
+      setSw(N.$('#sw' + i + '_1'), satDigital(q[0], q[1], q[2], k));
+      setSw(N.$('#sw' + i + '_2'), satDensity(q[0], q[1], q[2], k, s));
+    });
+  });
+}
+N.bind(satIn, (v) => '+' + v + '%', renderB);
+const setDens = (d) => { showDens = d; N.$('#bDen').classList.toggle('on', d); N.$('#bDig').classList.toggle('on', !d); renderB(); };
+N.$('#bDen').onclick = () => setDens(true);
+N.$('#bDig').onclick = () => setDens(false);
+function linesB(im, st) {
+  const B = Bs.find((b) => b.src === im); if (!B || !B.cur) return [];
+  const an = B.an, v = +satIn.value, L = [];
+  L.push(`Średnie nasycenie ${pc(st.meanSat)}, jasne i mocno nasycone kolory zajmują ${pc(an.brightSat)} kadru.`);
+  L.push(st.meanSat < 0.15 ? 'Zdjęcie jest blade. Gęstość działa tylko na nasycone kolory, więc najpierw dodaj nasycenia, a gęstość dopiero potem.'
+    : an.brightSat > 0.08 ? 'Dużo jaskrawych kolorów: tu gęstość pomoże najbardziej, bo przyciemni właśnie to, co świeci.'
+    : st.meanSat > 0.35 ? 'Kolory są mocno nasycone, ale raczej ciemne: gęstość zadziała wyraźnie, tylko pilnuj, żeby cienie nie zrobiły się ciężkie.'
+    : 'Nasycenie umiarkowane: gęstość da subtelny efekt, głównie na najbardziej nasyconych plamach.');
+  const L0 = Math.round(B.meanY * 100), Ld = Math.round(B.cur.Ld * 100), Lg = Math.round(B.cur.Lg * 100);
+  L.push(v > 0 ? `Przy sile +${v}%: średnia luma ${L0} → cyfrowo ${Ld}, z gęstością ${Lg}.` : 'Siła stoi na 0%: obie wersje są jeszcze takie same.');
+  const R = Bs[0];
+  if (Bs.length > 1 && R !== B) {
+    const dThis = Ld - Lg, dRef = Math.round(R.cur.Ld * 100) - Math.round(R.cur.Lg * 100);
+    L.push(`W porównaniu z ${N.cmpLetter(0)}: nasycenie ${pc(st.meanSat)} wobec ${pc(statsOf(R.src).meanSat)}; gęstość obniża tu lumę o ${dThis} pkt, a w ${N.cmpLetter(0)} o ${dRef} pkt.`);
+  }
+  return L;
+}
+N.multiPicker(N.$('#pickB'), (list) => { listB = list; Bs = list.map((im) => prepNamed(im, list.length)); renderB(); }, { max: 3 });
+</script>
+</body>
+</html>

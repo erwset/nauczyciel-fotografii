@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bity i banding</title>
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<style>
+  #files.wide #fout{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));column-gap:24px}
+  #files .yp canvas{width:100%;margin-top:6px}
+  .verdict{font-weight:650}
+  .verdict.bad{color:var(--bad)} .verdict.ok{color:var(--ok)} .verdict.warn{color:var(--warn)}
+  table.ladder td.l{text-align:left}
+</style>
+</head>
+<body>
+<main>
+  <h1>Bity i banding</h1>
+  <p class="lead">Każdy bit podwaja liczbę poziomów jasności. Kiedy poziomów jest za mało, a edycja jest mocna, gładkie niebo rozpada się na pasy.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wiedzieć, dlaczego TIFF ma być 16-bitowy</h2>
+    <p>W Twoim workflow plik przechodzi przez Camera Raw, Photoshopa, Color.io i znowu Photoshopa. Każdy etap coś rozciąga: kontrast, cienie, krzywe. Jeśli gdzieś po drodze plik spadnie do 8 bitów, a potem grading mocno pociągnie tony, niebo dostanie pasy (<i>banding</i>). Tych pasów nie da się potem naprawić, bo brakujących poziomów już nie ma.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Schody zamiast rampy</h2>
+    <p>Jasność w pliku nie rośnie płynnie, tylko po schodkach. 8 bitów to 256 schodków od czerni do bieli. Przy zwykłym oglądaniu są za małe, żeby je zobaczyć.</p>
+    <p>Edycja rozciąga schody. Jeśli podbijasz kontrast nieba cztery razy, każdy schodek robi się cztery razy wyższy i nagle widać krawędzie. Przy 16 bitach schodków jest 65 536. Możesz je rozciągać bardzo mocno i dalej są niewidoczne.</p>
+    <p>W muzyce jest tak samo. Płyta CD ma 16 bitów i do słuchania wystarcza. Studio nagrywa w 24 bitach, bo przy miksie podgłaśnia się ciche ślady i w 16 bitach wyszedłby szum i chropowatość. TIFF 16-bit to Twój plik studyjny, JPEG to płyta CD: gotowy produkt, nie materiał do dalszej obróbki.</p>
+  </section>
+
+  <section class="widget">
+    <h2>Pokręć: najpierw zapis, potem edycja</h2>
+    <div class="split">
+      <div class="view">
+        <canvas id="cv" class="fit" data-fitvh="0.5" width="900" height="360" aria-label="Gradient nieba po kwantyzacji i edycji"></canvas>
+        <canvas id="hc" class="plain" aria-label="Histogram kanału zielonego po edycji"></canvas>
+        <p class="note" style="margin:0">Histogram kanału G po edycji. Przy małej głębi i mocnej edycji robi się z niego grzebień: pionowe kreski z pustymi lukami. Luki to tony, których w pliku nie ma.</p>
+      </div>
+      <div class="panel">
+        <div class="readout" style="margin-top:0">
+          <span>Poziomów na kanał: <b id="lvTxt"></b></span>
+          <span>Schodek po edycji: <b id="stepTxt"></b></span>
+          <span>Różnych tonów w kadrze (kanał G): <b id="uniqTxt"></b></span>
+        </div>
+        <p class="verdict" id="verdict" style="margin:0"></p>
+        <div class="ctrls">
+          <label class="ctrl"><span>Głębia zapisu</span><input type="range" id="bits" min="3" max="16" step="1" value="8"><output></output></label>
+          <label class="ctrl"><span>Mocna edycja</span><input type="range" id="ed" min="0" max="100" step="1" value="70"><output></output></label>
+        </div>
+        <div class="row">
+          <button class="btn" data-b="8">8 bit (JPEG)</button>
+          <button class="btn" data-b="10">10 bit (HEIC)</button>
+          <button class="btn" data-b="16">16 bit (TIFF)</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="dith">Dithering przy zapisie</button>
+          <button class="btn" id="grain">Ziarno po edycji (jak Texture)</button>
+        </div>
+        <p class="note" style="margin:0">Kolejność jest taka jak w praktyce: gradient zapisuje się z wybraną głębią (plik), potem edycja go rozciąga, a na końcu ekran pokazuje wynik w 8 bitach. Ten sam 8-bitowy ekran pokazuje gładko plik 16-bitowy, więc pasy biorą się z pliku, a nie z monitora.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="box">
+    <h2>Formaty, które spotykasz</h2>
+    <div class="scroll">
+      <table class="ladder">
+        <tr><th>Format</th><th>Bity / kanał</th><th>Poziomy</th><th>Uwagi</th></tr>
+        <tr><th>JPEG</th><td>8</td><td>256</td><td class="l">z gammą, stratny; do oglądania, nie do dalszej obróbki</td></tr>
+        <tr><th>HEIC / HEIF</th><td>10 (bywa 8)</td><td>1 024</td><td class="l">z gammą; telefony i nowsze aparaty, a6300 go nie zapisuje; nie każdy HEIC z telefonu ma 10 bitów</td></tr>
+        <tr><th>RAW a6300 (ARW, skompresowany)</th><td>12</td><td>4 096</td><td class="l">tyle podaje nagłówek Twoich plików; po rozpakowaniu dane liniowe (patrz lekcja 13); kompresja stratna, niżej</td></tr>
+        <tr><th>DNG z telefonu</th><td>12–16</td><td>4 096–65 536</td><td class="l">liniowy; Twoje pliki z Galaxy S23+ mają 12 albo 16 bitów</td></tr>
+        <tr><th>TIFF 16 bit</th><td>16</td><td>65 536</td><td class="l">bezstratny; plik pośredni w workflow A</td></tr>
+      </table>
+    </div>
+    <p class="note" style="margin-top:8px">Photoshop w trybie „16 bitów” liczy w praktyce na 32 769 poziomach (0–32 768). To nadal 128 razy więcej niż JPEG. Film z a6300 ma 8 bitów, więc S-Log2 rozkłada tylko 256 kodów na wiele stopni i przy mocnym gradingu niebo w filmie łatwo dostaje pasy.</p>
+    <h3>Gdzie pilnować 16 bitów w workflow A</h3>
+    <ul>
+      <li>Camera Raw: opcje przepływu pracy (link pod podglądem), głębia 16 bitów/kanał, zanim otworzysz jako Smart Object.</li>
+      <li>Photoshop: Obraz › Tryb › 16 bitów/kanał (Image › Mode › 16 Bits/Channel). Warstwa Color Lookup w workflow B też działa na danych dokumentu, więc dokument 8-bitowy psuje i LUT.</li>
+      <li>Powrót z Color.io: TIFF albo PNG 16-bit, nie JPG. W PS sprawdź tryb, czy plik naprawdę przyszedł jako 16 bitów.</li>
+      <li>JPEG robisz dopiero na samym końcu, do pokazania.</li>
+    </ul>
+  </section>
+
+  <section class="box">
+    <h2>Uwaga na ARW z a6300</h2>
+    <p>Twoje pliki ARW są <b>skompresowane stratnie</b> i mają w nagłówku 12 bitów na próbkę, a nie 14, które pojawiają się w specyfikacjach. W środku jest jeszcze ciaśniej: krzywa ścieśnia jasność do 11 bitów, potem w małych blokach (16 pikseli tego samego koloru) dokładnie zapisywane są tylko najjaśniejszy i najciemniejszy piksel, a reszta jako przybliżone, 7-bitowe różnice. Wychodzi około 8 bitów na piksel.</p>
+    <p>Na zwykłych zdjęciach tego nie widać. Artefakty mogą wyjść na ostrych, bardzo kontrastowych krawędziach (gwiazdy, druty i gałęzie na tle jasnego nieba, światła nocą) i przy mocnym wyciąganiu cieni. Jeśli często robisz takie kadry, sprawdź w menu aparatu, czy jest tam typ pliku RAW „nieskompresowany” i ile bitów mają wtedy pliki (wczytaj taki plik do bloku „Twoje pliki” poniżej). Nieskompresowane pliki są mniej więcej dwa razy większe. Tak czy inaczej 12 bitów to 16 razy więcej poziomów niż JPEG, więc ARW jest dobrym materiałem do mocnej edycji.</p>
+  </section>
+
+  <section class="box yours" id="files">
+    <h2 data-k="Twoje pliki">Ile bitów mają Twoje pliki</h2>
+    <p>Wczytaj 1–3 pliki: ARW, DNG, JPG, PNG albo TIFF. Lekcja odczyta nagłówek, policzy poziomy jasności w tym, co widzi przeglądarka, i sprawdzi, czy w gładkich partiach grożą pasy.</p>
+    <div class="row" style="margin-top:0">
+      <label class="btn">Wczytaj pliki (1–3)<input type="file" multiple hidden id="fin"></label>
+      <span class="note" id="finfo">pliki zostają na Twoim urządzeniu</span>
+    </div>
+    <div id="fout"></div>
+    <p class="note" style="margin-top:8px">Z RAW-a przeglądarka umie pokazać tylko wbudowany podgląd JPEG: 8 bitów, z krzywą i kolorami aparatu. Liczby poziomów i histogram dotyczą tego podglądu, a nie surowych danych. Bity surowych danych lekcja czyta z nagłówka.</p>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Schodki i podwajanie</h2>
+    <span class="op">op 10 · Schodki</span><span class="op">op 1 · Podwajanie</span>
+    <p><b>Schodki.</b> Zapis cyfrowy zaokrągla każdą wartość do najbliższego schodka. Błąd tego zaokrąglenia to najwyżej pół schodka i nazywa się szumem kwantyzacji. W audio każdy bit dokłada około 6 dB zakresu: 16 bitów to ok. 96 dB, 24 bity to ok. 144 dB.</p>
+    <p>Edycja mnoży różnice między tonami. Kontrast „razy 4” robi z każdego schodka schodek cztery razy wyższy. Przy 8 bitach to cztery kody ekranu i na gładkim niebie zaczyna to być widać. Przy 16 bitach to kilka setnych kodu, czyli nic.</p>
+    <p><b>Dithering</b> to sztuczka z masteringu muzyki. Przed zaokrągleniem dodaje się odrobinę szumu, wielkości jednego schodka. Błąd przestaje się układać w równe pasy i rozkłada się w drobny, przypadkowy szum, który oko i ucho łatwo ignorują. Ziarno z panelu Texture w Color.io działa podobnie na gotowym obrazie: rozbija krawędzie pasów. Nie dodaje jednak brakujących tonów, tylko je maskuje. Uwaga: Texture to efekt FX, więc nie trafia do LUT-a w workflow B.</p>
+    <p><b>Podwajanie.</b> Każdy dodatkowy bit podwaja liczbę poziomów: 8 bitów to 256, 9 to 512, 10 to 1 024, a 16 to 65 536. Plik 16-bitowy nie ma więc dwa razy więcej poziomów niż 8-bitowy, tylko 256 razy więcej (osiem podwojeń).</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">poziomy = 2^bity                 8 → 256, 10 → 1 024, 12 → 4 096, 16 → 65 536
+wysokość schodka = 1 / (2^bity − 1)
+po edycji „razy k”: schodek × k
+
+w kodach ekranu (0..255):  k · 255 / (2^bity − 1)
+  8 bit, k = 4  → 4 kody      (pasy widać)
+  16 bit, k = 4 → 0,016 kodu  (gładko)
+
+zakres dynamiki audio ≈ 6,02 · bity + 1,76 dB</div>
+      <p class="note">Pasy na gładkim gradiencie zaczyna się widzieć mniej więcej od schodka wielkości 2–3 kodów ekranu. Dokładny próg zależy od koloru i monitora.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł B, nić „Dane”</h2>
+    <p>Ogniwo: <b>Plik</b>. Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="13-gamma.html">13. Gamma</a>: przy tej samej liczbie bitów krzywa decyduje, gdzie trafiają poziomy.</li>
+      <li><a href="24-histogram-waveform.html">24. Histogram i waveform</a>: grzebień w histogramie to ślad po rozciąganiu zbyt małej liczby poziomów.</li>
+      <li><a href="26-krzywe.html">26. Krzywe</a>: stroma krzywa rozciąga schodki, więc to najprostszy sposób na pasy.</li>
+      <li><a href="22-lut.html">22. LUT od środka</a>: LUT na 8-bitowym dokumencie dziedziczy jego schodki.</li>
+      <li><a href="31-emulacja-filmu.html">31. Emulacja filmu</a>: ziarno jako część looku i jako maska na pasy.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="1">
+      <p>Ile poziomów na kanał ma plik 10-bitowy?</p>
+      <div class="opts"><button>10 × 256 = 2 560</button><button>1 024</button><button>320, czyli 10/8 z 256</button></div>
+      <p class="expl">Każdy bit podwaja liczbę poziomów. Podwój 1 dziesięć razy z rzędu i masz 1 024. Dwa bity więcej niż JPEG to cztery razy więcej poziomów.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>W którym miejscu workflow A najłatwiej o pasy na niebie?</p>
+      <div class="opts"><button>Gdy RAW ma 12 bitów zamiast 16</button><button>Gdy ostateczny JPEG ma 8 bitów</button><button>Gdy plik pośredni do Color.io zapiszesz jako 8-bitowy JPEG, a potem mocno podbijesz kontrast</button></div>
+      <p class="expl">Pasy biorą się z rozciągania zbyt małej liczby poziomów. Gotowy JPEG nic już nie rozciąga, więc 8 bitów na końcu wystarcza. Szkodzi 8 bitów przed edycją.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Dlaczego ziarno z panelu Texture w Color.io pomaga na pasy?</p>
+      <div class="opts"><button>Rozbija równe krawędzie pasów na przypadkowy szum, którego oko nie odczytuje jako kontur</button><button>Odtwarza brakujące poziomy jasności</button><button>Zamienia plik na 16 bitów</button></div>
+      <p class="expl">Szum niczego nie odtwarza, tylko maskuje. Działa jak dithering w muzyce: błąd zaokrąglenia przestaje mieć kształt, więc przestaje być widoczny.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=3"></script>
+<script>
+N.initLesson(14);
+
+// ==core==
+// gradient nieba w przestrzeni wyświetlania (0..1), wąski zakres jak zamglone niebo
+const SKY_LO = [0.42, 0.50, 0.62], SKY_HI = [0.52, 0.58, 0.70];
+const SKY_MID = SKY_LO.map((a, c) => (a + SKY_HI[c]) / 2);
+// zapis z daną głębią; noise = szum ditheringu w jednostkach schodka (−1..1)
+function quant(v, bits, noise) {
+  const M = 2 ** bits - 1;
+  return Math.round(N.clamp(v + (noise || 0) / M) * M) / M;
+}
+// "mocna edycja": rozciągnięcie tonów wokół środka gradientu, k = 1..8
+const editK = (s) => 1 + s * 0.07;
+const edit = (v, k, mid) => mid + (v - mid) * k;
+// schodek po edycji w kodach ekranu 0..255
+const stepCodes = (bits, k) => k * 255 / (2 ** bits - 1);
+// analiza pliku ucznia: G = kody 0..255 kanału G (siatka sw × sh)
+function bandingStats(G, sw, sh, B = 8) {
+  const n = G.length, hist = new Uint32Array(256);
+  for (let i = 0; i < n; i++) hist[G[i]]++;
+  let distinct = 0; for (let v = 0; v < 256; v++) if (hist[v]) distinct++;
+  // luki w środkowej części histogramu (między 1. a 99. percentylem)
+  let acc = 0, lo = 0, hi = 255;
+  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.01) { lo = v; break; } }
+  acc = 0; for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.01) { hi = v; break; } }
+  let gaps = 0; for (let v = lo; v <= hi; v++) if (!hist[v]) gaps++;
+  // gładkie przejścia: bloki B×B, w których jasność zmienia się najwyżej o 8 kodów (niebo, ściana, tło), poza czernią i bielą
+  // "schodkowe": w takim bloku brakuje co najmniej połowy wartości między min a max (ślad rozciągania)
+  const stamp = new Int32Array(256).fill(-1);
+  let blocks = 0, smooth = 0, stepped = 0;
+  for (let by = 0; by + B <= sh; by += B) for (let bx = 0; bx + B <= sw; bx += B) {
+    const id = blocks++; let mn = 255, mx = 0;
+    for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) {
+      const v = G[(by + y) * sw + bx + x]; if (v < mn) mn = v; if (v > mx) mx = v; stamp[v] = id;
+    }
+    const r = mx - mn;
+    if (r <= 8 && mn > 4 && mx < 251) {   // także bloki jednolite: na gładkim niebie jeden kod potrafi zająć kilkanaście pikseli
+      smooth++;
+      let missing = 0; for (let v = mn; v <= mx; v++) if (stamp[v] !== id) missing++;
+      if (r >= 2 && missing * 2 >= r) stepped++;
+    }
+  }
+  return { hist, distinct, gaps, lo, hi, smoothShare: blocks ? smooth / blocks : 0, steppedShare: smooth ? stepped / smooth : 0 };
+}
+// ==/core==
+
+const W = N.defaultW(), H = Math.round(W * 0.4), NP = W * H;   // PC ok. 900 × 360, tablet 720 × 288, telefon 480 × 192
+const cv = N.$('#cv'), hc = N.$('#hc');
+const bitsIn = N.$('#bits'), edIn = N.$('#ed');
+let bits = 8, k = editK(70), dith = false, grain = false, raf = 0;
+
+// gradient: pionowo + łagodna poświata, tak żeby pasy układały się w łuki
+const sky = new Float32Array(NP * 3);
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  const dx = (x - 0.78 * W) / W, dy = (y - 1.05 * H) / H;
+  const glow = Math.exp(-(dx * dx + dy * dy) * 3.2);
+  const t = N.clamp(1 - 0.7 * (y / H) - 0.3 * glow);   // 1 u góry (ciemniej) .. 0 przy poświacie
+  for (let c = 0; c < 3; c++) sky[(y * W + x) * 3 + c] = SKY_HI[c] + (SKY_LO[c] - SKY_HI[c]) * t;
+}
+// szum liczony raz: dithering trójkątny (−1..1 schodka) i ziarno gaussowskie (wspólne dla kanałów)
+const dn = new Float32Array(NP * 3), gn = new Float32Array(NP);
+for (let i = 0; i < NP * 3; i++) dn[i] = Math.random() - Math.random();
+for (let p = 0; p < NP; p++) gn[p] = N.gauss();
+const GRAIN = 0.014;   // ok. 3,5 kodu ekranu
+
+const hist = new Uint32Array(256);
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d'), out = ctx.createImageData(W, H), o = out.data;
+    hist.fill(0);
+    for (let p = 0, i = 0, j = 0; p < NP; p++, i += 3, j += 4) {
+      const gr = grain ? gn[p] * GRAIN : 0;
+      for (let c = 0; c < 3; c++) {
+        const q = quant(sky[i + c], bits, dith ? dn[i + c] : 0);
+        o[j + c] = Math.round(N.clamp(edit(q, k, SKY_MID[c]) + gr) * 255);
+      }
+      o[j + 3] = 255; hist[o[j + 1]]++;
+    }
+    ctx.putImageData(out, 0, 0);
+    N.fit(cv, 0.5);
+    let uniq = 0; for (let v = 0; v < 256; v++) if (hist[v]) uniq++;
+    const st = stepCodes(bits, k);
+    N.$('#lvTxt').textContent = (2 ** bits).toLocaleString('pl-PL');
+    N.$('#stepTxt').textContent = (st >= 10 ? N.fmt(st, 0) + ' kodów' : (st >= 0.1 ? N.fmt(st, 1) : N.fmt(st, 3)) + ' kodu');
+    N.$('#uniqTxt').textContent = uniq;
+    const vd = N.$('#verdict');
+    if (st < 1.5) { vd.className = 'verdict ok'; vd.textContent = 'Gładko: schodki są za małe, żeby je zobaczyć.'; }
+    else if (dith || grain) { vd.className = 'verdict warn'; vd.textContent = (st < 3 ? 'Na granicy, ale' : 'Schodki są duże, ale') + ' szum rozbija pasy. Tonów nie przybyło, tylko krawędzie przestały być widoczne.'; }
+    else if (st < 3) { vd.className = 'verdict warn'; vd.textContent = 'Na granicy: na dobrym monitorze widać delikatne pasy.'; }
+    else { vd.className = 'verdict bad'; vd.textContent = 'Pasy: każdy schodek pliku jest teraz kilka kodów ekranu wysoki.'; }
+    N.$$('[data-b]').forEach((b) => b.classList.toggle('on', +b.dataset.b === bits));
+    drawHist();
+  });
+}
+
+function drawHist() {
+  const HW = Math.round(N.clamp((hc.parentElement && hc.parentElement.clientWidth) || 480, 280, 1000)), HH = HW > 600 ? 120 : 100, ctx = N.chart(hc, HW, HH);
+  let mx = 0; for (let v = 0; v < 256; v++) mx = Math.max(mx, hist[v]);
+  ctx.fillStyle = N.css('--soft'); ctx.fillRect(0, 0, HW, HH);
+  ctx.fillStyle = N.css('--t4');
+  const bw = HW / 256;
+  for (let v = 0; v < 256; v++) if (hist[v]) {
+    const h = Math.max(1, Math.sqrt(hist[v] / mx) * (HH - 6));
+    ctx.fillRect(v * bw, HH - h, Math.max(1, bw - 0.3), h);
+  }
+  ctx.fillStyle = N.css('--muted'); ctx.font = '11px system-ui, sans-serif';
+  ctx.fillText('0', 3, 12); ctx.textAlign = 'right'; ctx.fillText('255', HW - 3, 12);
+}
+
+N.bind(bitsIn, (v) => v + ' bit', (v) => { bits = v; render(); });
+N.bind(edIn, (v) => '×' + N.fmt(editK(v), 1), (v) => { k = editK(v); render(); });
+N.$$('[data-b]').forEach((b) => (b.onclick = () => { bitsIn.value = b.dataset.b; bitsIn.dispatchEvent(new Event('input')); }));
+N.$('#dith').onclick = (e) => { dith = !dith; e.currentTarget.classList.toggle('on', dith); render(); };
+N.$('#grain').onclick = (e) => { grain = !grain; e.currentTarget.classList.toggle('on', grain); render(); };
+
+/* ---------- Twoje pliki ---------- */
+const fin = N.$('#fin'), fout = N.$('#fout'), finfo = N.$('#finfo');
+let fileHists = [];   // funkcje rysujące histogramy plików (do przerysowania po zmianie motywu)
+fin.accept = N.ACCEPT;
+
+// obraz z pliku: tylko dekodowanie, bez skalowania i (jeśli się da) bez przeliczania profilu, żeby kody zostały takie jak w pliku
+async function decodeSource(r) {
+  if (r.canvas) return r.canvas;
+  try { if (window.createImageBitmap) return await createImageBitmap(r.blob, { colorSpaceConversion: 'none' }); } catch (e) {}
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(r.blob), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error(r.meta.kind === 'HEIC' ? 'Ta przeglądarka nie otwiera HEIC. Wyeksportuj JPG albo wczytaj DNG.' : 'Nie udało się odczytać obrazu.')); };
+    img.src = url;
+  });
+}
+// kanał G co k-ty piksel, w paskach 1:1 (bez interpolacji, więc bez nowych, „wymyślonych” poziomów)
+function sampleG(src) {
+  const W = src.naturalWidth || src.width, H = src.naturalHeight || src.height;
+  const k = Math.max(1, Math.ceil(Math.sqrt(W * H / 1.5e6)));
+  const sw = Math.ceil(W / k), sh = Math.ceil(H / k), G = new Uint8Array(sw * sh);
+  const strip = 32 * k, c = document.createElement('canvas'); c.width = W; c.height = strip;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  for (let y0 = 0; y0 < H; y0 += strip) {
+    const h = Math.min(strip, H - y0);
+    ctx.clearRect(0, 0, W, strip); ctx.drawImage(src, 0, y0, W, h, 0, 0, W, h);
+    const px = ctx.getImageData(0, 0, W, h).data;
+    for (let y = 0; y < h; y += k) {
+      const sy = (y0 + y) / k, row = y * W * 4;
+      for (let sx = 0; sx < sw; sx++) G[sy * sw + sx] = px[row + sx * k * 4 + 1];
+    }
+  }
+  return { G, sw, sh, k, W, H };
+}
+
+function verdictFor(m, st) {
+  const raw = m.kind === 'ARW' || m.kind === 'DNG', bits = raw ? m.rawBits : m.bits;
+  if (raw && bits >= 12) return ['ok', `Surowe dane mają ${bits} bitów, czyli zapas na mocną edycję. Pasy z samego pliku są mało prawdopodobne, jeśli po Camera Raw dalej pracujesz w 16 bitach.`];
+  if (bits >= 16) return ['ok', '16 bitów w pliku: zapas na mocną edycję.'];
+  if (st.steppedShare > 0.25 && st.smoothShare > 0.05) return ['bad', 'W gładkich partiach wartości skaczą już co 2 lub więcej kodów. Pasy mogą już być widoczne, a każda dalsza edycja je pogłębi.'];
+  if (st.smoothShare >= 0.15) return ['bad', 'Dużo gładkich przejść i tylko 8 bitów: mocny kontrast albo wyciąganie cieni łatwo da tu pasy.'];
+  if (st.smoothShare >= 0.05) return ['warn', 'Trochę gładkich przejść: lekkie poprawki są bezpieczne, mocna edycja może dać pasy.'];
+  return ['ok', 'Mało gładkich przejść: szczegóły i szum maskują schodki, pasy są mało prawdopodobne.'];
+}
+function adviceFor(m) {
+  if (m.kind === 'ARW') return 'Do mocnej edycji bierz właśnie ten ARW: Camera Raw, potem 16 bitów dalej (TIFF do Color.io).';
+  if (m.kind === 'DNG') return 'Do mocnej edycji bierz właśnie ten DNG: Camera Raw go otworzy, potem 16 bitów dalej.';
+  if (m.kind === 'JPEG') return 'Jeśli masz RAW tego zdjęcia (ARW z a6300, DNG z telefonu), do mocnej edycji weź RAW. Ten JPG zostaw na lekkie poprawki.';
+  if (m.kind === 'HEIC') return 'Do mocnej edycji lepszy jest DNG: włącz zapis RAW w aplikacji aparatu.';
+  if ((m.bits || 8) >= 16) return '16 bitów: dobry plik pośredni, np. do Color.io.';
+  return 'To wygląda na gotowy eksport w 8 bitach. Nie graduj go drugi raz: wróć do RAW albo TIFF 16 i zmień to tam.';
+}
+function bitsLine(m) {
+  const lv = (b) => (2 ** b).toLocaleString('pl-PL');
+  if (m.kind === 'ARW' || m.kind === 'DNG') {
+    const p = m.preview ? ` ${m.preview.w}×${m.preview.h}` : '';
+    return `Surowe dane: <b>${m.rawBits ? m.rawBits + ' bit' : 'nieznana liczba bitów'}</b>${m.rawBits ? ` (${lv(m.rawBits)} poziomów)` : ''}. Przeglądarka widzi tylko podgląd JPEG${p}: <b>8 bit</b>.`;
+  }
+  if (m.kind === 'HEIC') return 'HEIC: liczby bitów nie da się tu odczytać (bywa 8 albo 10). Przeglądarka i tak dekoduje do 8 bitów.';
+  const b = m.bits || 8;
+  return `${m.kind}: <b>${b} bit</b> (${lv(b)} poziomów na kanał)${b > 8 ? '. Przeglądarka pokazuje go w 8 bitach i to tę wersję liczymy' : ''}.`;
+}
+function drawFileHist(canvas, hist, color) {
+  const HW = Math.round(N.clamp((canvas.parentElement && canvas.parentElement.clientWidth) || 480, 260, 900)), HH = 70, ctx = N.chart(canvas, HW, HH), bw = HW / 256;
+  let mx = 1; for (let v = 0; v < 256; v++) mx = Math.max(mx, hist[v]);
+  ctx.fillStyle = N.css('--soft'); ctx.fillRect(0, 0, HW, HH);
+  ctx.fillStyle = color;
+  for (let v = 0; v < 256; v++) if (hist[v]) { const h = Math.max(1, Math.sqrt(hist[v] / mx) * (HH - 4)); ctx.fillRect(v * bw, HH - h, Math.max(1, bw - 0.3), h); }
+}
+
+async function analyzeFile(file, i, card) {
+  const r = await N.inspectFile(file), m = r.meta;
+  const src = await decodeSource(r), s = sampleG(src), st = bandingStats(s.G, s.sw, s.sh);
+  const [cls, verdict] = verdictFor(m, st);
+  const raw = m.kind === 'ARW' || m.kind === 'DNG';
+  card.innerHTML = `<p class="yp-h"><b>${N.cmpLetter(i)}</b> <span></span></p><p class="note">${N.describeMeta(m)}</p><ul>
+    <li>${bitsLine(m)}</li>
+    <li>${raw ? 'W podglądzie' : 'W tym, co widzi przeglądarka,'} kanał G ma <b>${st.distinct}</b> różnych poziomów z 256${s.k > 1 ? ` (liczone na co ${s.k}. pikselu)` : ''}. Luk w środkowej części histogramu: <b>${st.gaps}</b>${st.gaps > 8 ? '. To grzebień: zwykle znak, że obraz był już rozciągany po zapisie w 8 bitach' : ''}.</li>
+    <li>Gładkie przejścia (niebo, ściana, tło): <b>${Math.round(st.smoothShare * 100)}%</b> kadru${st.smoothShare > 0.02 ? `, z czego ${Math.round(st.steppedShare * 100)}% ma już widoczne schodki` : ''}.</li>
+    <li><span class="verdict ${cls}">${verdict}</span></li>
+    <li>${adviceFor(m)}</li></ul>`;
+  card.querySelector('.yp-h span').textContent = N.shortName(file.name, 40);
+  const hc = document.createElement('canvas'); hc.className = 'plain'; hc.setAttribute('aria-label', 'Histogram kanału G pliku ' + file.name);
+  card.appendChild(hc);
+  const draw = () => drawFileHist(hc, st.hist, N.cmpColor(i));
+  fileHists.push(draw); draw();
+}
+
+fin.onchange = async () => {
+  const all = [...(fin.files || [])], files = all.slice(0, 3); fin.value = '';
+  if (!files.length) return;
+  fout.innerHTML = ''; fileHists = []; finfo.textContent = 'Czytam pliki…';
+  N.$('#files').classList.toggle('wide', files.length > 1);   // 2–3 pliki: karty obok siebie
+  for (let i = 0; i < files.length; i++) {
+    const card = document.createElement('div'); card.className = 'yp'; card.style.setProperty('--c', N.cmpColor(i));
+    fout.appendChild(card);
+    try { await analyzeFile(files[i], i, card); }
+    catch (e) { card.innerHTML = '<p class="yp-h"></p><p class="note"></p>'; card.firstChild.textContent = files[i].name; card.lastChild.textContent = e.message; }
+  }
+  finfo.textContent = `${files.length} z 3 · pliki zostają na Twoim urządzeniu` + (all.length > 3 ? ` · pominięto ${all.length - 3}` : '');
+};
+
+const redrawAll = () => { drawHist(); fileHists.forEach((f) => f()); };
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(redrawAll, 150); });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll); } catch (e) {}
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+</body>
+</html>
