@@ -631,14 +631,14 @@ function drawLoupe(fig, im, P) {
   x2.putImageData(o, 0, 0);
   return energy / (S * S) * 255;
 }
-const LENSES = [[13, 'ultraszeroki 13 mm (f/2.2)'], [23, 'główny 23 mm (f/1.8)'], [69, 'tele 69 mm, 3× (f/2.4)']];
+const LENSES = [[13, 'ultraszeroki 13 mm (f/2.2)', 'ultraszerokiego 13 mm'], [23, 'główny 23 mm (f/1.8)', 'głównego 23 mm'], [69, 'tele 69 mm, 3× (f/2.4)', 'tele 69 mm']];
 function lensName(f35) {
   if (!f35) return null;
   // najdłuższy obiektyw, z którego da się wyciąć ten kadr (zoom cyfrowy to wycinek z szerszego obiektywu)
   let best = null; for (const L of LENSES) if (L[0] <= f35 * 1.06) best = L;
   if (!best) return `ekwiwalent ${f35} mm`;
   const ratio = f35 / best[0];
-  return ratio < 1.08 ? `obiektyw ${best[1]}` : `wycinek ×${N.fmt(ratio, 1)} z obiektywu ${best[1]} (zoom cyfrowy: mniej pikseli z matrycy, resztę dopowiada algorytm)`;
+  return ratio < 1.08 ? `obiektyw ${best[1]}` : `wycinek ×${N.fmt(ratio, 1)} z obiektywu ${best[2]} (zoom cyfrowy: mniej pikseli z matrycy, resztę dopowiada algorytm)`;
 }
 function yLines(im, st, meta) {
   const L = [], P = prepY(im), d = P.deep || {};
