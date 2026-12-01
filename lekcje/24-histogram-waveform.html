@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Histogram i waveform</title>
-<link rel="stylesheet" href="../assets/style.css?v=7">
+<link rel="stylesheet" href="../assets/style.css?v=8">
 <style>
   canvas.scope{touch-action:pan-y;cursor:crosshair}
   .scopehead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;margin:8px 0 2px;font-size:.88rem;font-weight:650}
@@ -145,7 +145,7 @@
           <li><b>W a6300</b> histogram mówi, ile jest przepalone, a zebra pokazuje, gdzie. Zebra działa więc jak waveform na żywo, tylko prostszy.</li>
           <li><b>Porównując z referencją</b>, patrz na trzy rzeczy: jak nisko leżą cienie, jak wysoko sięgają światła i gdzie jest skóra albo główny motyw. Te trzy wysokości przeniesione na Twoje zdjęcie dadzą więcej niż kopiowanie suwaków.</li>
           <li><b>Na telefonie</b> histogram w Lightroom mobile wystarczy do szybkiej kontroli przed publikacją: czy cienie nie spadły w zero, a skóra nie dotyka sufitu. Jeśli coś wygląda podejrzanie, sprawdź to na PC.</li>
-          <li><b>Pełny waveform</b> masz w tej lekcji i za darmo w DaVinci Resolve. Photoshop i Camera Raw go nie mają, a w Color.io sprawdź w swojej wersji.</li>
+          <li><b>Pełny waveform</b> masz w tej lekcji i za darmo w DaVinci Resolve. Photoshop i Camera Raw go nie mają. Color.io ma: ikona histogramu nad podglądem (Scopes & Histograms), a w niej RGB Waveform i RGB Parade.</li>
         </ul>
       </div>
       <div class="part"><h3>Mity i pułapki</h3>
@@ -161,12 +161,12 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Histogram</td><td>LR mobile: histogram (sprawdź, gdzie go włączyć); Snapseed, VSCO: (sprawdź)</td><td>histogram w Camera Raw; Window → Histogram</td><td>(sprawdź)</td><td>histogram</td></tr>
-        <tr><td>Waveform</td><td>—</td><td>—</td><td>(sprawdź)</td><td>waveform, luma waveform</td></tr>
-        <tr><td>Trzy kanały obok siebie</td><td>—</td><td>—</td><td>(sprawdź)</td><td>RGB parade</td></tr>
-        <tr><td>Pokazanie przycięć</td><td>LR mobile: (sprawdź)</td><td>ostrzeżenia o przycięciu (U, O); Alt + suwak Whites / Blacks</td><td>(sprawdź)</td><td>clipping warning</td></tr>
+        <tr><td>Histogram</td><td>LR mobile: menu z trzema kropkami → opcje widoku → Pokaż histogram; Snapseed: mały histogram w Dostrajaniu obrazu i w Krzywych; VSCO: —</td><td>histogram w Camera Raw; Window → Histogram</td><td>Scopes & Histograms → RGB Histogram, Luminance Distribution</td><td>histogram</td></tr>
+        <tr><td>Waveform</td><td>—</td><td>—</td><td>Scopes & Histograms → RGB Waveform</td><td>waveform, luma waveform</td></tr>
+        <tr><td>Trzy kanały obok siebie</td><td>—</td><td>—</td><td>Scopes & Histograms → RGB Parade</td><td>RGB parade</td></tr>
+        <tr><td>Pokazanie przycięć</td><td>LR mobile: przeciągaj suwak, trzymając drugi palec na ekranie</td><td>ostrzeżenia o przycięciu (U, O); Alt + suwak Whites / Blacks</td><td>Scopes & Histograms → Clipping Zones</td><td>clipping warning</td></tr>
         <tr><td>Zebra w aparacie (a6300: Zebra)</td><td>—</td><td>—</td><td>—</td><td>zebra</td></tr>
-        <tr><td>Odczyt liczb w punkcie</td><td>—</td><td>panel Info i Color Sampler Tool; w Camera Raw wartości RGB pod histogramem</td><td>(sprawdź)</td><td>color sampler, readout</td></tr>
+        <tr><td>Odczyt liczb w punkcie</td><td>—</td><td>panel Info i Color Sampler Tool; w Camera Raw wartości RGB pod histogramem</td><td>— (próbnika nie ma; zamiast niego mapy Exposure Zones i False Colors)</td><td>color sampler, readout</td></tr>
       </tbody></table></div>
     </div>
 
@@ -279,7 +279,7 @@ przepalone = h[255] / liczba pikseli
     </div>
   </section>
 </main>
-<script src="../assets/common.js?v=7"></script>
+<script src="../assets/common.js?v=8"></script>
 <script>
 N.initLesson(24);
 

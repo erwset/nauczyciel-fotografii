@@ -199,7 +199,7 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
       'Film tungsten (np. CineStill 800T) działa jak WB 3200 K: twarz w świetle żarówki jest neutralna, światło dzienne idzie w niebieski.',
       'Film dzienny: lampa bez żelu na twarz, zmierzch w tle wyjdzie niebieski sam. Kolorowe żele na lampie działają na filmie tak samo jak w cyfrze, ale kolor zobaczysz dopiero po wywołaniu.'
     ],
-    edycja: 'Nie wyrównuj WB na siłę. W Camera Raw HSL: pomarańcze lekko w stronę żółci, niebieskie w stronę cyjanu, kontrola Odcienia (Tint), jeśli LED daje zieleń. W Color.io Scattering pogłębia morskie cienie.',
+    edycja: 'Nie wyrównuj WB na siłę. W Camera Raw Color Mixer: pomarańcze lekko w stronę żółci, niebieskie w stronę cyjanu, kontrola Odcienia (Tint), jeśli LED daje zieleń. W Color.io Scattering pogłębia morskie cienie.',
     pulapki: [
       'Auto WB zniweluje efekt; zawsze ustaw WB ręcznie.',
       'Świetlówki i tanie LED dają zielony zafarb; skoryguj Odcieniem w stronę magenty.',
@@ -268,7 +268,7 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
       'CineStill 800T (film tungsten bez warstwy przeciwodblaskowej): chłodne miasto i czerwone poświaty wokół świateł. Naświetlaj jak ISO 800 lub 500.',
       'Portra 800 albo film 400 pushowany o 1–2 EV (lab musi wiedzieć). Na negatywie mierz na cienie, światła zniesie.'
     ],
-    edycja: 'Camera Raw: Światła w dół, w HSL Nasycenie czerwieni i magenty lekko w dół, żeby nie wyszły poza gamut wydruku, Redukcja szumu Luminancja 15–30. W Color.io Halation daje czerwoną poświatę jak z CineStill.',
+    edycja: 'Camera Raw: Highlights w dół, w Color Mixer Saturation dla Reds i Magentas lekko w dół, żeby nie wyszły poza gamut wydruku, Detail → Noise Reduction 15–30. W Color.io Halation daje czerwoną poświatę jak z CineStill.',
     pulapki: [
       'Przepalony kanał to neon bez koloru; w Camera Raw sprawdź histogram kanałów i ostrzeżenie o przycięciu.',
       'ISO 6400 w a6300 już wyraźnie szumi; jaśniejsza przysłona jest lepsza niż wyższe ISO.',
@@ -370,7 +370,7 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
       'Pomiar TTL zwykle to uwzględnia, ale przy czerwonym bywa niedokładny; bezpieczniej zmierzyć bez filtra i dodać współczynnik ręcznie.',
       'Czerwony filtr + polaryzator dają niemal czarne niebo.'
     ],
-    edycja: 'Camera Raw: Czarno-biały, potem B&W Mix: Niebieski −40 do −80, Akwamaryna w dół, Pomarańczowy +10 do +20 dla skóry. Photoshop: warstwa Channel Mixer z zaznaczonym Monochromatyczny, np. czerwony 100, zielony 0, niebieski 0.',
+    edycja: 'Camera Raw: przycisk B&W u góry panelu Edit, potem panel B&W Mixer: Blues −40 do −80, Aquas w dół, Oranges +10 do +20 dla skóry. Photoshop: warstwa Channel Mixer z zaznaczonym Monochromatyczny, np. czerwony 100, zielony 0, niebieski 0.',
     pulapki: [
       'Mocne przesunięcie niebieskiego w cyfrze daje szum, banding w niebie i jasne halo wzdłuż krawędzi.',
       'Czerwony filtr daje woskową skórę i ciemne usta; do portretu lepszy pomarańczowy lub żółty.',
@@ -455,7 +455,7 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
     sony: [
       'Najpierw test swojego egzemplarza: statyw, scena z ciemnymi miejscami. Zdjęcie A: ISO 3200, poprawna ekspozycja. Zdjęcie B: ISO 800, ten sam czas i przysłona (−2 EV). W Camera Raw podnieś B o +2 EV i porównaj szum w cieniach przy 100%.',
       'Jeśli różnica jest mała, nocą możesz fotografować na ISO 800–1600 z −1 do −2 EV i ratować przepalone światła.',
-      'Nie schodź niżej niż ok. −3 EV. Przy najniższych ISO podciąganie daje zwykle więcej szumu niż wyższe ISO w aparacie; sprawdź w teście.'
+      'Nie schodź niżej niż ok. −3 EV. Poniżej ISO 400 podciąganie daje więcej szumu niż wyższe ISO w aparacie, bo przy ISO 400 a6300 przełącza matrycę na czulszy tryb wzmocnienia; sprawdź w teście.'
     ],
     phone: [
       'Pro z zapisem RAW lub Expert RAW: ciemniej o 1–2 EV, rozjaśnij w Lightroom mobile.',
@@ -549,7 +549,7 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
     dlaczego: 'Profil log zapisuje jasność logarytmicznie: każde podwojenie światła (każdy EV) dostaje mniej więcej tyle samo miejsca w zapisie, zamiast oddawać połowę wartości najjaśniejszemu EV. Dzięki temu w 8 bitach JPEG lub filmu mieści się szerszy zakres, ale tony stoją ciasno i przy mocnym gradingu wychodzą schodki (banding). RAW to surowe dane z matrycy z dużo większą liczbą poziomów, więc grading ma więcej materiału. Jak nagranie przepuszczone przez mocny kompresor do małego pliku mp3: wszystko słychać, ale przy podbijaniu wychodzą artefakty. RAW to surowa ścieżka ze studia.',
     ops: [2, 4, 7, 10],
     sony: [
-      'Picture Profile: PP7 to S-Log2; S-Log3 jest w kolejnych profilach (sprawdź w menu). Dotyczy filmu i JPEG; RAW ignoruje profil, a Camera Raw otwiera go bez niego.',
+      'Picture Profile: PP7 to S-Log2, PP8 i PP9 to S-Log3. Krzywa dotyczy filmu i JPEG; do RAW nie trafia, ale profil z S-Log wymusza ISO od 800 i pomiar pod log, więc do zdjęć w RAW wyłącz Picture Profile.',
       'Do zdjęć: RAW + Creative Style Neutralny z kontrastem −3. Podgląd i histogram są wtedy bliższe temu, co jest w RAW. Grading w Camera Raw lub Color.io.',
       'Jeśli używasz S-Log2 (głównie do filmu): minimalne ISO rośnie do ok. 800; naświetlaj +1 do +2 EV ponad wskazanie miernika, żeby cienie nie szumiały. Zebra pomoże pilnować świateł.',
       'WB przy S-Log ustawiaj ręcznie, w Kelwinach; późniejsza korekta 8-bitowego materiału jest trudna.'
@@ -883,7 +883,7 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
       'Najjaśniejszy szeroki obiektyw, film ISO 400–800 (cz-b także 3200), BULB z wężykiem, 15–30 s.',
       'Efekt Schwarzschilda: przy długich czasach film traci część czułości; gwiazdy rysują kreski szybciej, niż film zbiera światło. Najpraktyczniej z głowicą śledzącą niebo (star tracker), wtedy czasy kilku minut.'
     ],
-    edycja: 'Camera Raw: WB 3800–4500 K, Redukcja szumu Luminancja 30–50, Dehaze +10–25 i Klarowność tylko na niebie (Camera Raw 13 nie ma automatycznej maski nieba, użyj gradientu lub pędzla). Uśrednianie kilku klatek zmniejsza szum (statystyka), ale wymaga osobnego wyrównania nieba i ziemi; zostaw to na później.',
+    edycja: 'Camera Raw: WB 3800–4500 K, Detail → Noise Reduction 30–50, Dehaze +10–25 i Clarity tylko na niebie (Camera Raw 13 nie ma automatycznej maski nieba, użyj gradientu lub pędzla). Uśrednianie kilku klatek zmniejsza szum (statystyka), ale wymaga osobnego wyrównania nieba i ziemi; zostaw to na później.',
     pulapki: [
       'Rosa na obiektywie po północy; opaska grzewcza lub ogrzewacz do rąk przy obiektywie.',
       'Ostrość ustawiona za dnia na ∞ prawie nigdy nie jest ostra na gwiazdach.',
@@ -1021,7 +1021,7 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
       'Przedmioty lub negatyw dociśnij szybą i wystaw na słońce, zwykle 5–20 min w pełnym słońcu, dłużej przy chmurach; zrób próbę paskową.',
       'Płucz w zimnej wodzie, aż żółty kolor zniknie z jasnych miejsc (ok. 5 min). Kąpiel w wodzie z odrobiną wody utlenionej szybciej pogłębia błękit. Susz płasko.'
     ],
-    edycja: 'Skanuj w kolorze. W Camera Raw przywróć głębię błękitu (HSL, nasycenie niebieskiego) i biel papieru (Biele); nie neutralizuj koloru.',
+    edycja: 'Skanuj w kolorze. W Camera Raw przywróć głębię błękitu (Color Mixer, Saturation dla Blues) i biel papieru (Whites); nie neutralizuj koloru.',
     pulapki: [
       'Żelazicyjanek potasu ma niską toksyczność, ale nie wolno go podgrzewać ani mieszać z silnymi kwasami, bo może wydzielić trujący cyjanowodór. Rękawice, osobne naczynia nie do jedzenia, z dala od dzieci i zwierząt.',
       'Cyjanotypia blaknie od zasad: unikaj papieru buforowanego węglanem wapnia i proszków do prania przy tkaninach.',

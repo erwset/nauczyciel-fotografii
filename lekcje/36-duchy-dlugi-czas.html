@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duchy w tłumie</title>
-<link rel="stylesheet" href="../assets/style.css?v=7">
+<link rel="stylesheet" href="../assets/style.css?v=8">
 <style>
   .readout .warn{color:var(--warn);font-weight:600}
   .nd select{grid-column:span 2;min-width:0}
@@ -122,7 +122,7 @@
       <div class="part"><h3>Co z tego wynika w praktyce</h3>
         <ul>
           <li><b>W dzień potrzebujesz 5–7 stopni.</b> Kalkulator poniżej to pokaże. Praktyczny zestaw to ND64 (6 stopni) i ND1000 (ok. 10). Przed zakupem sprawdź średnicę gwintu z przodu każdej Minolty, bo mogą być różne.</li>
-          <li><b>Kadruj i ostrz bez filtra.</b> Przez ND1000 wizjer a6300 robi się bardzo ciemny. Ustaw kadr i ostrość, przełącz na M, dopiero potem nakręć filtr, uważając, żeby nie ruszyć pierścienia ostrości.</li>
+          <li><b>Kadruj i ostrz bez filtra.</b> Przez ND1000 obraz w wizjerze a6300 robi się zaszumiony i szarpany, a peaking przestaje pomagać. Ustaw kadr i ostrość, przełącz na M, dopiero potem nakręć filtr, uważając, żeby nie ruszyć pierścienia ostrości.</li>
           <li><b>Statyw i samowyzwalacz.</b> Przy 1/2 s i dłużej samo naciśnięcie spustu poruszy zdjęcie. Użyj samowyzwalacza 2 s, a jeśli nie masz statywu, oprzyj aparat na murku albo plecaku.</li>
           <li><b>Balans bieli w RAW-ie.</b> Mocny ND może zabarwić obraz. Fotografuj w ARW i popraw balans w Camera Raw na szarym fragmencie, zamiast ufać automatyce.</li>
           <li><b>Telefon nie domknie przysłony.</b> S23+ ma stałą, jasną przysłonę, więc w dzień nie wydłużysz czasu inaczej niż filtrem albo składaniem wielu klatek. Tu metoda z medianą w Photoshopie sprawdza się najlepiej.</li>
@@ -142,7 +142,7 @@
 
     <div class="part"><h3>Te same rzeczy pod różnymi nazwami</h3>
       <div class="tw"><table class="names"><thead><tr><th>Pojęcie</th><th>Snapseed / LR mobile / VSCO</th><th>Camera Raw / Photoshop</th><th>Color.io</th><th>Po angielsku</th></tr></thead><tbody>
-        <tr><td>Długi czas naświetlania</td><td>LR mobile: tryb długiej ekspozycji w aparacie (sprawdź); S23+: tryb Pro</td><td>—</td><td>—</td><td>long exposure</td></tr>
+        <tr><td>Długi czas naświetlania</td><td>LR mobile: — na Androidzie (tryb długiej ekspozycji ma tylko wersja na iOS); S23+: tryb Pro, czas do 30 s</td><td>—</td><td>—</td><td>long exposure</td></tr>
         <tr><td>Filtr szary</td><td>—</td><td>—</td><td>—</td><td>ND filter (ND8, ND64, ND1000)</td></tr>
         <tr><td>Wczytanie klatek jako warstw</td><td>—</td><td>PS: File → Scripts → Load Files into Stack</td><td>—</td><td>image stacking</td></tr>
         <tr><td>Średnia z klatek</td><td>—</td><td>PS: Stack Mode → Mean</td><td>—</td><td>mean stacking</td></tr>
@@ -154,7 +154,7 @@
     <details class="deeper"><summary>Dla dociekliwych</summary>
       <div class="cols">
         <div class="part"><h3>Dlaczego średnia zmniejsza szum</h3><p>Szum w każdej klatce jest losowy: tu trochę za jasno, tam trochę za ciemno. Przy uśrednianiu te błędy częściowo się znoszą, a prawdziwy obraz, taki sam w każdej klatce, zostaje. Zysk rośnie wolniej niż liczba klatek: żeby zmniejszyć szum o połowę, potrzebujesz czterech klatek, a żeby o trzy czwarte, szesnastu. Jak w chórze: dziesięć głosów nie jest dziesięć razy głośniejsze od jednego, ale fałsze pojedynczych śpiewaków giną w tłumie.</p></div>
-        <div class="part"><h3>Gorące piksele i ciemna klatka</h3><p>Przy długim czasie niektóre piksele same z siebie zbierają trochę ładunku i świecą jak kolorowe kropki. Aparaty mają funkcję, która po zdjęciu robi drugie, z zamkniętą migawką, i odejmuje je od pierwszego. To podwaja czas czekania. W a6300 ta funkcja włącza się przy dłuższych czasach, a jej dokładną nazwę i próg sprawdź w menu.</p></div>
+        <div class="part"><h3>Gorące piksele i ciemna klatka</h3><p>Przy długim czasie niektóre piksele same z siebie zbierają trochę ładunku i świecą jak kolorowe kropki. Aparaty mają funkcję, która po zdjęciu robi drugie, z zamkniętą migawką, i odejmuje je od pierwszego. To podwaja czas czekania. W a6300 ta funkcja nazywa się Long Exposure NR i działa przy czasach od 1 s, także na RAW. Zdjęcie ma wtedy 12 bitów zamiast 14; przy ISO 100 nie ma to praktycznego znaczenia.</p></div>
         <div class="part"><h3>A na filmie?</h3><p>Film przy bardzo długich czasach przestaje się zachowywać jak proste wiadro: zbiera światło coraz mniej wydajnie i trzeba naświetlać dłużej, niż wynika z rachunku. Szczegóły w <a href="45-schwarzschild.html">lekcji 45</a>.</p></div>
         <div class="part"><h3>Powiązania</h3><p>Stopnie ekspozycji: <a href="04-ekspozycja.html">lekcja 4</a>. Szum: <a href="05-iso-szum.html">lekcja 5</a>. Ten sam rachunek drogi z aparatem w ruchu: <a href="35-panning.html">lekcja 35</a>. Długi czas z lampą: <a href="39-lampa-dlugi-czas.html">lekcja 39</a>. Składanie klatek o różnej jasności: <a href="41-hdr-bracketing.html">lekcja 41</a>.</p></div>
       </div>
@@ -328,7 +328,7 @@ filtr NDx:  stopnie = log₂(x)    ND8 = 3, ND64 = 6, ND1000 ≈ 9,97</div>
     </div>
   </section>
 </main>
-<script src="../assets/common.js?v=7"></script>
+<script src="../assets/common.js?v=8"></script>
 <script>
 N.initLesson(36);
 

@@ -14,7 +14,7 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
     ops: [1, 5],
     sony: [
       'Statyw, tryb M, Minolta 28 mm, przysłona f/8–f/11 ustawiona pierścieniem, ISO 100.',
-      'Ostrość bez filtra: MF z peakingiem i powiększeniem (MF Assist), potem nie ruszaj pierścienia.',
+      'Ostrość bez filtra: MF z peakingiem i powiększeniem (Focus Magnifier; MF Assist z Minoltą na adapterze sam się nie włączy), potem nie ruszaj pierścienia.',
       'Zmierz ekspozycję bez filtra (np. 1/30 s), nakręć ND i wydłuż czas o tyle stopni, ile ma filtr. Powyżej 30 s przekręć pokrętło czasu za 30" na BULB.',
       'Do 30 s wyzwalaj samowyzwalaczem 2 s, w BULB pilotem przewodowym z blokadą spustu i stoperem w telefonie. Stabilizacji nie ma ani w a6300, ani w Minolcie, więc nic nie trzeba wyłączać.',
       'Long Exposure NR włączony przy pojedynczych zdjęciach: po naświetleniu aparat robi drugą, „ciemną” klatkę tej samej długości i odejmuje gorące piksele, więc czekasz drugie tyle. Przy seriach wyłącz.',
@@ -426,7 +426,7 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
       'B + wężyk z blokadą, f/8, film ISO 100.',
       'Jasność linii zależy od przysłony i od tego, jak szybko rysujesz, a nie od czasu migawki; zrób 2–3 warianty przysłony.'
     ],
-    edycja: 'Kolor linii poprawiaj w panelu HSL, nie globalnym balansem bieli. Kilka ujęć z różnymi elementami połącz w PS trybem Lighten.',
+    edycja: 'Kolor linii poprawiaj w panelu Color Mixer (dawne HSL), nie globalnym balansem bieli. Kilka ujęć z różnymi elementami połącz w PS trybem Lighten.',
     pulapki: [
       'Światło latarki odbite od ubrania lub dłoni zostawia ducha; ubierz się na ciemno i zasłaniaj świecący koniec od siebie.',
       'Latarnie lub księżyc rozjaśniają tło i ciebie; szukaj ciemności albo przymknij przysłonę.',
@@ -540,14 +540,14 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
   {
     nr: 17, id: 'podwojna-ekspozycja-w-aparacie', g: 'G2', name: 'Podwójna / wielokrotna ekspozycja w aparacie',
     short: 'Dwa ujęcia na jednej klatce: sylwetka wypełniona lasem, miasto przenikające twarz.',
-    dev: { S: '✗', T: '✓', A: '✓' },
-    devNote: { S: 'brak funkcji w a6300', T: 'Expert RAW: Multiple exposure', A: 'dźwignia MX lub cofnięcie filmu' },
+    dev: { S: '~', T: '✓', A: '✓' },
+    devNote: { S: 'tylko z aplikacją Multiple Exposure, jeśli już jest w aparacie', T: 'Expert RAW: Multiple exposure', A: 'dźwignia MX lub cofnięcie filmu' },
     level: 2,
     gear: [],
     co: 'Na tę samą klatkę trafiają dwa naświetlenia. W ciemnych miejscach pierwszego obrazu widać drugi, w jasnych prawie nie. Klasyka: portret jako ciemna sylwetka na jasnym niebie, a potem gałęzie lub tekstura, która wypełnia sylwetkę.',
-    dlaczego: 'Światło z obu naświetleń się dodaje. Gdzie pierwszy obraz jest jasny, film lub matryca są już prawie „pełne” i drugi obraz niewiele dopisze; gdzie pierwszy jest ciemny, jest miejsce na drugi. Dlatego każde naświetlenie robi się ciemniej, przy dwóch zwykle o 1 EV. To jak dwa instrumenty w jednym nagraniu: każdy grasz ciszej, żeby razem nie przesterować. a6300 nie ma tej funkcji w menu: była tylko w płatnej aplikacji PlayMemories, której sklep zamknięto, a bez niej każda klatka jest od razu zapisywana osobno.',
+    dlaczego: 'Światło z obu naświetleń się dodaje. Gdzie pierwszy obraz jest jasny, film lub matryca są już prawie „pełne” i drugi obraz niewiele dopisze; gdzie pierwszy jest ciemny, jest miejsce na drugi. Dlatego każde naświetlenie robi się ciemniej, przy dwóch zwykle o 1 EV. To jak dwa instrumenty w jednym nagraniu: każdy grasz ciszej, żeby razem nie przesterować. a6300 nie ma tej funkcji w fabrycznym menu. Była dostępna jako płatna aplikacja „Multiple Exposure” (PlayMemories Camera Apps), ale Sony zamknęło ten sklep (sprzedaż we wrześniu 2023, pobieranie w sierpniu 2025). Aplikacja zainstalowana wcześniej działa nadal; bez niej każda klatka jest zapisywana osobno.',
     ops: [1, 5],
-    sony: [],
+    sony: ['Sprawdź MENU → Application → Application List. Jeśli jest tam aplikacja Multiple Exposure, uruchom ją, wybierz sposób łączenia i zrób dwa ujęcia; wynik zapisuje się jako JPEG.', 'Jeśli aplikacji nie ma, nie da się jej już oficjalnie doinstalować: zrób dwa osobne zdjęcia w RAW i połącz je w Photoshopie (technika 18).'],
     phone: [
       'Expert RAW (z Galaxy Store) → tryb wielokrotnej ekspozycji (sprawdź nazwę w menu trybów).',
       'Wybierz sposób łączenia i liczbę ujęć (nazwy opcji sprawdź w aplikacji).',
@@ -739,7 +739,7 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
     dlaczego: 'Każde zdjęcie to wycinek widoku pod innym kątem. Program dopasowuje wspólne fragmenty z zakładek, rzutuje wszystkie wycinki na wspólną powierzchnię (np. walec) i, ponieważ nowa siatka pikseli nie trafia dokładnie w starą, „zgaduje” wartości pomiędzy sąsiednimi pikselami. Żeby bliskie i dalekie przedmioty się zgadzały, obraca się aparat wokół punktu w obiektywie (źrenicy wejściowej), a nie wokół siebie. To jak nagrywanie chóru kilkoma mikrofonami: trzeba je ustawić tak, by głosy na styku się pokrywały.',
     ops: [8, 7],
     sony: [
-      'Lepiej seria niż Sweep Panorama: Sweep zapisuje tylko JPEG o ograniczonej rozdzielczości, a z manualnym obiektywem może działać gorzej (sprawdź).',
+      'Lepiej seria niż Sweep Panorama: Sweep zapisuje tylko JPEG o ograniczonej rozdzielczości, a z Minoltą bez styków aparat nie zna ogniskowej, więc sklejanie bywa zawodne.',
       'Aparat w pionie, Minolta 50 mm, tryb M, f/8, stały czas, ISO i balans bieli; ekspozycję ustal na najjaśniejszym fragmencie, żeby nic się nie przepaliło.',
       'MF na główny plan, potem bez zmian.',
       'Zakładka 30–50%: obracaj o mniej więcej połowę szerokości kadru. Statyw wypoziomowany; z ręki obracaj aparat wokół obiektywu, nie wokół siebie.'
@@ -1250,7 +1250,7 @@ window.TECHNIKI = (window.TECHNIKI || []).concat([
       'W lustrzance z autofokusem albo z pomiarem przez półprzepuszczalne lustro potrzebny jest kołowy (CPL); w prostej manualnej zwykle wystarczy liniowy.',
       'Przy zewnętrznym światłomierzu dodaj ok. 1,5 EV.'
     ],
-    edycja: 'Polaryzacji nie da się dorobić w edycji, bo odbicia są już w danych. Można ją podkreślić: w Camera Raw w HSL obniż Luminance niebieskiego. Tęcze fotoelastyczne lubią czarne tło i Vibrance.',
+    edycja: 'Polaryzacji nie da się dorobić w edycji, bo odbicia są już w danych. Można ją podkreślić: w Camera Raw w panelu Color Mixer obniż Luminance dla Blues. Tęcze fotoelastyczne lubią czarne tło i Vibrance.',
     pulapki: [
       'Szeroki kąt z polaryzatorem daje nierówne niebo z ciemną plamą.',
       'Ze słońcem za plecami lub przed sobą polaryzator prawie nie działa na niebo.',
