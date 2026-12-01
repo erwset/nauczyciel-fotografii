@@ -474,7 +474,10 @@ function yourLines(im, st, m) {
   } else if (/sony/i.test(m.make || '')) {
     L.push('Aparat nie zapisał ogniskowej (Minolta na adapterze bez styków). Jeśli to Minolta 50 mm, kadr odpowiada ok. <b>75 mm</b> na pełnej klatce; crop 1,5× zrobi z niego ok. 113 mm, a 2× ok. 150 mm. Dla 28 mm: ok. 42, 63 i 84 mm.');
   }
-  if (mp) L.push(`Plik ma ok. <b>${N.fmt(mp, 1)} Mpix</b>${m.kind === 'ARW' || m.kind === 'DNG' ? ' (pełne dane RAW; tu widzisz tylko podgląd)' : ''}. Po cropie 1,5× zostanie ok. <b>${N.fmt(mp / 2.25, 1)}</b>, po 2× ok. <b>${N.fmt(mp / 4, 1)} Mpix</b>. ${mp / 4 >= 4 ? 'Na Instagram (1080 px szerokości) wystarczy nawet 2×.' : 'Po 2× może zabraknąć pikseli na duży wydruk; na Instagram (1080 px) zwykle jeszcze starczy.'}`);
+  if (mp) {
+    const w2 = Math.round(Math.min(m.w, m.h) / 2);   // krótszy bok po cropie 2× (Instagram: 1080 px)
+    L.push(`Plik ma ok. <b>${N.fmt(mp, 1)} Mpix</b>${m.kind === 'ARW' || m.kind === 'DNG' ? ' (pełne dane RAW; tu widzisz tylko podgląd)' : ''}. Po cropie 1,5× zostanie ok. <b>${N.fmt(mp / 2.25, 1)} Mpix</b>, po 2× ok. <b>${N.fmt(mp / 4, 1)} Mpix</b>. ${w2 >= 1080 ? `Po 2× krótszy bok ma ok. ${w2} px, więc na Instagram (1080 px) wystarczy.` : `Po 2× krótszy bok ma tylko ok. ${w2} px: na Instagram (1080 px) to już za mało, program będzie powiększał.`}`);
+  }
   return L;
 }
 N.bind('#cx', (v) => v + '%', (v) => { ccx = v / 100; renderYs(); });

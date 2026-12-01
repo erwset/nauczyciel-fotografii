@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perspektywa, bokeh, dyfrakcja</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .presets .btn{padding:3px 10px;font-size:.85rem}
+  .split > .panel .readout{display:grid;gap:3px;margin-top:0}
+  .readout .warn{color:var(--warn);font-weight:600}
+  .readout .okc{color:var(--ok);font-weight:600}
+  .cmp figcaption span{white-space:normal}
+  .rowlab{font-size:.85rem;color:var(--muted);margin:2px 0 -4px}
+  .rowlab b{color:var(--ink)}
+  #difRow canvas{image-rendering:pixelated}
+  table.rd{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+  table.rd th,table.rd td{border-top:1px solid var(--line);padding:3px 4px;text-align:right}
+  table.rd th:first-child,table.rd td:first-child{text-align:left}
+  table.rd th{color:var(--muted);font-weight:600}
+  table.rd i{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:4px}
+  .ysIn{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:.82rem;color:var(--muted)}
+  .ysIn .btn{padding:1px 8px;font-size:.8rem}
+  #ysBox.box{margin:0}
+  @media (min-width:1200px) and (orientation:landscape), (min-width:1500px){
+    .howto .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
+  }
+  .howto h3{margin-top:6px}
+  .howto ul{margin:0;padding-left:20px}
+  .howto li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Obiektywy: perspektywa, bokeh, dyfrakcja</h1>
+  <p class="lead">Trzy rzeczy, które przypisuje się „obiektywowi”, a każda zależy od czegoś innego: perspektywa od tego, gdzie stoisz, bokeh od wielkości i kształtu otworu przysłony, a miękkość przy f/22 od falowej natury światła.</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby wybierać obiektyw i miejsce świadomie</h2>
+    <p>W S23+ przełączasz 0,6×, 1× i 3× i wydaje się, że to „zoom”. W rzeczywistości to trzy różne obiektywy: 13, 23 i 69 mm ekwiwalentu. Kiedy przy portrecie odsuwasz się i włączasz 3×, twarz wygląda lepiej, a tło robi się większe. To nie jest zasługa tele, tylko tego, że odszedłeś. Z Minoltami na a6300 dochodzą dwie rzeczy, których telefon nie pokaże: prawdziwe rozmycie tła z kształtem otworu przysłony i to, że domknięcie do f/16 wcale nie daje ostrzejszego zdjęcia.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Mikrofon, membrana i rozmyty pogłos</h2>
+    <p><b>Perspektywa</b> to jak mikrofon w sali. Jeśli stoisz blisko wokalisty, jego głos dominuje, a sala jest cicho w tle. Odejdź, a proporcje się zmienią: sala „urośnie” względem głosu. Ogniskowa to tylko przybliżenie na nagraniu, czyli wycięcie fragmentu. Proporcje zmienia wyłącznie miejsce, w którym stoisz.</p>
+    <p><b>Bokeh</b>: każdy punkt światła poza ostrością rozlewa się w kształt otworu przysłony, tak jak każdy dźwięk zostawia ślad w pogłosie sali. Duży otwór daje duży krążek, a 6 listków przysłony robi sześciokąt.</p>
+    <p><b>Dyfrakcja</b>: światło przechodzące przez mały otwór samo się rozlewa, jak niski dźwięk, który obchodzi róg budynku. Im mniejszy otwór (większa liczba f), tym większa plamka. W pewnym momencie jest większa od piksela i całe zdjęcie mięknie, nawet w idealnej ostrości.</p>
+  </section>
+
+  <section class="widget" id="w1">
+    <h2>1. Perspektywa: ta sama postać, trzy obiektywy S23+</h2>
+    <div class="split">
+      <div class="view">
+        <p class="rowlab"><b>Odchodzisz tak, żeby postać była tej samej wielkości.</b> Tło rośnie, bo zmieniłeś odległość.</p>
+        <div id="perRow"></div>
+        <p class="rowlab"><b>Stoisz w jednym miejscu</b> (tam, gdzie dla 23 mm) i tylko zmieniasz obiektyw. Proporcje postaci i tła zostają, zmienia się tylko kadr.</p>
+        <div id="perRow2"></div>
+        <canvas id="top" class="plain" aria-label="Widok z góry: miejsca aparatu i kąty widzenia"></canvas>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Postać</span><input type="range" id="pp" min="25" max="90" step="1" value="60"><output></output></label>
+          <label class="ctrl"><span>Tło za nią</span><input type="range" id="pb" min="2" max="60" step="1" value="15"><output></output></label>
+        </div>
+        <table class="rd" id="perRd"></table>
+        <div class="readout" id="perNote"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="w2">
+    <h2>2. Bokeh: krążki rozmycia przy trzech przysłonach</h2>
+    <div class="split">
+      <div class="view">
+        <div id="bokRow"></div>
+        <p class="note" style="margin:0">Nocny portret z lampkami w tle, a6300 z Minoltą. Postać jest w ostrości. Każda lampka w tle to krążek o kształcie otworu przysłony. Przy pełnym otwarciu listki chowają się i otwór jest okrągły. Po domknięciu widać wielokąt. Przy brzegach kadru krążki przycina oprawa obiektywu („kocie oko”).</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Ogniskowa</span><input type="range" id="bf" min="24" max="135" step="1" value="50"><output></output></label>
+          <label class="ctrl"><span>Ostrzenie</span><input type="range" id="bs" min="0.8" max="6" step="0.1" value="2"><output></output></label>
+          <label class="ctrl"><span>Tło za</span><input type="range" id="bb" min="1" max="50" step="1" value="10"><output></output></label>
+          <label class="ctrl"><span>Listki</span><input type="range" id="bn" min="5" max="9" step="1" value="6"><output></output></label>
+        </div>
+        <div class="presets" role="group" aria-label="Obiektywy Minolta">
+          <span class="note">Minolta:</span>
+          <button class="btn" data-bk="28,2.8">28 f/2.8</button><button class="btn" data-bk="50,1.7">50 f/1.7</button><button class="btn" data-bk="135,2.8">135 f/2.8</button>
+        </div>
+        <p class="note" style="margin:0">Liczbę listków policzysz sam: domknij przysłonę na f/8, zajrzyj w obiektyw od przodu i policz kąty otworu. Starsze Minolty mają ich zwykle 5–6, niektóre więcej.</p>
+        <table class="rd" id="bokRd"></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="w3">
+    <h2>3. Dyfrakcja: ten sam detal przy f/4, f/11 i f/22</h2>
+    <div class="split">
+      <div class="view">
+        <div id="difRow"></div>
+        <p class="note" style="margin:0">Wycinek 96 × 64 piksele matrycy, powiększony 4 razy: tak wygląda przy 400% w Camera Raw. Gwiazda i paski mają coraz drobniejszy wzór. Model łączy trzy rozmycia: dyfrakcję (rośnie z f-liczbą), wady obiektywu (maleją przy domykaniu, typowe dla starej pięćdziesiątki) i sam piksel.</p>
+      </div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Piksel</span><input type="range" id="dp" min="1" max="6" step="0.1" value="3.9"><output></output></label>
+          <label class="ctrl"><span>Wady szkła</span><input type="range" id="da" min="0" max="2" step="0.1" value="1"><output></output></label>
+        </div>
+        <div class="presets" role="group" aria-label="Wielkość piksela">
+          <span class="note">Piksel:</span>
+          <button class="btn" data-dp="1">S23+ 1,0 µm</button><button class="btn" data-dp="3.9">a6300 3,9 µm</button><button class="btn" data-dp="6">pełna klatka 24 Mpx</button>
+        </div>
+        <canvas id="difChart" class="plain" aria-label="Wykres rozmycia w zależności od przysłony"></canvas>
+        <div class="readout" id="difRd"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Na Twoich zdjęciach: kąt widzenia i wycięcie</h2>
+    <p class="note">Wczytaj 1–3 zdjęcia (JPG, ARW, DNG). Z EXIF odczytam ogniskową i policzę kąt widzenia. Suwak rysuje na każdym zdjęciu ramkę: tyle zobaczyłby dłuższy obiektyw z tego samego miejsca. Perspektywa w ramce jest dokładnie taka, jak z prawdziwego tele. Pliki nie opuszczają Twojego urządzenia.</p>
+    <div id="ysPick"></div>
+    <div class="split" style="margin-top:12px">
+      <div class="view"><div id="ysGrid"></div></div>
+      <div class="panel">
+        <div class="ctrls">
+          <label class="ctrl"><span>Wytnij jak</span><input type="range" id="ysF" min="13" max="200" step="1" value="69"><output></output></label>
+        </div>
+        <div class="presets" role="group" aria-label="Ogniskowe">
+          <button class="btn" data-yc="23">23 mm</button><button class="btn" data-yc="50">50 mm</button><button class="btn" data-yc="69">69 mm (3×)</button><button class="btn" data-yc="135">135 mm</button>
+        </div>
+        <div id="ysBox"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="box wide howto">
+    <h2 data-k="Jak to zrobić">Jak to zrobić</h2>
+    <div class="cols">
+      <div>
+        <h3>Portret i perspektywa</h3>
+        <ul>
+          <li><b>Najpierw wybierz miejsce, potem obiektyw.</b> Chcesz, żeby tło było duże i blisko (góry za postacią, budynek)? Odejdź daleko i użyj 3× w S23+ albo 135 mm. Chcesz pokazać dużo otoczenia? Podejdź z 0,6× albo 28 mm.</li>
+          <li>Twarz z bliska na 0,6× ma duży nos i małe uszy, bo nos jest wyraźnie bliżej aparatu niż uszy. Do portretu odsuń się na co najmniej 1,5–2 m: na a6300 to Minolta 50 mm, w telefonie 3×.</li>
+          <li>„Zoom” 2× w S23+ to wycięcie ze zdjęcia z obiektywu 1×. Perspektywa jest identyczna jak z tele, tylko pikseli mniej.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Bokeh na a6300</h3>
+        <ul>
+          <li><b>Duże rozmycie</b>: otwarta przysłona (f/1.7–f/2.8), dłuższa ogniskowa, blisko do postaci, daleko do tła. Najmocniej działa odległość: podejście z 3 m na 1,5 m prawie podwaja krążki.</li>
+          <li>Okrągłe krążki są tylko przy pełnym otwarciu. Już przy f/2.8 na Minolcie 50/1.7 pojawia się wielokąt. To cecha starych szkieł: ładne „sześciokąty” przy lampkach.</li>
+          <li>Telefon nie ma przysłony do domknięcia (S23+ ma stałe f/1.8 w głównym aparacie). Rozmycie w trybie Portret jest liczone programowo z mapy głębi.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ostrość i dyfrakcja</h3>
+        <ul>
+          <li>Na a6300 najostrzej zwykle przy <b>f/5.6–f/8</b>. Od ok. f/11 dyfrakcja widać przy 100% w Camera Raw, przy f/16–f/22 mięknie całe zdjęcie.</li>
+          <li>f/16 bierz tylko wtedy, gdy naprawdę potrzebujesz głębi albo długiego czasu (<a href="36-duchy-dlugi-czas.html">lekcja 36</a>) lub gwiazdek od słońca (<a href="43-gwiazdki-slonca.html">lekcja 43</a>). Strefę ostrości policzysz w <a href="07-glebia-ostrosci.html">lekcji 7</a>.</li>
+          <li>W Camera Raw dyfrakcję częściowo odda <b>Detail → Sharpening</b> (Amount 40–60, Radius 0,8–1,0, Detail 30–50). Nie wróci detal, którego obiektyw nie przeniósł.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Kąt, mnożenie i proporcje</h2>
+    <span class="op">op 8 · Kąt i odległość</span><span class="op">op 3 · Mnożenie</span>
+    <p><b>Kąt i odległość.</b> Ogniskowa wyznacza kąt widzenia, jak wycinek koła: 13 mm ekw. to ok. 108° w poziomie, 23 mm ok. 75°, 69 mm ok. 29°. Wielkość czegoś na zdjęciu zależy od tego, jaki kąt zajmuje z Twojego miejsca. Postać 2 m od Ciebie i dom 17 m od Ciebie: dom jest 8,5 raza dalej, więc jest 8,5 raza „mniejszy” niż przy tej samej odległości. Kiedy odejdziesz na 6 m, dom jest już tylko 3,5 raza dalej niż postać i wydaje się dużo większy. Ten stosunek odległości to cała perspektywa. Na kole kwintowym też liczy się tylko odstęp między dźwiękami, a nie to, od którego zaczynasz.</p>
+    <p><b>Mnożenie.</b> Krążek rozmycia tła rośnie z kwadratem ogniskowej i maleje z liczbą f: 50 mm zamiast 28 mm to ok. 3 razy większy krążek, f/1.7 zamiast f/5.6 to 3,3 raza większy. Plamka dyfrakcyjna rośnie wprost z liczbą f: f/16 daje plamkę dwa razy większą niż f/8. Liczba f to ogniskowa podzielona przez średnicę otworu, więc f/2 przy 50 mm to otwór 25 mm.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">kąt widzenia (poziomo) = 2 · arctan( szerokość matrycy / (2 · f) )
+  pełna klatka: szerokość 36 mm; a6300: 23,5 mm (stąd crop 1,5×)
+
+wielkość obiektu na zdjęciu ∝ rozmiar / odległość
+ta sama postać przy innej ogniskowej: odległość ∝ f   (13 : 23 : 69)
+
+krążek tła na matrycy:  b = f² / ( N · (s − f) ) · (Z_tła − s) / Z_tła
+  przykład: 50 mm, f/1.7, ostrość 2 m, tło 12 m → b ≈ 0,64 mm ≈ 160 px a6300
+
+plamka dyfrakcyjna (do pierwszego ciemnego pierścienia):  d = 2,44 · λ · N
+  λ = 0,55 µm: f/4 → 5,4 µm, f/11 → 14,8 µm, f/22 → 29,5 µm   (piksel a6300 = 3,9 µm)</div>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł A, ogniwo „Obiektyw”, nici „Kadr” i „Detal”</h2>
+    <ul>
+      <li><a href="07-glebia-ostrosci.html">7. Głębia ostrości</a>: krążek rozproszenia to ten sam krążek co bokeh, tylko mały.</li>
+      <li>3. Wielkość matrycy i crop 1,5×: dlaczego 50 mm na a6300 kadruje jak 75 mm.</li>
+      <li><a href="43-gwiazdki-slonca.html">43. Gwiazdki od słońca</a>: listki przysłony i dyfrakcja dają promienie.</li>
+      <li><a href="42-brenizer.html">42. Metoda Brenizera</a>: panorama z tele, żeby mieć kadr szerokiego obiektywu z bokehem tele.</li>
+      <li><a href="44-pinhole.html">44. Pinhole</a>: skrajny przypadek dyfrakcji, otwór f/200.</li>
+      <li>10. Fotografia obliczeniowa w telefonie: programowe rozmycie tła w trybie Portret.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="2">
+      <p>Robisz portret na tle gór. Chcesz, żeby góry wyglądały na wielkie i blisko. Co zrobić?</p>
+      <div class="opts"><button>Podejść do postaci i włączyć 0,6×</button><button>Zostać w miejscu i włączyć 3×</button><button>Odejść daleko od postaci i włączyć 3×, żeby postać miała tę samą wielkość</button></div>
+      <p class="expl">Wielkość gór względem postaci zależy od stosunku odległości. Odchodząc, zmniejszasz różnicę między „postać” a „góry”, więc góry rosną. Tele jest potrzebne tylko po to, żeby postać nadal wypełniała kadr.</p>
+    </div>
+    <div class="q" data-a="0">
+      <p>Minolta 50 mm na a6300, f/1.7, lampki w tle. Domykasz do f/4. Co się stanie z krążkami?</p>
+      <div class="opts"><button>Zmniejszą się ok. 2,4 raza i zrobią się wielokątne od listków przysłony</button><button>Zrobią się większe i bardziej okrągłe</button><button>Nic się nie zmieni, bo ogniskowa ta sama</button></div>
+      <p class="expl">Krążek jest proporcjonalny do średnicy otworu: 4 / 1,7 ≈ 2,4. Przy pełnym otwarciu listki się chowają i otwór jest okrągły, po domknięciu widać ich kształt.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>Krajobraz z a6300. Dlaczego f/22 da mniej szczegółów niż f/8, choć więcej jest „w ostrości”?</p>
+      <div class="opts"><button>Bo przy f/22 aparat podnosi ISO</button><button>Bo plamka dyfrakcyjna ma ok. 30 µm, czyli prawie 8 pikseli, i rozmywa każdy szczegół</button><button>Bo obiektywy Minolty są przy f/22 nieostre z powodu wad szkła</button></div>
+      <p class="expl">Dyfrakcja zależy tylko od liczby f i długości fali, nie od jakości szkła. Przy f/8 plamka ma ok. 11 µm, przy f/22 ok. 30 µm. Wady szkła przy domykaniu akurat maleją.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(8);
+
+const PIX6300 = 23.5 / 6000;
+const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const degH = (feq) => 2 * Math.atan(36 / (2 * feq)) * 180 / Math.PI;      // kąt poziomy dla ekwiwalentu pełnej klatki 3:2
+const colW = (el, n, lo, hi) => Math.round(N.clamp(((el && el.clientWidth) || 900) / n * Math.min(1.5, window.devicePixelRatio || 1), lo, hi) / 2) * 2;
+
+/* ================= 1. perspektywa ================= */
+const PHONE = [13, 23, 69], SW = 34.6;   // szerokość „matrycy” 4:3 o tej samej przekątnej co pełna klatka (43,3 mm)
+const pp = N.$('#pp'), pb = N.$('#pb');
+let share = 0.6, back = 15, raf1 = 0;
+const CAM_H = 1.5, PERSON = 1.75;
+// odległość, przy której postać zajmuje `share` wysokości kadru 4:3
+const distFor = (feq) => PERSON * feq / (share * 26.0);
+function drawPersp(cv, W, H, feq, Dp) {
+  const ctx = cv.getContext('2d'); cv.width = W; cv.height = H;
+  const k = feq / SW * W, P = (X, Y, Z) => [W / 2 + X / Z * k, H / 2 - (Y - CAM_H) / Z * k];
+  // niebo i ziemia
+  let g = ctx.createLinearGradient(0, 0, 0, H / 2); g.addColorStop(0, '#5f8fd0'); g.addColorStop(1, '#cfe0ee');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H / 2 + 1);
+  g = ctx.createLinearGradient(0, H / 2, 0, H); g.addColorStop(0, '#8c9a6a'); g.addColorStop(1, '#6d7f4c');
+  ctx.fillStyle = g; ctx.fillRect(0, H / 2, W, H / 2);
+  // góry daleko (3 km)
+  ctx.fillStyle = '#8aa1bd'; ctx.beginPath(); ctx.moveTo(0, H / 2);
+  for (let x = 0; x <= W; x += 4) { const X = (x - W / 2) / k * 3000; ctx.lineTo(x, P(0, 260 + 180 * Math.sin(X / 900) + 90 * Math.sin(X / 310 + 1), 3000)[1]); }
+  ctx.lineTo(W, H / 2); ctx.closePath(); ctx.fill();
+  // płytki chodnika: linie zbiegające się
+  ctx.strokeStyle = 'rgba(40,50,30,.35)'; ctx.lineWidth = 1;
+  for (let X = -40; X <= 40; X += 1.5) { const a = P(X, 0, 0.6), b = P(X, 0, 400); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  for (let Z = 1; Z < 80; Z *= 1.25) { const y = P(0, 0, Z)[1]; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  // rząd domów w odległości Dp + back
+  const Zb = Dp + back;
+  for (let i = -30; i <= 30; i++) {
+    const X0 = i * 7.5 - 3.6, w = 6.8, hgt = 6 + 6 * hash(i);
+    const a = P(X0, 0, Zb), b = P(X0 + w, hgt, Zb);
+    if (b[0] < 0 || a[0] > W) continue;
+    ctx.fillStyle = ['#c9b79c', '#b5876b', '#d8cfc0', '#9fa7a8'][(i + 40) % 4]; ctx.fillRect(a[0], b[1], b[0] - a[0], a[1] - b[1]);
+    const r = P(X0 + w / 2, hgt + 2.6, Zb);
+    ctx.fillStyle = '#7a3f2f'; ctx.beginPath(); ctx.moveTo(a[0] - 2, b[1]); ctx.lineTo(r[0], r[1]); ctx.lineTo(b[0] + 2, b[1]); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3b4a5c';
+    for (let fy = 1.2; fy < hgt - 1; fy += 3) for (let fx = 0.9; fx < w - 1; fx += 2.2) { const p = P(X0 + fx, fy + 1.4, Zb), q = P(X0 + fx + 1.1, fy, Zb); ctx.fillRect(p[0], p[1], q[0] - p[0], q[1] - p[1]); }
+  }
+  // drzewa między domami
+  for (let i = -30; i <= 30; i++) {
+    const X = i * 7.5 + 3.75, Z = Zb - 1.5, t = P(X, 0, Z), c = P(X, 5, Z), rr = 1.8 / Z * k;
+    if (t[0] < -rr || t[0] > W + rr) continue;
+    ctx.fillStyle = '#4b3a2a'; ctx.fillRect(t[0] - 0.15 / Z * k, c[1], 0.3 / Z * k, t[1] - c[1]);
+    ctx.fillStyle = '#3f6b35'; ctx.beginPath(); ctx.arc(c[0], c[1], rr, 0, 7); ctx.fill();
+  }
+  // postać (na środku, nieco w lewo)
+  const X = -0.15 * Dp * SW / feq, s = 1 / Dp * k, f0 = P(X, 0, Dp);
+  ctx.fillStyle = '#25324a'; ctx.fillRect(f0[0] - 0.17 * s, f0[1] - 0.9 * s, 0.13 * s, 0.9 * s); ctx.fillRect(f0[0] + 0.04 * s, f0[1] - 0.9 * s, 0.13 * s, 0.9 * s);
+  ctx.fillStyle = '#b8322a'; ctx.beginPath(); ctx.moveTo(f0[0] - 0.24 * s, f0[1] - 0.85 * s); ctx.lineTo(f0[0] + 0.24 * s, f0[1] - 0.85 * s); ctx.lineTo(f0[0] + 0.22 * s, f0[1] - 1.47 * s); ctx.lineTo(f0[0] - 0.22 * s, f0[1] - 1.47 * s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d7a184'; ctx.beginPath(); ctx.arc(f0[0], f0[1] - 1.6 * s, 0.12 * s, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2b1d14'; ctx.beginPath(); ctx.arc(f0[0], f0[1] - 1.64 * s, 0.12 * s, Math.PI, 0); ctx.fill();
+  return { Zb, houseH: 9 / Zb * k, personH: PERSON / Dp * k };
+}
+function drawTop() {
+  const cv = N.$('#top'), Wc = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 700, 300, 1100)), Hc = 170;
+  const ctx = N.chart(cv, Wc, Hc), muted = N.css('--muted'), ink = N.css('--ink'), line = N.css('--line');
+  const D = PHONE.map(distFor), far = D[2] + Math.min(back, D[2] * 1.2), x0 = 20, x1 = Wc - 60, X = (z) => x1 - z / far * (x1 - x0), yc = Hc / 2;
+  ctx.font = '11px system-ui, sans-serif';
+  // tło (linia domów) i postać
+  const xb = X(-back);
+  ctx.fillStyle = muted; ctx.textAlign = 'left';
+  if (xb <= Wc - 4) { ctx.strokeStyle = N.css('--t1'); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(xb, 10); ctx.lineTo(xb, Hc - 10); ctx.stroke(); ctx.fillText('domy', Math.min(xb + 6, Wc - 34), yc - 30); }
+  else { ctx.fillText('domy ' + back + ' m dalej →', x1 + 4, 18); }
+  ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(X(0), yc, 5, 0, 7); ctx.fill(); ctx.fillText('postać', X(0) + 7, yc + 4);
+  PHONE.forEach((feq, k) => {
+    const z = D[k], cx = X(z), half = Math.atan(SW / 2 / feq), c = N.cmpColor(k), L = Math.min(Wc, (cx - x0) + (x1 - x0));
+    ctx.fillStyle = c; ctx.globalAlpha = 0.13; ctx.beginPath(); ctx.moveTo(cx, yc);
+    ctx.lineTo(cx + L, yc - Math.tan(half) * L); ctx.lineTo(cx + L, yc + Math.tan(half) * L); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = c; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx + 40, yc - Math.tan(half) * 40); ctx.lineTo(cx, yc); ctx.lineTo(cx + 40, yc + Math.tan(half) * 40); ctx.stroke();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, yc, 4.5, 0, 7); ctx.fill();
+    ctx.textAlign = 'center'; ctx.fillText(`${feq} mm · ${N.fmt(z, 1)} m · ${Math.round(degH(feq * 36 / SW))}°`, cx, k % 2 ? Hc - 6 : 14 + k * 0);
+  });
+  ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke();
+  ctx.fillStyle = muted; ctx.textAlign = 'left'; ctx.fillText('widok z góry', 4, Hc - 6);
+}
+function renderPersp() {
+  cancelAnimationFrame(raf1);
+  raf1 = requestAnimationFrame(() => {
+    const W = colW(N.$('#perRow'), 3, 200, 520), H = Math.round(W * 0.75), D23 = distFor(23);
+    const A = N.compareGrid(N.$('#perRow'), 3), B = N.compareGrid(N.$('#perRow2'), 3), res = [];
+    PHONE.forEach((feq, k) => {
+      const D = distFor(feq), r = drawPersp(A[k].canvas, W, H, feq, D); res.push({ D, r });
+      A[k].canvas.dataset.fitvh = '0.3'; N.fit(A[k].canvas, 0.3); A[k].fig.style.setProperty('--c', N.cmpColor(k));
+      A[k].cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span><strong style="color:var(--ink)">${feq} mm</strong> (${['0,6×', '1×', '3×'][k]}), z ${N.fmt(D, 1)} m</span>`;
+      A[k].canvas.setAttribute('aria-label', `Postać z obiektywem ${feq} mm z odległości ${N.fmt(D, 1)} m`);
+      const W2 = Math.round(W * 0.7 / 2) * 2, H2 = Math.round(W2 * 0.75);
+      drawPersp(B[k].canvas, W2, H2, feq, D23);
+      B[k].canvas.dataset.fitvh = '0.2'; N.fit(B[k].canvas, 0.2); B[k].fig.style.setProperty('--c', N.cmpColor(k));
+      B[k].cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span>${feq} mm z ${N.fmt(D23, 1)} m${k === 2 ? ': to samo co wycinek ze środka B' : k === 0 ? ': szerzej, postać mniejsza' : ''}</span>`;
+      B[k].canvas.setAttribute('aria-label', `Obiektyw ${feq} mm z jednego miejsca`);
+    });
+    drawTop();
+    N.$('#perRd').innerHTML = '<tr><th></th><th>odległość</th><th>kąt</th><th>dom vs postać</th></tr>' + PHONE.map((feq, k) =>
+      `<tr><td><i style="--c:${N.cmpColor(k)}"></i>${feq} mm</td><td>${N.fmt(res[k].D, 1)} m</td><td>${Math.round(degH(feq * 36 / SW))}°</td><td>${N.fmt(res[k].r.houseH / res[k].r.personH, 2)}×</td></tr>`).join('');
+    const g = res[2].r.houseH / res[0].r.houseH;
+    N.$('#perNote').innerHTML = `<span>Postać ma wszędzie tę samą wielkość. Dom ${back} m za nią jest na 69 mm <b>${N.fmt(g, 1)} raza</b> większy niż na 13 mm, bo odszedłeś z ${N.fmt(res[0].D, 1)} na ${N.fmt(res[2].D, 1)} m.</span>` +
+      `<span>„Dom vs postać” to wysokość domu (ok. 9 m) w stosunku do wysokości postaci na zdjęciu. Zależy tylko od odległości, a nie od ogniskowej: sprawdź dolny rząd, gdzie odległość jest wspólna.</span>`;
+  });
+}
+N.bind(pp, (v) => v + '% kadru', (v) => { share = v / 100; renderPersp(); });
+N.bind(pb, (v) => v + ' m', (v) => { back = v; renderPersp(); });
+
+/* ================= 2. bokeh ================= */
+const bf = N.$('#bf'), bs = N.$('#bs'), bb = N.$('#bb'), bn = N.$('#bn');
+let bF = 50, bS = 2, bB = 10, bN = 6, fMax = 1.7, raf2 = 0;
+const LIGHTS = Array.from({ length: 220 }, (_, i) => ({ u: hash(i * 3.1), v: hash(i * 7.7 + 1), c: ['255,190,110', '255,225,170', '140,190,255', '255,150,90', '200,255,200'][i % 5], a: 0.55 + 0.45 * hash(i * 11.3) }));
+const discMm = (f, Nn, s, B) => { const Z = s + B, sm = s * 1000, Zm = Z * 1000; return f * f / (Nn * (sm - f)) * (Zm - sm) / Zm; };
+function polyPath(ctx, x, y, r, n, rot) { ctx.beginPath(); for (let k = 0; k <= n; k++) { const a = rot + k * 2 * Math.PI / n; k ? ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)) : ctx.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); } ctx.closePath(); }
+function drawBokeh(cv, W, H, Nn) {
+  const ctx = cv.getContext('2d'); cv.width = W; cv.height = H;
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1020'); g.addColorStop(1, '#1b1a22'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const bmm = discMm(bF, Nn, bS, bB), rPx = Math.max(0.8, bmm / 23.5 * W / 2), open = Nn <= fMax * 1.01;
+  // lampki: położenie w kadrze ustalone w metrach na płaszczyźnie tła
+  const Z = bS + bB, half = 23.5 * Z / bF / 2;   // pół szerokości kadru w metrach na tle
+  ctx.globalCompositeOperation = 'lighter';
+  LIGHTS.forEach((L, i) => {
+    const Xm = (L.u - 0.5) * 20, Ym = 0.3 + L.v * 5.7, x = W / 2 + Xm / half * W / 2, y = H * 0.62 - (Ym - 1.5) / half * W / 2;
+    if (x < -rPx || x > W + rPx || y < -rPx || y > H + rPx) return;
+    const area = Math.max(1, Math.PI * rPx * rPx), a = Math.min(0.95, L.a * 18 / Math.sqrt(area));
+    ctx.save();
+    if (open) {   // kocie oko: krążek przycięty przez oprawę, mocniej przy brzegach
+      const dx = (x - W / 2) / (W / 2), dy = (y - H / 2) / (W / 2), off = 0.7 * rPx * Math.hypot(dx, dy);
+      if (off > 0.5) { const d = Math.hypot(dx, dy) || 1; ctx.beginPath(); ctx.arc(x + dx / d * off, y + dy / d * off, rPx * 1.05, 0, 7); ctx.clip(); }
+      ctx.beginPath(); ctx.arc(x, y, rPx, 0, 7);
+    } else polyPath(ctx, x, y, rPx, bN, -Math.PI / 2 + 0.3);
+    ctx.fillStyle = `rgba(${L.c},${a})`; ctx.fill();
+    ctx.lineWidth = Math.max(0.6, rPx * 0.06); ctx.strokeStyle = `rgba(${L.c},${Math.min(1, a * 1.3)})`; ctx.stroke();   // jaśniejsza obwódka, typowa dla starych szkieł
+    ctx.restore();
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  // postać w ostrości (głowa i ramiona, lekki kontur z lampek)
+  const s = H * 0.9;
+  ctx.fillStyle = '#0a0a0c'; ctx.beginPath(); ctx.ellipse(W * 0.3, H - s * 0.55, s * 0.13, s * 0.17, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(W * 0.3 - s * 0.4, H); ctx.quadraticCurveTo(W * 0.3 - s * 0.38, H - s * 0.36, W * 0.3, H - s * 0.36); ctx.quadraticCurveTo(W * 0.3 + s * 0.38, H - s * 0.36, W * 0.3 + s * 0.4, H); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,200,140,.5)'; ctx.lineWidth = Math.max(1, W / 400); ctx.beginPath(); ctx.ellipse(W * 0.3, H - s * 0.55, s * 0.13, s * 0.17, 0, -2.6, -0.5); ctx.stroke();
+  // otwór przysłony w rogu
+  const R = Math.max(10, W * 0.05), ox = W - R - 8, oy = R + 8, rr = R * fMax / Nn;
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(ox, oy, R, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; if (open) { ctx.beginPath(); ctx.arc(ox, oy, rr, 0, 7); } else polyPath(ctx, ox, oy, rr, bN, -Math.PI / 2 + 0.3); ctx.fill();
+  return { bmm, rPx };
+}
+function renderBokeh() {
+  cancelAnimationFrame(raf2);
+  raf2 = requestAnimationFrame(() => {
+    const W = colW(N.$('#bokRow'), 3, 200, 560), H = Math.round(W * 2 / 3), P = N.compareGrid(N.$('#bokRow'), 3);
+    const stops = [fMax, fMax < 2.7 ? 2.8 : 4, fMax < 2.7 ? 5.6 : 8], rows = [];
+    stops.forEach((Nn, k) => {
+      const r = drawBokeh(P[k].canvas, W, H, Nn); rows.push(r);
+      P[k].canvas.dataset.fitvh = '0.4'; N.fit(P[k].canvas, 0.4); P[k].fig.style.setProperty('--c', N.cmpColor(k));
+      P[k].cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span><strong style="color:var(--ink)">f/${N.fmt(Nn, 1)}</strong>${k === 0 ? ' (pełne otwarcie)' : ''} · krążek ${N.fmt(r.bmm, 2)} mm</span>`;
+      P[k].canvas.setAttribute('aria-label', `Bokeh przy f/${Nn}`);
+    });
+    const ff = (Nn) => `${Math.round(bF * 1.5)} mm f/${N.fmt(Nn * 1.5, 1)}`;
+    N.$('#bokRd').innerHTML = '<tr><th></th><th>krążek</th><th>px a6300</th><th>kadr jak FF</th></tr>' + stops.map((Nn, k) =>
+      `<tr><td><i style="--c:${N.cmpColor(k)}"></i>f/${N.fmt(Nn, 1)}</td><td>${N.fmt(rows[k].bmm, 2)} mm</td><td>${Math.round(rows[k].bmm / PIX6300)}</td><td>${ff(Nn)}</td></tr>`).join('') +
+      `<tr><td colspan="4" style="text-align:left;color:var(--muted)">Otwór przy f/${N.fmt(fMax, 1)}: ${N.fmt(bF / fMax, 1)} mm średnicy. Krążek to ${N.fmt(rows[0].bmm / 23.5 * 100, 1)}% szerokości kadru.</td></tr>`;
+  });
+}
+N.bind(bf, (v) => v + ' mm', (v) => { bF = v; renderBokeh(); });
+N.bind(bs, (v) => N.fmt(v, 1) + ' m', (v) => { bS = v; renderBokeh(); });
+N.bind(bb, (v) => v + ' m', (v) => { bB = v; renderBokeh(); });
+N.bind(bn, (v) => String(v), (v) => { bN = v; renderBokeh(); });
+N.$$('[data-bk]').forEach((b) => (b.onclick = () => {
+  const [F, A] = b.dataset.bk.split(',').map(Number); fMax = A; bf.value = F; bf.dispatchEvent(new Event('input'));
+  N.$$('[data-bk]').forEach((x) => x.classList.toggle('on', x === b));
+}));
+
+/* ================= 3. dyfrakcja ================= */
+const dp = N.$('#dp'), da = N.$('#da');
+let pitch = 3.9, aber = 1, raf3 = 0;
+const DIF_N = [4, 11, 22], TW = 96, TH = 64, SS = 4;
+// rozmycie (sigma w µm) dla przysłony N: dyfrakcja (gauss przybliżający krążek Airy’ego) + wady szkła
+const sigDif = (Nn) => 0.42 * 0.55 * Nn, sigAb = (Nn) => aber * 6 * Math.pow(2 / Nn, 1.5);
+const sigTot = (Nn) => Math.hypot(sigDif(Nn), sigAb(Nn));
+let target = null;
+function makeTarget() {   // wzór w 4× nadpróbkowaniu: gwiazda Siemensa + paski o okresie 2, 3, 4, 6 px + drobny tekst-cegiełki
+  const W = TW * SS, H = TH * SS, d = new Float32Array(W * H);
+  const cx = 30 * SS, cy = 32 * SS, R = 27 * SS;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let v = 0.85; const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy);
+    if (r < R) v = Math.sin(Math.atan2(dy, dx) * 18) > 0 ? 0.04 : 0.85;
+    const px = x / SS, py = y / SS;
+    if (px >= 62 && px < 94) { const band = Math.floor(py / 16), per = [2, 3, 4, 6][band] || 6; v = Math.floor(px / (per / 2)) % 2 ? 0.85 : 0.04; if (py % 16 < 1.5) v = 0.5; }
+    d[y * W + x] = v;
+  }
+  return d;
+}
+function gaussBlur(a, W, H, sig) {
+  if (sig < 0.3) return a;
+  const r = Math.ceil(sig * 3), k = [], o = new Float32Array(a.length), t = new Float32Array(a.length); let s = 0;
+  for (let i = -r; i <= r; i++) { const w = Math.exp(-i * i / (2 * sig * sig)); k.push(w); s += w; }
+  for (let i = 0; i < k.length; i++) k[i] /= s;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = 0; for (let i = -r; i <= r; i++) v += a[y * W + N.clamp(x + i, 0, W - 1)] * k[i + r]; t[y * W + x] = v; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = 0; for (let i = -r; i <= r; i++) v += t[N.clamp(y + i, 0, H - 1) * W + x] * k[i + r]; o[y * W + x] = v; }
+  return o;
+}
+function renderDif() {
+  cancelAnimationFrame(raf3);
+  raf3 = requestAnimationFrame(() => {
+    target = target || makeTarget();
+    const P = N.compareGrid(N.$('#difRow'), 3), Wh = TW * SS, Hh = TH * SS, Z = 4;
+    DIF_N.forEach((Nn, k) => {
+      // wzór jest w pikselach matrycy o boku 3,9 µm; dla innego piksela ten sam detal (w µm) zajmuje inną liczbę pikseli,
+      // więc liczymy rozmycie w jednostkach piksela i pokazujemy siatkę pikseli tej matrycy
+      const sigPx = sigTot(Nn) / pitch, bl = gaussBlur(target, Wh, Hh, sigPx * SS);
+      const cv = P[k].canvas, W = TW * Z, H = TH * Z; cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d'), id = ctx.createImageData(W, H), o = id.data;
+      for (let py = 0; py < TH; py++) for (let px = 0; px < TW; px++) {
+        let s = 0; for (let yy = 0; yy < SS; yy++) for (let xx = 0; xx < SS; xx++) s += bl[(py * SS + yy) * Wh + px * SS + xx];
+        const c = N.lin8(N.srgbToLin(s / (SS * SS)));
+        for (let yy = 0; yy < Z; yy++) for (let xx = 0; xx < Z; xx++) { const j = ((py * Z + yy) * W + px * Z + xx) * 4; o[j] = o[j + 1] = o[j + 2] = c; o[j + 3] = 255; }
+      }
+      ctx.putImageData(id, 0, 0);
+      cv.dataset.fitvh = '0.34'; N.fit(cv, 0.34); P[k].fig.style.setProperty('--c', N.cmpColor(k));
+      const airy = 2.44 * 0.55 * Nn;
+      P[k].cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span><strong style="color:var(--ink)">f/${Nn}</strong> · plamka Airy’ego ${N.fmt(airy, 1)} µm = ${N.fmt(airy / pitch, 1)} px</span>`;
+      cv.setAttribute('aria-label', `Detal przy f/${Nn}`);
+    });
+    drawDifChart();
+    let best = 2, bv = 1e9; for (let n = 1.4; n <= 22; n *= Math.pow(2, 1 / 6)) { const v = sigTot(n); if (v < bv) { bv = v; best = n; } }
+    const lim = 2 * pitch / (2.44 * 0.55);   // f, przy której plamka Airy’ego = 2 piksele
+    N.$('#difRd').innerHTML = `<span>Najostrzej w tym modelu: ok. <b>f/${N.fmt(best, 1)}</b></span>` +
+      `<span>Plamka Airy’ego przekracza 2 piksele od ok. <b>f/${N.fmt(lim, 1)}</b>. Tu dyfrakcja zaczyna ograniczać detal, a wyraźnie widać ją zwykle stopień lub dwa dalej.</span>` +
+      `<span>${pitch < 1.6 ? 'Piksel telefonu jest tak mały, że już przy f/1.8 plamka ma ok. 2,4 µm, czyli ponad 2 piksele. Dlatego telefony mają stałą, jasną przysłonę i nie ma czego domykać.' : pitch > 5 ? 'Większy piksel pełnej klatki 24 Mpx toleruje ok. stopień ciemniejszą przysłonę niż a6300.' : 'a6300: od ok. f/8 dyfrakcja zaczyna zjadać detal, od f/11 widać to przy 100%, przy f/16–f/22 mięknie całe zdjęcie.'}</span>`;
+  });
+}
+function drawDifChart() {
+  const cv = N.$('#difChart'), Wc = Math.round(N.clamp((cv.parentElement && cv.parentElement.clientWidth) || 340, 260, 460)), Hc = Math.round(Wc * 0.62);
+  const ctx = N.chart(cv, Wc, Hc), muted = N.css('--muted'), line = N.css('--line');
+  const x0 = 30, x1 = Wc - 8, y0 = 8, y1 = Hc - 26, X = (n) => x0 + (Math.log2(n) - Math.log2(1.4)) / (Math.log2(22) - Math.log2(1.4)) * (x1 - x0), ymax = 8, Y = (px) => y1 - Math.min(px, ymax) / ymax * (y1 - y0);
+  ctx.font = '10px system-ui, sans-serif'; ctx.strokeStyle = line; ctx.fillStyle = muted; ctx.lineWidth = 1;
+  for (let p = 0; p <= ymax; p += 2) { ctx.beginPath(); ctx.moveTo(x0, Y(p)); ctx.lineTo(x1, Y(p)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(p + ' px', x0 - 3, Y(p) + 3); }
+  ctx.textAlign = 'center';
+  [1.4, 2, 2.8, 4, 5.6, 8, 11, 16, 22].forEach((n) => ctx.fillText('f/' + n, X(n), y1 + 13));
+  const plot = (fn, col, w, dash) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.beginPath(); for (let k = 0; k <= 100; k++) { const n = 1.4 * Math.pow(22 / 1.4, k / 100), yy = Y(fn(n) * 2.355 / pitch); k ? ctx.lineTo(X(n), yy) : ctx.moveTo(X(n), yy); } ctx.stroke(); ctx.setLineDash([]); };
+  plot(sigAb, N.css('--t4'), 1.3, [4, 3]); plot(sigDif, N.css('--t2'), 1.3, [4, 3]); plot(sigTot, N.css('--ink'), 2.4);
+  DIF_N.forEach((n, k) => { ctx.fillStyle = N.cmpColor(k); ctx.beginPath(); ctx.arc(X(n), Y(sigTot(n) * 2.355 / pitch), 4.5, 0, 7); ctx.fill(); });
+  ctx.textAlign = 'left'; ctx.fillStyle = N.css('--t4'); ctx.fillText('wady szkła', x0 + 4, y0 + 10);
+  ctx.fillStyle = N.css('--t2'); ctx.fillText('dyfrakcja', x0 + 70, y0 + 10);
+  ctx.fillStyle = muted; ctx.fillText('rozmycie (szerokość plamki) w pikselach', x0, Hc - 2);
+}
+N.bind(dp, (v) => N.fmt(v, 1) + ' µm', (v) => { pitch = v; N.$$('[data-dp]').forEach((b) => b.classList.toggle('on', Math.abs(+b.dataset.dp - v) < 0.05)); renderDif(); });
+N.bind(da, (v) => (v === 0 ? 'idealne' : '×' + N.fmt(v, 1)), (v) => { aber = v; renderDif(); });
+N.$$('[data-dp]').forEach((b) => (b.onclick = () => { dp.value = b.dataset.dp; dp.dispatchEvent(new Event('input')); }));
+
+/* ================= Na Twoich zdjęciach ================= */
+const ysGrid = N.$('#ysGrid'), ysF = N.$('#ysF');
+let ysList = [], cropF = 69;
+function feqOf(im) {
+  const m = im.meta, u = im._u || (im._u = {});
+  if (m && m.focal35) return { feq: m.focal35, src: 'EXIF' };
+  if (m && m.focal) return { feq: m.focal * 1.5, src: 'EXIF ×1,5' };
+  if (u.feq) return { feq: u.feq, src: 'wybrane' };
+  if (im.isScene) return { feq: 23, src: 'przykład' };
+  return { feq: null };
+}
+function lensName(feq, m) {
+  if (m && /samsung/i.test(m.make || '')) { const c = [[13, '0,6× (szeroki)'], [23, '1× (główny)'], [69, '3× (tele)']].reduce((a, b) => (Math.abs(Math.log(feq / b[0])) < Math.abs(Math.log(feq / a[0])) ? b : a)); return Math.abs(Math.log(feq / c[0])) < 0.15 ? 'obiektyw ' + c[1] : 'zoom cyfrowy między obiektywami'; }
+  return '';
+}
+function ysLines(im) {
+  const m = im.meta || {}, q = feqOf(im), L2 = [];
+  if (im.isScene) L2.push('Scena nie ma EXIF, więc przyjmuję 23 mm ekw., jak obiektyw 1× w S23+.');
+  if (!q.feq) { L2.push('EXIF nie zna ogniskowej (Minolta na adapterze). Wybierz ją pod miniaturą.'); return L2; }
+  const ang = degH(q.feq), ln = lensName(q.feq, m);
+  L2.push(`Ogniskowa ekw. <b>${Math.round(q.feq)} mm</b> (${q.src})${ln ? ', ' + ln : ''}. Kąt widzenia w poziomie ok. <b>${Math.round(ang)}°</b>.`);
+  if (cropF > q.feq * 1.02) {
+    const r = cropF / q.feq, mp = m.w && m.h ? m.w * m.h / 1e6 : null;
+    L2.push(`Ramka ${cropF} mm: ${N.fmt(r, 1)}× węższy kadr, kąt ${Math.round(degH(cropF))}°. Perspektywa identyczna jak z prawdziwego ${cropF} mm z tego miejsca, ale zostaje 1/${N.fmt(r * r, r * r < 10 ? 1 : 0)} pikseli${mp ? ` (ok. ${N.fmt(mp / (r * r), 1)} Mpx z ${N.fmt(mp, 0)})` : ''}.`);
+  } else L2.push(`Ramka ${cropF} mm jest szersza niż to zdjęcie: szerszy kadr wymaga szerszego obiektywu albo odejścia.`);
+  if (m.f) {
+    const airy = 2.44 * 0.55 * m.f, pix = /samsung/i.test(m.make || '') ? 1.0 : /6300/.test(m.model || '') ? 3.9 : null;
+    L2.push(`Przysłona f/${N.fmt(m.f, 1)}: plamka dyfrakcyjna ok. ${N.fmt(airy, 1)} µm${pix ? ` (${N.fmt(airy / pix, 1)} px przy pikselu ${N.fmt(pix, 1)} µm)` : ''}. ${pix && airy / pix > 3 ? 'Dyfrakcja zjada tu część detalu.' : 'Dyfrakcja nie ogranicza tu ostrości.'}`);
+  } else if (/6300/.test(m.model || '')) L2.push('Przysłony EXIF nie zna. Jeśli fotografowałeś przy f/16–f/22, pamiętaj o dyfrakcji: na a6300 detal mięknie już od ok. f/11.');
+  return L2;
+}
+function drawYs() {
+  if (!ysList.length) return;
+  const n = ysList.length, P = N.compareGrid(ysGrid, n, { extra: (fig) => { const d = document.createElement('div'); d.className = 'ysIn'; fig.appendChild(d); } });
+  ysList.forEach((im, k) => {
+    const cv = P[k].canvas, q = feqOf(im), box = P[k].fig.querySelector('.ysIn');
+    P[k].fig.style.setProperty('--c', N.cmpColor(k));
+    N.show(cv, im);
+    if (q.feq && cropF > q.feq * 1.02) {   // ramka wycięcia
+      const r = q.feq / cropF, w = im.w * r, h = im.h * r, ctx = cv.getContext('2d');
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, im.w, (im.h - h) / 2); ctx.fillRect(0, (im.h + h) / 2, im.w, (im.h - h) / 2);
+      ctx.fillRect(0, (im.h - h) / 2, (im.w - w) / 2, h); ctx.fillRect((im.w + w) / 2, (im.h - h) / 2, (im.w - w) / 2, h);
+      ctx.strokeStyle = N.cmpColor(k); ctx.lineWidth = Math.max(2, im.w / 300); ctx.strokeRect((im.w - w) / 2, (im.h - h) / 2, w, h);
+    }
+    cv.dataset.fitvh = n > 1 ? '0.36' : '0.5'; N.fit(cv, +cv.dataset.fitvh);
+    P[k].cap.innerHTML = `<b>${N.cmpLetter(k)}</b><span></span>`; P[k].cap.lastChild.textContent = (im.isScene ? 'Przykładowa scena' : im.name) + (q.feq ? ` · ${Math.round(q.feq)} mm ekw.` : '');
+    const need = !im.isScene && !(im.meta && (im.meta.focal || im.meta.focal35));
+    box.innerHTML = need ? '<span>Minolta:</span>' + [28, 50, 135].map((x) => `<button type="button" class="btn${im._u && im._u.feq === x * 1.5 ? ' on' : ''}" data-yf="${x}">${x} mm</button>`).join('') : '';
+    box.onclick = (ev) => { const b = ev.target.closest && ev.target.closest('button'); if (!b || !b.dataset.yf) return; im._u.feq = +b.dataset.yf * 1.5; drawYs(); };
+  });
+  N.yourPhoto(N.$('#ysBox'), ysList, ysLines);
+  const own = ysList.filter((im) => !im.isScene && feqOf(im).feq);
+  if (own.length > 1) {
+    const s = own.map((im) => `${N.cmpLetter(ysList.indexOf(im))}: ${Math.round(degH(feqOf(im).feq))}°`).join(' · ');
+    N.$('#ysBox').insertAdjacentHTML('beforeend', `<p class="note">Kąty widzenia: ${s}. Węższy kąt nie zmienia perspektywy, tylko wycina fragment. O tym, jak duże jest tło względem postaci, zdecydowała odległość, z której robiłeś zdjęcie.</p>`);
+  }
+}
+N.multiPicker(N.$('#ysPick'), (list) => { ysList = list; drawYs(); }, { max: 3 });
+N.bind(ysF, (v) => v + ' mm', (v) => { cropF = v; N.$$('[data-yc]').forEach((b) => b.classList.toggle('on', +b.dataset.yc === v)); drawYs(); });
+N.$$('[data-yc]').forEach((b) => (b.onclick = () => { ysF.value = b.dataset.yc; ysF.dispatchEvent(new Event('input')); }));
+
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { renderPersp(); renderDif(); }); } catch (e) {}
+let rsT = 0; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { renderPersp(); renderBokeh(); renderDif(); drawYs(); }, 150); });
+renderPersp(); renderBokeh(); renderDif();
+</script>
+</body>
+</html>

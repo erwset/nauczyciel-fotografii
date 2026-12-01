@@ -428,7 +428,7 @@ function render() {
     showYours();
   });
 }
-function setMethod(m) { method = m; N.$$('#methods [data-m]').forEach((b) => b.classList.toggle('on', +b.dataset.m === m)); render(); }
+function setMethod(m) { if (!(m >= 0 && m < 3)) return; method = m; N.$$('#methods [data-m]').forEach((b) => b.classList.toggle('on', +b.dataset.m === m)); render(); }
 N.$$('#methods [data-m]').forEach((b) => (b.onclick = () => setMethod(+b.dataset.m)));
 
 function tableStats(sOut) {

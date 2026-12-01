@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelvin i tint</title>
+<link rel="stylesheet" href="../assets/style.css?v=4">
+<style>
+  .split.w11{grid-template-columns:minmax(0,1fr) clamp(280px,26%,400px)}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.split.w11{grid-template-columns:1fr}}
+  #wGrid.cmp{--cols:4}
+  @media (max-width:1199px){#wGrid.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  #wGrid figure > canvas{cursor:crosshair}
+  #kbar{border-radius:6px}
+  #pad{max-width:300px;margin:0 auto;border:1px solid var(--line)}
+  .mtab{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+  .mtab td,.mtab th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .mtab th{color:var(--muted);font-weight:600}
+  .mtab td b{color:var(--ink)}
+  .mtab i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--c)}
+  .ck{display:flex;gap:8px;align-items:center;font-size:.9rem}
+  .ctrl select{grid-column:span 2;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:3px 6px}
+  .pre .btn{padding:2px 9px;font-size:.82rem}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .pair.stack{grid-template-columns:1fr}
+  .pair canvas{cursor:crosshair}
+  .pair span{font-size:.74rem;color:var(--muted);display:block;text-align:center}
+  .how3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+  .how3 > div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+  .how3 h3{margin:0 0 6px;font-size:.95rem}
+  .how3 ol,.how3 ul{margin:0;padding-left:18px}
+  .how3 li{margin:3px 0}
+  @media (max-width:899px), (orientation:portrait) and (max-width:1199px){.how3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Barwa światła: Kelvin i tint</h1>
+  <p class="lead">Światło żarówki, słońca i cienia ma inny kolor, a mózg prawie tego nie zauważa. Aparat zauważa wszystko. Balans bieli to dwie osie: niebiesko-bursztynowa (Temperature) i zielono-magentowa (Tint).</p>
+
+  <section class="box why">
+    <h2 data-k="Po co ci to">Żeby suwak Temperatura przestał być zgadywanką</h2>
+    <p>W Lightroomie mobile i Snapseedzie przesuwasz Temperaturę, aż „wygląda dobrze”. W Camera Raw ten sam suwak ma liczby w kelwinach, a do tego działa „na odwrót”: większa liczba daje cieplejsze zdjęcie. Kiedy zrozumiesz dlaczego, ustawisz balans jednym ruchem, wyrównasz serię zdjęć z różnych aparatów i świadomie zostawisz ciepło zachodu, zamiast je przypadkiem zabić.</p>
+  </section>
+
+  <section class="box intuition">
+    <h2 data-k="Intuicja">Korektor z pochyleniem</h2>
+    <p>Czerwone światło ma niższą częstotliwość niż niebieskie, tak jak bas ma niższą niż sopran. Rozgrzany pręt najpierw świeci na czerwono, potem pomarańczowo, potem biało, a bardzo gorący niebieskawo. Każda temperatura to inny <b>przechył widma</b>: więcej basu albo więcej góry. Tak opisuje się źródła światła: świeca ok. 1900 K, żarówka ok. 2700 K, słońce w południe ok. 5500 K, cień pod niebieskim niebem 7500–10 000 K.</p>
+    <p><b>Temperature</b> działa jak korektor z pochyleniem (tilt EQ): jednym ruchem przechyla barwę między bursztynem a błękitem. <b>Tint</b> to drugi suwak, jak gałka środka pasma: zieleń leży w środku widma, więc tint dodaje albo odejmuje „środek”, przesuwając kolor między zielenią a magentą. Świetlówki i LED-y często mają za dużo zieleni.</p>
+  </section>
+
+  <section class="widget" id="w1">
+    <h2>Pokręć: jedno światło, cztery ustawienia balansu bieli obok siebie</h2>
+    <div class="split w11">
+      <div class="view">
+        <canvas id="kbar" class="plain" aria-label="Skala temperatur barwowych z zaznaczonym źródłem i ustawieniami balansu"></canvas>
+        <div id="wGrid"></div>
+        <p class="note" style="margin:0">Ta sama scena, to samo światło. A, B i C mają balans ustawiony na stałe 2700, 5500 i 7500 K. D to Twoje ustawienie. <b>Kliknij w dowolne miejsce na dowolnym panelu: to pipeta.</b> Kliknięcie szarej karty (środkowa z trzech w prawym dolnym rogu) ustawia D dokładnie na źródło. Kliknięcie skóry albo trawy pokaże, dlaczego pipeta potrzebuje szarości.</p>
+      </div>
+      <div class="panel">
+        <h3>Źródło światła</h3>
+        <div class="row pre" id="pre">
+          <button class="btn" data-k="1900" data-t="0">Świeca</button>
+          <button class="btn on" data-k="2700" data-t="0">Żarówka</button>
+          <button class="btn" data-k="3200" data-t="0">Halogen</button>
+          <button class="btn" data-k="4000" data-t="35">Świetlówka</button>
+          <button class="btn" data-k="5500" data-t="0">Słońce</button>
+          <button class="btn" data-k="7000" data-t="0">Pochmurno</button>
+          <button class="btn" data-k="9000" data-t="0">Cień</button>
+        </div>
+        <div class="ctrls">
+          <label class="ctrl"><span>Źródło (K)</span><input type="range" id="srcK" min="1800" max="12000" step="50" value="2700"><output></output></label>
+          <label class="ctrl"><span>Zieleń źródła</span><input type="range" id="srcT" min="-60" max="60" step="1" value="0"><output></output></label>
+        </div>
+        <label class="ck"><input type="checkbox" id="mix"> Dwa źródła: słońce + niebieski cień (lewa część kadru)</label>
+        <div class="ctrls" id="mixCtl">
+          <label class="ctrl"><span>Cień (K)</span><input type="range" id="shK" min="6000" max="15000" step="100" value="10000"><output></output></label>
+        </div>
+        <h3>Twój balans (D), jak w Camera Raw</h3>
+        <div class="ctrls">
+          <label class="ctrl"><span>Temperature</span><input type="range" id="wbK" min="2000" max="12000" step="50" value="5500"><output></output></label>
+          <label class="ctrl"><span>Tint</span><input type="range" id="wbT" min="-100" max="100" step="1" value="0"><output></output></label>
+        </div>
+        <canvas id="pad" class="plain" aria-label="Gdzie ląduje szara karta: oś niebieski–bursztyn i zieleń–magenta"></canvas>
+        <p class="note" id="pick" style="margin:0"></p>
+        <table class="mtab" id="wTab"></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>Odwrotna logika suwaka</h2>
+    <p>W Camera Raw <b>nie ustawiasz koloru zdjęcia, tylko mówisz, jakie było światło</b>. „Temperature 2700” znaczy: „oświetlała to żarówka, usuń jej pomarańcz”. Program dodaje wtedy niebieskiego. Jeśli wpiszesz 2700, a światło było dzienne, usunie pomarańcz, którego nie było, i zdjęcie zrobi się niebieskie (panel A przy słońcu). Wpisz 7500, a program uzna, że światło było niebieskie, i doda bursztynu: zdjęcie się ociepli. Dlatego suwak w Camera Raw jest niebieski z lewej i żółty z prawej.</p>
+    <p>Tint działa tak samo: dodatnia wartość mówi „światło było zielone”, więc program dodaje magenty. Snapseed i VSCO na JPEG-u nie znają kelwinów, tylko przesunięcia od −100 do +100, ale kierunek jest ten sam: w prawo cieplej, w prawo bardziej magentowo.</p>
+    <p><b>Kreatywnie: zimny cień, ciepłe światło.</b> Włącz w symulacji dwa źródła. Słońce o zachodzie świeci na pomarańczowo, cień oświetla tylko błękit nieba. Żaden balans nie zneutralizuje obu naraz, i dobrze: kontrast ciepłe–zimne to jeden z najstarszych trików w kolorze. Ustaw balans gdzieś pomiędzy (ok. 5000–6000 K), tak żeby skóra w słońcu była ciepła, a cienie lekko niebieskie.</p>
+  </section>
+
+  <section class="widget" id="ys">
+    <h2>Na Twoich zdjęciach: szacowanie dominanty i korekta obok oryginału</h2>
+    <div class="split w11">
+      <div class="view">
+        <div id="ysPick"></div>
+        <div id="yGrid"></div>
+      </div>
+      <div class="panel">
+        <p class="note" style="margin:0">Wczytaj 1–3 zdjęcia. Program zgaduje, co powinno być szare, i neutralizuje to mnożeniem kanałów. Suwaki działają na wszystkie zdjęcia naraz. <b>Kliknij w oryginał</b>, żeby użyć pipety na konkretnym miejscu (np. szara ściana, biała kartka); „Pipeta: wyczyść” wraca do metody automatycznej.</p>
+        <div class="ctrls">
+          <label class="ctrl"><span>Metoda</span><select id="meth"><option value="n" selected>Prawie szare piksele</option><option value="g">Średnia całego kadru (gray world)</option><option value="w">Najjaśniejsze piksele (white patch)</option></select></label>
+          <label class="ctrl"><span>Siła korekty</span><input type="range" id="str" min="0" max="100" step="5" value="100"><output></output></label>
+          <label class="ctrl"><span>Ociepl / ochłódź</span><input type="range" id="offK" min="-60" max="60" step="5" value="0"><output></output></label>
+          <label class="ctrl"><span>Tint</span><input type="range" id="offT" min="-60" max="60" step="5" value="0"><output></output></label>
+        </div>
+        <div class="row"><button class="btn" id="clrPick">Pipeta: wyczyść</button></div>
+        <table class="mtab" id="yTab"></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="yours"></section>
+
+  <section class="box wide">
+    <h2 data-k="Jak to zrobić">Twoje aparaty i programy</h2>
+    <div class="how3">
+      <div>
+        <h3>Sony a6300 + Minolta, analog</h3>
+        <ul>
+          <li><b>Menu → White Balance:</b> Auto, Daylight, Shade, Cloudy, Incandescent, kilka typów Fluor., Flash, <b>C.Temp./Filter</b> (kelwiny ok. 2500–9900 K plus poprawka G/M i A/B) oraz <b>Custom</b>: celujesz w białą lub szarą kartkę i aparat sam liczy balans.</li>
+          <li>W RAW balans jest tylko zapisaną wskazówką („As Shot”). Zmienisz go bez strat w Camera Raw. Mimo to ustaw go sensownie, bo od niego zależy podgląd, histogram i zebra.</li>
+          <li>Seria zdjęć w jednym świetle: ustaw stałe K zamiast Auto, wtedy wszystkie klatki mają ten sam kolor i łatwiej je zsynchronizować.</li>
+          <li><b>Analog:</b> film dzienny jest zbalansowany na ok. 5500 K, film „tungsten” (np. CineStill 800T) na ok. 3200 K. Filtr <b>80A</b> (niebieski) pozwala robić filmem dziennym przy żarówkach, filtr <b>85</b> (bursztynowy) filmem tungsten w dzień. Tego nie poprawisz potem tak łatwo jak w RAW.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Telefon S23+</h3>
+        <ul>
+          <li><b>Zwykły aparat:</b> automatyczny balans, wpisany na stałe w JPG. Telefon często zostawia trochę ciepła o zachodzie, bo wygląda to „naturalnie”.</li>
+          <li><b>Tryb Pro:</b> balans bieli w kelwinach (mniej więcej od 2300 do 10 000 K). W DNG to znów tylko wskazówka.</li>
+          <li><b>Expert RAW:</b> DNG z zapisanym balansem z chwili zdjęcia; Camera Raw pokaże go jako As Shot.</li>
+          <li>Mieszane światło (lampa w kuchni + okno) to najtrudniejszy przypadek dla automatyki: telefon wybierze kompromis i jedna część kadru zawsze będzie miała dominantę.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Camera Raw, LR mobile, Snapseed, Color.io</h3>
+        <ul>
+          <li><b>Camera Raw 13.2, panel Basic:</b> lista White Balance (As Shot, Auto, Daylight, Cloudy, Shade, Tungsten, Fluorescent, Flash, Custom), suwaki <b>Temperature</b> (dla RAW 2000–50 000 K) i <b>Tint</b> (−150 do +150). Dla JPEG-a lista ma tylko As Shot, Auto i Custom, a suwaki pokazują przesunięcie −100 do +100 zamiast kelwinów.</li>
+          <li><b>White Balance Tool</b> (pipeta, klawisz <b>I</b>): kliknij coś, co powinno być neutralnie szare lub białe, ale nie przepalone.</li>
+          <li><b>LR mobile:</b> Kolor → Balans bieli: lista, pipeta, Temperatura i Odcień. To ten sam silnik co Camera Raw. <b>Snapseed:</b> Narzędzia → Balans bieli: Temperatura i Odcień plus pipeta. <b>VSCO:</b> Temperatura i Odcień.</li>
+          <li><b>Color.io:</b> panel Balance ma pad XY, gdzie jedna oś to temperatura (naśladuje filtry CTO i CTB, czyli pomarańczowe i niebieskie folie na lampy), a druga to tint. Dobry do kreatywnego ciepła i chłodu po neutralnym balansie z Camera Raw.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="box math">
+    <h2 data-k="Matma słowami">Trzy gałki głośności i mikser</h2>
+    <span class="op">op 3 · Mnożenie</span><span class="op">op 6 · Mikser 3×3</span>
+    <p><b>Balans bieli to mnożenie każdego kanału przez osobną liczbę.</b> Jak trzy gałki głośności na trzech śladach: R, G i B. Pod żarówką ślad niebieski jest cichy, a czerwony głośny. Balans podgłaśnia niebieski i ścisza czerwony, aż szara karta znów ma równe R, G i B. Ponieważ to mnożenie, a nie dodawanie, cienie zmieniają się tak samo proporcjonalnie jak światła i czerń zostaje czarna.</p>
+    <p><b>Pipeta liczy te gałki za Ciebie.</b> Patrzy na kliknięty kolor i pyta: o ile trzeba podgłośnić każdy kanał, żeby wyszedł szary? Dlatego działa tylko na rzeczy, które naprawdę są szare. Kliknięta skóra też zostanie „naprawiona” do szarości, a całe zdjęcie zsinieje.</p>
+    <p><b>Mikser 3×3.</b> Trzy gałki to szczególny przypadek miksera, w którym każdy kanał wyjścia słucha tylko swojego wejścia. Dokładniejsze metody (adaptacja barwna, np. Bradforda, i macierze kolorów aparatu w Camera Raw) przeliczają kolor w przestrzeni bliższej czopkom w oku. Tam każdy kanał wyjścia słyszy trochę wszystkich trzech wejść, jak w pełnym mikserze.</p>
+    <details>
+      <summary>Pokaż wzór</summary>
+      <div class="formula">balans bieli:   R' = R · kR,   G' = G · kG,   B' = B · kB
+pipeta:         kR = G_karty / R_karty,   kG = 1,   kB = G_karty / B_karty
+
+mikser 3×3:     R' = a·R + b·G + c·B   (i tak dla G', B')
+balans = mikser, w którym b = c = 0 (liczby tylko na przekątnej)
+
+kolor ciała doskonale czarnego: widmo Plancka → współrzędne xy (tu przybliżenie Kim i in.) → XYZ → sRGB
+mired = 1 000 000 / K       (2700 K = 370 mired, 5500 K = 182 mired, 7500 K = 133 mired)</div>
+      <p class="note">Kelwiny nie są równomierne dla oka: różnica 2700 → 3700 K jest ogromna, a 9000 → 10 000 K prawie niewidoczna. Mired (odwrotność) jest równomierniejszy, trochę jak liczenie w półtonach zamiast w hercach. Filtry na lampy opisuje się właśnie w miredach. Tint w tej symulacji to przybliżenie: Adobe liczy go we własnej przestrzeni.</p>
+    </details>
+  </section>
+
+  <section class="box map">
+    <h2 data-k="Gdzie to jest na mapie">Moduł A, nić „Kolor światła”</h2>
+    <p>Ogniwa: <b>Źródło światła → Scena → Matryca → Balans → Plik</b>. Ta lekcja łączy się z:</p>
+    <ul>
+      <li><a href="02-bayer.html">2. Filtr Bayera</a> i <a href="12-raw.html">12. RAW</a>: skąd biorą się trzy kanały, które balans mnoży.</li>
+      <li><a href="16-jak-widzimy-kolor.html">16. Jak widzimy kolor</a>: dlaczego mózg sam „robi balans bieli”, a aparat nie.</li>
+      <li><a href="23-monitor-d65.html">23. Monitor i D65</a>: biel monitora to też temperatura (6500 K).</li>
+      <li><a href="25-vectorscope.html">25. Vectorscope</a>: dominanta widoczna jako przesunięcie chmury od środka, jak na padzie obok.</li>
+      <li><a href="27-korekcja-grading.html">27. Korekcja a grading</a> i <a href="30-skora.html">30. Skóra</a>: najpierw neutralny balans, potem świadome ciepło.</li>
+      <li><a href="46-cz-b-filtry.html">46. Czarno-białe z filtrem</a>: kolor światła zmienia też tony w czerni i bieli.</li>
+    </ul>
+  </section>
+
+  <section class="quiz">
+    <h2>Sprawdź się</h2>
+    <div class="q" data-a="0">
+      <p>Fotografujesz w pokoju oświetlonym żarówką (ok. 2700 K), a balans jest ustawiony na Daylight (ok. 5500 K). Jak wyjdzie zdjęcie?</p>
+      <div class="opts"><button>Pomarańczowe</button><button>Niebieskie</button><button>Neutralne, bo aparat sam to wyrówna</button></div>
+      <p class="expl">Balans zakłada światło dzienne i nie usuwa pomarańczu żarówki. Żeby było neutralnie, ustaw 2700 K albo Incandescent.</p>
+    </div>
+    <div class="q" data-a="1">
+      <p>W Camera Raw przesuwasz Temperature z 5500 na 7500. Co dzieje się ze zdjęciem?</p>
+      <div class="opts"><button>Robi się chłodniejsze, bo 7500 K to niebieskie światło</button><button>Robi się cieplejsze, bo mówisz programowi, że światło było niebieskie, więc dodaje bursztynu</button><button>Nic, suwak działa tylko na JPEG</button></div>
+      <p class="expl">Suwak opisuje źródło, a nie wynik. Wyższe K oznacza „światło było chłodne”, a kompensacja chłodu to ocieplenie obrazu.</p>
+    </div>
+    <div class="q" data-a="2">
+      <p>Klikasz pipetą balansu bieli w opaloną skórę na twarzy. Co się stanie?</p>
+      <div class="opts"><button>Skóra będzie miała idealny kolor</button><button>Nic się nie zmieni</button><button>Skóra zrobi się szara, a całe zdjęcie zimne i sine</button></div>
+      <p class="expl">Pipeta zakłada, że kliknięty kolor powinien być szary, i dobiera mnożniki kanałów tak, żeby był. Skóra jest pomarańczowa z natury, więc korekta „zabiera” pomarańcz z całego kadru.</p>
+    </div>
+  </section>
+</main>
+<script src="../assets/common.js?v=4"></script>
+<script>
+N.initLesson(11);
+
+/* ================= kolor ciała doskonale czarnego ================= */
+// położenie barwy ciała doskonale czarnego na wykresie xy (przybliżenie Kim i in. 2002, 1667–25 000 K)
+function planckXY(T) {
+  T = N.clamp(T, 1667, 25000);
+  const t = 1e3 / T, t2 = t * t, t3 = t2 * t;
+  const x = T <= 4000 ? -0.2661239 * t3 - 0.2343589 * t2 + 0.8776956 * t + 0.179910 : -3.0258469 * t3 + 2.1070379 * t2 + 0.2226347 * t + 0.240390;
+  const x2 = x * x, x3 = x2 * x;
+  const y = T <= 2222 ? -1.1063814 * x3 - 1.34811020 * x2 + 2.18555832 * x - 0.20219683
+    : T <= 4000 ? -0.9549476 * x3 - 1.37418593 * x2 + 2.09137015 * x - 0.16748867
+    : 3.0817580 * x3 - 5.87338670 * x2 + 3.75112997 * x - 0.37001483;
+  return [x, y];
+}
+const TK = 0.5 / 150;   // tint: 150 jednostek ≈ pół stopnia więcej albo mniej zieleni
+const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+const ILL = {};
+// kolor źródła w liniowym sRGB, jasność 1; gm > 0 = zielone źródło
+function illum(T, gm = 0) {
+  const key = Math.round(T) + '|' + gm; if (ILL[key]) return ILL[key];
+  const [x, y] = planckXY(T), X = x / y, Z = (1 - x - y) / y;
+  let R = 3.2404542 * X - 1.5371385 - 0.4985314 * Z, G = -0.969266 * X + 1.8760108 + 0.041556 * Z, B = 0.0556434 * X - 0.2040259 + 1.0572252 * Z;
+  R = Math.max(R, 0.02); G = Math.max(G, 0.02) * Math.pow(2, gm * TK); B = Math.max(B, 0.02);
+  const L = lum([R, G, B]);
+  return (ILL[key] = [R / L, G / L, B / L]);
+}
+// dopasowanie (K, tint) do koloru c, który powinien być szary
+function fitKT(c) {
+  const lr = Math.log(c[0] / c[1]), lb = Math.log(c[2] / c[1]);
+  let best = null;
+  for (let m = 66; m <= 560; m += 2) {
+    const T = 1e6 / m, e = illum(T, 0), a = Math.log(e[0] / e[1]) - lr, b = Math.log(e[2] / e[1]) - lb, s = (a + b) / 2, res = (a - s) ** 2 + (b - s) ** 2;
+    if (!best || res < best.res) best = { T, s, res };
+  }
+  return { T: best.T, tint: N.clamp(best.s / (TK * Math.LN2), -150, 150), res: best.res };
+}
+const kTxt = (T) => (Math.round(T / 50) * 50).toLocaleString('pl-PL') + ' K';
+const tTxt = (t) => (t > 0.5 ? '+' : t < -0.5 ? '−' : '') + Math.abs(Math.round(t));
+const DPR = () => Math.min(1.5, window.devicePixelRatio || 1);
+const gridW = (el, cols, cap = 440) => Math.round(N.clamp(((el && el.clientWidth) || 900) / cols * DPR(), 220, cap) / 8) * 8;
+// jak wygląda szara karta po balansie: ciepło (log₂ R/B) i zieleń (log₂ G względem R i B)
+function castOf(c) { return { warm: Math.log2(c[0] / c[2]), green: Math.log2(c[1] / Math.sqrt(c[0] * c[2])) }; }
+function castWord(cs) {
+  const w = cs.warm, g = cs.green, parts = [];
+  if (w > 0.12) parts.push(w > 0.6 ? 'mocno za ciepło' : 'za ciepło'); else if (w < -0.12) parts.push(w < -0.6 ? 'mocno za niebiesko' : 'za niebiesko');
+  if (g > 0.05) parts.push('zielonkawo'); else if (g < -0.05) parts.push('magentowo');
+  return parts.length ? parts.join(', ') : 'neutralnie';
+}
+
+/* ================= widget ================= */
+const wGrid = N.$('#wGrid'), kbar = N.$('#kbar'), pad = N.$('#pad');
+const srcK = N.$('#srcK'), srcT = N.$('#srcT'), mixEl = N.$('#mix'), shK = N.$('#shK'), wbK = N.$('#wbK'), wbT = N.$('#wbT');
+const FIX = [2700, 5500, 7500];
+let base = null, raf = 0, pickInfo = '', lastRes = null;
+function getBase(W) { if (base && base.W === W) return base; const im = N.scene(W, Math.round(W * 0.625)); im.W = W; return (base = im); }
+const inShadow = (u, v) => u < 0.5 - 0.18 * v;   // ukośny cień budynku na lewej części kadru
+function sceneRaw(im, x, y, Es, Eh, mix) {   // kolor na matrycy w punkcie (x, y): odbicie × źródło
+  const p = y * im.w + x, i = p * 3, E = mix && inShadow(x / im.w, y / im.h) ? Eh : Es;
+  return [im.d[i] * E[0], im.d[i + 1] * E[1], im.d[i + 2] * E[2]];
+}
+function render() {
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const cols = (wGrid.clientWidth || 900) < 760 ? 2 : 4, W = gridW(wGrid, cols), im = getBase(W), w = im.w, h = im.h, n = w * h, d = im.d;
+    const Ts = +srcK.value, gs = +srcT.value, mix = mixEl.checked, Es = illum(Ts, gs), Eh = illum(+shK.value, 0).map((v) => v * 0.3);
+    const sets = FIX.map((K) => ({ K, t: 0 })).concat([{ K: +wbK.value, t: +wbT.value, user: true }]);
+    // maska cienia liczona raz
+    const sh = new Uint8Array(n); if (mix) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) sh[y * w + x] = inShadow(x / w, y / h) ? 1 : 0;
+    const panels = N.compareGrid(wGrid, 4);
+    const res = [];
+    sets.forEach((s, k) => {
+      const E = illum(s.K, s.t), mul = [1 / E[0], 1 / E[1], 1 / E[2]];
+      const norm = 1 / lum([Es[0] * mul[0], Es[1] * mul[1], Es[2] * mul[2]]);   // ta sama jasność neutralnej powierzchni
+      const m0 = mul[0] * norm, m1 = mul[1] * norm, m2 = mul[2] * norm;
+      const cv = panels[k].canvas; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const ctx = cv.getContext('2d'), out = ctx.createImageData(w, h), o = out.data;
+      for (let p = 0, i = 0, j = 0; p < n; p++, i += 3, j += 4) {
+        const L = sh[p] ? Eh : Es;
+        o[j] = N.lin8(d[i] * L[0] * m0); o[j + 1] = N.lin8(d[i + 1] * L[1] * m1); o[j + 2] = N.lin8(d[i + 2] * L[2] * m2); o[j + 3] = 255;
+      }
+      ctx.putImageData(out, 0, 0);
+      cv.dataset.fitvh = '0.34'; N.fit(cv, 0.34);
+      const card = [0.18 * Es[0] * m0, 0.18 * Es[1] * m1, 0.18 * Es[2] * m2], cs = castOf(card);
+      const shadowCard = mix ? castOf([Eh[0] * m0, Eh[1] * m1, Eh[2] * m2]) : null;
+      const col = s.user ? N.css('--t2') : N.cmpColor(k);
+      panels[k].fig.style.setProperty('--c', col);
+      panels[k].cap.innerHTML = `<b>${'ABCD'[k]}</b><span>${s.user ? 'Twoje: ' : 'WB '}${kTxt(s.K)}${s.user && Math.abs(s.t) > 0.5 ? ', tint ' + tTxt(s.t) : ''} · ${castWord(cs)}</span>`;
+      cv.setAttribute('aria-label', `Scena z balansem bieli ${Math.round(s.K)} K; kliknij, aby użyć pipety`);
+      res.push({ s, cs, shadowCard, col, mired: 1e6 / s.K - 1e6 / Ts });
+    });
+    lastRes = res;
+    N.$('#wTab').innerHTML = '<tr><th></th><th>Balans</th><th>Szara karta</th><th>Różnica</th></tr>' + res.map((r, k) =>
+      `<tr style="--c:${r.col}"><td><i>${'ABCD'[k]}</i></td><td>${kTxt(r.s.K)}</td><td><b>${castWord(r.cs)}</b>${r.shadowCard ? `<br><span class="note">w cieniu: ${castWord(r.shadowCard)}</span>` : ''}</td><td>${r.mired > 0 ? '+' : r.mired < 0 ? '−' : ''}${Math.abs(Math.round(r.mired))} mired</td></tr>`).join('');
+    drawBar(Ts, sets); drawPad(res);
+    N.$('#pick').innerHTML = pickInfo || 'Pipeta: kliknij w panel. „Różnica” w tabeli to odległość balansu od źródła w miredach: dodatnia = zdjęcie wyjdzie chłodniejsze, ujemna = cieplejsze.';
+  });
+}
+const MLO = 1e6 / 12000, MHI = 1e6 / 1800;
+const kx = (T, W) => (MHI - 1e6 / T) / (MHI - MLO) * W;
+function drawBar(Ts, sets) {
+  const W = Math.round(N.clamp((kbar.parentElement && kbar.parentElement.clientWidth) || 800, 280, 1800)), H = 58;
+  const ctx = N.chart(kbar, W, H);
+  for (let x = 0; x < W; x++) {
+    const T = 1e6 / (MHI - x / W * (MHI - MLO)), e = illum(T, 0), mx = Math.max(...e);
+    ctx.fillStyle = `rgb(${N.lin8(e[0] / mx)},${N.lin8(e[1] / mx)},${N.lin8(e[2] / mx)})`; ctx.fillRect(x, 0, 1.5, 26);
+  }
+  ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = N.css('--muted'); ctx.strokeStyle = N.css('--muted'); ctx.lineWidth = 1;
+  const marks = [[1900, 'świeca'], [2700, 'żarówka'], [3200, 'halogen'], [4000, ''], [5500, 'słońce'], [6500, 'D65'], [8000, 'cień'], [10000, 'niebo'], [12000, '']];
+  marks.forEach(([T, name], i) => {
+    const x = kx(T, W); ctx.beginPath(); ctx.moveTo(x, 26); ctx.lineTo(x, 31); ctx.stroke();
+    const lab = (T / 1000).toLocaleString('pl-PL') + 'k' + (name ? ' ' + name : '');
+    const tw = ctx.measureText(lab).width; ctx.fillText(lab, N.clamp(x - tw / 2, 0, W - tw), i % 2 ? 54 : 43);
+  });
+  // źródło (trójkąt) i ustawienia balansu (kreski)
+  sets.forEach((s, k) => { const x = kx(s.K, W); ctx.fillStyle = s.user ? N.css('--t2') : N.cmpColor(k); ctx.fillRect(x - 1.5, 0, 3, 26); });
+  const xs = kx(Ts, W); ctx.fillStyle = N.css('--ink'); ctx.beginPath(); ctx.moveTo(xs - 7, 0); ctx.lineTo(xs + 7, 0); ctx.lineTo(xs, 11); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = N.css('--card'); ctx.stroke();
+}
+function drawPad(res) {
+  const S = Math.round(N.clamp((pad.parentElement && pad.parentElement.clientWidth) || 260, 200, 300));
+  const ctx = N.chart(pad, S, S), c = S / 2, sx = S / 2 / 2.2, sy = S / 2 / 0.7;
+  ctx.fillStyle = N.css('--card'); ctx.fillRect(0, 0, S, S);
+  // tło: kolor, jaki miałaby szara karta w danym miejscu (podgląd osi)
+  for (let y = 0; y < S; y += 6) for (let x = 0; x < S; x += 6) {
+    const w = (x - c) / sx, g = (y - c) / sy, R = Math.pow(2, w / 2), B = Math.pow(2, -w / 2), G = Math.pow(2, g) * Math.sqrt(R * B);
+    const L = lum([R, G, B]) / 0.3;
+    ctx.fillStyle = `rgba(${N.lin8(R / L)},${N.lin8(G / L)},${N.lin8(B / L)},0.35)`; ctx.fillRect(x, y, 6, 6);
+  }
+  ctx.strokeStyle = N.css('--line'); ctx.beginPath(); ctx.moveTo(0, c); ctx.lineTo(S, c); ctx.moveTo(c, 0); ctx.lineTo(c, S); ctx.stroke();
+  ctx.fillStyle = N.css('--muted'); ctx.font = '11px system-ui, sans-serif';
+  ctx.fillText('niebieski', 4, c - 4); const t1 = 'bursztyn'; ctx.fillText(t1, S - ctx.measureText(t1).width - 4, c - 4);
+  ctx.fillText('magenta', c + 4, 12); ctx.fillText('zieleń', c + 4, S - 5);
+  res.forEach((r, k) => {
+    const x = N.clamp(c + r.cs.warm * sx, 6, S - 6), y = N.clamp(c + r.cs.green * sy, 6, S - 6);
+    ctx.fillStyle = r.col; ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill();
+    ctx.fillStyle = N.css('--bg'); ctx.font = 'bold 9px system-ui, sans-serif'; ctx.fillText('ABCD'[k], x - 3, y + 3);
+    if (r.shadowCard) { const x2 = N.clamp(c + r.shadowCard.warm * sx, 4, S - 4), y2 = N.clamp(c + r.shadowCard.green * sy, 4, S - 4); ctx.strokeStyle = r.col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x2, y2, 5, 0, 7); ctx.stroke(); }
+  });
+}
+// pipeta: średnia 5×5 surowego koloru sceny pod kursorem → (K, tint) do panelu D
+wGrid.addEventListener('click', (ev) => {
+  const cv = ev.target && ev.target.closest ? ev.target.closest('figure > canvas') : null; if (!cv || !base) return;
+  const r = cv.getBoundingClientRect(), x0 = Math.round(N.clamp((ev.clientX - r.left) / r.width) * (base.w - 1)), y0 = Math.round(N.clamp((ev.clientY - r.top) / r.height) * (base.h - 1));
+  const Es = illum(+srcK.value, +srcT.value), Eh = illum(+shK.value, 0).map((v) => v * 0.3), acc = [0, 0, 0];
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    const c = sceneRaw(base, N.clamp(x0 + dx, 0, base.w - 1), N.clamp(y0 + dy, 0, base.h - 1), Es, Eh, mixEl.checked);
+    acc[0] += c[0]; acc[1] += c[1]; acc[2] += c[2];
+  }
+  const f = fitKT(acc.map((v) => Math.max(v, 1e-5)));
+  wbK.value = String(N.clamp(Math.round(f.T / 50) * 50, 2000, 12000)); wbT.value = String(N.clamp(Math.round(f.tint), -100, 100));
+  const refl = [base.d[(y0 * base.w + x0) * 3], base.d[(y0 * base.w + x0) * 3 + 1], base.d[(y0 * base.w + x0) * 3 + 2]];
+  const neutral = Math.max(...refl) - Math.min(...refl) < 0.08 * Math.max(...refl, 1e-4);
+  pickInfo = `Pipeta odczytała <b>${kTxt(f.T)}</b>, tint <b>${tTxt(f.tint)}</b>. ` + (neutral ? 'Kliknąłeś coś neutralnego, więc to jest kolor źródła.' : 'Kliknięty kolor nie jest szary, więc pipeta pomyliła kolor przedmiotu z kolorem światła.') +
+    (f.T < 2050 || f.T > 11900 || Math.abs(f.tint) > 99 ? ' Wynik jest poza zakresem suwaka D, więc ustawiłem najbliższą wartość.' : '');
+  wbK.dispatchEvent(new Event('input')); wbT.dispatchEvent(new Event('input'));
+});
+N.$$('#pre .btn').forEach((b) => (b.onclick = () => {
+  srcK.value = b.dataset.k; srcT.value = b.dataset.t; pickInfo = '';
+  N.$$('#pre .btn').forEach((x) => x.classList.toggle('on', x === b));
+  srcK.dispatchEvent(new Event('input')); srcT.dispatchEvent(new Event('input'));
+}));
+const clearPre = () => N.$$('#pre .btn').forEach((x) => x.classList.toggle('on', x.dataset.k === srcK.value && x.dataset.t === srcT.value));
+N.bind(srcK, (v) => kTxt(v), () => { clearPre(); render(); });
+N.bind(srcT, (v) => (v > 0 ? '+' : '') + v, () => { clearPre(); render(); });
+N.bind(shK, (v) => kTxt(v), render);
+N.bind(wbK, (v) => kTxt(v), render);
+N.bind(wbT, (v) => (v > 0 ? '+' : '') + v, render);
+const mixCtl = N.$('#mixCtl');
+mixEl.addEventListener('change', () => { mixCtl.style.display = mixEl.checked ? '' : 'none'; pickInfo = ''; render(); });
+mixCtl.style.display = 'none';
+
+/* ================= Na Twoich zdjęciach ================= */
+const yGrid = N.$('#yGrid'), methEl = N.$('#meth'), strEl = N.$('#str'), offK = N.$('#offK'), offT = N.$('#offT');
+let yList = [], raf2 = 0;
+const FILES = {};
+N.$('#ysPick').addEventListener('change', (ev) => { const t = ev.target; if (t && t.files) [...t.files].forEach((f) => { FILES[f.name] = f; }); }, true);
+const LIGHT = { 1: 'światło dzienne', 2: 'świetlówka', 3: 'żarówka', 4: 'lampa błyskowa', 9: 'ładna pogoda', 10: 'pochmurno', 11: 'cień', 17: 'światło wzorcowe A', 20: 'D55', 21: 'D65', 255: 'inne' };
+async function wbMeta(file) {
+  const out = {};
+  try {
+    const head = await file.slice(0, Math.min(file.size, 1 << 20)).arrayBuffer();
+    let dv = new DataView(head), base0 = -1;
+    if (dv.getUint16(0) === 0xffd8) {
+      let p = 2;
+      while (p + 10 < dv.byteLength && dv.getUint8(p) === 0xff) {
+        const mk = dv.getUint8(p + 1), sl = dv.getUint16(p + 2);
+        if (mk === 0xe1 && dv.getUint32(p + 4) === 0x45786966) { base0 = p + 10; break; }
+        if (mk === 0xda) break; p += 2 + sl;
+      }
+    } else if (dv.getUint16(0) === 0x4949 || dv.getUint16(0) === 0x4d4d) { base0 = 0; dv = new DataView(await file.arrayBuffer()); }
+    if (base0 < 0) return out;
+    const ifds = N.parseTiff(dv, base0) || [], get = (t) => { for (const f of ifds) if (f[t] !== undefined && f[t] !== '') return f[t]; };
+    const one = (v) => (Array.isArray(v) ? v[0] : v);
+    out.wb = one(get(0xa403)); out.light = one(get(0x9208)); out.asShot = get(0xc628);
+  } catch (e) { out.err = e.message; }
+  return out;
+}
+function castEstimates(im) {
+  if (im._c11) return im._c11;
+  const st = im._stats || (im._stats = N.photoStats(im)), d = im.d, n = im.w * im.h;
+  let r = 0, g = 0, b = 0, k = 0;
+  for (let i = 0; i < d.length; i += 3) { if (Math.max(d[i], d[i + 1], d[i + 2]) < 0.98) { r += d[i]; g += d[i + 1]; b += d[i + 2]; k++; } }
+  const gw = k ? [r / k, g / k, b / k] : [1, 1, 1];
+  // white patch: 1% najjaśniejszych nieprzepalonych pikseli
+  const L = new Float32Array(n); for (let p = 0, i = 0; p < n; p++, i += 3) L[p] = Math.max(d[i], d[i + 1], d[i + 2]) < 0.98 ? 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2] : -1;
+  const thr = Float32Array.from(L).sort()[Math.floor(n * 0.99)];
+  r = g = b = k = 0; for (let p = 0, i = 0; p < n; p++, i += 3) if (L[p] >= thr && L[p] > 0) { r += d[i]; g += d[i + 1]; b += d[i + 2]; k++; }
+  const wp = k ? [r / k, g / k, b / k] : gw;
+  const nt = st.cast ? [st.cast.r, st.cast.g, st.cast.b] : null;
+  const P = (im._c11 = { gw, wp, nt, pick: null, meta: null, ready: im.isScene || !FILES[im.name] });
+  if (!P.ready) wbMeta(FILES[im.name]).then((m) => { P.meta = m; P.ready = true; renderY(); });
+  return P;
+}
+function chosenCast(im) {
+  const P = castEstimates(im), m = methEl.value;
+  if (P.pick) return { c: P.pick, how: 'pipeta' };
+  if (m === 'n' && P.nt) return { c: P.nt, how: 'prawie szare piksele' };
+  if (m === 'w') return { c: P.wp, how: 'najjaśniejsze piksele' };
+  return { c: P.gw, how: m === 'n' ? 'średnia kadru (za mało szarych pikseli)' : 'średnia kadru' };
+}
+function corrMul(c) {   // mnożniki kanałów: neutralizacja × siła × kreatywne przesunięcia, jasność zachowana
+  const s = +strEl.value / 100, mo = +offK.value, to = +offT.value;
+  let m = [Math.pow(c[1] / c[0], s), 1, Math.pow(c[1] / c[2], s)];
+  const Tw = 1e6 / (1e6 / 6504 + mo), e1 = illum(Tw, 0), e0 = illum(6504, 0);
+  m = [m[0] * e1[0] / e0[0], m[1] * e1[1] / e0[1] * Math.pow(2, -to * TK * 2), m[2] * e1[2] / e0[2]];
+  const k = lum(c) / Math.max(1e-6, lum([c[0] * m[0], c[1] * m[1], c[2] * m[2]]));
+  return m.map((v) => v * k);
+}
+const addPair = (fig) => {
+  const pair = document.createElement('div'); pair.className = 'pair';
+  const mk = (t, cv) => { const d = document.createElement('div'), s = document.createElement('span'); s.textContent = t; d.append(cv, s); pair.appendChild(d); return cv; };
+  const orig = document.createElement('canvas');
+  fig._orig = mk('oryginał (kliknij: pipeta)', orig);
+  fig._corr = mk('po korekcie', fig.firstChild);
+  fig.insertBefore(pair, fig.firstChild);
+  fig._pair = pair;
+};
+function drawCorr(cv, im, mul) {
+  if (cv.width !== im.w || cv.height !== im.h) { cv.width = im.w; cv.height = im.h; }
+  const ctx = cv.getContext('2d'), out = ctx.createImageData(im.w, im.h), o = out.data, d = im.d;
+  for (let i = 0, j = 0; j < o.length; i += 3, j += 4) { o[j] = N.lin8(d[i] * mul[0]); o[j + 1] = N.lin8(d[i + 1] * mul[1]); o[j + 2] = N.lin8(d[i + 2] * mul[2]); o[j + 3] = 255; }
+  ctx.putImageData(out, 0, 0);
+}
+function renderY() {
+  cancelAnimationFrame(raf2);
+  raf2 = requestAnimationFrame(() => {
+    const n = yList.length, panels = N.compareGrid(yGrid, n, { extra: addPair }), rows = [];
+    yList.forEach((im, i) => {
+      const P = panels[i], ch = chosenCast(im), mul = corrMul(ch.c), fit = fitKT(ch.c);
+      P.fig._pair.classList.toggle('stack', n > 1);
+      N.show(P.fig._orig, im); drawCorr(P.fig._corr, im, mul);
+      const vh = n > 1 ? 0.22 : 0.5;
+      [P.fig._orig, P.fig._corr].forEach((c) => { c.dataset.fitvh = String(vh); N.fit(c, vh); });
+      P.fig.style.setProperty('--c', N.cmpColor(i));
+      P.cap.innerHTML = `<b>${N.cmpLetter(i)}</b><span></span>`; P.cap.lastChild.textContent = im.isScene ? 'Przykładowa scena' : (im.name || 'zdjęcie');
+      P.fig._orig.setAttribute('aria-label', 'Oryginał; kliknij, aby użyć pipety'); P.fig._corr.setAttribute('aria-label', 'Zdjęcie po korekcie balansu');
+      const cs = castOf(ch.c);
+      rows.push(`<tr style="--c:${N.cmpColor(i)}"><td><i>${N.cmpLetter(i)}</i></td><td>${castWord(cs)}</td><td>jak <b>${kTxt(fit.T)}</b><br><span class="note">tint ${tTxt(fit.tint)}</span></td></tr>`);
+    });
+    N.$('#yTab').innerHTML = '<tr><th></th><th>Dominanta</th><th>Odpowiada</th></tr>' + rows.join('');
+    N.yourPhoto(N.$('#yours'), yList, yLines);
+  });
+}
+function yLines(im, st, meta) {
+  const P = castEstimates(im), ch = chosenCast(im), cs = castOf(ch.c), fit = fitKT(ch.c), L = [];
+  const dm = 1e6 / fit.T - 1e6 / 6504;
+  L.push(`Szacunek (${ch.how}): to, co powinno być szare, ma proporcje R:G:B = <b>${ch.c.map((v) => N.fmt(v / ch.c[1], 2)).join(' : ')}</b>, czyli wygląda <b>${castWord(cs)}</b>.`);
+  L.push(Math.abs(dm) < 8 && Math.abs(fit.tint) < 8 ? 'Balans jest praktycznie neutralny: korekta prawie nic nie zmienia.'
+    : `Tak wyglądałaby szarość oświetlona światłem ok. <b>${kTxt(fit.T)}</b> (tint ${tTxt(fit.tint)}) przy balansie ustawionym na dzień. To ${Math.abs(dm) < 25 ? 'lekka' : Math.abs(dm) < 70 ? 'wyraźna' : 'mocna'} dominanta (${Math.abs(Math.round(dm))} mired). ` +
+      `W Camera Raw: Temperature ${dm > 0 ? 'w lewo (chłodniej)' : 'w prawo (cieplej)'}${Math.abs(fit.tint) > 8 ? `, Tint ${fit.tint > 0 ? 'w prawo (więcej magenty)' : 'w lewo (więcej zieleni)'}` : ''}.`);
+  if (P.nt && !P.pick) {
+    const a = castOf(P.gw), b = castOf(P.nt), diff = Math.hypot(a.warm - b.warm, (a.green - b.green) * 2);
+    if (diff > 0.35) L.push(`Średnia całego kadru i prawie szare piksele różnią się wyraźnie. Kadr jest zdominowany przez jeden kolor (${(st.hues && st.hues[0] && st.hues[0].name) || 'jakiś'}), a gray world wziąłby ten kolor za dominantę światła. Ufaj raczej szarym pikselom albo pipecie.`);
+  }
+  if (!P.nt && !P.pick) L.push('Na tym zdjęciu prawie nie ma szarych pikseli, więc metoda „prawie szare” nie ma na czym pracować. Użyj pipety na czymś neutralnym.');
+  if (st.warmCool > 0.4 && dm > 25) L.push('Uwaga: ciepło może być zamierzone (zachód, złota godzina, świeczki). Pełna neutralizacja zabije nastrój; spróbuj siły korekty 40–70%.');
+  const m = P.meta || {};
+  if (m.wb !== undefined) L.push(`EXIF: balans bieli ${m.wb === 1 ? '<b>ręczny</b>' : '<b>automatyczny</b>'}${m.light && LIGHT[m.light] ? ', źródło: ' + LIGHT[m.light] : ''}.`);
+  if (m.asShot) L.push('Plik RAW ma zapisane mnożniki kanałów z chwili zdjęcia (AsShotNeutral). Camera Raw użyje ich jako „As Shot”, ale możesz je dowolnie zmienić bez strat.');
+  if (meta && (meta.kind === 'ARW' || meta.kind === 'DNG')) L.push(`Analizuję wbudowany podgląd JPEG, czyli z balansem ustawionym w aparacie. W Camera Raw zmienisz balans na surowych danych, więc tam korekta będzie czystsza niż tutaj.`);
+  else if (meta && meta.kind === 'JPEG') L.push('W JPEG-u balans jest już „wypalony”. Korekta mnożeniem działa, ale przy mocnych zmianach przepalone kanały i 8 bitów mogą dać przebarwienia w światłach.');
+  return L;
+}
+yGrid.addEventListener('click', (ev) => {
+  const cv = ev.target; if (!cv || !cv.closest) return;
+  const fig = cv.closest('figure'); if (!fig || cv !== fig._orig) return;
+  const i = [...yGrid.children].indexOf(fig), im = yList[i]; if (!im) return;
+  const r = cv.getBoundingClientRect(), x0 = Math.round(N.clamp((ev.clientX - r.left) / r.width) * (im.w - 1)), y0 = Math.round(N.clamp((ev.clientY - r.top) / r.height) * (im.h - 1));
+  const acc = [0, 0, 0];
+  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const k = (N.clamp(y0 + dy, 0, im.h - 1) * im.w + N.clamp(x0 + dx, 0, im.w - 1)) * 3; acc[0] += im.d[k]; acc[1] += im.d[k + 1]; acc[2] += im.d[k + 2]; }
+  castEstimates(im).pick = acc.map((v) => Math.max(v / 49, 1e-5)); renderY();
+});
+N.$('#clrPick').onclick = () => { yList.forEach((im) => { castEstimates(im).pick = null; }); renderY(); };
+N.multiPicker(N.$('#ysPick'), (l) => { yList = l; renderY(); }, { max: 3 });
+methEl.addEventListener('change', renderY);
+N.bind(strEl, (v) => v + '%', renderY);
+N.bind(offK, (v) => (v > 0 ? 'cieplej ' : v < 0 ? 'chłodniej ' : '') + Math.abs(v) + ' mired', renderY);
+N.bind(offT, (v) => (v > 0 ? '+' : '') + v, renderY);
+
+let rsT = 0;
+window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { render(); renderY(); }, 180); });
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render); } catch (e) {}
+render();
+</script>
+</body>
+</html>

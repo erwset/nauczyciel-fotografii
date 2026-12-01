@@ -57,12 +57,12 @@
     <div class="split">
       <div class="view">
         <div class="orders" id="orders"></div>
-        <p class="note" style="margin:0">Każda kolumna dostaje identyczne dane z matrycy (ten sam szum) i identyczne ustawienia z panelu. Różni się tylko kolejność kroków. Górny obraz to cały kadr z zaznaczonym fragmentem, dolny to ten fragment powiększony ×3, czyli więcej niż 100%. „Odchylenie” mówi, jak daleko wynik jest od tej samej obróbki zrobionej na czystym zdjęciu bez szumu: im mniej, tym lepiej. Trzecią kolejność wybierzesz z listy.</p>
+        <p class="note" style="margin:0">Każda kolumna dostaje identyczne dane z matrycy (ten sam szum) i identyczne ustawienia z panelu. Różni się tylko kolejność kroków. Górny obraz to cały kadr z zaznaczonym fragmentem, dolny to ten fragment powiększony ×3, czyli więcej niż 100%. „Szum” mierzy drobne wahania na gładkiej szarej i czarnej karcie (mniej znaczy lepiej). „Detal napisu” mówi, ile drobnych znaków z tabliczki zostało w porównaniu z tą samą obróbką czystego zdjęcia bez szumu. Ponad 100% znaczy, że napis wyszedł ostrzejszy niż we wzorcu. Trzecią kolejność wybierzesz z listy.</p>
       </div>
       <div class="panel">
         <h3>Matryca</h3>
         <div class="ctrls">
-          <label class="ctrl"><span>ISO (szum)</span><input type="range" id="iso" min="0" max="7" step="1" value="5"><output></output></label>
+          <label class="ctrl"><span>ISO (szum)</span><input type="range" id="iso" min="0" max="7" step="1" value="6"><output></output></label>
         </div>
         <h3>Odszumianie (Detail → Noise Reduction)</h3>
         <div class="ctrls">
@@ -328,7 +328,7 @@ function putCrop(cv, w, rgb8, r, z) {
 }
 
 /* ================= stan suwaków (wspólny dla obu widgetów) ================= */
-const S = { iso: 3200, nrL: 50, nrC: 50, shA: 70, shR: 1, shM: 0, coK: 50, coS: 40, addN: 1600 };
+const S = { iso: 6400, nrL: 50, nrC: 50, shA: 70, shR: 1, shM: 0, coK: 50, coS: 40, addN: 1600 };
 
 /* ================= scena z drobnym detalem ================= */
 const SW = (window.innerWidth || 1366) >= 1200 ? 560 : 420, SH = Math.round(SW * 0.625);
@@ -348,10 +348,10 @@ const scene = (() => {
   return im;
 })();
 const CROP = { x: Math.round(SW * 0.03), y: Math.round(SH * 0.5), w: Math.round(SW * 0.25), h: Math.round(SW * 0.25 * 0.66) };
-// gładkie pola do pomiaru szumu: wnętrze szarej i czarnej karty; detal: napis na tabliczce
-const CARDS = [{ x: Math.round(SW * 0.665), y: Math.round(SH * 0.82), w: Math.round(SW * 0.045), h: Math.round(SH * 0.08) }, { x: Math.round(SW * 0.735), y: Math.round(SH * 0.82), w: Math.round(SW * 0.045), h: Math.round(SH * 0.08) }];
+// gładkie pola do pomiaru szumu: wnętrze szarej karty 18% (średni ton) i czarnej (cień); detal: napis na tabliczce
+const CARDS = [{ x: Math.round(SW * 0.662), y: Math.round(SH * 0.815), w: Math.round(SW * 0.046), h: Math.round(SH * 0.09) }, { x: Math.round(SW * 0.732), y: Math.round(SH * 0.815), w: Math.round(SW * 0.046), h: Math.round(SH * 0.09) }];
 const SIGN = { x: Math.round(SW * 0.08), y: Math.round(SH * 0.615), w: Math.round(SW * 0.1), h: Math.round(SH * 0.09) };
-const cardNoise = (out) => CARDS.reduce((a, r) => a + hfRms(out, SW, SH, r.x, r.y, r.w, r.h), 0) / CARDS.length;
+const cardNoise = (out) => CARDS.map((r) => hfRms(out, SW, SH, r.x, r.y, r.w, r.h));   // [średni ton, cień]
 const fieldS = noiseField(SW * SH * 3, 777);
 
 /* ================= widget: trzy kolejności ================= */
@@ -383,6 +383,7 @@ function render() {
       const out = runChain(noisy, w, h, c.order, S);
       return { c, out, noise: cardNoise(out), det: detailKept(out, cleanRef, w, h, SIGN) };
     });
+    const ref = res.find((r) => r.c.order === 'nsc') || res[0];
     res.forEach(({ c, out, noise, det }) => {
       const b8 = to8(out);
       putRGB(c.cv, w, h, b8, CROP); N.fit(c.cv, 0.24);
@@ -390,18 +391,22 @@ function render() {
       c.fig.classList.toggle('best', c.order === 'nsc');
       c.cv.setAttribute('aria-label', 'Cały kadr: ' + [...c.order].map((k) => LONG[k]).join(', '));
       c.crop.setAttribute('aria-label', 'Fragment ×3: ' + [...c.order].map((k) => LONG[k]).join(', '));
-      c.cap.innerHTML = `Szum na kartach: <b>${N.fmt(noise, 1)}</b> kodu · detal napisu: <b>${Math.round(det * 100)}%</b>${c.order === 'nsc' ? ' · <b style="color:var(--ok)">zalecana</b>' : ''}<br>${comment(c.order)}`;
+      c.cap.innerHTML = `Szum: szara karta <b>${N.fmt(noise[0], 1)}</b>, czarna <b>${N.fmt(noise[1], 1)}</b> kodu · detal napisu: <b>${Math.round(det * 100)}%</b>${c.order === 'nsc' ? ' · <b style="color:var(--ok)">zalecana</b>' : ''}<br>${comment(c.order, noise, det, ref)}`;
     });
     drawEq();
   });
 }
-function comment(o) {
+function comment(o, nz, det, ref) {
   const i = (k) => o.indexOf(k);
   if (o === 'nsc') return 'Wzorcowo: bramka usuwa szum, zanim korektor podbije górę, a grading dostaje czysty obraz.';
-  if (i('s') < i('n') && i('c') < i('n')) return 'Najgorzej: grading i ostrzenie podbijają szum, zanim zobaczy go odszumianie.';
-  if (i('s') < i('n')) return 'Wyostrzone ziarno wygląda jak detal i przechodzi przez bramkę. Mocniejsze odszumianie zjadłoby też napis.';
-  if (i('c') < i('n')) return 'Kontrast i nasycenie podbiły szum przed odszumianiem: bramka przepuszcza więcej, kolorowe plamki są mocniejsze.';
-  return 'Kolor w środku: ostrzenie po gradingu wzmacnia też nadany kontrast, ale szum został już usunięty.';
+  const more = nz[0] > ref.noise[0] * 1.15 + 0.2 || nz[1] > ref.noise[1] * 1.15 + 0.2;
+  const crushed = nz[1] < ref.noise[1] * 0.8 && i('c') < i('n');
+  let t = '';
+  if (i('s') < i('n')) t = more ? 'Wyostrzone ziarno wygląda jak detal i przechodzi przez bramkę. Żeby je usunąć, trzeba mocniej odszumiać, a to zjada też napis. ' : 'Przy tych ustawieniach bramka i tak zatrzymała szum, ale wyostrzanie przed nią to loteria: podnieś ISO albo Amount. ';
+  if (i('c') < i('n')) t += crushed ? 'S-krzywa przed odszumianiem ścisnęła czerń: szum w cieniu zniknął razem z rysunkiem cieni. W średnich tonach krzywa jest stroma i szum rośnie.' : more ? 'Kontrast i nasycenie podbiły szum, zanim zobaczyło go odszumianie: bramka przepuszcza więcej.' : 'Grading przed odszumianiem zmienia to, co bramka uznaje za szum, więc wynik zależy od krzywej.';
+  if (!t) t = 'Kolor w środku: szum był już usunięty, ale ostrzenie po gradingu wzmacnia też nadany kontrast.';
+  if (det > 1.1) t += ' Detal ponad 100%: ostrzenie po krzywej kontrastu działa mocniej niż we wzorcu.';
+  return t;
 }
 
 /* wykres: szum przed i po ostrzeniu wobec progu bramki (op 11) */
